@@ -10598,3 +10598,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] معالجة جميع اختبارات V12 الـ11 على ضوء المصدر الجديد، لا بتخفيف الاختبارات أو تجاوزها.
 - [ ] نجاح التحقق الكامل على commit دمج V12.
 - [ ] بناء APK واحد قابل للتحديث بنفس شهادة التوقيع؛ لا محاكي ولا APK تجريبي منفصل.
+
+
+## V13 revision 5 — 2026-12-27
+
+- Added canonical record 449: «اللهم إن هذا إقبال ليلك وإدبار نهارك وأصوات دعاتك فاغفر لي»; cited Abu Dawud 530 and Tirmidhi 3589.
+- The report is disputed in grading (Al-Albani: weak; Ibn Hajar: hasan). Its reported occasion is the Maghrib adhan. It is linked to both morning and evening collections at the user's request, but the morning placement is explicitly organizational only and does not claim an established morning Sunnah.
+- Added empty expandable main category «الأحاديث القدسية» (group_029). No Qudsi text was inserted before individual source and grading review.
+- V13 remains an independent draft; V12 and the app's canonical dataset remain unchanged. V13 validation passed in GitHub Actions run 52128246658.
+- Commit: 0dc8fc27ab3ae2e27cf421d6ff75a3da22f40800.
