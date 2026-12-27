@@ -5990,3 +5990,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Updated remaining placement expectations to 586 in `AzkarEncyclopediaJsonImporterTest` and `ContentPackageJsonCodecTest`. Canonical source JSON was not modified.
 - New V2 adhkar authoring remains free of legacy payload writes. Migration/read compatibility paths remain isolated pending lossless legacy progress and closure archive parity tests.
 - Re-run unit tests, Android test compilation, Kotlin compilation and lint on the latest main before closing this checkpoint. No APK build or emulator.
+
+## 2026-12-27 — V12 canonical duplicate resolution 225/305
+
+- Confirmed 225 and 305 are the same complete dua, same Muslim 2713 source, same one-time count, and same linked editorial review.
+- Canonicalized 225; retained the complete source row 305 with `duplicateOf: 225`, original name/text/benefit/source/group rows, and source identity.
+- Canonical 225 now records source IDs 225 and 305 and both count variants. Its unsupported sorcery/envy-specific benefit was corrected; the original benefit remains in `source_benefit_original`.
+- V12 now declares 384 canonical dhikr across 388 preserved source-history rows and four explicit aliases (52→53, 159→158, 344→343, 305→225). No source row or membership was deleted.
+- Runtime canonical placements remain 586 (576 source-derived + 10 curated); source matrix references remain 579. The importer resolves 305 into 225 and unions all three group placements.
+- Updated V12 structural audit and regression tests. Exact-main CI is the remaining gate. No APK or emulator.
