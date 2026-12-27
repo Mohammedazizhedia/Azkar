@@ -10727,3 +10727,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Route ordinary, plan-session, focus, decrement, and completion-undo actions through the atomic ledger.
 - [x] Add regression tests for migration, duplicate replay, decrement, rollover, and persistence.
 - [ ] Pass full unit tests, Android test compilation, Kotlin compilation, and lint on exact current main SHA.
+
+- Verify the atomic SQLite ledger schema migration, legacy baseline migration, all counter call sites, and settings UI on exact main. Emulator/APK remain disabled.
