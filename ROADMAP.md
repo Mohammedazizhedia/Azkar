@@ -10676,3 +10676,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Verify all increment/decrement/reset/undo routes, including plan-session placement identity and app restart behavior.
 
 - Current checkpoint requires full unit tests, Android test compilation, Kotlin compilation, and lint. Emulator and APK packaging remain disabled.
+
+- Re-run verification after the final counter wiring, placement-event identity, serialized lifetime updates, and prayer-schedule reuse changes. No emulator or APK requested.
