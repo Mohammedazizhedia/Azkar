@@ -25,7 +25,7 @@ class AzkarEncyclopediaV12AssetImportTest {
         assertEquals(589, (0 until root.getJSONArray("group_catalog").length()).sumOf { index ->
             root.getJSONArray("group_catalog").getJSONObject(index).getJSONArray("item_ids").length()
         })
-        assertEquals(42, (0 until root.getJSONArray("subgroup_catalog").length()).sumOf { index ->
+        assertEquals(44, (0 until root.getJSONArray("subgroup_catalog").length()).sumOf { index ->
             root.getJSONArray("subgroup_catalog").getJSONObject(index).getJSONArray("subgroups").length()
         })
         assertTrue(AzkarEncyclopediaJsonImporter.isSourceFormat(json))
