@@ -1,3 +1,11 @@
+## 2026-12-27 — V12 loading fallback and active-version disclosure
+
+- Fixed the startup failure path that discarded all displayed content when importing/installing the bundled V12 source failed, even if a readable local package was already installed. The loader now retains that package and surfaces the source error.
+- Replaced the management-center's hard-coded V11/291 label with the version and canonical item count from the package actually loaded on the device.
+- Updated customization copy to refer to the active encyclopedia rather than V11.
+- V12 source remains active; V13 remains isolated and unmerged.
+- Verification still required: exact-main Android compile/tests/lint and execution of the bundled-V12 asset import test. No APK or emulator.
+
 ## 2026-12-27 — Current checkpoint reconciled to V13 revision 15
 
 - Reconciled project status with the inspected `main` head `608e9a4a3e6603ff201a02e6f0fbd456decff580` and the actual V13 JSON asset.
