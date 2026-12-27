@@ -16,7 +16,14 @@ class OperationalDaySettingsRepository(
     @Synchronized
     fun loadMode(): OperationalDayMode {
         val current = preferences.getString(KEY_MODE, null)
-        if (current != null) return parseMode(current, "إعداد بداية اليوم الجديد غير صالح.")
+        if (current != null) {
+            val selected = parseMode(current, "إعداد بداية اليوم الجديد غير صالح.")
+            // The new value is already authoritative; retire only the old setting key.
+            check(legacyPreferences.edit().remove(LEGACY_KEY).commit()) {
+                "تعذر إيقاف مفتاح إعداد بداية اليوم القديم."
+            }
+            return selected
+        }
 
         // One-time, non-destructive migration. A previously saved new value always wins.
         val legacyRaw = legacyPreferences.getString(LEGACY_KEY, null)
