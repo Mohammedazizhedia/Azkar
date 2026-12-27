@@ -7849,3 +7849,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Removed the legacy presentation selector, standardized the drawer on the card presentation, and normalized future saves to that presentation.
 - Updated shared action/personal-group and subgroup card styling while preserving existing navigation and ordering behavior.
 - No new screen/path, JSON change, APK, or emulator.
+
+
+## 2026-12-27 — Curtain legacy renderer removed
+
+- Deleted the dormant old vertical-list renderer so the side curtain has one active card/grid layout.
+- Removed duplicate category raise/lower menu commands; drag-and-drop is now the single category reorder method, with rename retained.
+- Legacy saved presentation values no longer affect rendering, and the old layout selector is removed from settings.
+- Preserved the existing route, saved ordering and data. No new screen/path, JSON change, APK, or emulator.
