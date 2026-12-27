@@ -6009,3 +6009,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Updated subgroup catalog to 45 total (42 source-derived + 3 curated), while preserving 432 subgroup references and full parent coverage.
 - Record 305 remains a source-history alias of canonical 225; importer regression tests assert that it never becomes a second displayed dhikr.
 - Regression tests now cover the split, preserved variants and corrected counts. Exact-main CI remains the acceptance gate. No APK or emulator.
+
+## 2026-12-27 — V12 second count-consistency sweep
+
+- Updated V12 source blob to `48fa2146ccb0ff1fef59008d5923f5ea6e9c80a3`.
+- Found 32 additional records whose completed editorial review explicitly rejected a fixed count, while their runtime default still displayed three or “one or three.” Corrected their operational default to one.
+- Together with the four ruqya records corrected in the previous pass, 36 records now align with the review's no-fixed-count decision.
+- Preserved original source count wording in `source_default_count_original` and `count_variants`. Explicit ijtihadi counts 3 for records 136, 223 and 257 remain separate and unchanged.
+- Added importer regression assertions for all 36 defaults and the three retained ijtihadi alternatives. A scan for review text rejecting fixed counts versus a still-fixed 3/7/100 default returned no remaining matches.
+- The 384 canonical records, 388 source-history rows, 28 groups, 586 runtime placements and 45 subgroups remain unchanged. Exact-main CI is pending; no APK or emulator.
