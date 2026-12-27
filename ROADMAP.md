@@ -1,3 +1,14 @@
+## 2026-12-27 — Current checkpoint: V13 revision 15 and operational-day verification gate
+
+- [x] Reconcile V13 status to actual `main` JSON asset and current blob SHA.
+- [x] Preserve V12 as the sole active Android content source; V13 remains independent and unmerged.
+- [x] Complete V13 revision 15 content batch and observe schema/semantic validation PASS on exact JSON commit `0c7d36c815b6cc3221113c280395a44eca5baa62` (run 52150856455).
+- [x] Record latest V13 totals: 452 master records, 439 canonical items, 29 parent groups, 24 distinct Hadith Qudsi texts, 651 runtime placements, 26 unassigned parent items.
+- [x] Implement app-wide Midnight/Fajr/Maghrib operational-day choice, one-time migration, atomic SQLite event ledger, in-app/widget routing, and daily/lifetime aggregates in source.
+- [ ] Pass exact-current-main Android unit tests, Kotlin compilation, Android-test compilation, and debug/release lint; prior observed release-candidate run was skipped/cancelled.
+- [ ] Continue evidence-based V13 review in batches, checking text, attribution, count, virtue, and duplicates separately; preserve source records and original classifications.
+- [ ] Keep V12 unchanged; no V13 merge, Android wiring, APK, or emulator without explicit approval.
+
 ## 2026-12-27 — Unified operational-day setting and counter ledger (implementation aligned; verification pending)
 
 - [x] Keep V12 as the only active Android content source; leave V13 isolated and unmerged.
