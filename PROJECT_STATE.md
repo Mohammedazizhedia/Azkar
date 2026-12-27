@@ -6330,3 +6330,5 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - The daily home total is currently derived from the retained activity-event history (maximum 20,000 events); a separate durable daily aggregate ledger and full replay/undo transaction across all stores remain open. Do not call the counter system fully closed yet.
 
 - Operational-day coverage also now uses the shared prayer-aware date for completion hide/dismiss day keys and plan deep-link date defaults. Fajr/Maghrib choices are disabled until prayer settings are configured; midnight remains available.
+
+- Operational-date calculation is separated from preference migration: the legacy-to-shared preference migration runs off the UI thread, while date-only reads use the already loaded shared mode. Plan deep links wait for the shared mode load before choosing their default date.
