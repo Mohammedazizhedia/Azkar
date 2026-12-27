@@ -1,3 +1,11 @@
+## آخر نقطة تسليم — 27 ديسمبر 2026، revision 5
+
+- JSON blob SHA: c902e086992671bb0a50023ed55dd20ad43bd4f2.
+- revision: 5؛ schema_version: 3؛ release_version: 12.0.1.
+- الأعداد: 388 source rows، 422 master rows، 411 unique items، 28 groups / 622 runtime references، 110 subgroups / 698 references، و48 موضعًا في فهرس أدعية الأنبياء.
+- صُحح فقط subgroup_catalog_summary.curated_runtime_subgroup_memberships من 279 إلى 274 بعد إعادة حساب الإحالات داخل الفروع الموسومة curated_runtime. لا نصوص أو عضويات أو تصنيفات تغيرت.
+- يجب تنفيذ V12 validator واختبارات Android على SHA النهائي وعدم اعتماد هذه المراجعة قبل نجاحهما.
+
 # برومبت تسليم موسوعة الأذكار V12 إلى محادثة العمل الثانية
 
 أنت الآن مسؤول عن استكمال موسوعة الأذكار V12 داخل مستودع GitHub التالي:
@@ -14,7 +22,7 @@
 
 الحالة المرجعية في آخر تحديث:
 - release_version: `12.0.1`
-- revision: `4`
+- revision: `5`
 - schema_version: `3`
 - total_source_records: `388`
 - total_master_records: `422`
