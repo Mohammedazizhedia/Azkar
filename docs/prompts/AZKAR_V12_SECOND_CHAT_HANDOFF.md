@@ -126,3 +126,16 @@ JSON الآن يحتوي على:
 6. تحديث الحالة وسجل التغييرات على GitHub `main`.
 
 ابدأ الآن من أحدث commit على `main`، ولا تطلب من المستخدم إعادة شرح هذه التفاصيل.
+
+## Phase 0 execution record — 2026-12-27 (main audit)
+
+- Starting commit: `af77e14579ff8ff05ca4c7c7563db6c195b59e64`.
+- Canonical V12 asset blob: `e3e0cef86ac73d00df54e4dc335af88edc48b44c` (unchanged at audit time).
+- Recalculated from the asset: schema 3; release 12.0.1; revision 4; source rows 388; master rows 422; canonical unique records 411; IDs 1–445; 28 parent groups; 622 runtime group references; 110 subgroups; 698 subgroup references; prophet-dua index 48 positions.
+- All 422 master IDs are unique; duplicateOf resolves to 411 canonical records; group and subgroup references resolve; all 28 parent groups and all 110 subgroups have non-empty icons.
+- The V12 validator workflow completed successfully on commit `ddcccca689ef0aee196a10f18dadb7491f336f5e` (run 52106480704). This is not an exact-main validation for the newer starting commit.
+- Android workflow run 52108091681 on the starting commit was skipped in every job. It is not evidence of Kotlin/test/lint success or an APK.
+- MainActivity routes the daily-plan screen through `DailyPlanDashboardV2Screen`. LegacyDailyPlanTaskMapper and DailyPlanLegacyPresentationAdapter are not directly called from MainActivity; the remaining LegacyFallback type is a fail-closed unavailable/error result, not a second dashboard route. Keep lossless migration compatibility code until migration and preservation tests prove it safe to retire.
+- Full V1 separation is NOT certified: `ThemeId.EMERALD_SANCTUARY` remains the default in `AppSettings`, the Emerald background source file remains in the tree, and legacy theme/index compatibility code remains. Do not claim 100% isolation or delete migration/archive code. A dedicated theme and old-code reachability pass remains required.
+- Build metadata at audit time: VERSION 0.3.0-dev, BUILD_NUMBER 39. No APK was produced by the skipped workflow.
+- Next gate: exact-main verification, then stable-certificate Debug APK build. Emulator execution remains disabled unless separately requested. APK signing/build failure must be reported honestly; never substitute an ephemeral key.
