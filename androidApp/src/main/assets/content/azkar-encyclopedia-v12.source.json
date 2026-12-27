@@ -67545,7 +67545,9 @@
     "stable_id_policy": "Existing IDs are immutable and never reused; new canonical records use the next unused integer ID.",
     "compatibility_policy": "Readers must ignore unknown optional root and record fields; schema_version changes only for breaking structural changes.",
     "update_delivery": "The bundled asset is the canonical offline baseline. Remote update delivery requires a separately published manifest with a verified SHA-256 and atomic local activation.",
-    "notes": "Counts describe separate layers: total_source_records is imported source rows; total_master_records includes aliases and curated additions; total_unique_items resolves duplicateOf aliases."
+    "notes": "Counts describe separate layers: total_source_records is imported source rows; total_master_records includes aliases and curated additions; total_unique_items resolves duplicateOf aliases.",
+    "validation_pipeline": ".github/workflows/validate-azkar-encyclopedia-v12.yml",
+    "validation_script": "scripts/validate_azkar_encyclopedia_v12.py"
   },
   "update_contract": {
     "dataset_id": "azkar-encyclopedia-v12",
