@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 
 /**
- * Shared visual tokens for Azkar themes; the first palette is the approved Emerald Sanctuary default.
+ * Shared visual tokens for Azkar themes; palette order remains aligned with ThemeId ordinals.
  * Keep UI colors, spacing, radii, and motion timings here rather than inside screens.
  */
 internal data class Palette(
@@ -25,7 +25,7 @@ internal val palettes = listOf(
     Palette("نيلي قمري", Color(0xFFF0F3FA), Color(0xFFFFFFFF), Color(0xFF405A91), Color(0xFF1B2638), Color(0xFF59677D)),
     Palette("رمال الفجر", Color(0xFFF7F1E6), Color(0xFFFFFCF5), Color(0xFF8A6838), Color(0xFF29291F), Color(0xFF777568)),
     Palette("أفق اليشم", Color(0xFFEDF6F0), Color(0xFFFFFFFF), Color(0xFF28745B), Color(0xFF18352B), Color(0xFF526D60)),
-    Palette("هالة السبج", Color(0xFFF0F1F2), Color(0xFFFFFFFF), Color(0xFF4A5862), Color(0xFF20262B), Color(0xFF5D6870)),
+    Palette("السبج العميق", Color(0xFFF4F0E7), Color(0xFFFFFCF6), Color(0xFF9B773D), Color(0xFF29251F), Color(0xFF71695D)),
     Palette("لؤلؤ ومريمية", Color(0xFFF3F5EF), Color(0xFFFFFFFF), Color(0xFF617D67), Color(0xFF25342D), Color(0xFF65766B)),
     Palette("برقوق الشفق", Color(0xFFF6F0F7), Color(0xFFFFFFFF), Color(0xFF80528A), Color(0xFF34243A), Color(0xFF766A7A)),
     Palette("ليل الصحراء", Color(0xFFF6F0E3), Color(0xFFFFFCF5), Color(0xFF8A6A35), Color(0xFF302819), Color(0xFF75684F)),
@@ -58,7 +58,7 @@ internal val darkPalettes = listOf(
     Palette("نيلي قمري", Color(0xFF101827), Color(0xFF202D42), Color(0xFF9CC7D8), Color(0xFFF3F5FA), Color(0xFFB8C3D2)),
     Palette("رمال الفجر", Color(0xFF29251E), Color(0xFF3B3429), Color(0xFFE0BD80), Color(0xFFFFF7E9), Color(0xFFD1C3AA)),
     Palette("أفق اليشم", Color(0xFF123D36), Color(0xFF1D4C42), Color(0xFF9DD3B8), Color(0xFFF1F8F3), Color(0xFFB8D0C3)),
-    Palette("هالة السبج", Color(0xFF111418), Color(0xFF242A30), Color(0xFFB9C5C0), Color(0xFFF3F5F4), Color(0xFFA5AFAB)),
+    Palette("السبج العميق", Color(0xFF090B0E), Color(0xFF15191D), Color(0xFFC5A15C), Color(0xFFF2EEE5), Color(0xFFA8A195)),
     Palette("لؤلؤ ومريمية", Color(0xFF202B25), Color(0xFF2D3A32), Color(0xFFB2C7A9), Color(0xFFF6F7F1), Color(0xFFC3CEC4)),
     Palette("برقوق الشفق", Color(0xFF271D31), Color(0xFF392B43), Color(0xFFD0A9D9), Color(0xFFF7F0FA), Color(0xFFC9B8D0)),
     Palette("ليل الصحراء", Color(0xFF252016), Color(0xFF3A3020), Color(0xFFE0B96D), Color(0xFFFFF5DF), Color(0xFFD2C4A6)),
