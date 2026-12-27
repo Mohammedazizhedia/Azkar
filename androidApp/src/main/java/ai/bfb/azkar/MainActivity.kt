@@ -6401,19 +6401,28 @@ private fun SettingsDialog(
                             OperationalDayMode.FAJR_TO_FAJR to "من الفجر إلى الفجر التالي",
                             OperationalDayMode.MAGHRIB_TO_MAGHRIB to "من المغرب إلى المغرب التالي"
                         ).forEach { (mode, label) ->
+                            val prayerBoundaryNeedsSchedule = mode != OperationalDayMode.MIDNIGHT_TO_MIDNIGHT
+                            val canSelectMode = operationalDaySettingsLoaded && operationalDaySettingsError == null &&
+                                (!prayerBoundaryNeedsSchedule || prayerState.settings != null)
                             Row(
                                 Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                                    .clickable(enabled = operationalDaySettingsLoaded && operationalDaySettingsError == null) { onSetOperationalDayMode(mode) }
+                                    .clickable(enabled = canSelectMode) { onSetOperationalDayMode(mode) }
                                     .padding(vertical = 3.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 RadioButton(
                                     selected = operationalDayMode == mode,
                                     onClick = { onSetOperationalDayMode(mode) },
-                                    enabled = operationalDaySettingsLoaded && operationalDaySettingsError == null
+                                    enabled = canSelectMode
                                 )
                                 Text(label, color = palette.text, fontSize = 12.sp)
                             }
+                        }
+                        if (prayerState.settings == null) {
+                            Text(
+                                "اضبط مواقيت الصلاة أولًا لتفعيل بداية اليوم من الفجر أو المغرب.",
+                                color = palette.muted, fontSize = 10.sp, lineHeight = 15.sp
+                            )
                         }
                         if (operationalDaySettingsError != null) {
                             Text(
