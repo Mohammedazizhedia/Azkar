@@ -3550,21 +3550,13 @@ private fun AzkarApp(
                     homeIconFamily = appSettings.homeAppearance.iconFamily,
                     isDarkAppearance = when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> true; HomeThemeMode.LIGHT -> false; HomeThemeMode.FOLLOW_GLOBAL -> isDarkAppearance },
                     counterEvents = counterEvents,
+                    operationalDayMode = operationalDayMode,
+                    allTimeAdhkarTotal = appWideLifetimeTotal,
                     counterProgress = progress,
                     counterTargets = targets,
                     allAdhkar = allAdhkar,
                     morningProgress = allAdhkar.filter { it.categoryId == "morning" }.let { items -> if (items.isEmpty()) 0f else items.count { (progress[it.id] ?: 0) >= (targets[it.id] ?: it.initialTarget) }.toFloat() / items.size },
                     eveningProgress = allAdhkar.filter { it.categoryId == "evening" }.let { items -> if (items.isEmpty()) 0f else items.count { (progress[it.id] ?: 0) >= (targets[it.id] ?: it.initialTarget) }.toFloat() / items.size },
-                    streakDays = remember(counterEvents) {
-                        val activeDays = counterEvents.filter { it.delta > 0 }.map {
-                            Instant.ofEpochMilli(it.occurredAtEpochMillis).atZone(ZoneId.systemDefault()).toLocalDate()
-                        }.toSet()
-                        var day = LocalDate.now()
-                        if (day !in activeDays) day = day.minusDays(1)
-                        var streak = 0
-                        while (day in activeDays && streak < 365) { streak++; day = day.minusDays(1) }
-                        streak
-                    },
                     onOpenMorning = {
                         restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("morning")
                         showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null
@@ -8623,12 +8615,13 @@ private fun HomeDashboardScreen(
     homeIconFamily: HomeIconFamily,
     isDarkAppearance: Boolean,
     counterEvents: List<CounterActivityEvent>,
+    operationalDayMode: OperationalDayMode,
+    allTimeAdhkarTotal: Long,
     counterProgress: Map<String, Int>,
     counterTargets: Map<String, Int>,
     allAdhkar: List<Dhikr>,
     morningProgress: Float,
     eveningProgress: Float,
-    streakDays: Int,
     onOpenMorning: () -> Unit,
     onOpenEvening: () -> Unit,
     onOpenAfterPrayer: () -> Unit,
@@ -8740,15 +8733,24 @@ private fun HomeDashboardScreen(
         runCatching { currentDailyPlanOperationalDate(context, Instant.ofEpochMilli(clock)) }
             .getOrDefault(LocalDate.now())
     }
-    val weeklyActivity = remember(counterEvents, context, operationalDate, clock / 60_000L) {
-        val totalsByOperationalDate = counterEvents.groupBy { event ->
+    val totalsByOperationalDate = remember(counterEvents, context, operationalDayMode, operationalDate, clock / 60_000L) {
+        counterEvents.groupBy { event ->
             runCatching { currentDailyPlanOperationalDate(context, Instant.ofEpochMilli(event.occurredAtEpochMillis)) }
                 .getOrNull()
-        }
-        (6 downTo 0).map { offset ->
-            totalsByOperationalDate[operationalDate.minusDays(offset.toLong())].orEmpty()
-                .sumOf { event -> event.delta.coerceAtLeast(0) }
-        }
+        }.mapValues { (_, events) -> events.sumOf { event -> event.delta }.coerceAtLeast(0) }
+    }
+    val weeklyActivity = remember(totalsByOperationalDate, operationalDate) {
+        (6 downTo 0).map { offset -> totalsByOperationalDate[operationalDate.minusDays(offset.toLong())] ?: 0 }
+    }
+    val todayAdhkarTotal = totalsByOperationalDate[operationalDate] ?: 0
+    val activeOperationalDates = remember(totalsByOperationalDate) {
+        totalsByOperationalDate.filterValues { it > 0 }.keys.filterNotNull().toSet()
+    }
+    val streakDays = remember(activeOperationalDates, operationalDate) {
+        var day = if (operationalDate in activeOperationalDates) operationalDate else operationalDate.minusDays(1)
+        var streak = 0
+        while (day in activeOperationalDates && streak < 365) { streak++; day = day.minusDays(1) }
+        streak
     }
     val todayPlanSource = remember(context, operationalDate, clock / 60_000L) {
         runCatching {
