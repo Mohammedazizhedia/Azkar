@@ -48,4 +48,21 @@ class OperationalDaySettingsRepositoryTest {
             val oldEditor = legacy.edit(); if (previousLegacy == null) oldEditor.remove("preferences") else oldEditor.putString("preferences", previousLegacy); oldEditor.commit()
         }
     }
+    @Test fun corruptLegacyValueIsPreservedAndNeverSilentlyReplaced() {
+        val shared = context.getSharedPreferences(OperationalDaySettingsRepository.PREFERENCES_NAME, Context.MODE_PRIVATE)
+        val legacy = context.getSharedPreferences("azkar_daily_plan_operational_day_v1", Context.MODE_PRIVATE)
+        val previousShared = shared.getString("mode", null)
+        val previousLegacy = legacy.getString("preferences", null)
+        val corrupt = "{not-valid-json"
+        try {
+            shared.edit().remove("mode").commit()
+            legacy.edit().putString("preferences", corrupt).commit()
+            assertEquals(false, runCatching { OperationalDaySettingsRepository(context).loadMode() }.isSuccess)
+            assertEquals(corrupt, legacy.getString("preferences", null))
+            assertEquals(null, shared.getString("mode", null))
+        } finally {
+            val newEditor = shared.edit(); if (previousShared == null) newEditor.remove("mode") else newEditor.putString("mode", previousShared); newEditor.commit()
+            val oldEditor = legacy.edit(); if (previousLegacy == null) oldEditor.remove("preferences") else oldEditor.putString("preferences", previousLegacy); oldEditor.commit()
+        }
+    }
 }
