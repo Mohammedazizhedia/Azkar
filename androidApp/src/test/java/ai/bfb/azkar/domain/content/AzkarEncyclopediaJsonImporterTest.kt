@@ -118,11 +118,11 @@ class AzkarEncyclopediaJsonImporterTest {
             assertEquals("subgroup projection must cover all parent items for $parentId",
                 parentItemIds, coveredItemIds)
         }
-        assertEquals(49, subgroupIds.size)
+        assertEquals(62, subgroupIds.size)
         assertEquals(subgroupIds.size, subgroupIds.distinct().size)
         assertEquals(42, sourceSubgroupCount)
-        assertEquals(7, curatedSubgroupCount)
-        assertEquals(437, subgroupReferenceCount)
+        assertEquals(20, curatedSubgroupCount)
+        assertEquals(510, subgroupReferenceCount)
 
         val daily = (0 until catalog.length()).map { catalog.getJSONObject(it) }
             .single { it.getString("group_id") == "group_001" }
@@ -161,6 +161,17 @@ class AzkarEncyclopediaJsonImporterTest {
                 .single { it.getString("id") == subgroupId }
             assertEquals(expectedIds, (0 until actual.getJSONArray("item_ids").length()).map { actual.getJSONArray("item_ids").getInt(it) })
         }
+        val expandedSubgroupIds = listOf(
+            "group_002_sub_02", "group_002_sub_03", "group_002_sub_04",
+            "group_005_sub_03", "group_005_sub_04", "group_005_sub_05",
+            "group_006_sub_03", "group_006_sub_04", "group_006_sub_05", "group_006_sub_06",
+            "group_018_sub_01", "group_018_sub_02", "group_018_sub_03"
+        ).toSet()
+        val allSubgroups = (0 until catalog.length()).flatMap { parent ->
+            val children = catalog.getJSONObject(parent).getJSONArray("subgroups")
+            (0 until children.length()).map { children.getJSONObject(it).getString("id") }
+        }.toSet()
+        assertTrue(allSubgroups.containsAll(expandedSubgroupIds))
     }
 
     @Test
