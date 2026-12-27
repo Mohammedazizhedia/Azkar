@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V12 — النسخة الموحدة للتطبيق",
   "schema_version": 3,
-  "total_unique_items": 384,
+  "total_unique_items": 387,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -41264,6 +41264,249 @@
           "rule_id": null
         }
       }
+    },
+    {
+      "id": 412,
+      "name": "التَّسْمِيَةُ وَآدَابُ الطَّعَامِ",
+      "text": "«يَا غُلَامُ، سَمِّ اللَّهَ، وَكُلْ بِيَمِينِكَ، وَكُلْ مِمَّا يَلِيكَ».",
+      "benefit": "يَجْمَعُ أَدَبَ التَّسْمِيَةِ عِنْدَ الطَّعَامِ، وَالْأَكْلِ بِالْيَمِينِ، وَمِمَّا يَلِي الْآكِلَ.",
+      "default_count": "مَرَّةً وَاحِدَةً عِنْدَ بَدْءِ الطَّعَامِ",
+      "source": "رَوَاهُ الْبُخَارِيُّ (5376)، وَمُسْلِمٌ (2022).",
+      "reliability": "موثوق",
+      "plain_text": "يا غلام سم الله وكل بيمينك وكل مما يليك",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "الطعام والشراب"
+      ],
+      "source_ids": [
+        412
+      ],
+      "count_variants": [
+        {
+          "source_id": 412,
+          "count": "مَرَّةً وَاحِدَةً عِنْدَ بَدْءِ الطَّعَامِ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "رَوَاهُ الْبُخَارِيُّ (5376)، وَمُسْلِمٌ (2022)."
+        }
+      ],
+      "local_numbers": {
+        "الطعام والشراب": 5
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_026"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          412
+        ],
+        "source_status": "موثوق",
+        "verdict": "صحيح؛ أخرجه البخاري (5376) ومسلم (2022).",
+        "detail": "حديث عمر بن أبي سلمة رضي الله عنه في آداب الطعام. لا يتضمن عدد تكرار تعبدي؛ ضُبط الافتراضي على مرة واحدة لكل وجبة/بدء طعام.",
+        "action": "يقال عند بدء الطعام، مع العمل بآداب الأكل الواردة في الحديث.",
+        "references": [
+          "https://sunnah.com/bukhari:5376",
+          "https://sunnah.com/muslim:2022"
+        ],
+        "review_batch": "curated-runtime-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "مَرَّةً وَاحِدَةً عِنْدَ بَدْءِ الطَّعَامِ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": false,
+          "source": "curated_runtime_hadith_count",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 413,
+      "name": "دُعَاءُ عِيَادَةِ الْمَرِيضِ",
+      "text": "«أَسْأَلُ اللَّهَ الْعَظِيمَ، رَبَّ الْعَرْشِ الْعَظِيمِ، أَنْ يَشْفِيَكَ».",
+      "benefit": "دُعَاءٌ نَبَوِيٌّ يُقَالُ عِنْدَ عِيَادَةِ الْمَرِيضِ، وَوَرَدَ تَكْرَارُهُ سَبْعَ مَرَّاتٍ فِي الْحَدِيثِ.",
+      "default_count": "سَبْعَ مَرَّاتٍ عِنْدَ عِيَادَةِ الْمَرِيضِ",
+      "source": "رَوَاهُ أَبُو دَاوُدَ (3106)، وَالتِّرْمِذِيُّ (2083).",
+      "reliability": "صحيح أو حسن",
+      "plain_text": "اسال الله العظيم رب العرش العظيم ان يشفيك",
+      "numeric_count": "7",
+      "ijtihadi_count": null,
+      "groups": [
+        "المرض والموت"
+      ],
+      "source_ids": [
+        413
+      ],
+      "count_variants": [
+        {
+          "source_id": 413,
+          "count": "سَبْعَ مَرَّاتٍ عِنْدَ عِيَادَةِ الْمَرِيضِ",
+          "numeric_count": "7",
+          "ijtihadi_count": null,
+          "source": "رَوَاهُ أَبُو دَاوُدَ (3106)، وَالتِّرْمِذِيُّ (2083)."
+        }
+      ],
+      "local_numbers": {
+        "المرض والموت": 4
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_028"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          413
+        ],
+        "source_status": "صحيح أو حسن",
+        "verdict": "صحيح عند الألباني في صحيح أبي داود (3106)، وقال الترمذي: حسن غريب (2083).",
+        "detail": "ورد في حديث ابن عباس رضي الله عنهما تكرار الدعاء سبع مرات عند عيادة المريض الذي لم يحضر أجله. يُحفظ القيد والسياق كما وردا، ولا يعمم العدد على سائر الرقى.",
+        "action": "يقال عند عيادة المريض سبع مرات، وفق قيد الحديث.",
+        "references": [
+          "https://sunnah.com/abudawud:3106",
+          "https://dorar.net/h/dmqeVVfE?osoul=1"
+        ],
+        "review_batch": "curated-runtime-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "سَبْعَ مَرَّاتٍ عِنْدَ عِيَادَةِ الْمَرِيضِ",
+          "value": 7,
+          "options": [
+            7
+          ],
+          "flexible": false,
+          "source": "curated_runtime_hadith_count",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 7,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 414,
+      "name": "ذِكْرُ الرُّجُوعِ مِنَ السَّفَرِ",
+      "text": "«آيِبُونَ، تَائِبُونَ، عَابِدُونَ، لِرَبِّنَا حَامِدُونَ».",
+      "benefit": "ذِكْرٌ يُقَالُ عِنْدَ الرُّجُوعِ مِنَ السَّفَرِ.",
+      "default_count": "مَرَّةً وَاحِدَةً عِنْدَ الرُّجُوعِ مِنَ السَّفَرِ",
+      "source": "رَوَاهُ مُسْلِمٌ (1342).",
+      "reliability": "موثوق",
+      "plain_text": "ايبون تائبون عابدون لربنا حامدون",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أذكار السفر"
+      ],
+      "source_ids": [
+        414
+      ],
+      "count_variants": [
+        {
+          "source_id": 414,
+          "count": "مَرَّةً وَاحِدَةً عِنْدَ الرُّجُوعِ مِنَ السَّفَرِ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "رَوَاهُ مُسْلِمٌ (1342)."
+        }
+      ],
+      "local_numbers": {
+        "أذكار السفر": 5
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_016"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          414
+        ],
+        "source_status": "موثوق",
+        "verdict": "صحيح؛ أخرجه مسلم (1342).",
+        "detail": "زيادة ثابتة في حديث دعاء السفر عند رجوع النبي ﷺ من سفره. لا تُفصل عن سياق الرجوع ولا يضاف لها عدد غير وارد.",
+        "action": "يقال عند الرجوع من السفر.",
+        "references": [
+          "https://sunnah.com/muslim:1342",
+          "https://dorar.net/hadith/sharh/139983"
+        ],
+        "review_batch": "curated-runtime-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "مَرَّةً وَاحِدَةً عِنْدَ الرُّجُوعِ مِنَ السَّفَرِ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": false,
+          "source": "curated_runtime_hadith_count",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
     }
   ],
   "by_sheet": {
@@ -61159,7 +61402,8 @@
         139,
         196,
         324,
-        325
+        325,
+        414
       ],
       "count_overrides": {},
       "count_rules": [],
@@ -61361,7 +61605,8 @@
         316,
         317,
         318,
-        319
+        319,
+        412
       ],
       "count_overrides": {},
       "count_rules": [],
@@ -61394,7 +61639,8 @@
       "item_ids": [
         326,
         327,
-        328
+        328,
+        413
       ],
       "count_overrides": {},
       "count_rules": [],
@@ -61404,13 +61650,13 @@
   ],
   "group_catalog_summary": {
     "group_count": 28,
-    "unique_item_count": 384,
+    "unique_item_count": 387,
     "membership_reference_count": 579,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 588,
-    "curated_runtime_membership_reference_count": 12
+    "runtime_membership_reference_count": 591,
+    "curated_runtime_membership_reference_count": 15
   },
   "legacy_by_sheet_status": {
     "status": "legacy_compatibility_projection",
@@ -62250,6 +62496,15 @@
           "item_ids": [
             324
           ]
+        },
+        {
+          "id": "group_016_sub_02",
+          "name": "الذِّكْرُ عِنْدَ الرُّجُوعِ مِنَ السَّفَرِ",
+          "item_ids": [
+            414
+          ],
+          "origin": "curated_runtime",
+          "description": "إضافة تشغيلية موثقة إلى المجموعة، مع حفظ سياق الذكر ومصدره وعدده كما ورد، دون تغيير عضويات المصدر الأصلية."
         }
       ],
       "unassigned_item_ids": [
@@ -62449,6 +62704,15 @@
             317,
             318
           ]
+        },
+        {
+          "id": "group_026_sub_02",
+          "name": "التَّسْمِيَةُ وَآدَابُ بَدْءِ الطَّعَامِ",
+          "item_ids": [
+            412
+          ],
+          "origin": "curated_runtime",
+          "description": "إضافة تشغيلية موثقة إلى المجموعة، مع حفظ سياق الذكر ومصدره وعدده كما ورد، دون تغيير عضويات المصدر الأصلية."
         }
       ],
       "unassigned_item_ids": [
@@ -62492,6 +62756,15 @@
             326,
             327
           ]
+        },
+        {
+          "id": "group_028_sub_02",
+          "name": "الدُّعَاءُ لِلْمَرِيضِ عِنْدَ عِيَادَتِهِ",
+          "item_ids": [
+            413
+          ],
+          "origin": "curated_runtime",
+          "description": "إضافة تشغيلية موثقة إلى المجموعة، مع حفظ سياق الذكر ومصدره وعدده كما ورد، دون تغيير عضويات المصدر الأصلية."
         }
       ],
       "unassigned_item_ids": [
@@ -62502,14 +62775,14 @@
   "subgroup_catalog_summary": {
     "version": 1,
     "parent_group_count": 28,
-    "subgroup_count": 46,
+    "subgroup_count": 49,
     "explicit_subgroup_memberships": 410,
     "group_items_without_source_subgroup": 171,
-    "note": "Subgroups are source-derived labels and canonical item references. Items without a source subgroup remain in their parent group under unassigned_item_ids; no item is omitted or reclassified. Source subgroup labels may overlap: the same canonical item can appear under multiple original subgroup headings. Preserve each source placement; deduplicate only when resolving a composed custom group's final item_ids. تمت إضافة ثلاث مجموعات فرعية تشغيلية للأوراد اليومية (العين والحسد، آيات الرقية المتعلقة بالسحر، الأدعية والرقى العامة المصاحبة) بإعادة استخدام معرفات المكتبة دون نسخ النصوص أو تغيير عضويات المصدر. أضيفت مجموعة تشغيلية فرعية للطهارة والوضوء بإعادة استخدام سجلي دخول/خروج الخلاء (236، 237) وإضافة ذكرين موثقين بعد الوضوء (412، 413)، مع إبقاء عضويات المصدر الأصلية دون تغيير. رُبط السجلان 236 و237 بمجموعة الطهارة تشغيليًا؛ الشهادتان ودعاء التوبة والطهارة بعد الوضوء موجودان بالفعل معًا في السجل 320 ولم تُنشأ لهما نسخ جديدة.",
+    "note": "Subgroups are source-derived labels and canonical item references. Items without a source subgroup remain in their parent group under unassigned_item_ids; no item is omitted or reclassified. Source subgroup labels may overlap: the same canonical item can appear under multiple original subgroup headings. Preserve each source placement; deduplicate only when resolving a composed custom group's final item_ids. تمت إضافة ثلاث مجموعات فرعية تشغيلية للأوراد اليومية (العين والحسد، آيات الرقية المتعلقة بالسحر، الأدعية والرقى العامة المصاحبة) بإعادة استخدام معرفات المكتبة دون نسخ النصوص أو تغيير عضويات المصدر. أضيفت مجموعة تشغيلية فرعية للطهارة والوضوء بإعادة استخدام سجلي دخول/خروج الخلاء (236، 237) وإضافة ذكرين موثقين بعد الوضوء (412، 413)، مع إبقاء عضويات المصدر الأصلية دون تغيير. رُبط السجلان 236 و237 بمجموعة الطهارة تشغيليًا؛ الشهادتان ودعاء التوبة والطهارة بعد الوضوء موجودان بالفعل معًا في السجل 320 ولم تُنشأ لهما نسخ جديدة. أضيفت ثلاثة أذكار تشغيلية موثقة: تسمية الطعام وآدابه (412)، دعاء عيادة المريض سبع مرات (413)، وذكر الرجوع من السفر (414)، كلٌّ في مجموعته مع حفظ المصدر والعدد والسياق.",
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
-    "curated_runtime_subgroup_count": 4,
-    "curated_runtime_subgroup_memberships": 24
+    "curated_runtime_subgroup_count": 7,
+    "curated_runtime_subgroup_memberships": 27
   },
   "custom_group_model": {
     "version": 1,
@@ -63138,6 +63411,27 @@
       "source_matrix_memberships_changed": false,
       "fixed_combined_count_added": false,
       "note": "إضافة تشغيلية للمجموعة دون تعديل source_matrix_groups؛ أذكار دخول/خروج الخلاء من السجلين 236 و237. ذكر الشهادتين ودعاء التوبة والطهارة بعد الوضوء موجودان أصلًا في السجل 320، لذلك لم تُنشأ سجلات مكررة."
+    },
+    {
+      "change_id": "food_illness_return_travel_expansion_2026_12_27",
+      "parent_group_ids": [
+        "group_026",
+        "group_028",
+        "group_016"
+      ],
+      "added_subgroups": [
+        "group_026_sub_02",
+        "group_028_sub_02",
+        "group_016_sub_02"
+      ],
+      "added_canonical_item_ids": [
+        412,
+        413,
+        414
+      ],
+      "source_matrix_memberships_changed": false,
+      "content_copied": false,
+      "note": "توسعة تشغيلية بثلاثة سجلات موثقة: حديث آداب الطعام، دعاء عيادة المريض سبع مرات، وذكر الرجوع من السفر. لم تُعد صياغة عضويات المصدر الأصلية."
     }
   ]
 }
