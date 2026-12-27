@@ -10375,3 +10375,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Verify exact `main` head with Kotlin compilation, unit tests, Android test compilation, and lint.
 - [ ] Review any remaining UX issues after verification; APK/device testing only after an explicit request.
 - Scope exclusion: V12 JSON/importer is paused and untouched; no new screen or path.
+
+
+## Curtain legacy-layout closure — 2026-12-27
+
+- [x] Identify and neutralize saved legacy `LIST` / `COMPACT_LIST` modes that could restore the old curtain layout.
+- [x] Remove the old layout-mode selector; preserve the existing preference namespace and normalize subsequent saves to the canonical card presentation.
+- [x] Refine shared action/personal-group and subgroup cards without creating another screen or navigation path.
+- [ ] Run exact-main `[verify]` (unit tests, Android test compilation, Kotlin compilation, lint); keep V12-only test failures separately tracked.
+- [ ] Device acceptance remains pending user review; no APK or emulator without explicit request.
