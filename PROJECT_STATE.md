@@ -1,3 +1,16 @@
+## 2026-12-27 — V12 canonical deduplication and ordered dhikr sequence
+
+- Supersedes the earlier same-day count snapshot below.
+- Resolved five exact-text pairs into one canonical record each: 416→23 (Quran 3:26), 210→280 (Subhan Allah), 409→281 (Alhamdulillah), 410→282 (Allahu Akbar), and 411→191 (tahlil completion). All five alias rows remain intact with their text, names, source evidence, count variants, and provenance.
+- Preserved count differences by context using group/subgroup count overrides; the unrestricted dhikr defaults remain unchanged. Morning/evening Quran 3:26 stays open-count; after-prayer tasbih/tahmid/takbir are 33 each and the completion tahlil is once.
+- Added `sequence_catalog` with `sequence_post_prayer_tasbih_100`: four ordered canonical steps, 33+33+33+1 = 100, sourced to Sahih Muslim 597a. It references canonical IDs and stores no duplicate dhikr text.
+- Corrected runtime group/subgroup references for all prior aliases as well: 52→53, 159→158, 305→225, 342→198, 344→343, 414→324. Original alias/source rows remain preserved.
+- Final counts: 399 master rows; 388 unique canonical items (382 canonical source records + 6 curated runtime items); 11 preserved alias rows; 28 parent groups; 599 runtime group references (576 canonicalized source placements + 23 curated placements); 106 subgroups; 616 subgroup references (407 source-derived + 209 curated).
+- Only unresolved wording variant: 316/412 (Tirmidhi 1858 vs Abu Dawud 3767 wording; 412 also includes the initial basmala context from Bukhari 5376/Muslim 2022). Kept separate; no text or source was discarded.
+- Two placements remain intentionally without a suitable subgroup: 343 under the Rizq parent and 196 under Travel. No forced reclassification.
+- Structural checks passed: no alias IDs in runtime group/subgroup references, all references resolve to canonical records in their parent groups, unique subgroup IDs, and all sequence steps resolve.
+- No APK or emulator. JSON-only change; app consumption of the new sequence/count-override metadata remains a later integration task.
+
 ## 2026-12-27 — V12 thematic subgroup coverage completion
 
 - Audited all 28 parent groups and their unassigned item placements.
