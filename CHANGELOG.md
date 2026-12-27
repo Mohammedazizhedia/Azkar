@@ -1,3 +1,10 @@
+## 2026-12-27 — V12 revision 5 metadata correction
+
+- Corrected subgroup_catalog_summary.curated_runtime_subgroup_memberships from 279 to the actual 274 curated subgroup references.
+- No adhkar text, ID, group/subgroup membership, count, or taxonomy changed.
+- Bumped V12 revision to 5; JSON blob SHA: c902e086992671bb0a50023ed55dd20ad43bd4f2.
+- Validation and signed APK build are pending on the final main SHA.
+
 ## 2026-12-27 — V12 counter reconciliation and importer tests
 
 - Reconciled documentation against the canonical V12 asset (blob e3e0cef86ac73d00df54e4dc335af88edc48b44c): 388 source rows, 422 master rows, 411 unique items, 28 groups / 622 runtime references, 110 subgroups / 698 references, and 48 Prophet-dua index positions.
