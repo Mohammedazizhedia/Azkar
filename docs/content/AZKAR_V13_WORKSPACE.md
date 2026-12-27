@@ -156,3 +156,9 @@
 - New totals: 452 master records, 439 canonical unique items, 24 distinct Hadith Qudsi texts in group_029, 651 runtime placements, and 26 parent items without a source subgroup.
 - No devotional count or timing is assigned. V13 remains unmerged; V12 remains unchanged.
 - References: https://dorar.net/h/5PspVFtN?osoul=1 ; https://dorar.net/h/e1WhzEvn/osoul
+
+
+## 2026-12-27 — V13 revision 15 validation result
+
+- V13 schema/semantic validation: PASS for exact JSON commit `0c7d36c815b6cc3221113c280395a44eca5baa62` ([run 52150856455](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52150856455)).
+- Android verification was cancelled by the repository's workflow concurrency behavior; the APK workflow was skipped. No APK was built and no emulator was run.
