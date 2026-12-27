@@ -7880,3 +7880,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added visible explanation for unverified V1 migration data and fail-closed dates. Legacy data remains preserved; the V1 dashboard is not reconnected.
 - Remaining: named multi-target Quran groups, one shared schedule-editor component, complete prayer reminder sequence, V12 importer test parity, and device acceptance.
 - Latest known verification (52097971973) compiled Kotlin but failed 11 V12 importer/content tests; 228 tests passed. No APK or emulator.
+
+
+## 2026-12-27 — Daily Plan V12 source blocker
+
+- Confirmed why V12 adhkar content does not load: 406 master rows are declared as 388 source records; the importer rejects the inconsistent source before installing the package. Canonical count is 395.
+- Found 12 group membership and 11 subgroup coverage mismatches beyond the header count issue.
+- Added a visible source-import diagnostic to the Daily Plan Adhkar creation card. JSON and importer validation remain untouched.
