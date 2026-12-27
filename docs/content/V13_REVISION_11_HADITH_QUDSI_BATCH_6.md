@@ -26,7 +26,7 @@ Status: `draft-not-merged`
 - Unique items: 437.
 - Parent groups: 29.
 - Hadith Qudsi group `group_029`: 22 records (450–471).
-- Runtime group placements: 651.
+- Runtime group placements: 649.
 - Source-matrix memberships: unchanged.
 - V12: unchanged; remains the only active Android dataset.
 
