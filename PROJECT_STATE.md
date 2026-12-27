@@ -6119,3 +6119,13 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - The prior compatibility fix still ignores saved `LIST` / `COMPACT_LIST` values and the settings UI no longer exposes those modes.
 - The same existing drawer route, ordering persistence, and group data remain in use. No new screen/path and no JSON change.
 - Exact-main `[verify]` is the acceptance gate; no APK or emulator.
+
+
+## 2026-12-27 — Daily Plan implementation audit
+
+- Active route verified as V2 only: Create / View / Achievement. Removed the dormant routine/non-routine dual-action renderer from the creation axis card.
+- Confirmed Adhkar name-first group creation uses V12 and writes schedule/time into V2; corrected stale V11 wording in the V2 presentation.
+- Quran view cards, reader launch, page progress and completion check are present; multi-target named Quran group authoring remains open.
+- Prayer defaults/settings/custom goal editor are connected; approved prayer-time reminder sequence remains open.
+- Archived the unused legacy launch panel. V1 dashboard remains archived. V1 historical data is preserved; unverified dates are kept out of V2 until migration parity is proven, with the reason now surfaced in the UI.
+- Verification: run 52097971973 compiled Kotlin but failed 11 V12 importer/content tests (228 passed); latest exact-main verification is required. No APK/emulator.
