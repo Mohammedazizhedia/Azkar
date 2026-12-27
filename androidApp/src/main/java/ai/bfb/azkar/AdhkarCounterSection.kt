@@ -225,7 +225,7 @@ internal fun AdhkarCounterSection(
         AlertDialog(
             onDismissRequest = { confirmCounterReset = false },
             title = { Text("تصفير عدّاد الذكر؟", color = palette.text) },
-            text = { Text("سيُعاد العدد من $count إلى صفر، مع الاحتفاظ بالذكر والهدف ($target مرة).", color = palette.muted) },
+            text = { Text("سيُعاد عدّاد الجلسة من $count إلى صفر، مع الاحتفاظ بالهدف ($target مرة) وإجمالي التكرارات التراكمي.", color = palette.muted) },
             confirmButton = {
                 TextButton(onClick = { onResetCounter(); confirmCounterReset = false }) { Text("تصفير العداد") }
             },
