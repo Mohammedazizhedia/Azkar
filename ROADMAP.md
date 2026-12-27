@@ -10442,3 +10442,9 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Confirm additional parity gaps: 12 group-catalog mismatches and 11 subgroup-coverage mismatches.
 - [x] Surface the source import error on the Daily Plan Adhkar creation card.
 - [ ] Reconcile V12 JSON and its group/subgroup catalogs in the separate V12 workstream; do not bypass strict importer validation.
+
+## تحديث 2026-12-27 — أدعية الأنبياء
+- [x] إنشاء فهرس فرعي موحد لأدعية الأنبياء داخل «أدعية القرآن» مع إعادة استخدام السجلات الحالية.
+- [x] إضافة رمز 🕊️ في JSON وإظهاره بجوار الفرع في قائمة الأذكار.
+- [x] حفظ ترتيب السجلات ومصادرها وأعدادها وعضويات المصدر دون تعديل.
+- [ ] التحقق من اختبارات استيراد V12 وواجهة القائمة في CI قبل اعتبار التحديث مكتمل التحقق.
