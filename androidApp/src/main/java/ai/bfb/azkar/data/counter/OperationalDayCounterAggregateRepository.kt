@@ -76,14 +76,19 @@ class OperationalDayCounterAggregateRepository(context: Context) :
                     return result
                 }
             }
-            val daily = (readInt(db, "operational_day_totals", "operational_date", operationalDate) + delta).coerceAtLeast(0)
+            val hasResolvedOperationalDate = operationalDate != UNRESOLVED_OPERATIONAL_DATE
+            val daily = if (hasResolvedOperationalDate) {
+                (readInt(db, "operational_day_totals", "operational_date", operationalDate) + delta).coerceAtLeast(0)
+            } else 0
             val canonical = (readInt(db, "canonical_lifetime_totals", "canonical_id", canonicalId) + delta).coerceAtLeast(0)
             val appWide = (readAppLifetimeTotal(db) + delta).coerceAtLeast(0L)
             db.insertOrThrow("applied_counter_events", null, ContentValues().apply {
                 put("event_id", eventId); put("placement_id", placementId); put("canonical_id", canonicalId)
                 put("operational_date", operationalDate); put("delta", delta)
             })
-            upsert(db, "operational_day_totals", "operational_date", operationalDate, daily)
+            if (hasResolvedOperationalDate) {
+                upsert(db, "operational_day_totals", "operational_date", operationalDate, daily)
+            }
             upsert(db, "canonical_lifetime_totals", "canonical_id", canonicalId, canonical)
             upsertAppLifetimeTotal(db, appWide)
             db.setTransactionSuccessful()
@@ -147,7 +152,7 @@ class OperationalDayCounterAggregateRepository(context: Context) :
     }
 
     private fun snapshot(db: SQLiteDatabase, operationalDate: String, canonicalId: String) = CounterAggregateSnapshot(
-        dailyTotal = if (operationalDate.isBlank()) 0 else readInt(db, "operational_day_totals", "operational_date", operationalDate),
+        dailyTotal = if (operationalDate.isBlank() || operationalDate == UNRESOLVED_OPERATIONAL_DATE) 0 else readInt(db, "operational_day_totals", "operational_date", operationalDate),
         canonicalLifetimeTotal = if (canonicalId.isBlank()) 0 else readInt(db, "canonical_lifetime_totals", "canonical_id", canonicalId),
         appWideLifetimeTotal = readAppLifetimeTotal(db)
     )
@@ -174,6 +179,7 @@ class OperationalDayCounterAggregateRepository(context: Context) :
 
     companion object {
         const val DATABASE_NAME = "azkar_operational_day_counters.db"
+        const val UNRESOLVED_OPERATIONAL_DATE = "__unresolved_operational_date__"
         private const val DATABASE_VERSION = 2
         private const val LEGACY_MIGRATION_KEY = "legacy_canonical_lifetime_totals_migrated_v1"
     }
