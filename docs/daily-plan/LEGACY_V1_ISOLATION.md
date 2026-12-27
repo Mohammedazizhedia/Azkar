@@ -23,5 +23,5 @@ Status: source-set isolation applied on `main`.
 
 ## Verification status
 - GitHub confirms the old V1 source path and retired V1 test paths return 404; their archived copies exist outside source sets.
-- CI was triggered by the main-branch pushes and is still running; no passing result is claimed here.
+- A dedicated `[verify]` commit triggers unit tests, Kotlin compilation, Android test compilation, and lint only. APK packaging and emulator execution are disabled for this verification.
 - The repository's previously known V12 importer test failures are outside this isolation change and were not edited.
