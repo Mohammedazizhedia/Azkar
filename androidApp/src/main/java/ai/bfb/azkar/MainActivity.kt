@@ -4064,7 +4064,6 @@ private fun AzkarApp(
                 ) {
                     WidgetStudioScreen(
                         adhkarOptions = allAdhkar,
-                v12SourcePackage = contentPackages.firstOrNull(),
                         background = palette.background,
                         surface = palette.surface,
                         accent = palette.accent,
@@ -4474,6 +4473,7 @@ private fun AzkarApp(
                 palette = palette,
                 contentRevision = contentRevision,
                 adhkarOptions = allAdhkar,
+                v12SourcePackage = contentPackages.firstOrNull(),
                 resolveAdhkarTarget = { placementId, groupId, currentTarget ->
                     val item = allAdhkar.firstOrNull { it.id == placementId || it.canonicalDhikrId == placementId }
                     item?.let { resolveDailyPlanDhikrTarget(it, groupId, currentTarget) }
