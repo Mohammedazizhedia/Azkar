@@ -27,6 +27,11 @@ class SharedPreferencesCounterProgressRepository(
         return preferences.getInt(lifetimeTotalKey(dhikrId), 0).coerceAtLeast(0)
     }
 
+    /** Read the legacy canonical lifetime map for the one-time SQLite migration. */
+    @Synchronized
+    fun loadAllLifetimeTotals(): Map<String, Int> = preferences.all.entries.asSequence()
+        .filter { (key, value) -> key.startsWith(LIFETIME_TOTAL_PREFIX) && value is Int }
+        .associate { (key, value) -> key.removePrefix(LIFETIME_TOTAL_PREFIX) to (value as Int).coerceAtLeast(0) }
     /** Sum canonical lifetime totals once per dhikr identity for the app-wide counter. */
     @Synchronized
     fun loadAllLifetimeTotal(): Long = preferences.all.entries.asSequence()
