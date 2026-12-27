@@ -6060,3 +6060,14 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Preserved original source count wording in `source_default_count_original` and `count_variants`. Explicit ijtihadi counts 3 for records 136, 223 and 257 remain separate and unchanged.
 - Added importer regression assertions for all 36 defaults and the three retained ijtihadi alternatives. A scan for review text rejecting fixed counts versus a still-fixed 3/7/100 default returned no remaining matches.
 - The 384 canonical records, 388 source-history rows, 28 groups, 586 runtime placements and 45 subgroups remain unchanged. Exact-main CI is pending; no APK or emulator.
+
+
+## 2026-12-27 — Adhkar side curtain UX pass
+
+- Audited the active curtain in `MainActivity.kt` and its existing experience-preferences section; kept the existing screen, preference namespace, and saved ordering data.
+- Removed the hamburger/menu-button opening path and the empty-state “browse sections” button. The curtain is opened from the enabled physical screen edges only.
+- Added reverse swipe-to-close from the drawer's outer edge; vertical scrolling and drag handles remain separate.
+- Unified the visual language of list categories, subgroups, and action cards with larger rounded surfaces, clearer selected states, and more legible icon/title sizing.
+- Added drag-and-drop reordering for personal adhkar groups using the existing canonical group repository and reorder policy; category, subgroup, and dhikr reorder paths remain in place.
+- Updated curtain settings copy and edge toggles to match the edge-only interaction; legacy `showHamburgerTrigger` storage is retained for backward compatibility but is no longer surfaced or used by the UI.
+- No new screens, source paths, preference keys, or JSON changes. Exact-main Kotlin/tests/Android-test-compilation/lint verification is pending; no APK or emulator.
