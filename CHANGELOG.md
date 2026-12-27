@@ -1,3 +1,11 @@
+## 2026-12-27 — V13 revision 9: Hadith Qudsi batch 4
+
+- Added three source-verified Hadith Qudsi records (465–467): patience through loss of eyesight, reward for bearing the loss of a beloved close person, and Allah's dialogue with the people of Paradise about His everlasting pleasure.
+- Kept the two distinct patience narrations separate because their wording and scope differ; preserved source-specific attribution.
+- The dedicated section now contains 18 study texts. No devotional repetition counts or timings were assigned.
+- V13 totals: 444 master records and 433 canonical records. Source matrix and V12 unchanged; V13 remains unmerged.
+- Content commit `4f50c8407b2657d1174143ef68e7d13340888b8d`; validation pending for the exact commit.
+
 ## 2026-12-27 — Atomic counter ledger finalization
 
 - Unified daily, canonical lifetime, and app-wide lifetime aggregates in one SQLite transaction with global event-ID replay protection.
