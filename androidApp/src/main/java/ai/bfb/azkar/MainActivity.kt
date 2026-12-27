@@ -6373,6 +6373,46 @@ private fun SettingsDialog(
                         }
                     }
                 }
+                if (selectedSection == "day") {
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                            .background(palette.surface)
+                            .border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp))
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text("بداية اليوم الموحدة", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text(
+                            "يُطبّق الاختيار على التطبيق كله. الفجر والمغرب يُحسبان من مواقيت الصلاة المحفوظة والمنطقة الزمنية المحددة لها.",
+                            color = palette.muted, fontSize = 11.sp, lineHeight = 16.sp
+                        )
+                        listOf(
+                            OperationalDayMode.MIDNIGHT_TO_MIDNIGHT to "منتصف الليل — 12:00 AM",
+                            OperationalDayMode.FAJR_TO_FAJR to "من الفجر إلى الفجر التالي",
+                            OperationalDayMode.MAGHRIB_TO_MAGHRIB to "من المغرب إلى المغرب التالي"
+                        ).forEach { (mode, label) ->
+                            Row(
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                                    .clickable(enabled = operationalDaySettingsError == null) { onSetOperationalDayMode(mode) }
+                                    .padding(vertical = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = operationalDayMode == mode,
+                                    onClick = { onSetOperationalDayMode(mode) },
+                                    enabled = operationalDaySettingsError == null
+                                )
+                                Text(label, color = palette.text, fontSize = 12.sp)
+                            }
+                        }
+                        if (operationalDaySettingsError != null) {
+                            Text(
+                                "تعذر تحميل الإعداد المحفوظ؛ أوقفنا التغيير لحماية القيمة القديمة. " + operationalDaySettingsError,
+                                color = MaterialTheme.colorScheme.error, fontSize = 10.sp, lineHeight = 15.sp
+                            )
+                        }
+                    }
+                }
                 if (selectedSection == "experience") {
                     AdhkarExperienceSettingsSection(adhkar = adhkar, onResetSubgroup = onResetAdhkarSubgroup)
                 }
