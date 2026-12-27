@@ -85,8 +85,8 @@ class SharedPreferencesCounterProgressRepositoryTest {
 
     @Test
     fun appWideLifetimeTotalSumsCanonicalDhikrOnly() {
-        repository.applyLifetimeDelta("canonical-one", "one", 4)
-        repository.applyLifetimeDelta("canonical-two", "two", 7)
+        repeat(4) { repository.applyLifetimeDelta("canonical-one", "one-$it", 1) }
+        repeat(7) { repository.applyLifetimeDelta("canonical-two", "two-$it", 1) }
         preferences.edit().putInt("progress_unrelated-placement", 99).putInt("target_unrelated", 50).commit()
 
         assertEquals(11L, repository.loadAllLifetimeTotal())
