@@ -979,6 +979,8 @@ internal fun DailyPlanDashboardV2Content(
                                             singleActionLabel = "إنشاء مجموعة أذكار",
                                             onSingleAction = { adhkarInitialRoutine = true; editingAdhkar = null; adhkarEditorSession++; showAdhkarEditor = true },
                                             extraAction = {
+                                                // Strict V12 source validation can leave the package unavailable;
+                                                // surface the importer diagnostic instead of a silent empty selector.
                                                 if (v12SourcePackage == null) {
                                                     Text(
                                                         "موسوعة V12 غير متاحة حاليًا؛ إنشاء مجموعات من الموسوعة متوقف. ${contentLoadError.orEmpty()}",
