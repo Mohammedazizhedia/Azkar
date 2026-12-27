@@ -438,11 +438,6 @@ internal fun DailyPlanDashboardV2Content(
     onRetry: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val userDhikrGroupController = remember(context) {
-        UserDhikrGroupManagementController(
-            SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
-        )
-    }
     val planUiPreferences = remember(context) {
         context.applicationContext.getSharedPreferences("daily_plan_v2_ui_state", android.content.Context.MODE_PRIVATE)
     }
@@ -2543,12 +2538,15 @@ internal fun DailyPlanDashboardV2Content(
                                             require(uniqueSelections.isNotEmpty()) { "اختر ذكرًا واحدًا على الأقل." }
                                             // Daily-plan groups are canonical user groups too; both
                                             // entry points persist through the same V12 group controller.
+                                            val groupController = UserDhikrGroupManagementController(
+                                                SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
+                                            )
                                             val groupId = UUID.randomUUID().toString()
                                             val canonicalMemberIds = uniqueSelections.map { it.content.id }.distinct()
                                             require(directDhikrIds.all { it in canonicalMemberIds }) {
                                                 "توجد عضوية مباشرة خارج محتويات المجموعة المختارة."
                                             }
-                                            userDhikrGroupController.saveGroup(
+                                            groupController.saveGroup(
                                                 groupId = null,
                                                 newGroupId = groupId,
                                                 name = groupName.trim(),
@@ -2589,7 +2587,7 @@ internal fun DailyPlanDashboardV2Content(
                                                 adhkarAuthoringRepository.addRules(presentation.date, drafts)
                                             } catch (failure: Throwable) {
                                                 // Avoid leaving an orphaned shared group if plan authoring fails.
-                                                runCatching { userDhikrGroupController.delete(groupId) }
+                                                runCatching { groupController.delete(groupId) }
                                                 throw failure
                                             }
                                         }
