@@ -142,3 +142,16 @@ Provide controls for:
 - Closed-day snapshots remain immutable.
 - Exact-head CI passes before any implementation slice is described as verified.
 - No V2 production activation, merge, or APK is implied by documentation or partial code work.
+
+## Implementation audit — 2026-12-27
+
+- [x] The V2 screen seeds the approved prayer-axis default routine through `DailyPlanPrayerRoutineRepository.ensureDefaults`.
+- [x] Category and per-prayer visibility/enablement settings are connected to the V2 prayer settings dialog.
+- [x] The custom prayer-goal editor supports one-time, daily, weekly, monthly, and yearly schedules; optional time, active-until date, rakaat target, and optional verified Quran passage.
+- [x] Prayer goal progress is connected to the V2 date-scoped prayer progress store.
+- [ ] The approved 15-minute alert before each obligatory prayer is not yet wired to the five prayer-time events.
+- [ ] The 30/60/120-minute accountability follow-ups and their stop-at-outcome/next-prayer boundaries are not yet integrated into the V2 daily-plan reminder scheduler.
+- [ ] Post-prayer adhkar reminders do not yet start from the recorded prayer-completion timestamp and stop on adhkar completion/next prayer.
+- [ ] Exact-main CI and Huawei tablet/Android phone acceptance remain required.
+
+Important distinction: the generic V2 reminder scheduler currently schedules an explicit `scheduledAt` item with a 10-minute lead. That is not equivalent to the approved Fard prayer-time reminder and accountability sequence above.
