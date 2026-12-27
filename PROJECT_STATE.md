@@ -6337,3 +6337,5 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Added SQLite-backed operational-day daily totals with a persistent event-ID ledger. A repeated event ID is ignored; daily increments/decrements are committed transactionally with the ledger, and rollover preserves prior days.
 - Counter event IDs now feed both the activity history and the daily aggregate. Home's displayed daily total is loaded from the durable aggregate, not reconstructed from the bounded activity list. The weekly chart still uses retained activity history.
 - The app-wide lifetime display remains the sum of persisted canonical lifetime totals. Canonical lifetime writes remain a separate SharedPreferences transaction; fully atomic cross-store daily/canonical/global event application is still an open hardening item.
+
+- Retired the obsolete `DailyPlanOperationalDayPreferencesStore` runtime class and its store-specific test. The only remaining legacy-key read is the verified one-time migration inside `OperationalDaySettingsRepository`; the old store is no longer available as a second live settings source.
