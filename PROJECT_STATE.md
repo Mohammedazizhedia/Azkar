@@ -4,7 +4,7 @@
 - Linked records 415–416 into both morning and evening adhkar and the daily awrad. Added three daily subgroups: light/sovereignty (415–416), insight/seeing (417–420), and opening/mercy/victory (422, 421, 144, 145).
 - All eight entries are canonical library records; no verse text is duplicated inside group payloads. No source-matrix memberships or original parent-group taxonomy were changed.
 - No fixed devotional count or special prophetic timing is claimed for these verses. Count is open; the numeric 1 is only the UI default.
-- Structural validation: 399 master rows, 395 canonical records, 28 parent groups, 606 group-catalog references (603 canonical runtime placements), 65 subgroups, and 524 subgroup references (414 source-derived + 110 curated).
+- Structural validation: 399 master rows, 395 canonical records, 28 parent groups, 606 group-catalog references (603 canonical runtime placements), 67 subgroups, and 524 subgroup references (410 source-derived + 114 curated). Morning and evening each have a separate curated light/sovereignty subgroup; the daily group has three curated branches.
 - Quran text references: Quran.com for 24:35, 3:26, 6:104, 12:108, 22:46, 75:14, 48:1, and 35:2.
 - Existing exact-main verification run 52066272963 failed in Android unit tests before this content change; its failure is documented separately and must not be represented as passing. No APK or emulator.
 
