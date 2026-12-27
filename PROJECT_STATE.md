@@ -6323,3 +6323,8 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Added the app Settings selector for midnight, Fajr-to-Fajr, and Maghrib-to-Maghrib. Fajr/Maghrib boundaries resolve from the saved prayer schedule and its configured timezone; no fixed clock times are used.
 - Daily Plan date resolution and the home weekly adhkar activity grouping now use the shared operational date. Existing exact-boundary tests cover Fajr, Maghrib, and midnight; instrumentation tests cover migration and new-value precedence.
 - This is a partial implementation checkpoint. All adhkar counter surfaces, durable daily/global aggregates, undo/replay guarantees, and full regression verification remain open. V12 remains active; V13 remains isolated.
+
+## 2026-12-27 — Counter integration progress
+- Counter event IDs are now shared with canonical lifetime updates, and canonical lifetime writes are serialized off the UI thread. Completion undo records a matching negative lifetime delta.
+- The home activity chart, streak, and displayed daily total use the prayer-aware operational date. The displayed all-adhkar lifetime total is derived from the persisted canonical lifetime totals.
+- The daily home total is currently derived from the retained activity-event history (maximum 20,000 events); a separate durable daily aggregate ledger and full replay/undo transaction across all stores remain open. Do not call the counter system fully closed yet.
