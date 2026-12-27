@@ -57,6 +57,34 @@ class OperationalDayCounterAggregateRepositoryTest {
         assertEquals(0L, replay.appWideLifetimeTotal)
     }
 
+    @Test fun sameDayUndoReducesDailyCanonicalAndAppWideTotals() {
+        repository.apply("same-day-tap", "placement-a", "canonical-a", "2026-12-27", 1, noLegacyTotals)
+        val undone = repository.apply("same-day-undo", "placement-a", "canonical-a", "2026-12-27", -1, noLegacyTotals)
+        assertEquals(0, undone.dailyTotal)
+        assertEquals(0, undone.canonicalLifetimeTotal)
+        assertEquals(0L, undone.appWideLifetimeTotal)
+        assertEquals(0, repository.loadDailyTotal("2026-12-27"))
+    }
+
+    @Test fun unresolvedPrayerBoundaryStillRecordsLifetimeWithoutInventingDailyBucket() {
+        val unresolved = OperationalDayCounterAggregateRepository.UNRESOLVED_OPERATIONAL_DATE
+        val snapshot = repository.apply(
+            "tap-without-prayer-times", "placement-a", "canonical-a", unresolved, 1, noLegacyTotals
+        )
+        assertEquals(0, snapshot.dailyTotal)
+        assertEquals(1, snapshot.canonicalLifetimeTotal)
+        assertEquals(1L, snapshot.appWideLifetimeTotal)
+        assertEquals(0, repository.loadDailyTotal(unresolved))
+
+        val replayWithResolvedDate = repository.apply(
+            "tap-without-prayer-times", "placement-a", "canonical-a", "2026-12-27", 1, noLegacyTotals
+        )
+        assertEquals(0, replayWithResolvedDate.dailyTotal)
+        assertEquals(1, replayWithResolvedDate.canonicalLifetimeTotal)
+        assertEquals(1L, replayWithResolvedDate.appWideLifetimeTotal)
+        assertEquals(0, repository.loadDailyTotal("2026-12-27"))
+    }
+
     @Test fun dayRolloverPreservesPriorDailyAggregateAndLifetimeTotals() {
         repository.apply("tap-1", "placement-a", "canonical-a", "2026-12-27", 1, noLegacyTotals)
         val nextDay = repository.apply("tap-2", "placement-a", "canonical-a", "2026-12-28", 1, noLegacyTotals)
