@@ -1,3 +1,10 @@
+## 2026-12-27 — V12 integration and update lifecycle status
+
+- Confirmed V12 revision 5 is the canonical source on `main`; structural validation and importer regression tests are gated by exact-SHA CI.
+- Corrected the V12 update protocol snapshot to revision 5 and explicitly distinguished the documented future remote-update design from implemented functionality.
+- Remote manifest download, staging, diff approval, atomic activation, rollback, and offline update worker remain planned/not implemented; current asset changes still require an APK.
+- Review APK is authorized by the user; build only after verification and pinned signing-key checks. Emulator remains disabled.
+
 ## 2026-12-27 — V12 revision 5 metadata correction
 
 - Corrected subgroup_catalog_summary.curated_runtime_subgroup_memberships from 279 to the actual 274 curated subgroup references.
