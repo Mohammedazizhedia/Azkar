@@ -156,7 +156,7 @@ class AzkarEncyclopediaJsonImporterTest {
         val newCuratedSubgroups = mapOf(
             "group_026_sub_02" to listOf(412),
             "group_028_sub_02" to listOf(413),
-            "group_016_sub_02" to listOf(414)
+            "group_016_sub_02" to listOf(324)
         )
         newCuratedSubgroups.forEach { (subgroupId, expectedIds) ->
             val actual = (0 until catalog.length()).map { catalog.getJSONObject(it) }
@@ -257,6 +257,7 @@ class AzkarEncyclopediaJsonImporterTest {
         val master = root.getJSONArray("master_items")
         fun item(id: Int) = (0 until master.length()).map { master.getJSONObject(it) }.single { it.getInt("id") == id }
         assertEquals(388, root.getInt("total_source_records"))
+        assertEquals(412, root.getInt("total_master_records"))
         assertEquals(401, root.getInt("total_unique_items"))
         assertTrue(item(342).getString("text").startsWith("اللَّهُمَّ عَافِنِي فِي بَدَنِي"))
         assertTrue(item(342).getString("source_text_original").contains(" / "))
