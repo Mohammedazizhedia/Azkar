@@ -5999,3 +5999,13 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - V12 now declares 384 canonical dhikr across 388 preserved source-history rows and four explicit aliases (52→53, 159→158, 344→343, 305→225). No source row or membership was deleted.
 - Runtime canonical placements remain 586 (576 source-derived + 10 curated); source matrix references remain 579. The importer resolves 305 into 225 and unions all three group placements.
 - Updated V12 structural audit and regression tests. Exact-main CI is the remaining gate. No APK or emulator.
+
+## 2026-12-27 — V12 daily ruqya JSON refinement
+
+- Updated the authoritative V12 JSON on main (blob `cdbaa128a7850315e04b081adf7ea43f2999c651`).
+- Split the curated daily-plan subgroup into two consecutive collections: Quranic verses included in ruqya related to sihr (IDs 1, 8, 17, 19, 43, 48, 84, 179), followed by general ruqya/supplications accompanying ruqya (IDs 249, 252, 259, 261, 262). Existing canonical records are referenced; no text payloads were copied.
+- Corrected unsupported benefit claims for 249, 252, 259 and 261; preserved each prior benefit in `source_benefit_original`.
+- Corrected unsupported fixed-three defaults for 249, 252, 259 and 261 to an app default of one; preserved original source count variants and documented that the default is not a Sunnah-specific count.
+- Updated subgroup catalog to 45 total (42 source-derived + 3 curated), while preserving 432 subgroup references and full parent coverage.
+- Record 305 remains a source-history alias of canonical 225; importer regression tests assert that it never becomes a second displayed dhikr.
+- Regression tests now cover the split, preserved variants and corrected counts. Exact-main CI remains the acceptance gate. No APK or emulator.
