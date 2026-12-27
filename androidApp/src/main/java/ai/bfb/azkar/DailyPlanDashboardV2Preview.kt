@@ -1471,10 +1471,10 @@ internal fun DailyPlanDashboardV2Content(
                                                 directAdhkarItems.forEachIndexed { memberIndex, projected ->
                                                     val item = projected.item
                                                     val canonicalId = item.canonicalContentId
-                                                        ?: item.sourcePlacementId?.let { v11PlacementById[it]?.dhikrId }
+                                                        ?: item.sourcePlacementId?.let { (v12PlacementById[it] ?: v11PlacementById[it])?.dhikrId }
                                                         ?: item.sourcePlacementId
                                                         ?: item.id
-                                                    val content = v11DhikrById[canonicalId]
+                                                    val content = v12DhikrById[canonicalId] ?: v11DhikrById[canonicalId]
                                                     val canonicalPlacement = item.sourcePlacementId?.let { v12PlacementById[it] ?: v11PlacementById[it] }
                                                         ?: v12PrimaryPlacementByDhikrId[canonicalId]
                                                         ?: v11PrimaryPlacementByDhikrId[canonicalId]
@@ -1588,7 +1588,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                 }.onFailure { mutationError = it.message ?: "تعذر تعديل العدد المستهدف." }
                                                             },
                                                             onEditDhikr = {
-                                                                val placement = item.sourcePlacementId?.let { v11PlacementById[it] }
+                                                                val placement = item.sourcePlacementId?.let { v12PlacementById[it] ?: v11PlacementById[it] }
                                                                 if (placement != null && content != null) editingAdhkar = projected
                                                                 else mutationError = "تعذر فتح التعديل: موضع V11 الأصلي غير متاح."
                                                             },
@@ -2488,7 +2488,7 @@ internal fun DailyPlanDashboardV2Content(
                                 }
                                 val placement = v12PlacementById[item.sourcePlacementId] ?: v11PlacementById[item.sourcePlacementId]
                                     ?: personalItem?.let { personalDhikrPlacement(it, personalDhikrOptions.indexOf(it) + 1) }
-                                val content = v11DhikrById[item.canonicalContentId]
+                                val content = v12DhikrById[item.canonicalContentId] ?: v11DhikrById[item.canonicalContentId]
                                     ?: personalItem?.let(::personalDhikrContent)
                                 if (placement != null && content != null) {
                                     listOf(SelectedAdhkarPlacement(content, placement, null, item.adhkarGroupId, item.adhkarGroupName))
