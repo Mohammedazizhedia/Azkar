@@ -723,7 +723,7 @@ private fun AzkarApp(
             val repository = LocalContentRepository(context.applicationContext)
             var sourceGroupIcons = emptyMap<String, String>()
             val sourceResult = runCatching {
-                val sourceJson = context.assets.open("content/azkar-encyclopedia-v12.source.json")
+                val sourceJson = context.assets.open("content/azkar-encyclopedia-v13.source.json")
                     .bufferedReader(Charsets.UTF_8).use { reader -> reader.readText() }
                 val root = org.json.JSONObject(sourceJson)
                 val icons = linkedMapOf<String, String>()
@@ -746,7 +746,7 @@ private fun AzkarApp(
                 AzkarEncyclopediaJsonImporter.importDraft(sourceJson, stableEncyclopediaBatchId(sourceJson))
             }
             var storageError = sourceResult.exceptionOrNull()?.let {
-                it.message ?: "تعذرت قراءة ملف الأذكار المعتمد azkar-encyclopedia-v12.source.json."
+                it.message ?: "تعذرت قراءة ملف الأذكار المعتمد azkar-encyclopedia-v13.source.json."
             }
             val authoritativePackage = sourceResult.getOrNull()
             val installedPackage = if (authoritativePackage != null) {
@@ -757,7 +757,7 @@ private fun AzkarApp(
             } else null
             // A failed source refresh must never turn a previously installed library
             // into an empty reader. Keep the last readable package visible and expose
-            // the V12 loading error separately for diagnosis.
+            // the V13 loading error separately for diagnosis.
             val activePackage = installedPackage ?: runCatching { repository.current() }
                 .onFailure { failure ->
                     if (storageError.isNullOrBlank()) {
@@ -6434,7 +6434,7 @@ private fun SettingsDialog(
                         Text("مكان واحد لمراجعة أصول المحتوى وإصداراته بدل تكرار بيانات المصدر داخل صفحات القراءة.", color = palette.muted, fontSize = 11.sp, lineHeight = 16.sp)
                         HorizontalDivider(color = palette.accent.copy(alpha = .18f))
                         Text("موسوعة الأذكار", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        Text("ملف المصدر الأساسي المعتمد داخل التطبيق: azkar-encyclopedia-v12.source.json (V12)، ببصمة 00f46d5afd9c9475bbb84d6250a2977d06ce5e85. المراجع النصية الواردة في السجلات مجمعة أدناه.", color = palette.text, fontSize = 11.sp, lineHeight = 16.sp)
+                        Text("ملف المصدر الأساسي المعتمد داخل التطبيق: azkar-encyclopedia-v13.source.json (V13 — الإصدار 13.0.0، المراجعة 15). المراجع النصية الواردة في السجلات مجمعة أدناه.", color = palette.text, fontSize = 11.sp, lineHeight = 16.sp)
                         Text("نص القرآن – حفص عن عاصم", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         Text("quran-ws/quran-text • الإصدار 0.1.0. النص مبني على حزمة مجمع الملك فهد UthmanicHafs-v-3.0.", color = palette.text, fontSize = 11.sp, lineHeight = 16.sp)
                         Text("صفحات المصحف", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
