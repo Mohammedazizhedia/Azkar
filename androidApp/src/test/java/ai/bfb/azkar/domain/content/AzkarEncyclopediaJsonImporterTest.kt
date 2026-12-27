@@ -146,6 +146,9 @@ class AzkarEncyclopediaJsonImporterTest {
         assertTrue(postWudu.getString("text").contains("الْمُتَطَهِّرِينَ"))
         assertTrue(postWudu.getString("source").contains("مُسْلِمٌ (234)"))
         assertTrue(postWudu.getString("source").contains("التِّرْمِذِيُّ (55)"))
+        val mealDhikr = (0 until master.length()).map { master.getJSONObject(it) }.single { it.getInt("id") == 412 }
+        assertTrue(mealDhikr.getString("text").contains("بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ"))
+        assertTrue(mealDhikr.getString("source").contains("أَبُو دَاوُدَ (3767)"))
         val newCuratedIds = listOf(412, 413, 414)
         newCuratedIds.forEach { id ->
             assertTrue("curated record $id must be present", (0 until master.length()).any { master.getJSONObject(it).getInt("id") == id })
