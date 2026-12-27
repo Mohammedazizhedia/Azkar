@@ -1,3 +1,11 @@
+## 2026-12-27 — V12 source-of-truth reconciliation and importer regression repair
+
+- Re-read the current main asset at blob SHA e3e0cef86ac73d00df54e4dc335af88edc48b44c; its actual counters are schema 3, release 12.0.1 revision 4, 388 source rows, 422 master rows, and 411 unique canonical items. Highest allocated ID is 445.
+- Recalculated the actual taxonomy: 28 main groups / 622 runtime references; 110 subgroups / 698 subgroup references; the Prophetic Duas index is 48 positions. All main-group and subgroup icons are present. Master IDs are unique; all group/subgroup references resolve; no repeated item IDs occur inside a single group or subgroup; duplicateOf has 11 aliases and resolves without missing targets or cycles under the validator/importer rules.
+- Found stale importer test expectations from an earlier snapshot (401/412, 612, 109, 669, and older Prophet index counts). Updated AzkarEncyclopediaJsonImporterTest and ContentPackageJsonCodecTest to use current V12 summary counters or the current audited values. Exact-main verification is still required; no test pass is claimed yet.
+- Navigation audit: the current bottom navigation exposes Home, Adhkar, Prayer, Quran, and Settings; the active daily-plan surface is DailyPlanDashboardV2. The active MainActivity does not reference DailyPlanLegacyPresentationAdapter or LegacyDailyPlanTaskMapper. Lossless V1 compatibility payload/mapping classes remain in core-domain for migration/data preservation; they are not evidence of an active V1 screen. Do not delete them or claim 100% legacy-code removal until all call sites, persisted-data migration paths, and route reachability are verified.
+- The previous verification run on 86d6c97fa873a51e30d01bd7787ad3ceb4cf13f2 was cancelled while main was receiving newer commits. Final verification must run on the final exact SHA. APK remains pending that gate; no emulator requested or run.
+
 ## 2026-12-27 — Complete the six known Quranic prophet-dua coverage gaps
 
 - Added canonical records 430–435 for Zakariyya 3:38, Ibrahim 14:37, Shu'ayb 7:89, Musa 7:151 and 28:16, and Sulayman 38:35. The entries contain the actual supplication wording only; narrative wording such as «فغفر له» in Al-Qasas 28:16 is not presented as part of Musa's utterance.
