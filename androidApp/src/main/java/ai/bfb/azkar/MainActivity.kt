@@ -4591,6 +4591,7 @@ private fun AzkarApp(
             DailyPlanDashboardV2Screen(
                 palette = palette,
                 contentRevision = contentRevision,
+                userGroupTreeRevision = userGroupTreeRevision,
                 adhkarOptions = allAdhkar,
                 officialSourcePackage = contentPackages.firstOrNull(),
                 contentLoadError = contentStorageError,
