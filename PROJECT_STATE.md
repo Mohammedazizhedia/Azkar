@@ -72,7 +72,7 @@
 ## 2026-12-26 — V12 duplicate resolution and quality closeout
 
 - Source JSON retains 388 source rows and 579 original matrix memberships. Three explicitly linked duplicate aliases (52→53, 159→158, 344→343) now import as 385 canonical dhikr and 576 non-duplicated group placements; original source rows and group matrix remain unchanged.
-- Closed the 12 V12 quality follow-ups with explicit per-record resolution notes and evidence references. Records 52/159 remain source aliases of 53/158; 342 retains its full text and intentionally blank name; count pathways for 191/192 are separated; unsupported fixed counts are not promoted for 248 and 272–282. Original count variants and annotations remain preserved.
+- Closed the 12 V12 quality follow-ups with explicit per-record resolution notes and evidence references. Records 52/159 remain source aliases of 53/158; 342 retains its full text and intentionally blank name; count pathways for 191/192 are separated; unsupported fixed counts are not promoted for 249 and 272–282. Original count variants and annotations remain preserved.
 - Open/flexible repetition settings now import as user-selectable instead of being accidentally fixed at one.
 - Added unit coverage for duplicate alias resolution, canonical placement union, source matrix retention, complete reviewed wording, safe count options and ijtihadi preservation; updated Android asset acceptance counts.
 - No source row, original excerpt, source reference or group membership was deleted/reclassified. No APK and no emulator.
@@ -263,7 +263,7 @@
 - Quran card click and explicit Open action both save the last-opened projection; the plan saves scroll offset and date synchronously before reader navigation. Workspace and selected axis are also persisted on selection.
 - The reader returns to the same plan date, workspace, axis, scroll offset, and highlighted Quran group. Completion uses the date-scoped task flag or the full page-range progress.
 - Adhkar groups retain their chosen name and use the dedicated Adhkar reading card for members. V1 dashboard/task structures remain migration-only and are not active UI.
-- Latest commits: `a55f3be`, `e31569c`, `2171248`, `a81c069`, `9244384`, `f832799`, `f467562`. Exact-head verification pending. No APK or emulator.
+- Latest commits: `a55f3be`, `e31569c`, `2171249`, `a81c069`, `9244384`, `f832799`, `f467562`. Exact-head verification pending. No APK or emulator.
 
 ---
 
@@ -274,7 +274,7 @@
 - Marked `DailyPlanDashboardScreen.kt` as V1 migration/compatibility-only. V2 remains the only active Daily Plan UI; V1 historical models are retained, not deleted or used for authoring/progress.
 - Prayer time picker now uses AM/PM and displays the selected time in AM/PM while preserving 24-hour storage.
 - Quran View uses prominent tappable 3D cards, persisted reader-return state, last-opened card highlighting, and completion indication.
-- Latest implementation commits include `a81c069`, `9244384`, `f832799`, `f467562`, `2171248`, `65657b5`. Exact-head verification is pending. No APK or emulator.
+- Latest implementation commits include `a81c069`, `9244384`, `f832799`, `f467562`, `2171249`, `65657b5`. Exact-head verification is pending. No APK or emulator.
 
 ---
 
@@ -2699,7 +2699,7 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - Tracked in [UX/UI Rework Issue #2](https://github.com/Mohammedazizhedia/Azkar/issues/2). These are requirements only; no implementation is claimed by this documentation update.
 
 ## Progressive adhkar browser — implementation checkpoint
-- Source commit `a28492922f01158488620c3bf7e6fdbb65a92485` adds a hierarchical browsing flow: initial main-group index, swipe- and arrow-expandable subgroup previews, subgroup-to-adhkar navigation, explicit back navigation, and a compact favorites entry. The full adhkar list is no longer the default screen.
+- Source commit `a28492922f01158488620c3bf7e6fdbb65a92495` adds a hierarchical browsing flow: initial main-group index, swipe- and arrow-expandable subgroup previews, subgroup-to-adhkar navigation, explicit back navigation, and a compact favorites entry. The full adhkar list is no longer the default screen.
 - Existing dhikr cards, counter repository, favorites, notes, completion policy, and trash filtering remain the content path for the opened subgroup; this change does not rewrite religious text or user counter storage.
 - CI run [#1074](https://github.com/Mohammedazizhedia/Azkar/actions/runs/47558734853) is validating this commit. Do not mark the UX issue complete or distribute an APK until build/tests/artifacts are verified and the user tests the interface on-device.
 - Follow-up source increments: `66df05a48a691d1524ea065ddef6e843ad4dc75d` makes the solar path, timetable, and prayer-alert controls collapsible/swipe-expandable; `1dd97581d1b3b94af04d5fe681043d10988913cb` adds horizontal-swipe navigation between Settings sections. Core prayer time and next-prayer summary remain visible. These changes await current-HEAD CI and device acceptance.
@@ -3107,7 +3107,7 @@ Read this file, docs/HANDOVER.md, ROADMAP.md, docs/TEST_PLAN.md, and docs/WIDGET
 - APK SHA-256: `2fdaa2627114a6fd948f7389a8c88916a148cccf376b41d019feb91e8a0a162d`.
 - Evaluation ZIP SHA-256: `502bd658495262b2be746f0fe5b4c213627807b4740871a481d330e755c9e4d1`.
 - Debug certificate SHA-256: `9c8301bda85eec22ad1b89bdeb875cec33388639f10dbd4a1ce0a5fa19113fa5`.
-- Important signing note: the Debug certificate differs from the older build 8 certificate (`d248d260818796e80e9cb688916671033b433cc05c2d6cf1670e9947fc186384`). Android may reject an in-place update from that earlier APK. Do not uninstall an existing app with important local data before exporting/backing it up. A stable signing key must be configured for future update continuity.
+- Important signing note: the Debug certificate differs from the older build 8 certificate (`d249d260818796e80e9cb688916671033b433cc05c2d6cf1670e9947fc186384`). Android may reject an in-place update from that earlier APK. Do not uninstall an existing app with important local data before exporting/backing it up. A stable signing key must be configured for future update continuity.
 - This is a Debug evaluation build, not a production release. Huawei security reputation and physical-device install/playback are not verified by CI.
 - Device acceptance still open: Samsung S25 Ultra, Huawei MatePad, Adhan local URI persistence/playback, exact alarms/Doze/reboot/timezone behavior, and HarmonyOS-native playback.
 
@@ -3261,7 +3261,7 @@ The user has authorized closure of genuinely completed work and parallel executi
 - Important semantics: this records pages opened in the reader, not proof that the user read or understood every ayah. Version/build remain `0.3.0-dev / 10`; no APK built.
 
 - Added Android instrumentation test source for a SharedPreferences round-trip of Quran task page progress, including duplicate/out-of-range page handling. The test preserves any pre-existing plan/preferences and has not been executed.
-- Instrumentation test commit: `538fea7dcddcc2e973a5872ae4f9593653c40a66`; safety correction commit: `695c3df94ffc8c55f02aea62b3e22c524878d893`.
+- Instrumentation test commit: `538fea7dcddcc2e973a5872ae4f9593653c40a66`; safety correction commit: `695c3df94ffc8c55f02aea62b3e22c524978d893`.
 
 
 ## Quran reader return-navigation correction — 2026-12-06
@@ -3317,7 +3317,7 @@ The user has authorized closure of genuinely completed work and parallel executi
 
 ## Current source changes after Build 10 — not yet validated
 - MainActivity surfaces content-store read errors, shows a retryable integrity warning, and avoids staging bundled fallback content when saved content cannot be read: `abdfaeb6ee78485f4b3cfb5921ea9e37aff803da`.
-- Content Management catches failures during initial current/staged/approved reads and revision refresh, shows an integrity warning, and blocks new imports until storage can be read: `71248f8b45132375f3874e6559aba9b408dd4e5b`.
+- Content Management catches failures during initial current/staged/approved reads and revision refresh, shows an integrity warning, and blocks new imports until storage can be read: `71249f8b45132375f3874e6559aba9b408dd4e5b`.
 - These two commits are newer than the source commit used for Build 10 and require a fresh test/build run before inclusion in a later evaluation package.
 
 
@@ -3872,7 +3872,7 @@ Implementation branch: `feature/prayer-experience-implementation` (based on `mai
 - Main push Workflow #1911 (`48167204272`) completed successfully on application source commit `cfc9190e9888a66cab53148533dc20601d67f273`. The later main commits in this checkpoint are documentation-only and do not change the built application source.
 - Verification job passed: Quran catalog/signature tests, Tanzil offline source-package validation, JVM unit tests, Android test-source compilation, Debug/Release Kotlin compilation, and Debug/Release lint. The Gradle verification build reported BUILD SUCCESSFUL in 6m18s.
 - Debug APK job passed all steps: `assembleDebug`, package/version identity verification, and artifact upload. Verified package metadata: application ID `ai.bfb.azkar.debug`, versionCode `10`, versionName `0.3.0-dev-debug`. The release-signed APK job was skipped.
-- Artifact: `azkar-debug-apk-1911`, artifact ID `16221432483`, available until 2026-12-22 21:46 UTC. ZIP SHA-256: `64371bf24f677316dda4d04064c89dc914fbd3a6763a51a8b115eaa3b3f8e418`.
+- Artifact: `azkar-debug-apk-1911`, artifact ID `16221432493`, available until 2026-12-22 21:46 UTC. ZIP SHA-256: `64371bf24f677316dda4d04064c89dc914fbd3a6763a51a8b115eaa3b3f8e418`.
 - Extracted APK filename: `Azkar_v0.3.0-dev_build10_debug.apk`; size 25,588,568 bytes. Independently calculated APK SHA-256: `5cb5b3a5ce199996165886008db2032a43e361284958188c273480c9d8db47dc`, matching the `SHA256SUMS.txt` entry inside the artifact ZIP.
 - Quality reports artifact ID `16221941251`; Tanzil offline source package artifact ID `16217764820` (308,457 bytes). These are separate artifacts, not APK contents.
 - No Release APK was generated, no release signing secrets were used, and VERSION/BUILD_NUMBER/application ID were not changed. No physical-device installation or interaction test is claimed.
@@ -4726,7 +4726,7 @@ The prior short checkpoint understated already implemented work. This reconciled
 
 ## Verified checkpoint — date-scoped achievement and closure integrity — 2026-12-15
 
-- Exact-head CI run [#3057](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49513531399) passed on `e393eff99f977cf7256265e8f3a22481d5010a2c`: Kotlin/unit tests, Android test-source compilation, Lint, Quran source-package validation and stable Debug-keystore verification succeeded. The APK job was skipped; no APK/Release artifact was produced.
+- Exact-head CI run [#3057](https://github.com/Mohammedazizhedia/Azkar/actions/runs/49513531399) passed on `e393eff99f977cf7256265e8f3a22491d5010a2c`: Kotlin/unit tests, Android test-source compilation, Lint, Quran source-package validation and stable Debug-keystore verification succeeded. The APK job was skipped; no APK/Release artifact was produced.
 - The date-scoped Dhikr ledger is connected to the Daily Plan session in MainActivity: session open reads the selected operational date; session count changes persist through `DailyPlanDhikrProgressStore.apply(SET)` with unique event IDs; session state updates only after persistence succeeds.
 - `DailyPlanAchievementRepository.aggregateCurrent` reads the same date ledger, rejects non-current operational dates, and does not supply a live summary when an immutable closure exists. Historical periods load immutable closure snapshots.
 - Grouped closure scoring expands unique canonical Dhikr IDs into per-member PlanItems, uses each member's repetition target, falls back to target 1 when a grouped member has no configured target, and clamps scored count to target. Repeated canonical IDs across groups contribute once to axis scoring.
@@ -4874,7 +4874,7 @@ The prior short checkpoint understated already implemented work. This reconciled
 
 - Commit `d69ee98` added date-scoped bounded numeric task progress (`completedUnits`) and schema-4 encoding with backward-compatible schema-2/3 decoding; the V2 preview renders typed prayer rakaat goals with +/− controls.
 - Commit `cf49af5` fixes a Kotlin nullable cross-module smart-cast issue by capturing `item.prayerGoal` locally before branching.
-- Current PR head: `63c275c8ab2555124892994ebfb53fee1b2a6852`. Workflow [50048848482](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50048848482) is testing code commit `cf49af5`; stable Debug keystore verification passed, Kotlin/tests/lint is still running. Latest head workflow [50048913944](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50048913944) is queued for `63c275c`.
+- Current PR head: `63c275c8ab2555124992994ebfb53fee1b2a6852`. Workflow [50048848482](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50048848482) is testing code commit `cf49af5`; stable Debug keystore verification passed, Kotlin/tests/lint is still running. Latest head workflow [50048913944](https://github.com/Mohammedazizhedia/Azkar/actions/runs/50048913944) is queued for `63c275c`.
 - Audit boundary: V1 `DailyPlanAchievementRepository` and `DailyPlanClosureCoordinator` are not V2-compatible; they read legacy task/counter/Quran/prayer-accountability sources and cannot freeze V2 projection IDs or V2 date progress. Do not wire them into V2.
 - Next: implement a V2 date read model, then a V2 immutable closure snapshot/coordinator, then V2 achievement aggregation and the separate View/Achievement screens. Closed dates must read only frozen V2 snapshots; open dates may project current rules + date progress. Preserve the existing V1 closure schema and behavior.
 - PR #124 remains Draft/unmerged; `main` unchanged. No APK, migration, production activation, or device acceptance.
@@ -5522,7 +5522,7 @@ V2 Adhkar reminder completion now reads the same group-context counter as the vi
 - Added drag ordering to the personal Adhkar library and persist the visible reordered subset while preserving records hidden by the current search.
 - The existing group-management panel already had drag gestures for root/subgroup siblings and selected members; it remains the authoritative editor and uses the same persisted group tree.
 - No new project path, storage schema, dependency, or data migration was added. Existing user group, subgroup, collection, personalization, and personal-library stores remain in use.
-- Source commits: `c0ac4fe`, `78f2489`, `6f8b7a1`, `7a411ff`, `40e82ed`, `5bf2482`, `cbd8ea6`, `2b3705d`, `1c11261`, `a7dab1b`, `9c5568e`, `6453949`, `2c9c614`, `0fde6d5`.
+- Source commits: `c0ac4fe`, `78f2499`, `6f8b7a1`, `7a411ff`, `40e82ed`, `5bf2492`, `cbd8ea6`, `2b3705d`, `1c11261`, `a7dab1b`, `9c5568e`, `6453949`, `2c9c614`, `0fde6d5`.
 - Source-level inspection only. No tests, compilation, APK, emulator, or device validation were run.
 
 - Follow-up review: all drop handlers now insert immediately before the hovered sibling (consistent with landing/curtain ordering), rather than shifting past the hovered row when dragging downward. Main head at review: `c9ca1de4ad0be3ea11f0ee8e40706bd5f015a39e` (24 commits ahead of the prior confirmed baseline, no divergence). Changed paths: 9 existing files only.
@@ -6018,7 +6018,7 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 
 ### 2026-12-27 — Unified adhkar group save scope
 - Fixed the Daily Plan group-save callback to instantiate and use the shared `UserDhikrGroupManagementController` within the callback's own scope; rollback uses the same controller instance.
-- The change is committed on `main` as `248ef321d677e037f0f775d3259f5352847f347e`.
+- The change is committed on `main` as `249ef321d677e037f0f775d3259f5352847f347e`.
 - Kotlin/unit-test/lint verification is pending; no APK build or emulator run was requested or performed.
 
 ### 2026-12-27 — Daily Plan/group-manager persistence parity test
@@ -6143,13 +6143,17 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - الفهرس يربط 30 موضعًا قرآنيًا موجودًا بالفعل عبر 13 نبيًا، دون إنشاء سجلات نصية مكررة أو تغيير عضويات مصفوفة المصدر.
 - أضيف حقل `icon` إلى بيانات الفرع، وعُدّل عرض قائمة الفروع لإظهار 🕊️ بجوار «أدعية الأنبياء».
 - العدد والتوقيت مفتوحان؛ لا يُنسب للفهرس فضل أو تخصيص تعبدي مستقل.
-- إحصاءات الفروع بعد التحديث: 109 فروع، 414 عضوية مصدرية، و248 إحالة تشغيلية موضوعية.
+- إحصاءات الفروع بعد التحديث: 109 فروع، 414 عضوية مصدرية، و249 إحالة تشغيلية موضوعية.
 - التحقق المطلوب التالي: تشغيل اختبارات استيراد V12 واختبارات واجهة قائمة الأذكار عبر CI.
 
 ## تحديث 2026-12-27 — أيقونات المجموعات ومراجعة أدعية الأنبياء
 - أضيف حقل `icon` إلى جميع المجموعات الرئيسية الـ28 وجميع الفروع الفرعية الـ109 في JSON.
 - أصبحت قائمة الأذكار تقرأ رموز المجموعات والفروع من ملف V12 نفسه وتعرضها بدل رموز المجلد/السهم العامة.
-- راجعنا فهرس أدعية الأنبياء: 31 موضعًا، مع إزالة إحالتين جزئيتين متداخلتين (61 و65) والإبقاء على السجلين الأشمل (60 و66)، وإضافة الدعاء النبوي «ربنا آتنا في الدنيا حسنة» (12) لثبوته في الصحيحين.
+- راجعنا فهرس أدعية الأنبياء: 32 موضعًا، مع إزالة إحالتين جزئيتين متداخلتين (61 و65) والإبقاء على السجلين الأشمل (60 و66)، وإضافة الدعاء النبوي «ربنا آتنا في الدنيا حسنة» (12) لثبوته في الصحيحين.
 - وُضّح في وصف الفهرس الفرق بين الدعاء القرآني الصريح، والدعاء المأمور به للنبي ﷺ، والدعاء الثابت في السنة.
 - أضيفت اختبارات تغطي وجود الأيقونات وعدد عناصر الفهرس ومنع تكرار الإحالات.
 - لم يُبنَ APK؛ انتظار نتيجة تحقق GitHub Actions.
+
+
+### تغطية ناقصة رُصدت خارج السجلات الحالية
+- توجد أدعية قرآنية أخرى لأنبياء غير ممثلة بعد كسجلات مستقلة في مصدر V12، منها: إبراهيم (14:37)، زكريا (3:38)، موسى (7:151، 28:16)، شعيب (7:89)، وسليمان (38:35). سُجلت كفجوات تغطية ولم تُنشأ لها نصوص جديدة في هذه الدفعة.
