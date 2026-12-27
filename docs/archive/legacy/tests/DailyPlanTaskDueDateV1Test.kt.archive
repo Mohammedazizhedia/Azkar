@@ -1,0 +1,16 @@
+/*
+ * Archived V1-only date-offset test extracted from DailyPlanAlarmSchedulerTest.
+ * The old dayOffset model is preserved in the V1 source archive and is not a V2 runtime API.
+ */
+package ai.bfb.azkar
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.time.LocalDate
+
+class DailyPlanTaskDueDateV1Test {
+    @Test fun sleepTaskDueDateRollsToFollowingMidnight() {
+        val date = LocalDate.of(2026, 12, 10)
+        assertEquals(date.plusDays(1), dailyPlanTaskDueDate(date, 1))
+    }
+}
