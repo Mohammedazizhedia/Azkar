@@ -1,3 +1,13 @@
+## 2026-12-27 — V12 revision 7 current state
+
+- Canonical JSON: `androidApp/src/main/assets/content/azkar-encyclopedia-v12.source.json`, revision 7, blob SHA `43af6a365513d27a1f353cccdc67b608685bd0e1`.
+- Computed source snapshot: 388 source rows; 422 master rows; 412 canonical items; 10 preserved aliases; 28 groups / 623 runtime references; 110 subgroups / 699 references (42 source-derived / 424 references; 68 curated / 275 references); Prophet-dua index 48; max ID 445.
+- Revision 7 corrected only the unsupported sihr/possession specificity in record 262's benefit, preserving the original benefit in `source_benefit_original`. No dhikr text, source, count, group, subgroup, or taxonomy changed.
+- V12 semantic validator passed run 52121309690 on the revision 7 JSON commit.
+- Four stale importer test failures from the revision 6 run were traced and fixed: source punctuation for 198, unsupported benefit assertion for 262, pending 198/342 review-note expectation, and a hard-coded 411 total in the invalid-total test.
+- Final Android verification/build is triggered after this documentation update. APK handoff requires all tests, Android test compilation, Kotlin compilation, lint, and pinned signing checks to pass on the exact release SHA, then APK package/version/certificate/checksum verification.
+- Emulator remains disabled. Remote JSON manifest/download/staging/approval/atomic activation/rollback remain documented but not implemented; bundled content changes still require an APK.
+
 ## 2026-12-27 — V12 current release gate and future-update contract
 
 - Canonical V12 asset on `main`: revision 5; JSON blob SHA `c902e086992671bb0a50023ed55dd20ad43bd4f2`.
