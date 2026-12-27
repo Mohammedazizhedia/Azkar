@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V12 — النسخة الموحدة للتطبيق",
   "schema_version": 3,
-  "total_unique_items": 406,
+  "total_unique_items": 411,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -8367,12 +8367,12 @@
     {
       "id": 83,
       "name": "{رَّبِّ اشْرَحْ لِي صَدْرِي (25) وَيَسِّرْ لِ...",
-      "text": "{رَّبِّ اشْرَحْ لِي صَدْرِي (25) وَيَسِّرْ لِي أَمْرِي (26) وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي (27) يَفْقَهُوا قَوْلِي (28)} [طه : 25-28]",
-      "benefit": "دُعَاءُ مُوسَى عَلَيْهِ السَّلَامُ لِشَرْحِ الصَّدْرِ وَتَيْسِيرِ الْأَمْرِ وَبَيَانِ الْقَوْلِ.",
+      "text": "{رَبِّ اشْرَحْ لِي صَدْرِي (25) وَيَسِّرْ لِي أَمْرِي (26) وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي (27) يَفْقَهُوا قَوْلِي (28) وَاجْعَل لِّي وَزِيرًا مِّنْ أَهْلِي (29) هَارُونَ أَخِي (30) اشْدُدْ بِهِ أَزْرِي (31) وَأَشْرِكْهُ فِي أَمْرِي (32) كَيْ نُسَبِّحَكَ كَثِيرًا (33) وَنَذْكُرَكَ كَثِيرًا (34) إِنَّكَ كُنْتَ بِنَا بَصِيرًا (35)} [طه: 25-35]",
+      "benefit": "دعاء موسى عليه السلام المتكامل بطلب شرح الصدر وتيسير الأمر وفصاحة اللسان وطلب هارون وزيرًا ومعينًا على الرسالة.",
       "default_count": "مَا تَيَسَّرَ",
-      "source": "الْقُرْآنُ الْكَرِيمُ [طه : 25-28].",
+      "source": "الْقُرْآنُ الْكَرِيمُ [طه: 25-35].",
       "reliability": "موثوق",
-      "plain_text": "رب اشرح لي صدري 25 ويسر لي امري 26 واحلل عقده من لساني 27 يفقهوا قولي 28 طه 25 28",
+      "plain_text": "رب اشرح لي صدري 25 ويسر لي امري 26 واحلل عقده من لساني 27 يفقهوا قولي 28 واجعل لي وزيرا من اهلي 29 هارون اخي 30 اشدد به ازري 31 واشركه في امري 32 كي نسبحك كثيرا 33 ونذكرك كثيرا 34 انك كنت بنا بصيرا 35 طه 25 35",
       "numeric_count": "1",
       "ijtihadi_count": 3,
       "groups": [
@@ -8387,7 +8387,7 @@
           "count": "مَا تَيَسَّرَ",
           "numeric_count": "1",
           "ijtihadi_count": 3,
-          "source": "الْقُرْآنُ الْكَرِيمُ [طه : 25-28]."
+          "source": "الْقُرْآنُ الْكَرِيمُ [طه: 25-35]."
         }
       ],
       "local_numbers": {
@@ -8423,10 +8423,10 @@
         ],
         "source_status": null,
         "verdict": "دعاء قرآني ثابت لموسى عليه السلام؛ لا عدد مخصوص",
-        "detail": "دعاء موسى عليه السلام بطلب شرح الصدر وتيسير الأمر وفصاحة اللسان. لا يحدد القرآن أو حديث صحيح عددًا لتكراره.",
+        "detail": "النص موسّع ليشمل الدعاء المتصل كاملًا من طه 25 إلى 35، لا المقطع الأول 25–28 فقط: شرح الصدر وتيسير الأمر وحل عقدة اللسان وطلب هارون وزيرًا وشريكًا في المهمة. حُفظ العدد الاجتهادي 3 كما ورد في المصدر منفصلًا عن العدد الثابت؛ لا يثبت عدد تعبدي مخصوص.",
         "action": "يعتمد عند طلب التيسير والبيان، دون عدد تعبدي.",
         "references": [
-          "https://quran.com/20/25-28",
+          "https://quran.com/taha/25-35",
           "https://quran.ksu.edu.sa/tafseer/tabary/sura20-aya25.html"
         ],
         "review_batch": "historical_recovery_69_93",
@@ -43727,6 +43727,407 @@
           "rule_id": null
         }
       }
+    },
+    {
+      "id": 441,
+      "name": "",
+      "text": "{رَبِّ إِنَّ ابْنِي مِنْ أَهْلِي وَإِنَّ وَعْدَكَ الْحَقُّ وَأَنتَ أَحْكَمُ الْحَاكِمِينَ (45)} [هود: 45]",
+      "benefit": "مناجاة نوح عليه السلام في شأن ابنه، مع التمسك بوعد الله والتسليم لحكمه.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [هود: 45].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "رب إن ابني من أهلي وإن وعدك الحق وأنت أحكم الحاكمين 45 هود: 45",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        441
+      ],
+      "count_variants": [
+        {
+          "source_id": 441,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [هود: 45]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 70
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          441
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "مناجاة قرآنية ثابتة لنوح عليه السلام؛ وردت في سياق خاص بشأن ابنه، ولا تُعمم خارج سياقها.",
+        "detail": "قالها نوح عليه السلام في شأن ابنه بعد الطوفان. يبين سياق الآيات أن المسألة كانت سؤالًا واستفسارًا في حكم الله ووعده، ثم جاءه البيان الإلهي. لا تُحوّل إلى وعد بنجاة كل قريب، ولا يثبت لها عدد مخصوص.",
+        "action": "تعرض للتلاوة والتدبر مع بيان سياقها الخاص، دون عدد أو تعميم.",
+        "references": [
+          "https://quran.com/hud/45"
+        ],
+        "review_batch": "quranic-prophet-dua-coverage-2026-12-27-batch-3",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 442,
+      "name": "",
+      "text": "{رَبِّ إِنِّي لَا أَمْلِكُ إِلَّا نَفْسِي وَأَخِي ۖ فَافْرُقْ بَيْنَنَا وَبَيْنَ الْقَوْمِ الْفَاسِقِينَ (25)} [المائدة: 25]",
+      "benefit": "دعاء موسى عليه السلام بطلب الفصل والحكم بينه وبين القوم الفاسقين بعد امتناع قومه عن دخول الأرض المقدسة.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [المائدة: 25].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "رب إني لا أملك إلا نفسي وأخي فافرق بيننا وبين القوم الفاسقين 25 المائدة: 25",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        442
+      ],
+      "count_variants": [
+        {
+          "source_id": 442,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [المائدة: 25]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 71
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          442
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "دعاء قرآني ثابت على لسان موسى عليه السلام؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "ورد بعد رفض بني إسرائيل الامتثال لدخول الأرض المقدسة. يحفظ سياقه ولا ينسب إليه عدد أو توقيت تعبدي.",
+        "action": "يعتمد للتلاوة والتدبر مع سياقه القرآني دون عدد مخصوص.",
+        "references": [
+          "https://quran.com/al-maidah/25"
+        ],
+        "review_batch": "quranic-prophet-dua-coverage-2026-12-27-batch-3",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 443,
+      "name": "",
+      "text": "{رَبِّ لَوْ شِئْتَ أَهْلَكْتَهُم مِّن قَبْلُ وَإِيَّايَ ۖ أَتُهْلِكُنَا بِمَا فَعَلَ السُّفَهَاءُ مِنَّا ۖ إِنْ هِيَ إِلَّا فِتْنَتُكَ تُضِلُّ بِهَا مَن تَشَاءُ وَتَهْدِي مَن تَشَاءُ ۖ أَنتَ وَلِيُّنَا فَاغْفِرْ لَنَا وَارْحَمْنَا ۖ وَأَنتَ خَيْرُ الْغَافِرِينَ (155) وَاكْتُبْ لَنَا فِي هَٰذِهِ الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ إِنَّا هُدْنَا إِلَيْكَ (156)} [الأعراف: 155-156]",
+      "benefit": "دعاء موسى عليه السلام بالولاية والمغفرة والرحمة والحسنة في الدنيا والآخرة والتوبة.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [الأعراف: 155-156].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "رب لو شئت أهلكتهم من قبل وإياي أتهلكنا بما فعل السفهاء منا إن هي إلا فتنتك تضل بها من تشاء وتهدي من تشاء أنت ولينا فاغفر لنا وارحمنا وأنت خير الغافرين 155 واكتب لنا في هذه الدنيا حسنة وفي الآخرة إنا هدنا إليك 156 الأعراف: 155-156",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        443
+      ],
+      "count_variants": [
+        {
+          "source_id": 443,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [الأعراف: 155-156]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 72
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          443
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "دعاء قرآني ثابت على لسان موسى عليه السلام؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "أُخذ من دعاء موسى بعد أخذ الرجفة للسبعين رجلًا؛ يبدأ المتن بلفظ الدعاء نفسه، لا بسرد اختيار القوم، ويضم تتمته في الآية 156. سياقه خاص بالحادثة.",
+        "action": "يعتمد للتلاوة والتدبر مع سياق الحادثة، دون عدد أو توقيت مخصوص.",
+        "references": [
+          "https://quran.com/al-araf/155-156"
+        ],
+        "review_batch": "quranic-prophet-dua-coverage-2026-12-27-batch-3",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 444,
+      "name": "",
+      "text": "{رَبَّنَا إِنَّكَ آتَيْتَ فِرْعَوْنَ وَمَلَأَهُ زِينَةً وَأَمْوَالًا فِي الْحَيَاةِ الدُّنْيَا ۖ رَبَّنَا لِيُضِلُّوا عَن سَبِيلِكَ ۖ رَبَّنَا اطْمِسْ عَلَىٰ أَمْوَالِهِمْ وَاشْدُدْ عَلَىٰ قُلُوبِهِمْ فَلَا يُؤْمِنُوا حَتَّىٰ يَرَوُا الْعَذَابَ الْأَلِيمَ (88)} [يونس: 88]",
+      "benefit": "دعاء موسى عليه السلام على فرعون وملئه في سياق إصرارهم على الصد عن سبيل الله.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [يونس: 88].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "ربنا إنك آتيت فرعون وملأه زينة وأموالا في الحياة الدنيا ربنا ليضلوا عن سبيلك ربنا اطمس على أموالهم واشدد على قلوبهم فلا يؤمنوا حتى يروا العذاب الأليم 88 يونس: 88",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        444
+      ],
+      "count_variants": [
+        {
+          "source_id": 444,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [يونس: 88]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 73
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          444
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "دعاء قرآني ثابت على لسان موسى عليه السلام؛ دعاء سياقي متعلق بفرعون وملئه، ولا يعمم على الناس.",
+        "detail": "أُزيلت عبارة السرد «وقال موسى» من بداية المتن وأُبقي لفظ الدعاء. هو دعاء على فرعون وملئه في سياق مخصوص، فلا يعمم ولا يحدد له عدد تعبدي.",
+        "action": "يعرض للتلاوة والتدبر مع التنبيه إلى خصوص سياقه وعدم تعميمه.",
+        "references": [
+          "https://quran.com/yunus/88"
+        ],
+        "review_batch": "quranic-prophet-dua-coverage-2026-12-27-batch-3",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 445,
+      "name": "",
+      "text": "{رَبِّ اجْعَل لِّيٓ ءَايَةً (41)} [آل عمران: 41؛ مريم: 10]",
+      "benefit": "سؤال زكريا عليه السلام آيةً وعلامةً على تحقق البشارة بالولد.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [آل عمران: 41؛ مريم: 10].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "رب اجعل لي ءاية 41 آل عمران: 41؛ مريم: 10",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        445
+      ],
+      "count_variants": [
+        {
+          "source_id": 445,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [آل عمران: 41؛ مريم: 10]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 74
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          445
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "طلب قرآني ثابت على لسان زكريا عليه السلام، ورد باللفظ نفسه في موضعين؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "اللفظ نفسه ورد في آل عمران 41 ومريم 10 في سياق بشارة زكريا بيحيى وطلبه علامة. جُمع الموضعان في سجل واحد منعًا لتكرار المتن، مع حفظ المرجعين. هذا طلب علامة في سياق القصة، وليس وردًا يوميًا مخصوصًا.",
+        "action": "يعرض مع سياقه وموضعيه القرآنيين للتلاوة والتدبر، دون عدد أو توقيت مخصوص.",
+        "references": [
+          "https://quran.com/ali-imran/41",
+          "https://quran.com/maryam/10"
+        ],
+        "review_batch": "quranic-prophet-dua-coverage-2026-12-27-batch-3",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
     }
   ],
   "by_sheet": {
@@ -46751,7 +47152,8 @@
     "المتن القرآني لم يُستكمل من مصدر خارجي؛ يجب ألا يُعرض أي نص ناقص على أنه آية كاملة.",
     "Duplicate source rows remain preserved in master_items and the source membership matrix. Runtime import resolves explicit duplicateOf links; canonical target text is used once and source group/subgroup placements are unioned without duplicate display placements.",
     "Display corrections preserve former names, excerpts, count wording and source annotations in source_* or legacy_source_annotations fields; review evidence and original count_variants remain intact.",
-    "دفعة 2026-12-27: أضيفت السجلات 436–440 إلى فهرس أدعية الأنبياء بعد التحقق من مواضعها القرآنية وفحص عدم وجود السجلات نفسها سابقًا. حُفظت النصوص والسياقات دون عدد تعبدي مخصوص أو إعادة تصنيف للمصدر."
+    "دفعة 2026-12-27: أضيفت السجلات 436–440 إلى فهرس أدعية الأنبياء بعد التحقق من مواضعها القرآنية وفحص عدم وجود السجلات نفسها سابقًا. حُفظت النصوص والسياقات دون عدد تعبدي مخصوص أو إعادة تصنيف للمصدر.",
+    "دفعة 2026-12-27: أضيفت السجلات 441–445 لأدعية نوح وموسى وزكريا بعد مراجعة النصوص والسياقات القرآنية. جُمِع لفظ «رب اجعل لي آية» في سجل واحد بمرجعي آل عمران 41 ومريم 10. وُسّع السجل 83 ليضم دعاء موسى الكامل في طه 25–35 مع الحفاظ على العدد الاجتهادي الأصلي منفصلًا. لا أعداد تعبدية جديدة ولا تغيير لعضويات مصفوفة المصدر."
   ],
   "source_membership_audit": {
     "workbook": "موسوعة_الأذكار_الشاملة_V12_محدث_3_26.xlsx",
@@ -55979,10 +56381,15 @@
       429,
       430,
       431,
-      432
+      432,
+      441,
+      442,
+      443,
+      444,
+      445
     ],
-    "intentionally_reference_exempt_count": 15,
-    "note": "كل سجلات المراجعة التفصيلية الـ357 محفوظة كاملة في editorial_review_records ومربوطة بالسجلات canonical عبر source_ids، مع ربط تصحيحي إضافي للسجلين 361 و366 اللذين لا يحملان source_ids_observed. لا تُستخدم global IDs للمراجعة كمعرفات محتوى، لأن أرقام 409–411 في سجل المراجعة القديم تخص source_ids 366–368 بينما IDs 409–411 في master_items هي التقسيم المعتمد للمصدر 210. حالة سير العمل مكتملة لكل 388 سجلًا. تبقى 15 صيغة اجتهادية بلا references عمدًا حسب توجيه المستخدم. editorialStatus يحتفظ بتصنيف المصدر/الحكم، ولا يعبّر عن اكتمال سير المراجعة؛ راجع review_workflow_status. Source file retains 388 source rows; runtime import resolves three explicit duplicateOf aliases into 385 canonical dhikr and 576 unique group placements without deleting source records or changing source group membership.",
+    "intentionally_reference_exempt_count": 20,
+    "note": "كل سجلات المراجعة التفصيلية الـ357 محفوظة كاملة في editorial_review_records ومربوطة بالسجلات canonical عبر source_ids، مع ربط تصحيحي إضافي للسجلين 361 و366 اللذين لا يحملان source_ids_observed. لا تُستخدم global IDs للمراجعة كمعرفات محتوى، لأن أرقام 409–411 في سجل المراجعة القديم تخص source_ids 366–368 بينما IDs 409–411 في master_items هي التقسيم المعتمد للمصدر 210. حالة سير العمل مكتملة لكل 388 سجلًا. تبقى 15 صيغة اجتهادية بلا references عمدًا حسب توجيه المستخدم. editorialStatus يحتفظ بتصنيف المصدر/الحكم، ولا يعبّر عن اكتمال سير المراجعة؛ راجع review_workflow_status. Source file retains 388 source rows; runtime import resolves three explicit duplicateOf aliases into 385 canonical dhikr and 576 unique group placements without deleting source records or changing source group membership. أضيفت السجلات القرآنية التشغيلية 441–445 بمراجعة تحريرية داخل السجل نفسه ومراجع قرآنية مباشرة، ولا تدخل ضمن سجلات المراجعة التفصيلية المستخرجة من ملف المصدر؛ أُدرجت في قائمة السجلات المعفاة من ربط مراجعة المصدر.",
     "final_editorial_status_counts": {
       "verified": 339,
       "ijtihad": 39,
@@ -63207,7 +63614,12 @@
         437,
         438,
         439,
-        440
+        440,
+        441,
+        442,
+        443,
+        444,
+        445
       ],
       "count_overrides": {},
       "count_rules": [],
@@ -64022,16 +64434,16 @@
   ],
   "group_catalog_summary": {
     "group_count": 28,
-    "unique_item_count": 401,
+    "unique_item_count": 411,
     "membership_reference_count": 576,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 617,
-    "curated_runtime_membership_reference_count": 41,
+    "runtime_membership_reference_count": 622,
+    "curated_runtime_membership_reference_count": 46,
     "raw_source_matrix_membership_count": 579,
     "canonicalized_source_matrix_membership_count": 576,
-    "curated_runtime_memberships": 260
+    "curated_runtime_memberships": 265
   },
   "legacy_by_sheet_status": {
     "status": "legacy_compatibility_projection",
@@ -64366,7 +64778,12 @@
             437,
             438,
             439,
-            440
+            440,
+            441,
+            442,
+            443,
+            444,
+            445
           ],
           "icon": "📖"
         },
@@ -64440,7 +64857,11 @@
             428,
             437,
             438,
-            439
+            439,
+            441,
+            442,
+            443,
+            444
           ],
           "origin": "curated_runtime",
           "description": "يجمع دعاء نوح عليه السلام في القمر 10 ودعاء لوط عليه السلام في الشعراء 169. تُحفظ سياقات الدعاء القرآني، ولا ينسب إليه عدد أو تعميم خارج السياق.",
@@ -64493,7 +64914,12 @@
             437,
             438,
             439,
-            440
+            440,
+            441,
+            442,
+            443,
+            444,
+            445
           ],
           "origin": "curated_runtime",
           "description": "فهرس موضوعي للأدعية المنسوبة صراحةً إلى الأنبياء في القرآن، مع إدراج الدعاء النبوي «ربنا آتنا في الدنيا حسنة...» لثبوت كونه من أكثر دعاء النبي ﷺ كما في الصحيحين. يشمل دعاء آدم وحواء، وإبراهيم وإسماعيل، ونوح، وموسى، ويوسف، وزكريا، وأيوب، ويونس، وعيسى، وسليمان، وشعيب، ولوط، والنبي محمد ﷺ. أزيلت الإحالات الجزئية المكررة للسجلين 61 و65 لأن معانيهما داخلة في السجلين الكاملين 60 و66. السجل 85 دعاء مأمور به للنبي ﷺ، والسجل 92 دعاء قرآني على لسانه. لا يثبت لهذا الجمع عدد أو توقيت تعبدي.",
@@ -64514,8 +64940,23 @@
             "437": "نوح عليه السلام: دعاء نوح عليه السلام في سياق قومه بعد طول دعوتهم. لا يثبت لهذا الدعاء عدد مخصوص.",
             "438": "نوح عليه السلام: دعاء نوح عليه السلام بالنصر بعد تكذيب قومه. لا يثبت لهذا الدعاء عدد مخصوص.",
             "439": "نوح عليه السلام: دعاء نوح عليه السلام بالفصل بالحق والنجاة له وللمؤمنين معه. لا يثبت لهذا الدعاء عدد مخصوص.",
-            "440": "يوسف عليه السلام: دعاء يوسف عليه السلام بالثبات وصرف كيد النسوة عنه. لا يثبت لهذا الدعاء عدد مخصوص."
+            "440": "يوسف عليه السلام: دعاء يوسف عليه السلام بالثبات وصرف كيد النسوة عنه. لا يثبت لهذا الدعاء عدد مخصوص.",
+            "441": "نوح عليه السلام: مناجاة نوح عليه السلام في شأن ابنه، مع التمسك بوعد الله والتسليم لحكمه. لا يثبت لهذا الدعاء عدد مخصوص.",
+            "442": "موسى عليه السلام: دعاء موسى عليه السلام بطلب الفصل والحكم بينه وبين القوم الفاسقين بعد امتناع قومه عن دخول الأرض المقدسة. لا يثبت لهذا الدعاء عدد مخصوص.",
+            "443": "موسى عليه السلام: دعاء موسى عليه السلام بالولاية والمغفرة والرحمة والحسنة في الدنيا والآخرة والتوبة. لا يثبت لهذا الدعاء عدد مخصوص.",
+            "444": "موسى عليه السلام: دعاء موسى عليه السلام على فرعون وملئه في سياق إصرارهم على الصد عن سبيل الله. لا يثبت لهذا الدعاء عدد مخصوص.",
+            "445": "زكريا عليه السلام: سؤال زكريا عليه السلام آيةً وعلامةً على تحقق البشارة بالولد. لا يثبت لهذا الدعاء عدد مخصوص."
           }
+        },
+        {
+          "id": "group_002_sub_08",
+          "name": "أَدْعِيَةُ طَلَبِ الْآيَةِ وَتَثْبِيتِ الْيَقِينِ",
+          "icon": "✨",
+          "item_ids": [
+            445
+          ],
+          "origin": "curated_runtime",
+          "description": "موضع سؤال زكريا عليه السلام علامةً على تحقق البشارة. يحفظ سياقه القصصي ومرجعيه المتطابقين دون تكرار المتن أو إنشاء ورد وعدد مخصوص."
         }
       ],
       "unassigned_item_ids": []
@@ -65844,15 +66285,15 @@
   "subgroup_catalog_summary": {
     "version": 1,
     "parent_group_count": 28,
-    "subgroup_count": 109,
-    "explicit_subgroup_memberships": 423,
+    "subgroup_count": 110,
+    "explicit_subgroup_memberships": 698,
     "group_items_without_source_subgroup": 2,
-    "note": "الفروع الفرعية تشير إلى السجلات الموحدة ولا تنسخ نصوصها؛ وقد تتكرر الإشارة إلى السجل نفسه في أكثر من فرع موضوعي، ويزال التكرار فقط عند تكوين مجموعة مركبة. توسعت الأوراد اليومية بفروع العين والحسد أولًا، ثم آيات الرقية المتعلقة بالسحر، ثم الأدعية والرقى العامة المصاحبة، مع إعادة استخدام السجلات الموجودة وعدم تغيير عضويات مصفوفة المصدر. توسعت الطهارة باستخدام سجلي دخول وخروج الخلاء (236، 237)، مع إبقاء ذكر ما بعد الوضوء في السجل الموجود (320) دون إنشاء نسخة. أضيف السجل 412 لتجميع لفظ التسمية قبل الطعام ولفظ التسمية عند النسيان مع توثيق مصادر كل سياق، وأضيف سجل عيادة المريض (413). وأُحيل سجل الرجوع من السفر (414) إلى السجل الموحد المطابق (324) مع حفظ بيانات المصدر. أضيفت فروع تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة بإعادة استخدام السجلات الموجودة. أضيفت السجلات القرآنية (415–422) للتلاوة والتدبر، مع عدم نسبة عدد أو تخصيص تعبدي غير ثابت. تبقى النصوص والمصادر والأعداد الأصلية محفوظة، وتفصل الأعداد الاجتهادية عن الثابتة. أُنجزت مراجعة تغطية الفروع للمجموعات الرئيسية: أُنشئ 39 فرعًا موضوعيًا تشغيليًا جديدًا يربط 96 موضعًا موجودًا بالفعل في مجموعاته الأم، دون نسخ النصوص أو تغيير مصفوفة المصدر. بقي موضعان دون فرع فرعي مناسب: السجل 343 (دعاء الاستخارة) داخل المجموعة الأم «أدعية وآيات الرزق»، والسجل 196 (الاستعاذة العامة) داخل المجموعة الأم «أذكار السفر». تُرك كل منهما في موضعه الأصلي دون تصنيف قسري أو إعادة تصنيف. كما دُمج موضع السجل 342 المطابق للسجل 198 في المجموعة الموحدة، مع الاحتفاظ بسجل الإحالة ومصدره وموضعه. أُنشئ فهرس تسلسلي لما بعد الصلاة من أربعة سجلات موحدة: التسبيح 33، التحميد 33، التكبير 33، والتهليل مرة لإتمام المائة. ووُحّدت المتون المتطابقة في السجل canonical مع إبقاء سجلات الإحالة كاملة، وحُفظ اختلاف العدد حسب المجموعة/الفرع عبر count_overrides. بقي اختلاف لفظ التسمية قبل الطعام وعند النسيان منفصلًا لأن صيغ الروايات ليست متطابقة. أُضيفت سبعة أدعية قرآنية مستقلة بعد فحص تغطية مجموعة أدعية القرآن: البقرة 127–129، وإبراهيم 35، وغافر 9، والقمر 10، والشعراء 169. رُتبت حسب المصحف، وأُنشئ فرعان موضوعيان، مع إبقاء العدد مفتوحًا وعدم نسبة فضل أو توقيت مخصوص. أُضيف السجل 302 الموجود أصلًا إلى فهرس جوامع الدعاء النبوي؛ لم يُنسخ النص ولم تُغيّر عضويته المصدرية. أُضيف فهرس «أدعية الأنبياء» 🕊️ داخل «أدعية القرآن»، ويربط 38 موضعًا موجودًا بالفعل عبر 14 نبيًا. أزيلت إحالتان جزئيتان مكررتان (61 و65)، وأُدرجت الأدعية المأمور بها للنبي ﷺ (73 و85 و95 و98 و92) والدعاء النبوي الثابت في الصحيحين (12)، مع تمييز أنواعها في item_notes. لا تنسخ الفروع النصوص ولا تغيّر عضويات المصدر. أضيفت أيقونات إلى المجموعات الرئيسية الـ28 والفروع الـ109، وتُقرأ من JSON لعرضها في قائمة الأذكار. وأُضيفت ستة مواضع دعاء قرآنية كانت فجوات تغطية: آل عمران 38، وإبراهيم 37، والأعراف 89 و151، والقصص 16، وص 35؛ أُنشئت لها سجلات مستقلة 430–435، وأُدرجت في فهرس أدعية الأنبياء دون عدد مخصوص. أصبح الفهرس 38 موضعًا عبر 14 نبيًا، مع فصل ألفاظ الدعاء عن السرد القرآني. أضيفت دفعة ثانية من خمسة مواضع لأدعية إبراهيم ونوح ويوسف (السجلات 436–440)، وربطت بفهرس أدعية الأنبياء والفروع الموضوعية المناسبة دون تغيير عضويات المصدر؛ أصبح الفهرس 43 موضعًا.",
+    "note": "الفروع الفرعية تشير إلى السجلات الموحدة ولا تنسخ نصوصها؛ وقد تتكرر الإشارة إلى السجل نفسه في أكثر من فرع موضوعي، ويزال التكرار فقط عند تكوين مجموعة مركبة. توسعت الأوراد اليومية بفروع العين والحسد أولًا، ثم آيات الرقية المتعلقة بالسحر، ثم الأدعية والرقى العامة المصاحبة، مع إعادة استخدام السجلات الموجودة وعدم تغيير عضويات مصفوفة المصدر. توسعت الطهارة باستخدام سجلي دخول وخروج الخلاء (236، 237)، مع إبقاء ذكر ما بعد الوضوء في السجل الموجود (320) دون إنشاء نسخة. أضيف السجل 412 لتجميع لفظ التسمية قبل الطعام ولفظ التسمية عند النسيان مع توثيق مصادر كل سياق، وأضيف سجل عيادة المريض (413). وأُحيل سجل الرجوع من السفر (414) إلى السجل الموحد المطابق (324) مع حفظ بيانات المصدر. أضيفت فروع تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة بإعادة استخدام السجلات الموجودة. أضيفت السجلات القرآنية (415–422) للتلاوة والتدبر، مع عدم نسبة عدد أو تخصيص تعبدي غير ثابت. تبقى النصوص والمصادر والأعداد الأصلية محفوظة، وتفصل الأعداد الاجتهادية عن الثابتة. أُنجزت مراجعة تغطية الفروع للمجموعات الرئيسية: أُنشئ 39 فرعًا موضوعيًا تشغيليًا جديدًا يربط 96 موضعًا موجودًا بالفعل في مجموعاته الأم، دون نسخ النصوص أو تغيير مصفوفة المصدر. بقي موضعان دون فرع فرعي مناسب: السجل 343 (دعاء الاستخارة) داخل المجموعة الأم «أدعية وآيات الرزق»، والسجل 196 (الاستعاذة العامة) داخل المجموعة الأم «أذكار السفر». تُرك كل منهما في موضعه الأصلي دون تصنيف قسري أو إعادة تصنيف. كما دُمج موضع السجل 342 المطابق للسجل 198 في المجموعة الموحدة، مع الاحتفاظ بسجل الإحالة ومصدره وموضعه. أُنشئ فهرس تسلسلي لما بعد الصلاة من أربعة سجلات موحدة: التسبيح 33، التحميد 33، التكبير 33، والتهليل مرة لإتمام المائة. ووُحّدت المتون المتطابقة في السجل canonical مع إبقاء سجلات الإحالة كاملة، وحُفظ اختلاف العدد حسب المجموعة/الفرع عبر count_overrides. بقي اختلاف لفظ التسمية قبل الطعام وعند النسيان منفصلًا لأن صيغ الروايات ليست متطابقة. أُضيفت سبعة أدعية قرآنية مستقلة بعد فحص تغطية مجموعة أدعية القرآن: البقرة 127–129، وإبراهيم 35، وغافر 9، والقمر 10، والشعراء 169. رُتبت حسب المصحف، وأُنشئ فرعان موضوعيان، مع إبقاء العدد مفتوحًا وعدم نسبة فضل أو توقيت مخصوص. أُضيف السجل 302 الموجود أصلًا إلى فهرس جوامع الدعاء النبوي؛ لم يُنسخ النص ولم تُغيّر عضويته المصدرية. أُضيف فهرس «أدعية الأنبياء» 🕊️ داخل «أدعية القرآن»، ويربط 38 موضعًا موجودًا بالفعل عبر 14 نبيًا. أزيلت إحالتان جزئيتان مكررتان (61 و65)، وأُدرجت الأدعية المأمور بها للنبي ﷺ (73 و85 و95 و98 و92) والدعاء النبوي الثابت في الصحيحين (12)، مع تمييز أنواعها في item_notes. لا تنسخ الفروع النصوص ولا تغيّر عضويات المصدر. أضيفت أيقونات إلى المجموعات الرئيسية الـ28 والفروع الـ109، وتُقرأ من JSON لعرضها في قائمة الأذكار. وأُضيفت ستة مواضع دعاء قرآنية كانت فجوات تغطية: آل عمران 38، وإبراهيم 37، والأعراف 89 و151، والقصص 16، وص 35؛ أُنشئت لها سجلات مستقلة 430–435، وأُدرجت في فهرس أدعية الأنبياء دون عدد مخصوص. أصبح الفهرس 38 موضعًا عبر 14 نبيًا، مع فصل ألفاظ الدعاء عن السرد القرآني. أضيفت دفعة ثانية من خمسة مواضع لأدعية إبراهيم ونوح ويوسف (السجلات 436–440)، وربطت بفهرس أدعية الأنبياء والفروع الموضوعية المناسبة دون تغيير عضويات المصدر؛ أصبح الفهرس 43 موضعًا. أضيفت خمسة مواضع قرآنية جديدة 441–445؛ رُبطت بفهرس أدعية الأنبياء والفروع الموضوعية، وأُنشئ فرع مستقل لطلب زكريا الآية لتجنب التصنيف القسري. وُسّع السجل 83 إلى دعاء موسى الكامل في طه 25–35 دون إنشاء سجل مكرر.",
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
-    "curated_runtime_subgroup_count": 67,
-    "curated_runtime_subgroup_memberships": 264,
-    "curated_runtime_memberships": 255
+    "curated_runtime_subgroup_count": 68,
+    "curated_runtime_subgroup_memberships": 279,
+    "curated_runtime_memberships": 260
   },
   "custom_group_model": {
     "version": 1,
@@ -66242,7 +66683,7 @@
       }
     ],
     "source_matrix_membership_count": 579,
-    "runtime_group_placement_count": 612,
+    "runtime_group_placement_count": 617,
     "quality_followup_record_ids": [],
     "completed": true,
     "non_destructive": true,
@@ -66872,6 +67313,61 @@
       "source_texts_or_counts_changed": false,
       "fixed_combined_count_added": false,
       "note": "إضافة خمسة أدعية قرآنية موثقة إلى المكتبة وفهرس أدعية الأنبياء، مع إعادة استخدام المجموعة الأم والفروع القائمة وحفظ السياقات وعدم إنشاء أعداد أو فضائل خاصة."
+    },
+    {
+      "change_id": "prophet_dua_coverage_2026_12_27_batch_3",
+      "parent_group_id": "group_002",
+      "added_item_ids": [
+        441,
+        442,
+        443,
+        444,
+        445
+      ],
+      "expanded_existing_item_ids": [
+        83
+      ],
+      "added_subgroup_memberships": [
+        {
+          "subgroup_id": "group_002_sub_01",
+          "item_ids": [
+            441,
+            442,
+            443,
+            444,
+            445
+          ]
+        },
+        {
+          "subgroup_id": "group_002_sub_06",
+          "item_ids": [
+            441,
+            442,
+            443,
+            444
+          ]
+        },
+        {
+          "subgroup_id": "group_002_sub_07",
+          "item_ids": [
+            441,
+            442,
+            443,
+            444,
+            445
+          ]
+        },
+        {
+          "subgroup_id": "group_002_sub_08",
+          "item_ids": [
+            445
+          ]
+        }
+      ],
+      "content_copied": false,
+      "source_matrix_memberships_changed": false,
+      "fixed_combined_count_added": false,
+      "note": "إضافة مواضع دعاء نوح وموسى وزكريا بعد مراجعة النص والسياق؛ جمع لفظ زكريا المتطابق في موضعين بسجل واحد، وتوسيع دعاء موسى في طه 25–35 داخل سجله الموجود بدل تكراره."
     }
   ],
   "sequence_model": {
@@ -66937,12 +67433,12 @@
       "display_note": "يعرض التسلسل كورد واحد بأربع خطوات قابلة للعد؛ وكل ذكر يبقى سجلًا مستقلًا في المكتبة."
     }
   ],
-  "total_master_records": 417,
+  "total_master_records": 422,
   "prophet_dua_coverage_audit": {
     "version": 1,
     "review_date": "2026-12-27",
-    "previous_indexed_positions": 38,
-    "current_indexed_positions": 43,
+    "previous_indexed_positions": 43,
+    "current_indexed_positions": 48,
     "previous_gap_references": [
       "https://quran.com/ibrahim/37",
       "https://quran.com/ali-imran/38",
@@ -66962,11 +67458,16 @@
       437,
       438,
       439,
-      440
+      440,
+      441,
+      442,
+      443,
+      444,
+      445
     ],
     "subgroup_id": "group_002_sub_07",
     "parent_group_id": "group_002",
-    "note": "استُكملت هذه الدفعة بخمسة مواضع قرآنية إضافية بعد فحص التكرار في المكتبة. حُفظت سياقات الأدعية، ولم تُنشأ أعداد أو فضائل أو توقيتات خاصة.",
+    "note": "استُكملت هذه الدفعة بخمسة مواضع قرآنية إضافية بعد فحص التكرار في المكتبة. حُفظت سياقات الأدعية، ولم تُنشأ أعداد أو فضائل أو توقيتات خاصة. أضيفت خمسة مواضع أخرى: هود 45، والمائدة 25، والأعراف 155–156، ويونس 88، وطلب زكريا الآية في آل عمران 41 ومريم 10 (لفظ واحد بمرجعين في سجل واحد). كما وُسّع السجل 83 ليضم دعاء موسى كاملًا من طه 25–35 بدلًا من الاكتفاء بالآيات 25–28.",
     "additional_reviewed_references": [
       {
         "reference": "البقرة: 126",
@@ -66997,7 +67498,123 @@
         "url": "https://quran.com/yusuf/33",
         "record_id": 440,
         "attribution": "يوسف عليه السلام"
+      },
+      {
+        "reference": "هود: 45",
+        "url": "https://quran.com/hud/45",
+        "record_id": 441,
+        "attribution": "نوح عليه السلام"
+      },
+      {
+        "reference": "المائدة: 25",
+        "url": "https://quran.com/al-maidah/25",
+        "record_id": 442,
+        "attribution": "موسى عليه السلام"
+      },
+      {
+        "reference": "الأعراف: 155-156",
+        "url": "https://quran.com/al-araf/155-156",
+        "record_id": 443,
+        "attribution": "موسى عليه السلام"
+      },
+      {
+        "reference": "يونس: 88",
+        "url": "https://quran.com/yunus/88",
+        "record_id": 444,
+        "attribution": "موسى عليه السلام"
+      },
+      {
+        "reference": "آل عمران: 41؛ مريم: 10",
+        "url": "https://quran.com/ali-imran/41",
+        "record_id": 445,
+        "attribution": "زكريا عليه السلام",
+        "additional_reference": "https://quran.com/maryam/10"
       }
     ]
-  }
+  },
+  "update_metadata": {
+    "dataset_id": "azkar-encyclopedia-v12",
+    "release_version": "12.0.1",
+    "revision": 4,
+    "updated_at": "2026-12-27",
+    "schema_version": 3,
+    "minimum_app_content_schema_version": 3,
+    "source_of_truth": "main",
+    "canonical_path": "androidApp/src/main/assets/content/azkar-encyclopedia-v12.source.json",
+    "update_policy": "appenditive-compatible",
+    "stable_id_policy": "Existing IDs are immutable and never reused; new canonical records use the next unused integer ID.",
+    "compatibility_policy": "Readers must ignore unknown optional root and record fields; schema_version changes only for breaking structural changes.",
+    "update_delivery": "The bundled asset is the canonical offline baseline. Remote update delivery requires a separately published manifest with a verified SHA-256 and atomic local activation.",
+    "notes": "Counts describe separate layers: total_source_records is imported source rows; total_master_records includes aliases and curated additions; total_unique_items resolves duplicateOf aliases."
+  },
+  "update_contract": {
+    "dataset_id": "azkar-encyclopedia-v12",
+    "canonical_record": "master_items[]",
+    "canonical_group_membership": "master_items[].groups",
+    "group_catalog_membership": "group_catalog[].item_ids (must exactly match canonical group membership after duplicateOf resolution)",
+    "subgroup_membership": "subgroup_catalog[].subgroups[].item_ids (many-to-many references to canonical IDs; never copy record payloads)",
+    "stable_ids": {
+      "field": "master_items[].id",
+      "rule": "Never renumber, recycle, or silently repurpose an existing ID. Append new records with the next unused integer ID. Use duplicateOf only for a proven exact/partial alias with preserved source evidence."
+    },
+    "update_rules": [
+      "Always fetch the latest main version and its blob SHA before editing.",
+      "Preserve every existing source record, source text, count variant, reference, and original group classification unless a separately documented correction is required.",
+      "Do not create a second canonical payload for a repeated dhikr; link one canonical record to multiple groups/subgroups.",
+      "New subgroup references point to existing canonical record IDs; do not duplicate text inside subgroup objects.",
+      "Never invent a fixed repetition count, virtue, attribution, or devotional timing. Keep open counts open and ijtihadi values separate.",
+      "For Quranic content, verify exact verse wording and context against Quran.com or a trusted mushaf source; separate narrative framing from the actual supplication and preserve context-specific cautions.",
+      "Keep source matrix memberships separate from curated runtime memberships. Do not rewrite source_matrix_groups to reflect curated additions.",
+      "Update all derived counts, audits, indexes, runtime_curated_changes, and review notes in the same commit as the content change.",
+      "Validate JSON syntax, schema, unique IDs, duplicate aliases, references, group/matrix parity, subgroup parent membership and coverage, icons, counts, and app import tests before committing.",
+      "Commit to main only after validation. Re-fetch the committed file and verify the resulting blob SHA and counts."
+    ],
+    "versioning": {
+      "release_version": "12.x.y",
+      "revision": "monotonically increasing integer per published dataset revision",
+      "schema_version": "increment only for structural breaking changes",
+      "patch": "corrections/metadata that preserve reader compatibility",
+      "minor": "new records/groups/optional fields",
+      "major": "breaking field or semantic changes"
+    },
+    "safety": {
+      "no_delete": true,
+      "no_unapproved_reclassification": true,
+      "no_fabricated_sources_or_counts": true,
+      "retain_old_revisions": true
+    },
+    "app_update_contract": {
+      "download_to_staging": true,
+      "verify_sha256": true,
+      "validate_schema_and_references": true,
+      "preview_diff": true,
+      "atomic_activation": true,
+      "rollback_to_previous": true,
+      "never_overwrite_user_progress": true,
+      "offline_fallback": true
+    }
+  },
+  "dataset_changelog": [
+    {
+      "version": "12.0.1",
+      "revision": 4,
+      "date": "2026-12-27",
+      "added_record_ids": [
+        441,
+        442,
+        443,
+        444,
+        445
+      ],
+      "expanded_record_ids": [
+        83
+      ],
+      "changes": [
+        "Expanded Musa's Taha 20:25–35 supplication in existing record 83.",
+        "Added Noah 11:45; Musa 5:25, 7:155–156, 10:88; and Zakariyya 3:41 / 19:10 as one canonical text with two references.",
+        "Added a dedicated subgroup for the request for a sign.",
+        "Preserved source matrix membership and ijtihadi counts; no fixed devotional counts added."
+      ]
+    }
+  ]
 }
