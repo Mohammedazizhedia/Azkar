@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V12 — النسخة الموحدة للتطبيق",
   "schema_version": 3,
-  "total_unique_items": 401,
+  "total_unique_items": 406,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -21924,335 +21924,6 @@
       }
     },
     {
-      "id": 409,
-      "name": "التحميد",
-      "text": "الْحَمْدُ لِلَّهِ",
-      "plain_text": "الحمد لله",
-      "benefit": "غُفِرَتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ.",
-      "source": "رواه مسلم (597).",
-      "reliability": "موثوق",
-      "groups": [
-        "أذكار الصلاة",
-        "كنوز الأذكار ومضاعفات الأجور"
-      ],
-      "default_count": "33 مرة",
-      "count_variants": [
-        {
-          "source_id": 210,
-          "count": "33 مرة",
-          "source": "رواه مسلم (597)."
-        }
-      ],
-      "numeric_count": "33",
-      "source_ids": [
-        409
-      ],
-      "local_numbers": {
-        "أذكار الصلاة": 8,
-        "كنوز الأذكار ومضاعفات الأجور": 6
-      },
-      "custom_count": "",
-      "source_ijtihadi_text_ar": "",
-      "source_matrix_groups": [
-        "أذكار الصلاة",
-        "كنوز الأذكار ومضاعفات الأجور"
-      ],
-      "source_group_rows": {
-        "أذكار وأدعية الصلاة": [
-          210
-        ]
-      },
-      "source_local_numbers": {
-        "أذكار وأدعية الصلاة": [
-          17
-        ]
-      },
-      "source_subgroups": {
-        "أذكار وأدعية الصلاة": [
-          "ثَالِثًا: بَعْدَ الصَّلَاةِ (الْآيَاتُ وَالْمُعَوِّذَاتُ وَالْأَذْكَارُ وَالِانْصِرَافُ)"
-        ]
-      },
-      "derived_from_source_ids": [
-        210
-      ],
-      "editorialStatus": "verified",
-      "editorial_review": {
-        "workflow_status": "completed",
-        "mapping_mode": "inherited_split_210",
-        "legacy_review_record_id": 210,
-        "source_ids_reviewed": [
-          210
-        ],
-        "source_status": "موثوق (تصنيف المصدر؛ لا يغني عن حكم المراجعة)",
-        "verdict": "صحيح ثابت عقب الصلاة؛ مجموعها مائة",
-        "detail": "هذا الذكر جزء مستقل من الذكر المركب ذي المصدر 210 الذي فُصل إلى أربعة سجلات بموافقة المستخدم. أصل النص والعدد ثابت في صحيح مسلم 597؛ يطبق الحكم على هذا الجزء مع الحفاظ على عدده المستقل كما في الرواية. حديث أبي هريرة في صحيح مسلم 597: التسبيح 33، والتحميد 33، والتكبير 33، ثم تمام المائة بالتهليل. يجب إبقاء التفصيل العددي كما في الرواية، لا الاكتفاء بعبارة مائة مرة لكل ذكر.",
-        "action": "يعتمد هذا الجزء ضمن أذكار ما بعد الصلاة بالعدد الوارد في صحيح مسلم 597، دون دمج سجلات الأجزاء الأربعة.",
-        "references": [
-          "https://sunnah.com/muslim:597a"
-        ],
-        "review_batch": "204-253",
-        "review_source_file": null,
-        "inherited_from_source_ids": [
-          210
-        ],
-        "initial_source_editorial_status": "verified"
-      },
-      "review_workflow_status": "completed",
-      "editorial_review_record_ids": [
-        210
-      ],
-      "initialEditorialStatusBeforeConsolidation": "verified",
-      "group_ids": [],
-      "count_settings": {
-        "default": {
-          "display": "33 مرة",
-          "value": 33,
-          "options": [
-            33
-          ],
-          "flexible": false,
-          "source": "V12_source_default_count",
-          "editable": true
-        },
-        "ijtihadi": {
-          "value": 33,
-          "source": "default_fallback",
-          "is_fallback": true,
-          "editable": true,
-          "rule_id": null
-        }
-      },
-      "duplicateOf": 281,
-      "quality_review": {
-        "status": "resolved",
-        "resolution_code": "duplicate_alias_preserved",
-        "note": "لفظ «الحمد لله» واحد؛ حُفظ الذكر المطلق ومسار 33 مرة بعد الصلاة في سجل الإحالة والتسلسل.",
-        "canonical_id": 281,
-        "source_evidence_preserved": true,
-        "references": []
-      }
-    },
-    {
-      "id": 410,
-      "name": "التكبير",
-      "text": "اللَّهُ أَكْبَرُ",
-      "plain_text": "الله أكبر",
-      "benefit": "غُفِرَتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ.",
-      "source": "رواه مسلم (597).",
-      "reliability": "موثوق",
-      "groups": [
-        "أذكار الصلاة",
-        "كنوز الأذكار ومضاعفات الأجور"
-      ],
-      "default_count": "33 مرة",
-      "count_variants": [
-        {
-          "source_id": 210,
-          "count": "33 مرة",
-          "source": "رواه مسلم (597)."
-        }
-      ],
-      "numeric_count": "33",
-      "source_ids": [
-        410
-      ],
-      "local_numbers": {
-        "أذكار الصلاة": 9,
-        "كنوز الأذكار ومضاعفات الأجور": 7
-      },
-      "custom_count": "",
-      "source_ijtihadi_text_ar": "",
-      "source_matrix_groups": [
-        "أذكار الصلاة",
-        "كنوز الأذكار ومضاعفات الأجور"
-      ],
-      "source_group_rows": {
-        "أذكار وأدعية الصلاة": [
-          210
-        ]
-      },
-      "source_local_numbers": {
-        "أذكار وأدعية الصلاة": [
-          17
-        ]
-      },
-      "source_subgroups": {
-        "أذكار وأدعية الصلاة": [
-          "ثَالِثًا: بَعْدَ الصَّلَاةِ (الْآيَاتُ وَالْمُعَوِّذَاتُ وَالْأَذْكَارُ وَالِانْصِرَافُ)"
-        ]
-      },
-      "derived_from_source_ids": [
-        210
-      ],
-      "editorialStatus": "verified",
-      "editorial_review": {
-        "workflow_status": "completed",
-        "mapping_mode": "inherited_split_210",
-        "legacy_review_record_id": 210,
-        "source_ids_reviewed": [
-          210
-        ],
-        "source_status": "موثوق (تصنيف المصدر؛ لا يغني عن حكم المراجعة)",
-        "verdict": "صحيح ثابت عقب الصلاة؛ مجموعها مائة",
-        "detail": "هذا الذكر جزء مستقل من الذكر المركب ذي المصدر 210 الذي فُصل إلى أربعة سجلات بموافقة المستخدم. أصل النص والعدد ثابت في صحيح مسلم 597؛ يطبق الحكم على هذا الجزء مع الحفاظ على عدده المستقل كما في الرواية. حديث أبي هريرة في صحيح مسلم 597: التسبيح 33، والتحميد 33، والتكبير 33، ثم تمام المائة بالتهليل. يجب إبقاء التفصيل العددي كما في الرواية، لا الاكتفاء بعبارة مائة مرة لكل ذكر.",
-        "action": "يعتمد هذا الجزء ضمن أذكار ما بعد الصلاة بالعدد الوارد في صحيح مسلم 597، دون دمج سجلات الأجزاء الأربعة.",
-        "references": [
-          "https://sunnah.com/muslim:597a"
-        ],
-        "review_batch": "204-253",
-        "review_source_file": null,
-        "inherited_from_source_ids": [
-          210
-        ],
-        "initial_source_editorial_status": "verified"
-      },
-      "review_workflow_status": "completed",
-      "editorial_review_record_ids": [
-        210
-      ],
-      "initialEditorialStatusBeforeConsolidation": "verified",
-      "group_ids": [],
-      "count_settings": {
-        "default": {
-          "display": "33 مرة",
-          "value": 33,
-          "options": [
-            33
-          ],
-          "flexible": false,
-          "source": "V12_source_default_count",
-          "editable": true
-        },
-        "ijtihadi": {
-          "value": 33,
-          "source": "default_fallback",
-          "is_fallback": true,
-          "editable": true,
-          "rule_id": null
-        }
-      },
-      "duplicateOf": 282,
-      "quality_review": {
-        "status": "resolved",
-        "resolution_code": "duplicate_alias_preserved",
-        "note": "لفظ «الله أكبر» واحد؛ حُفظ الذكر المطلق ومسار 33 مرة بعد الصلاة في سجل الإحالة والتسلسل.",
-        "canonical_id": 282,
-        "source_evidence_preserved": true,
-        "references": []
-      }
-    },
-    {
-      "id": 411,
-      "name": "تمام المائة",
-      "text": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
-      "plain_text": "لا اله الا الله وحده لا شريك له له الملك وله الحمد وهو على كل شيء قدير",
-      "benefit": "غُفِرَتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ.",
-      "source": "رواه مسلم (597).",
-      "reliability": "موثوق",
-      "groups": [
-        "أذكار الصلاة",
-        "كنوز الأذكار ومضاعفات الأجور"
-      ],
-      "default_count": "مرة واحدة",
-      "count_variants": [
-        {
-          "source_id": 210,
-          "count": "مرة واحدة",
-          "source": "رواه مسلم (597)."
-        }
-      ],
-      "numeric_count": "1",
-      "source_ids": [
-        411
-      ],
-      "local_numbers": {
-        "أذكار الصلاة": 10,
-        "كنوز الأذكار ومضاعفات الأجور": 8
-      },
-      "custom_count": "",
-      "source_ijtihadi_text_ar": "",
-      "source_matrix_groups": [
-        "أذكار الصلاة",
-        "كنوز الأذكار ومضاعفات الأجور"
-      ],
-      "source_group_rows": {
-        "أذكار وأدعية الصلاة": [
-          210
-        ]
-      },
-      "source_local_numbers": {
-        "أذكار وأدعية الصلاة": [
-          17
-        ]
-      },
-      "source_subgroups": {
-        "أذكار وأدعية الصلاة": [
-          "ثَالِثًا: بَعْدَ الصَّلَاةِ (الْآيَاتُ وَالْمُعَوِّذَاتُ وَالْأَذْكَارُ وَالِانْصِرَافُ)"
-        ]
-      },
-      "derived_from_source_ids": [
-        210
-      ],
-      "editorialStatus": "verified",
-      "editorial_review": {
-        "workflow_status": "completed",
-        "mapping_mode": "inherited_split_210",
-        "legacy_review_record_id": 210,
-        "source_ids_reviewed": [
-          210
-        ],
-        "source_status": "موثوق (تصنيف المصدر؛ لا يغني عن حكم المراجعة)",
-        "verdict": "صحيح ثابت عقب الصلاة؛ مجموعها مائة",
-        "detail": "هذا الذكر جزء مستقل من الذكر المركب ذي المصدر 210 الذي فُصل إلى أربعة سجلات بموافقة المستخدم. أصل النص والعدد ثابت في صحيح مسلم 597؛ يطبق الحكم على هذا الجزء مع الحفاظ على عدده المستقل كما في الرواية. حديث أبي هريرة في صحيح مسلم 597: التسبيح 33، والتحميد 33، والتكبير 33، ثم تمام المائة بالتهليل. يجب إبقاء التفصيل العددي كما في الرواية، لا الاكتفاء بعبارة مائة مرة لكل ذكر.",
-        "action": "يعتمد هذا الجزء ضمن أذكار ما بعد الصلاة بالعدد الوارد في صحيح مسلم 597، دون دمج سجلات الأجزاء الأربعة.",
-        "references": [
-          "https://sunnah.com/muslim:597a"
-        ],
-        "review_batch": "204-253",
-        "review_source_file": null,
-        "inherited_from_source_ids": [
-          210
-        ],
-        "initial_source_editorial_status": "verified"
-      },
-      "review_workflow_status": "completed",
-      "editorial_review_record_ids": [
-        210
-      ],
-      "initialEditorialStatusBeforeConsolidation": "verified",
-      "group_ids": [],
-      "count_settings": {
-        "default": {
-          "display": "مرة واحدة",
-          "value": 1,
-          "options": [
-            1
-          ],
-          "flexible": false,
-          "source": "V12_source_default_count",
-          "editable": true
-        },
-        "ijtihadi": {
-          "value": 1,
-          "source": "default_fallback",
-          "is_fallback": true,
-          "editable": true,
-          "rule_id": null
-        }
-      },
-      "duplicateOf": 191,
-      "quality_review": {
-        "status": "resolved",
-        "resolution_code": "duplicate_alias_preserved",
-        "note": "لفظ التهليل لإتمام المائة مطابق للسجل 191؛ حُفظ مسار المرة الواحدة بعد الصلاة كتجاوز سياقي.",
-        "canonical_id": 191,
-        "source_evidence_preserved": true,
-        "references": [
-          "https://sunnah.com/muslim:597a"
-        ]
-      }
-    },
-    {
       "id": 211,
       "name": "«رَبِّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ -أَوْ ...",
       "text": "«رَبِّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ -أَوْ تَجْمَعُ- عِبَادَكَ».",
@@ -41379,6 +41050,335 @@
       }
     },
     {
+      "id": 409,
+      "name": "التحميد",
+      "text": "الْحَمْدُ لِلَّهِ",
+      "plain_text": "الحمد لله",
+      "benefit": "غُفِرَتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ.",
+      "source": "رواه مسلم (597).",
+      "reliability": "موثوق",
+      "groups": [
+        "أذكار الصلاة",
+        "كنوز الأذكار ومضاعفات الأجور"
+      ],
+      "default_count": "33 مرة",
+      "count_variants": [
+        {
+          "source_id": 210,
+          "count": "33 مرة",
+          "source": "رواه مسلم (597)."
+        }
+      ],
+      "numeric_count": "33",
+      "source_ids": [
+        409
+      ],
+      "local_numbers": {
+        "أذكار الصلاة": 8,
+        "كنوز الأذكار ومضاعفات الأجور": 6
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [
+        "أذكار الصلاة",
+        "كنوز الأذكار ومضاعفات الأجور"
+      ],
+      "source_group_rows": {
+        "أذكار وأدعية الصلاة": [
+          210
+        ]
+      },
+      "source_local_numbers": {
+        "أذكار وأدعية الصلاة": [
+          17
+        ]
+      },
+      "source_subgroups": {
+        "أذكار وأدعية الصلاة": [
+          "ثَالِثًا: بَعْدَ الصَّلَاةِ (الْآيَاتُ وَالْمُعَوِّذَاتُ وَالْأَذْكَارُ وَالِانْصِرَافُ)"
+        ]
+      },
+      "derived_from_source_ids": [
+        210
+      ],
+      "editorialStatus": "verified",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "inherited_split_210",
+        "legacy_review_record_id": 210,
+        "source_ids_reviewed": [
+          210
+        ],
+        "source_status": "موثوق (تصنيف المصدر؛ لا يغني عن حكم المراجعة)",
+        "verdict": "صحيح ثابت عقب الصلاة؛ مجموعها مائة",
+        "detail": "هذا الذكر جزء مستقل من الذكر المركب ذي المصدر 210 الذي فُصل إلى أربعة سجلات بموافقة المستخدم. أصل النص والعدد ثابت في صحيح مسلم 597؛ يطبق الحكم على هذا الجزء مع الحفاظ على عدده المستقل كما في الرواية. حديث أبي هريرة في صحيح مسلم 597: التسبيح 33، والتحميد 33، والتكبير 33، ثم تمام المائة بالتهليل. يجب إبقاء التفصيل العددي كما في الرواية، لا الاكتفاء بعبارة مائة مرة لكل ذكر.",
+        "action": "يعتمد هذا الجزء ضمن أذكار ما بعد الصلاة بالعدد الوارد في صحيح مسلم 597، دون دمج سجلات الأجزاء الأربعة.",
+        "references": [
+          "https://sunnah.com/muslim:597a"
+        ],
+        "review_batch": "204-253",
+        "review_source_file": null,
+        "inherited_from_source_ids": [
+          210
+        ],
+        "initial_source_editorial_status": "verified"
+      },
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [
+        210
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [],
+      "count_settings": {
+        "default": {
+          "display": "33 مرة",
+          "value": 33,
+          "options": [
+            33
+          ],
+          "flexible": false,
+          "source": "V12_source_default_count",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 33,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      },
+      "duplicateOf": 281,
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "duplicate_alias_preserved",
+        "note": "لفظ «الحمد لله» واحد؛ حُفظ الذكر المطلق ومسار 33 مرة بعد الصلاة في سجل الإحالة والتسلسل.",
+        "canonical_id": 281,
+        "source_evidence_preserved": true,
+        "references": []
+      }
+    },
+    {
+      "id": 410,
+      "name": "التكبير",
+      "text": "اللَّهُ أَكْبَرُ",
+      "plain_text": "الله أكبر",
+      "benefit": "غُفِرَتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ.",
+      "source": "رواه مسلم (597).",
+      "reliability": "موثوق",
+      "groups": [
+        "أذكار الصلاة",
+        "كنوز الأذكار ومضاعفات الأجور"
+      ],
+      "default_count": "33 مرة",
+      "count_variants": [
+        {
+          "source_id": 210,
+          "count": "33 مرة",
+          "source": "رواه مسلم (597)."
+        }
+      ],
+      "numeric_count": "33",
+      "source_ids": [
+        410
+      ],
+      "local_numbers": {
+        "أذكار الصلاة": 9,
+        "كنوز الأذكار ومضاعفات الأجور": 7
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [
+        "أذكار الصلاة",
+        "كنوز الأذكار ومضاعفات الأجور"
+      ],
+      "source_group_rows": {
+        "أذكار وأدعية الصلاة": [
+          210
+        ]
+      },
+      "source_local_numbers": {
+        "أذكار وأدعية الصلاة": [
+          17
+        ]
+      },
+      "source_subgroups": {
+        "أذكار وأدعية الصلاة": [
+          "ثَالِثًا: بَعْدَ الصَّلَاةِ (الْآيَاتُ وَالْمُعَوِّذَاتُ وَالْأَذْكَارُ وَالِانْصِرَافُ)"
+        ]
+      },
+      "derived_from_source_ids": [
+        210
+      ],
+      "editorialStatus": "verified",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "inherited_split_210",
+        "legacy_review_record_id": 210,
+        "source_ids_reviewed": [
+          210
+        ],
+        "source_status": "موثوق (تصنيف المصدر؛ لا يغني عن حكم المراجعة)",
+        "verdict": "صحيح ثابت عقب الصلاة؛ مجموعها مائة",
+        "detail": "هذا الذكر جزء مستقل من الذكر المركب ذي المصدر 210 الذي فُصل إلى أربعة سجلات بموافقة المستخدم. أصل النص والعدد ثابت في صحيح مسلم 597؛ يطبق الحكم على هذا الجزء مع الحفاظ على عدده المستقل كما في الرواية. حديث أبي هريرة في صحيح مسلم 597: التسبيح 33، والتحميد 33، والتكبير 33، ثم تمام المائة بالتهليل. يجب إبقاء التفصيل العددي كما في الرواية، لا الاكتفاء بعبارة مائة مرة لكل ذكر.",
+        "action": "يعتمد هذا الجزء ضمن أذكار ما بعد الصلاة بالعدد الوارد في صحيح مسلم 597، دون دمج سجلات الأجزاء الأربعة.",
+        "references": [
+          "https://sunnah.com/muslim:597a"
+        ],
+        "review_batch": "204-253",
+        "review_source_file": null,
+        "inherited_from_source_ids": [
+          210
+        ],
+        "initial_source_editorial_status": "verified"
+      },
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [
+        210
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [],
+      "count_settings": {
+        "default": {
+          "display": "33 مرة",
+          "value": 33,
+          "options": [
+            33
+          ],
+          "flexible": false,
+          "source": "V12_source_default_count",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 33,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      },
+      "duplicateOf": 282,
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "duplicate_alias_preserved",
+        "note": "لفظ «الله أكبر» واحد؛ حُفظ الذكر المطلق ومسار 33 مرة بعد الصلاة في سجل الإحالة والتسلسل.",
+        "canonical_id": 282,
+        "source_evidence_preserved": true,
+        "references": []
+      }
+    },
+    {
+      "id": 411,
+      "name": "تمام المائة",
+      "text": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+      "plain_text": "لا اله الا الله وحده لا شريك له له الملك وله الحمد وهو على كل شيء قدير",
+      "benefit": "غُفِرَتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ.",
+      "source": "رواه مسلم (597).",
+      "reliability": "موثوق",
+      "groups": [
+        "أذكار الصلاة",
+        "كنوز الأذكار ومضاعفات الأجور"
+      ],
+      "default_count": "مرة واحدة",
+      "count_variants": [
+        {
+          "source_id": 210,
+          "count": "مرة واحدة",
+          "source": "رواه مسلم (597)."
+        }
+      ],
+      "numeric_count": "1",
+      "source_ids": [
+        411
+      ],
+      "local_numbers": {
+        "أذكار الصلاة": 10,
+        "كنوز الأذكار ومضاعفات الأجور": 8
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [
+        "أذكار الصلاة",
+        "كنوز الأذكار ومضاعفات الأجور"
+      ],
+      "source_group_rows": {
+        "أذكار وأدعية الصلاة": [
+          210
+        ]
+      },
+      "source_local_numbers": {
+        "أذكار وأدعية الصلاة": [
+          17
+        ]
+      },
+      "source_subgroups": {
+        "أذكار وأدعية الصلاة": [
+          "ثَالِثًا: بَعْدَ الصَّلَاةِ (الْآيَاتُ وَالْمُعَوِّذَاتُ وَالْأَذْكَارُ وَالِانْصِرَافُ)"
+        ]
+      },
+      "derived_from_source_ids": [
+        210
+      ],
+      "editorialStatus": "verified",
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "inherited_split_210",
+        "legacy_review_record_id": 210,
+        "source_ids_reviewed": [
+          210
+        ],
+        "source_status": "موثوق (تصنيف المصدر؛ لا يغني عن حكم المراجعة)",
+        "verdict": "صحيح ثابت عقب الصلاة؛ مجموعها مائة",
+        "detail": "هذا الذكر جزء مستقل من الذكر المركب ذي المصدر 210 الذي فُصل إلى أربعة سجلات بموافقة المستخدم. أصل النص والعدد ثابت في صحيح مسلم 597؛ يطبق الحكم على هذا الجزء مع الحفاظ على عدده المستقل كما في الرواية. حديث أبي هريرة في صحيح مسلم 597: التسبيح 33، والتحميد 33، والتكبير 33، ثم تمام المائة بالتهليل. يجب إبقاء التفصيل العددي كما في الرواية، لا الاكتفاء بعبارة مائة مرة لكل ذكر.",
+        "action": "يعتمد هذا الجزء ضمن أذكار ما بعد الصلاة بالعدد الوارد في صحيح مسلم 597، دون دمج سجلات الأجزاء الأربعة.",
+        "references": [
+          "https://sunnah.com/muslim:597a"
+        ],
+        "review_batch": "204-253",
+        "review_source_file": null,
+        "inherited_from_source_ids": [
+          210
+        ],
+        "initial_source_editorial_status": "verified"
+      },
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [
+        210
+      ],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [],
+      "count_settings": {
+        "default": {
+          "display": "مرة واحدة",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": false,
+          "source": "V12_source_default_count",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      },
+      "duplicateOf": 191,
+      "quality_review": {
+        "status": "resolved",
+        "resolution_code": "duplicate_alias_preserved",
+        "note": "لفظ التهليل لإتمام المائة مطابق للسجل 191؛ حُفظ مسار المرة الواحدة بعد الصلاة كتجاوز سياقي.",
+        "canonical_id": 191,
+        "source_evidence_preserved": true,
+        "references": [
+          "https://sunnah.com/muslim:597a"
+        ]
+      }
+    },
+    {
       "id": 412,
       "name": "تَسْمِيَةُ الطَّعَامِ وَذِكْرُهُ عِنْدَ النِّسْيَانِ",
       "text": "«بِسْمِ اللَّهِ». وَإِنْ نَسِيَ التَّسْمِيَةَ فِي أَوَّلِ الطَّعَامِ فَيَقُولُ عِنْدَ تَذَكُّرِهِ: «بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ».",
@@ -43303,6 +43303,406 @@
         "action": "يعتمد لفظ الدعاء القرآني للتلاوة والدعاء والتدبر دون عدد أو توقيت مخصوص.",
         "references": [
           "https://quran.com/sad/35"
+        ],
+        "review_batch": "quranic-prophet-dua-coverage-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 436,
+      "name": "",
+      "text": "{رَبِّ اجْعَلْ هَٰذَا بَلَدًا آمِنًا وَارْزُقْ أَهْلَهُ مِنَ الثَّمَرَاتِ مَنْ آمَنَ مِنْهُم بِاللَّهِ وَالْيَوْمِ الْآخِرِ (126)} [البقرة: 126]",
+      "benefit": "دعاء إبراهيم عليه السلام لأهل مكة بالأمن والرزق.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [البقرة: 126].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "رب اجعل هذا بلدا آمنا وارزق أهله من الثمرات من آمن منهم بالله واليوم الآخر 126 البقرة: 126",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        436
+      ],
+      "count_variants": [
+        {
+          "source_id": 436,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [البقرة: 126]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 65
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          436
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "دعاء قرآني ثابت على لسان إبراهيم عليه السلام؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "اقتُصر على لفظ الدعاء في الآية، دون جواب الله تعالى الذي يلي الدعاء. سياقه سؤال الأمن والرزق لأهل البلد.",
+        "action": "يعتمد للتلاوة والدعاء والتدبر دون عدد أو توقيت مخصوص.",
+        "references": [
+          "https://quran.com/al-baqarah/126"
+        ],
+        "review_batch": "quranic-prophet-dua-coverage-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 437,
+      "name": "",
+      "text": "{رَبِّ لَا تَذَرْ عَلَى الْأَرْضِ مِنَ الْكَافِرِينَ دَيَّارًا (26)} [نوح: 26]",
+      "benefit": "دعاء نوح عليه السلام في سياق قومه بعد طول دعوتهم.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [نوح: 26].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "رب لا تذر على الأرض من الكافرين ديارا 26 نوح: 26",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        437
+      ],
+      "count_variants": [
+        {
+          "source_id": 437,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [نوح: 26]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 66
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          437
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "دعاء قرآني ثابت على لسان نوح عليه السلام؛ يُحفظ في سياقه ولا يعمم خارج قصته.",
+        "detail": "دعاء نوح عليه السلام في سياق خاص بعد إصرار قومه على التكذيب؛ لا يُحوّل إلى صيغة عامة للدعاء على الناس.",
+        "action": "يعرض بوصفه دعاءً قرآنيًا في سياقه، دون عدد أو تعميم خارج السياق.",
+        "references": [
+          "https://quran.com/nuh/26"
+        ],
+        "review_batch": "quranic-prophet-dua-coverage-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 438,
+      "name": "",
+      "text": "{قَالَ رَبِّ انصُرْنِي بِمَا كَذَّبُونِ (26)} [المؤمنون: 26]",
+      "benefit": "دعاء نوح عليه السلام بالنصر بعد تكذيب قومه.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [المؤمنون: 26].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "قال رب انصرني بما كذبون 26 المؤمنون: 26",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        438
+      ],
+      "count_variants": [
+        {
+          "source_id": 438,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [المؤمنون: 26]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 67
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          438
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "دعاء قرآني ثابت على لسان نوح عليه السلام؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "ورد في سياق تكذيب قوم نوح له، وأعقبه جواب الله تعالى بإعلامه بقرب النصر. لا يُنسب إليه عدد أو توقيت خاص.",
+        "action": "يعتمد للتلاوة والتدبر مع حفظ سياقه القرآني.",
+        "references": [
+          "https://quran.com/al-muminun/26"
+        ],
+        "review_batch": "quranic-prophet-dua-coverage-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 439,
+      "name": "",
+      "text": "{رَبِّ إِنَّ قَوْمِي كَذَّبُونِ (117) فَافْتَحْ بَيْنِي وَبَيْنَهُمْ فَتْحًا وَنَجِّنِي وَمَن مَّعِيَ مِنَ الْمُؤْمِنِينَ (118)} [الشعراء: 117–118]",
+      "benefit": "دعاء نوح عليه السلام بالفصل بالحق والنجاة له وللمؤمنين معه.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [الشعراء: 117–118].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "رب إن قومي كذبون 117 فافتح بيني وبينهم فتحا ونجني ومن معي من المؤمنين 118 الشعراء: 117–118",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        439
+      ],
+      "count_variants": [
+        {
+          "source_id": 439,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [الشعراء: 117–118]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 68
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          439
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "دعاء قرآني ثابت على لسان نوح عليه السلام؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "يجمع الآيتين المتصلتين في دعاء واحد؛ حُذفت عبارة السرد «قال» من بداية المتن مع بقاء ألفاظ الدعاء كما في المصحف.",
+        "action": "يعتمد للتلاوة والدعاء والتدبر دون عدد أو توقيت مخصوص.",
+        "references": [
+          "https://quran.com/ash-shuara/117-118"
+        ],
+        "review_batch": "quranic-prophet-dua-coverage-2026-12-27",
+        "review_source_file": null,
+        "initial_source_editorial_status": "verified"
+      },
+      "count_settings": {
+        "default": {
+          "display": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+          "value": 1,
+          "options": [
+            1
+          ],
+          "flexible": true,
+          "source": "editorial_review_no_fixed_count_default_one",
+          "editable": true
+        },
+        "ijtihadi": {
+          "value": 1,
+          "source": "default_fallback",
+          "is_fallback": true,
+          "editable": true,
+          "rule_id": null
+        }
+      }
+    },
+    {
+      "id": 440,
+      "name": "",
+      "text": "{قَالَ رَبِّ السِّجْنُ أَحَبُّ إِلَيَّ مِمَّا يَدْعُونَنِي إِلَيْهِ ۖ وَإِلَّا تَصْرِفْ عَنِّي كَيْدَهُنَّ أَصْبُ إِلَيْهِنَّ وَأَكُن مِّنَ الْجَاهِلِينَ (33)} [يوسف: 33]",
+      "benefit": "دعاء يوسف عليه السلام بالثبات وصرف كيد النسوة عنه.",
+      "default_count": "عَدَدٌ مَفْتُوحٌ؛ لَا يَثْبُتُ عَدَدٌ مَخْصُوصٌ",
+      "source": "الْقُرْآنُ الْكَرِيمُ [يوسف: 33].",
+      "reliability": "قرآن ثابت",
+      "plain_text": "قال رب السجن أحب إلي مما يدعونني إليه وإلا تصرف عني كيدهن أصب إليهن وأكن من الجاهلين 33 يوسف: 33",
+      "numeric_count": "1",
+      "ijtihadi_count": null,
+      "groups": [
+        "أدعية القرآن"
+      ],
+      "source_ids": [
+        440
+      ],
+      "count_variants": [
+        {
+          "source_id": 440,
+          "count": "لَا يَرِدُ عَدَدٌ مَخْصُوصٌ",
+          "numeric_count": "1",
+          "ijtihadi_count": null,
+          "source": "الْقُرْآنُ الْكَرِيمُ [يوسف: 33]."
+        }
+      ],
+      "local_numbers": {
+        "أدعية القرآن": 69
+      },
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "verified",
+      "review_workflow_status": "completed",
+      "editorial_review_record_ids": [],
+      "initialEditorialStatusBeforeConsolidation": "verified",
+      "group_ids": [
+        "group_002"
+      ],
+      "curated_runtime": true,
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_addition",
+        "source_ids_reviewed": [
+          440
+        ],
+        "source_status": "آية قرآنية ثابتة",
+        "verdict": "دعاء قرآني ثابت على لسان يوسف عليه السلام؛ لا يثبت له عدد تعبدي مخصوص.",
+        "detail": "ورد في سياق استعاذة يوسف عليه السلام من الفتنة وطلبه من الله صرف كيد النسوة عنه؛ ويُحفظ السياق ولا يقتطع بما يوهم دعاءً عامًا للسجن.",
+        "action": "يعتمد للتلاوة والدعاء والتدبر مع حفظ سياقه القرآني.",
+        "references": [
+          "https://quran.com/yusuf/33"
         ],
         "review_batch": "quranic-prophet-dua-coverage-2026-12-27",
         "review_source_file": null,
@@ -46350,7 +46750,8 @@
     "الأسماء التي كانت مطابقة للمتن أُفرغت بدل اختراع عنوان لها.",
     "المتن القرآني لم يُستكمل من مصدر خارجي؛ يجب ألا يُعرض أي نص ناقص على أنه آية كاملة.",
     "Duplicate source rows remain preserved in master_items and the source membership matrix. Runtime import resolves explicit duplicateOf links; canonical target text is used once and source group/subgroup placements are unioned without duplicate display placements.",
-    "Display corrections preserve former names, excerpts, count wording and source annotations in source_* or legacy_source_annotations fields; review evidence and original count_variants remain intact."
+    "Display corrections preserve former names, excerpts, count wording and source annotations in source_* or legacy_source_annotations fields; review evidence and original count_variants remain intact.",
+    "دفعة 2026-12-27: أضيفت السجلات 436–440 إلى فهرس أدعية الأنبياء بعد التحقق من مواضعها القرآنية وفحص عدم وجود السجلات نفسها سابقًا. حُفظت النصوص والسياقات دون عدد تعبدي مخصوص أو إعادة تصنيف للمصدر."
   ],
   "source_membership_audit": {
     "workbook": "موسوعة_الأذكار_الشاملة_V12_محدث_3_26.xlsx",
@@ -62801,7 +63202,12 @@
         432,
         433,
         434,
-        435
+        435,
+        436,
+        437,
+        438,
+        439,
+        440
       ],
       "count_overrides": {},
       "count_rules": [],
@@ -63954,7 +64360,12 @@
             427,
             140,
             428,
-            152
+            152,
+            436,
+            437,
+            438,
+            439,
+            440
           ],
           "icon": "📖"
         },
@@ -64013,7 +64424,8 @@
             423,
             424,
             425,
-            426
+            426,
+            436
           ],
           "origin": "curated_runtime",
           "description": "يجمع أدعية إبراهيم وإسماعيل الواردة في البقرة 127–129 ودعاء إبراهيم في إبراهيم 35. ترتيب موضوعي للتيسير، دون عدد أو توقيت تعبدي.",
@@ -64024,7 +64436,10 @@
           "name": "أَدْعِيَةُ الْأَنْبِيَاءِ عِنْدَ الشِّدَّةِ وَطَلَبِ النُّصْرَةِ وَالنَّجَاةِ",
           "item_ids": [
             429,
-            428
+            428,
+            437,
+            438,
+            439
           ],
           "origin": "curated_runtime",
           "description": "يجمع دعاء نوح عليه السلام في القمر 10 ودعاء لوط عليه السلام في الشعراء 169. تُحفظ سياقات الدعاء القرآني، ولا ينسب إليه عدد أو تعميم خارج السياق.",
@@ -64072,7 +64487,12 @@
             432,
             433,
             434,
-            435
+            435,
+            436,
+            437,
+            438,
+            439,
+            440
           ],
           "origin": "curated_runtime",
           "description": "فهرس موضوعي للأدعية المنسوبة صراحةً إلى الأنبياء في القرآن، مع إدراج الدعاء النبوي «ربنا آتنا في الدنيا حسنة...» لثبوت كونه من أكثر دعاء النبي ﷺ كما في الصحيحين. يشمل دعاء آدم وحواء، وإبراهيم وإسماعيل، ونوح، وموسى، ويوسف، وزكريا، وأيوب، ويونس، وعيسى، وسليمان، وشعيب، ولوط، والنبي محمد ﷺ. أزيلت الإحالات الجزئية المكررة للسجلين 61 و65 لأن معانيهما داخلة في السجلين الكاملين 60 و66. السجل 85 دعاء مأمور به للنبي ﷺ، والسجل 92 دعاء قرآني على لسانه. لا يثبت لهذا الجمع عدد أو توقيت تعبدي.",
@@ -64088,7 +64508,12 @@
             "432": "شعيب عليه السلام: أُدرج موضع الدعاء من ختام الأعراف 7:89 على لسان شعيب عليه السلام؛ لم تُدرج بقية الآية لأنها تقرير وسياق قبل الدعاء. لا يثبت لهذا الدعاء عدد مخصوص.",
             "433": "موسى عليه السلام: دعاء موسى عليه السلام في الأعراف 7:151، بالنص القرآني. لا يثبت لهذا الدعاء عدد مخصوص.",
             "434": "موسى عليه السلام: المتن هو قول موسى عليه السلام في القصص 28:16 فقط؛ لم تُضم إليه جملة «فغفر له» لأنها خبر من الله وليست من الدعاء. لا يثبت لهذا الدعاء عدد مخصوص.",
-            "435": "سليمان عليه السلام: دعاء سليمان عليه السلام في ص 38:35، ويُثبت كنص قرآني دون تحويل مضمون طلب الملك إلى وعد أو فضيلة للقارئ. لا يثبت لهذا الدعاء عدد مخصوص."
+            "435": "سليمان عليه السلام: دعاء سليمان عليه السلام في ص 38:35، ويُثبت كنص قرآني دون تحويل مضمون طلب الملك إلى وعد أو فضيلة للقارئ. لا يثبت لهذا الدعاء عدد مخصوص.",
+            "436": "إبراهيم عليه السلام: دعاء إبراهيم عليه السلام لأهل مكة بالأمن والرزق. لا يثبت لهذا الدعاء عدد مخصوص.",
+            "437": "نوح عليه السلام: دعاء نوح عليه السلام في سياق قومه بعد طول دعوتهم. لا يثبت لهذا الدعاء عدد مخصوص.",
+            "438": "نوح عليه السلام: دعاء نوح عليه السلام بالنصر بعد تكذيب قومه. لا يثبت لهذا الدعاء عدد مخصوص.",
+            "439": "نوح عليه السلام: دعاء نوح عليه السلام بالفصل بالحق والنجاة له وللمؤمنين معه. لا يثبت لهذا الدعاء عدد مخصوص.",
+            "440": "يوسف عليه السلام: دعاء يوسف عليه السلام بالثبات وصرف كيد النسوة عنه. لا يثبت لهذا الدعاء عدد مخصوص."
           }
         }
       ],
@@ -66460,12 +66885,12 @@
       "display_note": "يعرض التسلسل كورد واحد بأربع خطوات قابلة للعد؛ وكل ذكر يبقى سجلًا مستقلًا في المكتبة."
     }
   ],
-  "total_master_records": 412,
+  "total_master_records": 417,
   "prophet_dua_coverage_audit": {
     "version": 1,
     "review_date": "2026-12-27",
-    "previous_indexed_positions": 32,
-    "current_indexed_positions": 38,
+    "previous_indexed_positions": 38,
+    "current_indexed_positions": 43,
     "previous_gap_references": [
       "https://quran.com/ibrahim/37",
       "https://quran.com/ali-imran/38",
@@ -66480,10 +66905,47 @@
       432,
       433,
       434,
-      435
+      435,
+      436,
+      437,
+      438,
+      439,
+      440
     ],
     "subgroup_id": "group_002_sub_07",
     "parent_group_id": "group_002",
-    "note": "أُضيفت ألفاظ الدعاء فقط، مع استبعاد العبارات السردية غير الداخلة في قول النبي، ودون اختلاق عدد أو فضل."
+    "note": "استُكملت هذه الدفعة بخمسة مواضع قرآنية إضافية بعد فحص التكرار في المكتبة. حُفظت سياقات الأدعية، ولم تُنشأ أعداد أو فضائل أو توقيتات خاصة.",
+    "additional_reviewed_references": [
+      {
+        "reference": "البقرة: 126",
+        "url": "https://quran.com/al-baqarah/126",
+        "record_id": 436,
+        "attribution": "إبراهيم عليه السلام"
+      },
+      {
+        "reference": "نوح: 26",
+        "url": "https://quran.com/nuh/26",
+        "record_id": 437,
+        "attribution": "نوح عليه السلام"
+      },
+      {
+        "reference": "المؤمنون: 26",
+        "url": "https://quran.com/al-muminun/26",
+        "record_id": 438,
+        "attribution": "نوح عليه السلام"
+      },
+      {
+        "reference": "الشعراء: 117–118",
+        "url": "https://quran.com/ash-shuara/117-118",
+        "record_id": 439,
+        "attribution": "نوح عليه السلام"
+      },
+      {
+        "reference": "يوسف: 33",
+        "url": "https://quran.com/yusuf/33",
+        "record_id": 440,
+        "attribution": "يوسف عليه السلام"
+      }
+    ]
   }
 }
