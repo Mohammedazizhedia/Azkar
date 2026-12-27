@@ -35,27 +35,99 @@ class AzkarEncyclopediaJsonImporterTest {
     }
 
     @Test
-    fun v12GroupCatalogExactlyMatchesCanonicalMasterMemberships() {
+    fun v12RuntimeGroupCatalogExactlyMatchesCanonicalMasterMemberships() {
         val root = JSONObject(originalSourceFile().readText(Charsets.UTF_8))
         val master = root.getJSONArray("master_items")
-        val masterPairs = buildSet {
+        val masterIds = (0 until master.length()).map { master.getJSONObject(it).getInt("id") }.toSet()
+        val masterPairs = buildList {
             for (index in 0 until master.length()) {
                 val item = master.getJSONObject(index)
-                val groups = item.getJSONArray("groups")
+                val groups = item.getJSONArray("group_ids")
                 for (groupIndex in 0 until groups.length()) add(groups.getString(groupIndex) to item.getInt("id"))
             }
         }
         val catalog = root.getJSONArray("group_catalog")
-        val catalogPairs = buildSet {
+        val catalogPairs = buildList {
             for (groupIndex in 0 until catalog.length()) {
                 val group = catalog.getJSONObject(groupIndex)
                 val ids = group.getJSONArray("item_ids")
-                for (itemIndex in 0 until ids.length()) add(group.getString("name") to ids.getInt(itemIndex))
+                for (itemIndex in 0 until ids.length()) {
+                    val itemId = ids.getInt(itemIndex)
+                    assertTrue("group ${group.getString("id")} references missing master item $itemId", itemId in masterIds)
+                    add(group.getString("id") to itemId)
+                }
             }
         }
-        assertEquals(579, masterPairs.size)
-        assertEquals(masterPairs, catalogPairs)
+        assertEquals(388, master.length())
+        assertEquals(388, masterIds.size)
+        assertEquals(589, masterPairs.size)
+        assertEquals(589, catalogPairs.size)
+        assertEquals(catalogPairs.size, catalogPairs.distinct().size)
+        assertEquals(masterPairs.toSet(), catalogPairs.toSet())
         assertEquals(28, catalog.length())
+    }
+
+    @Test
+    fun v12SubgroupReferencesAreUniqueAndResolveWithoutDroppingParentMemberships() {
+        val root = JSONObject(originalSourceFile().readText(Charsets.UTF_8))
+        val master = root.getJSONArray("master_items")
+        val masterIds = (0 until master.length()).map { master.getJSONObject(it).getInt("id") }.toSet()
+        val parentIds = (0 until root.getJSONArray("group_catalog").length())
+            .map { root.getJSONArray("group_catalog").getJSONObject(it).getString("id") }.toSet()
+        val catalog = root.getJSONArray("subgroup_catalog")
+        val subgroupIds = mutableListOf<String>()
+        var subgroupReferenceCount = 0
+        for (parentIndex in 0 until catalog.length()) {
+            val parent = catalog.getJSONObject(parentIndex)
+            val parentId = parent.getString("group_id")
+            assertTrue("subgroup parent $parentId must exist", parentId in parentIds)
+            val subgroups = parent.getJSONArray("subgroups")
+            for (subgroupIndex in 0 until subgroups.length()) {
+                val subgroup = subgroups.getJSONObject(subgroupIndex)
+                subgroupIds += subgroup.getString("id")
+                val itemIds = subgroup.getJSONArray("item_ids")
+                for (itemIndex in 0 until itemIds.length()) {
+                    val itemId = itemIds.getInt(itemIndex)
+                    assertTrue("subgroup ${subgroup.getString("id")} references missing item $itemId", itemId in masterIds)
+                    subgroupReferenceCount++
+                }
+            }
+        }
+        assertEquals(44, subgroupIds.size)
+        assertEquals(subgroupIds.size, subgroupIds.distinct().size)
+        assertEquals(410, subgroupReferenceCount)
+    }
+
+    @Test
+    fun v12CanonicalRecordsKeepRequiredEvidenceAndCountMetadata() {
+        val root = JSONObject(originalSourceFile().readText(Charsets.UTF_8))
+        val master = root.getJSONArray("master_items")
+        assertEquals(385, root.getInt("total_unique_items"))
+        for (index in 0 until master.length()) {
+            val item = master.getJSONObject(index)
+            val id = item.getInt("id")
+            listOf("text", "plain_text", "source", "default_count").forEach { field ->
+                assertTrue("item $id is missing $field", item.optString(field).isNotBlank())
+            }
+            assertTrue("item $id has no source IDs", item.optJSONArray("source_ids")?.length() ?: 0 > 0)
+            assertTrue("item $id has no group membership", item.optJSONArray("group_ids")?.length() ?: 0 > 0)
+            assertTrue("item $id has no editorial status", item.optString("editorialStatus").isNotBlank())
+            assertTrue("item $id has no count settings", item.has("count_settings") && !item.isNull("count_settings"))
+            assertTrue("item $id has no editorial review", item.has("editorial_review") && !item.isNull("editorial_review"))
+        }
+    }
+
+    @Test
+    fun knownNormalizedTextPairsRemainSeparateUntilContextualReview() {
+        val root = JSONObject(originalSourceFile().readText(Charsets.UTF_8))
+        val master = root.getJSONArray("master_items")
+        val ids = (0 until master.length()).map { master.getJSONObject(it).getInt("id") }.toSet()
+        val reviewPairs = listOf(191 to 411, 198 to 342, 210 to 280, 409 to 281, 410 to 282, 225 to 305)
+        reviewPairs.forEach { (left, right) ->
+            assertTrue("review candidate $left must remain preserved", left in ids)
+            assertTrue("review candidate $right must remain preserved", right in ids)
+            assertFalse("review candidate pair $left/$right must not share an ID", left == right)
+        }
     }
 
     @Test
@@ -75,7 +147,7 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals(576, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
         assertTrue(imported.placements.none { it.sourceItemId in setOf(52, 159, 344) })
         val catalog = source.getJSONArray("group_catalog")
-        assertEquals(579, (0 until catalog.length()).sumOf {
+        assertEquals(589, (0 until catalog.length()).sumOf {
             catalog.getJSONObject(it).getJSONArray("item_ids").length()
         })
     }
