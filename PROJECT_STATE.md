@@ -6072,3 +6072,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Updated curtain settings copy and edge toggles to match the edge-only interaction; legacy `showHamburgerTrigger` storage is retained for backward compatibility but is no longer surfaced or used by the UI.
 - Prevented a blank curtain item state: the icon/label settings now always leave at least one visible identifier, and the settings guidance matches the actual inner-edge close gesture.
 - No new screens, source paths, preference keys, or JSON changes. Exact-main Kotlin/tests/Android-test-compilation/lint verification is pending; no APK or emulator.
+
+
+## 2026-12-27 — Curtain legacy-layout removal
+
+- Re-reviewed the live drawer implementation and found that persisted `LIST` / `COMPACT_LIST` presentation values still selected the legacy vertical category layout; the settings screen also continued to expose all three presentation modes.
+- Made the drawer use one canonical card presentation regardless of older saved values, removed the legacy layout selector from settings, and normalize future curtain preference saves to `GRID_CARDS`.
+- Refined shared action/personal-group cards and subgroup cards so the same rounded, outlined, selected-state language is used throughout the drawer.
+- Kept existing navigation, group/category/subgroup/dhikr ordering, edge gestures, preference storage namespace, and screen route unchanged. No JSON or new screen/path.
+- Verification is required on this exact main head. Previous run `52096673735` failed only in 11 V12 importer/content tests; Kotlin compilation and Android test compilation had completed before unit-test failure. No APK or emulator.
