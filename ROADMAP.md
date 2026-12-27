@@ -1,3 +1,9 @@
+## 2026-12-27 — Exact-main verification for official V13 promotion
+
+- Run unit tests, Kotlin compilation, Android-test compilation, and debug/release lint on the complete V13-active main tree.
+- This is verification only: no APK packaging and no emulator execution.
+- V13 schema/semantic validator already passed for the promoted source commit; Android verification must pass on the final current main SHA before calling V13 release-ready.
+
 ## 2026-12-27 — Closed content scope; V13 official activation
 
 - [x] Stop adding new adhkar, groups, or content; freeze content at V13 revision 15.
