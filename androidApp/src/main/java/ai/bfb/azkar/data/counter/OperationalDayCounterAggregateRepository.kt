@@ -125,6 +125,20 @@ class OperationalDayCounterAggregateRepository(context: Context) :
     @Synchronized fun loadDailyTotal(operationalDate: String): Int =
         readInt(readableDatabase, "operational_day_totals", "operational_date", operationalDate)
 
+    @Synchronized
+    fun loadDailyTotals(fromOperationalDate: String, toOperationalDate: String): Map<String, Int> {
+        require(fromOperationalDate.isNotBlank() && toOperationalDate.isNotBlank())
+        require(fromOperationalDate <= toOperationalDate)
+        val totals = linkedMapOf<String, Int>()
+        readableDatabase.rawQuery(
+            "SELECT operational_date, total FROM operational_day_totals WHERE operational_date >= ? AND operational_date <= ? ORDER BY operational_date ASC",
+            arrayOf(fromOperationalDate, toOperationalDate)
+        ).use { cursor ->
+            while (cursor.moveToNext()) totals[cursor.getString(0)] = cursor.getInt(1)
+        }
+        return totals
+    }
+
     @Synchronized fun loadCanonicalLifetimeTotal(canonicalId: String): Int =
         readInt(readableDatabase, "canonical_lifetime_totals", "canonical_id", canonicalId)
 
