@@ -1,3 +1,11 @@
+## 2026-12-27 — V13 revision 4: Quranic prophetic supplication coverage
+
+- Added three independently verified Quranic entries: Musa's context-specific request at Al-A'raf 7:143 (446), the joint plea of Musa and Harun at Taha 20:45 (447), and Sulayman's supplication at An-Naml 27:19 (448).
+- Reconfirmed existing Musa records 108 and 109 (Al-Qasas 28:21 and 28:24); reused them without duplicating their text. Record 109 is now also present in the Mushaf-order subgroup; record 108 is included in the existing hardship/relief subgroup.
+- Prophet-dua index: 51 positions. V13 totals: 425 master records, 414 canonical items, 28 parent groups / 625 runtime references, 110 subgroups / 707 references.
+- All three new entries carry contextual notes and no fixed devotional count or special virtue. Source matrix memberships and V12 remain unchanged.
+- V13 remains `draft-not-merged`; run the dedicated V13 validator on this exact revision before marking CI complete.
+
 ## 2026-12-27 — V13 revision 3: 316/412 reviewed and retained separately
 
 - Reviewed the wording and contexts against Abu Dawud 3767, Tirmidhi 1858, Bukhari 5376, and Muslim 2022.
