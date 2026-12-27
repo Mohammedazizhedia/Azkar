@@ -6070,4 +6070,5 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Unified the visual language of list categories, subgroups, and action cards with larger rounded surfaces, clearer selected states, and more legible icon/title sizing.
 - Added drag-and-drop reordering for personal adhkar groups using the existing canonical group repository and reorder policy; category, subgroup, and dhikr reorder paths remain in place.
 - Updated curtain settings copy and edge toggles to match the edge-only interaction; legacy `showHamburgerTrigger` storage is retained for backward compatibility but is no longer surfaced or used by the UI.
+- Prevented a blank curtain item state: the icon/label settings now always leave at least one visible identifier, and the settings guidance matches the actual inner-edge close gesture.
 - No new screens, source paths, preference keys, or JSON changes. Exact-main Kotlin/tests/Android-test-compilation/lint verification is pending; no APK or emulator.
