@@ -463,18 +463,25 @@ private fun AzkarApp(
         ai.bfb.azkar.data.counter.OperationalDayCounterAggregateRepository(context.applicationContext)
     }
     var operationalDayTotal by remember(dailyCounterAggregateRepository) { mutableIntStateOf(0) }
+    var operationalDayHistory by remember(dailyCounterAggregateRepository) {
+        mutableStateOf<Map<String, Int>>(emptyMap())
+    }
     LaunchedEffect(dailyCounterAggregateRepository, operationalDaySettingsLoaded, operationalDayMode) {
         if (operationalDaySettingsLoaded) {
             while (true) {
                 val totals = withContext(Dispatchers.IO) {
                     val date = runCatching {
-                        resolveOperationalDateForMode(context, operationalDayMode, Instant.now()).toString()
+                        resolveOperationalDateForMode(context, operationalDayMode, Instant.now())
                     }.getOrNull()
-                    val daily = date?.let(dailyCounterAggregateRepository::loadDailyTotal) ?: 0
-                    daily to dailyCounterAggregateRepository.loadAppWideLifetimeTotal()
+                    val daily = date?.let { dailyCounterAggregateRepository.loadDailyTotal(it.toString()) } ?: 0
+                    val history = date?.let {
+                        dailyCounterAggregateRepository.loadDailyTotals(it.minusDays(365).toString(), it.toString())
+                    }.orEmpty()
+                    Triple(daily, dailyCounterAggregateRepository.loadAppWideLifetimeTotal(), history)
                 }
                 operationalDayTotal = totals.first
                 appWideLifetimeTotal = totals.second
+                operationalDayHistory = totals.third
                 kotlinx.coroutines.delay(60_000)
             }
         }
@@ -1670,6 +1677,9 @@ private fun AzkarApp(
                 withContext(Dispatchers.Main) {
                     operationalDayTotal = todayTotal
                     appWideLifetimeTotal = snapshot.appWideLifetimeTotal
+                    if (todayDate != unresolvedDate) {
+                        operationalDayHistory = operationalDayHistory + (todayDate to todayTotal)
+                    }
                     lifetimeTotalRevision++
                 }
             }.onFailure { android.util.Log.e("AzkarCounter", "Unable to persist atomic counter aggregates", it) }
@@ -8815,10 +8825,11 @@ private fun HomeDashboardScreen(
     } else null
     // This fallback keeps composition type-stable only; date-scoped data is withheld on error.
     val operationalDate = operationalDateResult ?: LocalDate.now()
-    val totalsByOperationalDate = remember(counterEvents, operationalDayMode, prayerSettings, operationalDate, operationalDateError, clock / 60_000L) {
+    val totalsByOperationalDate = remember(operationalDayHistory, operationalDateError) {
         if (operationalDateError != null) emptyMap()
-        else counterEvents.groupBy { event -> operationalDateAt(Instant.ofEpochMilli(event.occurredAtEpochMillis)) }
-            .mapValues { (_, events) -> events.sumOf { event -> event.delta }.coerceAtLeast(0) }
+        else operationalDayHistory.mapNotNull { (dateText, total) ->
+            runCatching { LocalDate.parse(dateText) }.getOrNull()?.let { it to total }
+        }.toMap()
     }
     val weeklyActivity = remember(totalsByOperationalDate, operationalDate, operationalDateError) {
         if (operationalDateError != null) List(7) { 0 }
