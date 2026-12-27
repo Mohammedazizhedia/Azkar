@@ -463,12 +463,6 @@ private fun AzkarApp(
         ai.bfb.azkar.data.counter.OperationalDayCounterAggregateRepository(context.applicationContext)
     }
     var operationalDayTotal by remember(dailyCounterAggregateRepository) { mutableIntStateOf(0) }
-    LaunchedEffect(dailyCounterAggregateRepository, counterProgressRepository) {
-        val appTotal = withContext(Dispatchers.IO) {
-            dailyCounterAggregateRepository.migrateLegacyLifetimeTotals(counterProgressRepository.loadAllLifetimeTotals()).appWideLifetimeTotal
-        }
-        appWideLifetimeTotal = appTotal
-    }
     LaunchedEffect(dailyCounterAggregateRepository, operationalDaySettingsLoaded, operationalDayMode) {
         if (operationalDaySettingsLoaded) {
             while (true) {
@@ -798,6 +792,21 @@ private fun AzkarApp(
         (packaged + personal).distinctBy { it.id }.map { item ->
             if (item.id in personalRecordIds) item else personalizationRepository.apply(item)
         }
+    }
+    val legacyLifetimeTotalsForMigration = remember(allAdhkar, counterProgressRepository) {
+        val placementBaselines = allAdhkar.groupBy { it.canonicalDhikrId }.mapValues { (_, placements) ->
+            placements.sumOf { item -> counterProgressRepository.load(item.id) }
+        }
+        val storedTotals = counterProgressRepository.loadAllLifetimeTotals()
+        (storedTotals.keys + placementBaselines.keys).associateWith { canonicalId ->
+            maxOf(storedTotals[canonicalId] ?: 0, placementBaselines[canonicalId] ?: 0)
+        }
+    }
+    LaunchedEffect(dailyCounterAggregateRepository, legacyLifetimeTotalsForMigration) {
+        val appTotal = withContext(Dispatchers.IO) {
+            dailyCounterAggregateRepository.migrateLegacyLifetimeTotals(legacyLifetimeTotalsForMigration).appWideLifetimeTotal
+        }
+        appWideLifetimeTotal = appTotal
     }
     var adhkarCategoryOrder by remember(context) {
         mutableStateOf(prefs.getString("adhkar_category_order", null)?.split("|")?.filter { it.isNotBlank() }.orEmpty())
@@ -1644,7 +1653,7 @@ private fun AzkarApp(
             runCatching {
                 val mode = if (operationalDaySettingsLoaded) operationalDayMode else operationalDaySettingsRepository.loadMode()
                 val eventDate = resolveOperationalDateForMode(context, mode, Instant.ofEpochMilli(event.occurredAtEpochMillis)).toString()
-                val legacyTotals = counterProgressRepository.loadAllLifetimeTotals()
+                val legacyTotals = legacyLifetimeTotalsForMigration
                 val snapshot = dailyCounterAggregateRepository.apply(
                     eventId = event.id, placementId = dhikrId, canonicalId = canonicalDhikrId,
                     operationalDate = eventDate, delta = event.delta, legacyLifetimeTotals = legacyTotals
@@ -3254,7 +3263,7 @@ private fun AzkarApp(
                         LaunchedEffect(dhikr.canonicalDhikrId, lifetimeTotalRevision, legacyPlacementBaseline) {
                             val snapshot = withContext(Dispatchers.IO) {
                                 dailyCounterAggregateRepository.ensureCanonicalTotalAtLeast(
-                                    dhikr.canonicalDhikrId, legacyPlacementBaseline, counterProgressRepository.loadAllLifetimeTotals()
+                                    dhikr.canonicalDhikrId, legacyPlacementBaseline, legacyLifetimeTotalsForMigration
                                 )
                             }
                             lifetimeTotal = snapshot.canonicalLifetimeTotal
