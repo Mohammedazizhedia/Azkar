@@ -6066,7 +6066,7 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 
 - Audited the active curtain in `MainActivity.kt` and its existing experience-preferences section; kept the existing screen, preference namespace, and saved ordering data.
 - Removed the hamburger/menu-button opening path and the empty-state “browse sections” button. The curtain is opened from the enabled physical screen edges only.
-- Added reverse swipe-to-close from the drawer's outer edge; vertical scrolling and drag handles remain separate.
+- Added reverse swipe-to-close from the drawer's inner edge; vertical scrolling and drag handles remain separate.
 - Unified the visual language of list categories, subgroups, and action cards with larger rounded surfaces, clearer selected states, and more legible icon/title sizing.
 - Added drag-and-drop reordering for personal adhkar groups using the existing canonical group repository and reorder policy; category, subgroup, and dhikr reorder paths remain in place.
 - Updated curtain settings copy and edge toggles to match the edge-only interaction; legacy `showHamburgerTrigger` storage is retained for backward compatibility but is no longer surfaced or used by the UI.
