@@ -2739,12 +2739,8 @@ private fun DailyPlanCreateAxisCard(
     icon: AzkarIconKind,
     title: String,
     description: String,
-    routineLabel: String = "",
-    nonRoutineLabel: String = "",
-    onRoutine: () -> Unit = {},
-    onNonRoutine: () -> Unit = {},
-    singleActionLabel: String? = null,
-    onSingleAction: (() -> Unit)? = null,
+    singleActionLabel: String,
+    onSingleAction: () -> Unit,
     extraAction: (@Composable () -> Unit)? = null
 ) {
     Surface(
@@ -2788,34 +2784,12 @@ private fun DailyPlanCreateAxisCard(
                         Text(description, color = ensureContrast(palette.muted, listOf(palette.surface), minimum = 4.5), fontSize = 10.sp)
                     }
                 }
-                if (singleActionLabel != null && onSingleAction != null) {
-                    TextButton(
-                        modifier = Modifier.fillMaxWidth()
-                            .border(1.dp, accent.copy(alpha = 0.30f), RoundedCornerShape(12.dp)),
-                        onClick = onSingleAction
-                    ) {
-                        Text(singleActionLabel, color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        TextButton(
-                            modifier = Modifier.weight(1f)
-                                .border(1.dp, accent.copy(alpha = 0.30f), RoundedCornerShape(12.dp)),
-                            onClick = onRoutine
-                        ) {
-                            Text(routineLabel, color = accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                        }
-                        TextButton(
-                            modifier = Modifier.weight(1f)
-                                .border(1.dp, palette.muted.copy(alpha = 0.22f), RoundedCornerShape(12.dp)),
-                            onClick = onNonRoutine
-                        ) {
-                            Text(nonRoutineLabel, color = ensureContrast(palette.muted, listOf(palette.surface), minimum = 4.5), fontSize = 10.sp)
-                        }
-                    }
+                TextButton(
+                    modifier = Modifier.fillMaxWidth()
+                        .border(1.dp, accent.copy(alpha = 0.30f), RoundedCornerShape(12.dp)),
+                    onClick = onSingleAction
+                ) {
+                    Text(singleActionLabel, color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
                 extraAction?.invoke()
             }
