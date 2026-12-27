@@ -1,3 +1,14 @@
+## 2026-12-27 — V13 13.0.0 promoted as the active app encyclopedia
+
+- User-approved scope: no new adhkar, groups, or content additions; integrate the existing V13 revision 15 and adopt it officially.
+- Active Android asset: `androidApp/src/main/assets/content/azkar-encyclopedia-v13.source.json`, dataset `azkar-encyclopedia-v13`, release `13.0.0`, content revision 15, blob `64c5f64c5b653456a1c026c23e8130065f661352`.
+- V13 totals: 452 master records, 439 canonical unique items, 29 parent groups, 24 distinct Hadith Qudsi texts, 651 runtime group placements, 26 parent items without a source subgroup.
+- V12 source asset remains unchanged at `androidApp/src/main/assets/content/azkar-encyclopedia-v12.source.json` (blob `43af6a365513d27a1f353cccdc67b608685bd0e1`) as prior-release reference/rollback source.
+- MainActivity now loads V13. Daily Plan source selection and labels use V13. Matrix importer recognizes V13 as a V12 descendant and preserves the original `encyclopedia-v12-<id>` lineage IDs for existing counters, favorites, notes, and sessions; imported package version is `encyclopedia-v13`.
+- Added Android instrumentation coverage for V13 import totals, group/subgroup references, record 475, duplicate aliases 472/473, and stable legacy IDs. The V12 asset import test remains as a historical compatibility check.
+- App `VERSION` set to `13.0.0`; `BUILD_NUMBER` left unchanged pending an explicitly requested APK build.
+- No new content was added. Exact-main Android verification for the promotion is pending. No APK was built and no emulator was run.
+
 ## 2026-12-27 — V12 runtime content visibility investigation
 
 - Inspected the V12 asset azkar-encyclopedia-v12.source.json (412 canonical unique records / 422 master rows / 623 runtime placements) and the Android startup loader.
