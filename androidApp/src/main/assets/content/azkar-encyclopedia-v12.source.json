@@ -554,11 +554,11 @@
       "name": "{صُمٌّ بُكْمٌ عُمْيٌ فَهُمْ لَا يَرْجِعُونَ (...",
       "text": "{صُمٌّ بُكْمٌ عُمْيٌ فَهُمْ لَا يَرْجِعُونَ (18)} [البقرة : 18]",
       "benefit": "تُقْرَأُ لِاسْتِحْضَارِ قُدْرَةِ اللَّهِ فِي إِبْطَالِ حَوَاسِّ الْمُعَانِدِينَ وَالظَّلَمَةِ وَصَرْفِ شَرِّهِمْ.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ [البقرة: 18]",
       "reliability": "موثوق",
       "plain_text": "صم بكم عمي فهم لا يرجعون 18 البقره 18",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -616,7 +616,8 @@
         ],
         "review_batch": "historical_recovery_1_67",
         "review_source_file": "موسوعة_الأذكار_الشاملة_V12_محدث_3_26.xlsx",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -628,22 +629,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -2722,11 +2732,11 @@
       "name": "{وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنتُمُ ال...",
       "text": "{وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنتُمُ الْأَعْلَوْنَ إِن كُنتُم مُّؤْمِنِينَ (139)} [آل عمران : 139]",
       "benefit": "تَقْوِيَةُ الْعَزِيمَةِ وَرَفْعُ الْهَمِّ وَالْحُزْنِ وَتَحْقِيقُ عُلُوِّ الْإِيمَانِ.",
-      "default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ [آلُ عِمْرَانَ: 139].",
       "reliability": "موثوق",
       "plain_text": "ولا تهنوا ولا تحزنوا وانتم الاعلون ان كنتم مؤمنين 139 ال عمران 139",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -2784,7 +2794,8 @@
         ],
         "review_batch": "historical_recovery_1_67",
         "review_source_file": "موسوعة_الأذكار_الشاملة_V12_محدث_3_26.xlsx",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -2796,23 +2807,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            1,
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -4028,11 +4047,11 @@
       "name": "{وَبَيْنَهُمَا حِجَابٌ ۚ وَعَلَى الْأَعْرَافِ...",
       "text": "{وَبَيْنَهُمَا حِجَابٌ ۚ وَعَلَى الْأَعْرَافِ رِجَالٌ يَعْرِفُونَ كُلًّا بِسِيمَاهُمْ ۚ وَنَادَوْا أَصْحَابَ الْجَنَّةِ أَن سَلَامٌ عَلَيْكُمْ ۚ لَمْ يَدْخُلُوهَا وَهُمْ يَطْمَعُونَ (46)} [الأعراف : 46]",
       "benefit": "تُذَكِّرُ بِحِجَابِ اللَّهِ الْفَاصِلِ بَيْنَ أَهْلِ الْخَيْرِ وَأَهْلِ الشَّرِّ وَمَنْعِ وُصُولِ الْمُفْسِدِينَ إِلَى أَهْلِ الْإِيمَانِ.",
-      "default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ [الْأَعْرَافُ: 46]؛ أَوْرَدَهَا أَهْلُ الْعِلْمِ فِي آيَاتِ الْحَجْبِ وَالْحَاجِزِ.",
       "reliability": "موثوق",
       "plain_text": "وبينهما حجاب وعلي الاعراف رجال يعرفون كلا بسيماهم ونادوا اصحاب الجنه ان سلام عليكم لم يدخلوها وهم يطمعون 46 الاعراف 46",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -4090,7 +4109,8 @@
         ],
         "review_batch": "historical_recovery_1_67",
         "review_source_file": "موسوعة_الأذكار_الشاملة_V12_محدث_3_26.xlsx",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -4102,23 +4122,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            1,
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -7096,11 +7124,11 @@
       "name": "{وَإِذَا قَرَأْتَ الْقُرْآنَ جَعَلْنَا بَيْنَ...",
       "text": "{وَإِذَا قَرَأْتَ الْقُرْآنَ جَعَلْنَا بَيْنَكَ وَبَيْنَ الَّذِينَ لَا يُؤْمِنُونَ بِالْآخِرَةِ حِجَابًا مَّسْتُورًا (45) وَجَعَلْنَا عَلَىٰ قُلُوبِهِمْ أَكِنَّةً أَن يَفْقَهُوهُ وَفِي آذَانِهِمْ وَقْرًا ۚ وَإِذَا ذَكَرْتَ رَبَّكَ فِي الْقُرْآنِ وَحْدَهُ وَلَّوْا عَلَىٰ أَدْبَارِهِمْ نُفُورًا (46)} [الإسراء : 45-46]",
       "benefit": "أَصْلُ آيَاتِ الْحِجَابِ؛ يَجْعَلُ اللَّهُ بِبَرَكَةِ تِلَاوَةِ الْقُرْآنِ حِجَابًا مَسْتُورًا يَحُولُ بَيْنَ الْمُؤْمِنِ وَبَيْنَ أَذَى الْمُعْتَدِينَ وَالشَّيَاطِينِ. يَجْعَلُ اللَّهُ بِبَرَكَةِ قِرَاءَةِ الْقُرْآنِ حِجَابًا يَحْجُبُ الْمُؤْمِنَ عَنْ أَبْصَارِ الْمُعْتَدِينَ وَالشَّيَاطِينِ.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ [الْإِسْرَاءُ: 45-46]؛ وَذَكَرَ الْقُرْطُبِيُّ وَابْنُ كَثِيرٍ فِي تَفْسِيرِهَا حَجْبَ اللَّهِ نَبِيَّهُ ﷺ عَنْ أَبْصَارِ الْمُشْرِكِينَ عِنْدَ قِرَاءَتِهَا. ؛ الْقُرْآنُ الْكَرِيمُ — سُورَةُ الْإِسْرَاءِ (رَقْمُ السُّورَةِ: 17)، الْآيَةُ (45)؛ وَأَوْرَدَ الْقُرْطُبِيُّ وَابْنُ كَثِيرٍ فِي تَفْسِيرِهَا حَجْبَ اللَّهِ نَبِيَّهُ ﷺ عَنْ أَبْصَارِ قُرَيْشٍ.",
       "reliability": "موثوق",
       "plain_text": "واذا قرات القران جعلنا بينك وبين الذين لا يؤمنون بالاخره حجابا مستورا 45 وجعلنا علي قلوبهم اكنه ان يفقهوه وفي اذانهم وقرا واذا ذكرت ربك في القران وحده ولوا علي ادبارهم نفورا 46 الاسراء 45 46",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -7159,7 +7187,8 @@
         ],
         "review_batch": "historical_recovery_69_93",
         "review_source_file": null,
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -7171,22 +7200,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -7194,11 +7232,11 @@
       "name": "آية الغشاوة والصد عن ذكر الله",
       "text": "{وَجَعَلْنَا عَلَىٰ قُلُوبِهِمْ أَكِنَّةً أَن يَفْقَهُوهُ وَفِي آذَانِهِمْ وَقْرًا} [الإسراء : 46]",
       "benefit": "عصمة وصرف لشرور أذى الخلق وصرف أبصار المعتدين عن الأذى.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "سورة الإسراء، الآية 46.",
       "reliability": "موثوق",
       "plain_text": "وجعلنا علي قلوبهم اكنه ان يفقهوه وفي اذانهم وقرا الاسراء 46",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -7266,7 +7304,8 @@
         ],
         "review_batch": "historical_recovery_69_93",
         "review_source_file": null,
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -7278,22 +7317,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -7873,11 +7921,11 @@
       "name": "{وَتَحْسَبُهُمْ أَيْقَاظًا وَهُمْ رُقُودٌ ۚ و...",
       "text": "{وَتَحْسَبُهُمْ أَيْقَاظًا وَهُمْ رُقُودٌ ۚ وَنُقَلِّبُهُمْ ذَاتَ الْيَمِينِ وَذَاتَ الشِّمَالِ ۖ وَكَلْبُهُم بَاسِطٌ ذِرَاعَيْهِ بِالْوَصِيدِ ۚ لَوِ اطَّلَعْتَ عَلَيْهِمْ لَوَلَّيْتَ مِنْهُمْ فِرَارًا وَلَمُلِئْتَ مِنْهُمْ رُعْبًا (18) وَكَذَٰلِكَ بَعَثْنَاهُمْ لِيَتَسَاءَلُوا بَيْنَهُمْ ۚ قَالَ قَائِلٌ مِّنْهُمْ كَمْ لَبِثْتُمْ ۖ قَالُوا لَبِثْنَا يَوْمًا أَوْ بَعْضَ يَوْمٍ ۚ قَالُوا رَبُّكُمْ أَعْلَمُ بِمَا لَبِثْتُمْ فَابْعَثُوا أَحَدَكُم بِوَرِقِكُمْ هَٰذِهِ إِلَى الْمَدِينَةِ فَلْيَنظُرْ أَيُّهَا أَزْكَىٰ طَعَامًا فَلْيَأْتِكُم بِرِزْقٍ مِّنْهُ وَلْيَتَلَطَّفْ وَلَا يُشْعِرَنَّ بِكُمْ أَحَدًا (19)} [الكهف : 18-19]",
       "benefit": "آيَاتُ السِّتْرِ وَالْإِخْفَاءِ عَنْ أَعْيُنِ الظَّلَمَةِ وَالْمُتَرَبِّصِينَ كَمَا سَتَرَ اللَّهُ أَصْحَابَ الْكَهْفِ. حَمَى اللَّهُ بِهَا أَهْلَ الْكَهْفِ فَمَنْ أَرَادَ الِاطِّلَاعَ عَلَيْهِمْ وَلَّى فِرَارًا وَمُلِئَ رُعْبًا.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ / مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ [الكهف: 19] ؛ الْقُرْآنُ الْكَرِيمُ — سُورَةُ الْكَهْفِ (رَقْمُ السُّورَةِ: 18)، الْآيَةُ (18).",
       "reliability": "موثوق",
       "plain_text": "وتحسبهم ايقاظا وهم رقود ونقلبهم ذات اليمين وذات الشمال وكلبهم باسط ذراعيه بالوصيد لو اطلعت عليهم لوليت منهم فرارا ولملئت منهم رعبا 18 وكذلك بعثناهم ليتساءلوا بينهم قال قائل منهم كم لبثتم قالوا لبثنا يوما او بعض يوم قالوا ربكم اعلم بما لبثتم فابعثوا احدكم بورقكم هذه الي المدينه فلينظر ايها ازكي طعاما فلياتكم برزق منه وليتلطف ولا يشعرن بكم احدا 19 الكهف 18 19",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -7962,7 +8010,8 @@
         ],
         "review_batch": "historical_recovery_69_93",
         "review_source_file": null,
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -7974,23 +8023,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ / مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3,
             1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ / مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ / مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -8391,11 +8448,11 @@
       "name": "{وَأَلْقِ مَا فِي يَمِينِكَ تَلْقَفْ مَا صَنَ...",
       "text": "{وَأَلْقِ مَا فِي يَمِينِكَ تَلْقَفْ مَا صَنَعُوا ۖ إِنَّمَا صَنَعُوا كَيْدُ سَاحِرٍ ۖ وَلَا يُفْلِحُ السَّاحِرُ حَيْثُ أَتَىٰ (69)} [طه : 69]",
       "benefit": "تُبْطِلُ كَيْدَ السَّاحِرِ وَتُهْلِكُ أَثَرَهُ وَتُثْبِتُ عَدَمَ فَلَاحِهِ حَيْثُ أَتَى.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ أَوْ سَبْعًا",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ [طه: 69]، وَأَوْرَدَهَا ابْنُ بَازٍ فِي رُقْيَةِ الْمَسْحُورِ.",
       "reliability": "موثوق",
       "plain_text": "والق ما في يمينك تلقف ما صنعوا انما صنعوا كيد ساحر ولا يفلح الساحر حيث اتي 69 طه 69",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "رقية العين والحسد والسحر",
@@ -8455,7 +8512,8 @@
         ],
         "review_batch": "historical_recovery_69_93",
         "review_source_file": null,
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -8468,23 +8526,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ أَوْ سَبْعًا",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3,
-            7
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ أَوْ سَبْعًا",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ أَوْ سَبْعًا",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -10447,11 +10513,11 @@
       "name": "{إِنَّهُمْ عَنِ السَّمْعِ لَمَعْزُولُونَ (212...",
       "text": "{إِنَّهُمْ عَنِ السَّمْعِ لَمَعْزُولُونَ (212)} [الشعراء : 212]",
       "benefit": "تُقْرَأُ لِحَجْبِ وَعَزْلِ الشَّيَاطِينِ وَالْمُسْتَرِقِينَ عَنِ التَّجَسُّسِ وَالِاسْتِمَاعِ وَالْأَذَى.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ [الشُّعَرَاءُ: 212].",
       "reliability": "موثوق",
       "plain_text": "انهم عن السمع لمعزولون 212 الشعراء 212",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -10517,7 +10583,8 @@
         ],
         "review_batch": "104-153",
         "review_source_file": "Azkar_V12_reviewed_through_source_408.json",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -10529,22 +10596,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -10636,11 +10712,11 @@
       "name": "{وَقَالَتْ لِأُخْتِهِ قُصِّيهِ ۖ فَبَصُرَتْ ب...",
       "text": "{وَقَالَتْ لِأُخْتِهِ قُصِّيهِ ۖ فَبَصُرَتْ بِهِ عَن جُنُبٍ وَهُمْ لَا يَشْعُرُونَ (11)} [القصص : 11]",
       "benefit": "آيَةُ اللُّطْفِ وَالْخَفَاءِ وَالسِّتْرِ عَنْ أَعْيُنِ الرُّقَبَاءِ وَالْمُتَرَبِّصِينَ دُونَ أَنْ يَشْعُرُوا.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ الْقَصَصِ (رَقْمُ السُّورَةِ: 28)، الْآيَةُ (11).",
       "reliability": "موثوق",
       "plain_text": "وقالت لاخته قصيه فبصرت به عن جنب وهم لا يشعرون 11 القصص 11",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -10706,7 +10782,8 @@
         ],
         "review_batch": "104-153",
         "review_source_file": "Azkar_V12_reviewed_through_source_408.json",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -10718,22 +10795,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -10934,11 +11020,11 @@
       "name": "{قَالَ سَنَشُدُّ عَضُدَكَ بِأَخِيكَ وَنَجْعَل...",
       "text": "{قَالَ سَنَشُدُّ عَضُدَكَ بِأَخِيكَ وَنَجْعَلُ لَكُمَا سُلْطَانًا فَلَا يَصِلُونَ إِلَيْكُمَا ۚ بِآيَاتِنَا أَنتُمَا وَمَنِ اتَّبَعَكُمَا الْغَالِبُونَ (35)} [القصص : 35]",
       "benefit": "وَعْدٌ إِلَهِيٌّ بِعَدَمِ وُصُولِ أَذَى الْمُتَجَبِّرِينَ إِلَى أَهْلِ الْحَقِّ وَالْغَلَبَةِ لَهُمْ بِآيَاتِ اللَّهِ.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ [الْقَصَصُ: 35].",
       "reliability": "موثوق",
       "plain_text": "قال سنشد عضدك باخيك ونجعل لكما سلطانا فلا يصلون اليكما باياتنا انتما ومن اتبعكما الغالبون 35 القصص 35",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -11004,7 +11090,8 @@
         ],
         "review_batch": "104-153",
         "review_source_file": "Azkar_V12_reviewed_through_source_408.json",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -11016,22 +11103,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -11220,11 +11316,11 @@
       "name": "{وَلَقَدْ أَرْسَلْنَا مِن قَبْلِكَ رُسُلًا إِ...",
       "text": "{وَلَقَدْ أَرْسَلْنَا مِن قَبْلِكَ رُسُلًا إِلَىٰ قَوْمِهِمْ فَجَاءُوهُم بِالْبَيِّنَاتِ فَانتَقَمْنَا مِنَ الَّذِينَ أَجْرَمُوا ۖ وَكَانَ حَقًّا عَلَيْنَا نَصْرُ الْمُؤْمِنِينَ (47)} [الروم : 47]",
       "benefit": "وَعْدٌ قَاطِعٌ مِنَ اللَّهِ بِنَصْرِ أَهْلِ الْإِيمَانِ فِي الدُّنْيَا وَالْآخِرَةِ.",
-      "default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ [الروم: 47]",
       "reliability": "موثوق",
       "plain_text": "ولقد ارسلنا من قبلك رسلا الي قومهم فجاءوهم بالبينات فانتقمنا من الذين اجرموا وكان حقا علينا نصر المؤمنين 47 الروم 47",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -11290,7 +11386,8 @@
         ],
         "review_batch": "104-153",
         "review_source_file": "Azkar_V12_reviewed_through_source_408.json",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -11302,23 +11399,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            1,
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -11994,11 +12099,11 @@
       "name": "{اسْتِكْبَارًا فِي الْأَرْضِ وَمَكْرَ السَّيِ...",
       "text": "{اسْتِكْبَارًا فِي الْأَرْضِ وَمَكْرَ السَّيِّئِ ۚ وَلَا يَحِيقُ الْمَكْرُ السَّيِّئُ إِلَّا بِأَهْلِهِ ۚ فَهَلْ يَنظُرُونَ إِلَّا سُنَّتَ الْأَوَّلِينَ ۚ فَلَن تَجِدَ لِسُنَّتِ اللَّهِ تَبْدِيلًا ۖ وَلَن تَجِدَ لِسُنَّتِ اللَّهِ تَحْوِيلًا (43)} [فاطر : 43]",
       "benefit": "سُنَّةٌ إِلَهِيَّةٌ ثَابِتَةٌ لَا تَتَبَدَّلُ: أَنَّ عَاقِبَةَ الْمَكْرِ السَّيِّئِ تَرْتَدُّ عَلَى صَاحِبِهِ وَحْدَهُ.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ [فَاطِرٌ: 43].",
       "reliability": "موثوق",
       "plain_text": "استكبارا في الارض ومكر السيئ ولا يحيق المكر السيئ الا باهله فهل ينظرون الا سنت الاولين فلن تجد لسنت الله تبديلا ولن تجد لسنت الله تحويلا 43 فاطر 43",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -12055,7 +12160,8 @@
         ],
         "review_batch": "104-153",
         "review_source_file": "Azkar_V12_reviewed_through_source_408.json",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -12067,22 +12173,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -12379,11 +12494,11 @@
       "name": "{فَأَرَادُوا بِهِ كَيْدًا فَجَعَلْنَاهُمُ الْ...",
       "text": "{فَأَرَادُوا بِهِ كَيْدًا فَجَعَلْنَاهُمُ الْأَسْفَلِينَ (98)} [الصافات : 98]",
       "benefit": "انْقِلَابُ الْكَيْدِ عَلَى أَصْحَابِهِ بِالْخُسْرَانِ وَالسُّفُولِ كَمَا نَجَّى اللَّهُ إِبْرَاهِيمَ عَلَيْهِ السَّلَامُ.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ [الصافات: 98]",
       "reliability": "موثوق",
       "plain_text": "فارادوا به كيدا فجعلناهم الاسفلين 98 الصافات 98",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -12449,7 +12564,8 @@
         ],
         "review_batch": "104-153",
         "review_source_file": "Azkar_V12_reviewed_through_source_408.json",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -12461,22 +12577,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -12568,11 +12693,11 @@
       "name": "{فَقَالَ إِنِّي أَحْبَبْتُ حُبَّ الْخَيْرِ عَ...",
       "text": "{فَقَالَ إِنِّي أَحْبَبْتُ حُبَّ الْخَيْرِ عَن ذِكْرِ رَبِّي حَتَّىٰ تَوَارَتْ بِالْحِجَابِ (32)} [ص : 32]",
       "benefit": "آيَةُ التَّوَارِي وَالِاحْتِجَابِ التَّامِّ عَنِ الْأَبْصَارِ.",
-      "default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ صٓ (رَقْمُ السُّورَةِ: 38)، الْآيَةُ (32).",
       "reliability": "موثوق",
       "plain_text": "فقال اني احببت حب الخير عن ذكر ربي حتي توارت بالحجاب 32 ص 32",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -12638,7 +12763,8 @@
         ],
         "review_batch": "104-153",
         "review_source_file": "Azkar_V12_reviewed_through_source_408.json",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -12650,23 +12776,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            1,
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -13447,11 +13581,11 @@
       "name": "حِزْبُ اللُّطْفِ",
       "text": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ. اللَّهُمَّ يَا لَطِيفُ، الْطُفْ بِي فِي أُمُورِي كُلِّهَا كَمَا يُحِبُّ قَلْبِي وَيَرْضَاهُ. اللَّهُمَّ إِنِّي أَسْأَلُكَ بِلُطْفِكَ الْخَفِيِّ، وَبِقُدْرَتِكَ الَّتِي حَفِظْتَ بِهَا يُونُسَ فِي بَطْنِ الْحُوتِ، وَسَتَرْتَ بِهَا يُوسُفَ فِي غَيَابَةِ الْجُبِّ؛ أَنْ تَلْطُفَ بِي فِي جَمِيعِ حَرَكَاتِي وَسَكَنَاتِي وَأَقْوَالِي وَأَفْعَالِي. {اللَّهُ لَطِيفٌ بِعِبَادِهِ يَرْزُقُ مَن يَشَاءُ ۖ وَهُوَ الْقَوِيُّ الْعَزِيزُ (19)} [الشورى : 19]. {أَلَا يَعْلَمُ مَنْ خَلَقَ وَهُوَ اللَّطِيفُ الْخَبِيرُ (14)} [الملك : 14]. اللَّهُمَّ يَا مَنْ لَطَفْتَ بِخَلْقِ السَّمَاوَاتِ وَالْأَرْضِ، الْطُفْ بِي وَبِأَهْلِي وَبِالْمُسْلِمِينَ، وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا، وَصَلَّى اللَّهُ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِهِ وَصَحْبِهِ وَسَلَّمَ.",
       "benefit": "سُؤَالُ اللَّهِ لُطْفَهُ الْخَفِيَّ وَتَفْرِيجَ الْكُرَبِ وَتَيْسِيرَ الْأُمُورِ الْعَسِيرَةِ بِفَضْلِهِ تَعَالَى.",
-      "default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا عِنْدَ الشَّدَائِدِ وَطَلَبِ التَّيْسِيرِ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "وِرْدٌ مَأْثُورٌ مَنْسُوبٌ لِلْإِمَامِ أَبِي الْحَسَنِ الشَّاذِلِيِّ فِي كُتُبِ الْأَوْرَادِ؛ يَشْتَمِلُ عَلَى آيَاتٍ قُرْآنِيَّةٍ وَأَدْعِيَةٍ مُجْتَهَدَةٍ، وَلَيْسَ حَدِيثًا نَبَوِيًّا مَرْفُوعًا.",
       "reliability": "اجتهاد",
       "plain_text": "بسم الله الرحمن الرحيم اللهم يا لطيف الطف بي في اموري كلها كما يحب قلبي ويرضاه اللهم اني اسالك بلطفك الخفي وبقدرتك التي حفظت بها يونس في بطن الحوت وسترت بها يوسف في غيابه الجب ان تلطف بي في جميع حركاتي وسكناتي واقوالي وافعالي الله لطيف بعباده يرزق من يشاء وهو القوي العزيز 19 الشوري 19 الا يعلم من خلق وهو اللطيف الخبير 14 الملك 14 اللهم يا من لطفت بخلق السماوات والارض الطف بي وباهلي وبالمسلمين وهيئ لنا من امرنا رشدا وصلي الله علي سيدنا محمد وعلي اله وصحبه وسلم",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": 3,
       "groups": [
         "الأحزاب الكبرى"
@@ -13512,7 +13646,8 @@
         ],
         "review_batch": "historical_recovery_116_143",
         "review_source_file": "موسوعة_الأذكار_الشاملة_V12_محدث_3_26.xlsx",
-        "initial_source_editorial_status": "ijtihad"
+        "initial_source_editorial_status": "ijtihad",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم، مع الاحتفاظ بالاختيار الاجتهادي منفصلًا في ijtihadi_count."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -13524,14 +13659,13 @@
       ],
       "count_settings": {
         "default": {
-          "display": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا عِنْدَ الشَّدَائِدِ وَطَلَبِ التَّيْسِيرِ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            1,
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
@@ -13541,6 +13675,15 @@
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا عِنْدَ الشَّدَائِدِ وَطَلَبِ التَّيْسِيرِ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم، مع الاحتفاظ بالاختيار الاجتهادي منفصلًا في ijtihadi_count.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا عِنْدَ الشَّدَائِدِ وَطَلَبِ التَّيْسِيرِ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": 3,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم، مع الاحتفاظ بالاختيار الاجتهادي منفصلًا في ijtihadi_count."
       }
     },
     {
@@ -14510,11 +14653,11 @@
       "name": "{وَلَقَدْ رَاوَدُوهُ عَن ضَيْفِهِ فَطَمَسْنَا...",
       "text": "{وَلَقَدْ رَاوَدُوهُ عَن ضَيْفِهِ فَطَمَسْنَا أَعْيُنَهُمْ فَذُوقُوا عَذَابِي وَنُذُرِ (37)} [القمر : 37]",
       "benefit": "شَاهِدٌ قُرْآنِيٌّ عَلَى طَمْسِ اللَّهِ أَعْيُنَ الْمُعْتَدِينَ دِفَاعًا عَنْ نَبِيِّهِ لُوطٍ عَلَيْهِ السَّلَامُ وَضَيْفِهِ.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ [الْقَمَرُ: 37].",
       "reliability": "موثوق",
       "plain_text": "ولقد راودوه عن ضيفه فطمسنا اعينهم فذوقوا عذابي ونذر 37 القمر 37",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -14571,7 +14714,8 @@
         ],
         "review_batch": "104-153",
         "review_source_file": "Azkar_V12_reviewed_through_source_408.json",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -14583,22 +14727,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -14606,11 +14759,11 @@
       "name": "{يَوْمَ يَقُولُ الْمُنَافِقُونَ وَالْمُنَافِق...",
       "text": "{يَوْمَ يَقُولُ الْمُنَافِقُونَ وَالْمُنَافِقَاتُ لِلَّذِينَ آمَنُوا انظُرُونَا نَقْتَبِسْ مِن نُّورِكُمْ قِيلَ ارْجِعُوا وَرَاءَكُمْ فَالْتَمِسُوا نُورًا فَضُرِبَ بَيْنَهُم بِسُورٍ لَّهُ بَابٌ بَاطِنُهُ فِيهِ الرَّحْمَةُ وَظَاهِرُهُ مِن قِبَلِهِ الْعَذَابُ (13)} [الحديد : 13]",
       "benefit": "آيَةُ السُّورِ الْفَاصِلِ الَّذِي بَاطِنُهُ الرَّحْمَةُ لِأَهْلِ الْإِيمَانِ وَظَاهِرُهُ الْعَذَابُ وَالْمَنْعُ لِلْمُنَافِقِينَ وَالْمُفْسِدِينَ.",
-      "default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ الْحَدِيدِ (رَقْمُ السُّورَةِ: 57)، الْآيَةُ (13).",
       "reliability": "موثوق",
       "plain_text": "يوم يقول المنافقون والمنافقات للذين امنوا انظرونا نقتبس من نوركم قيل ارجعوا وراءكم فالتمسوا نورا فضرب بينهم بسور له باب باطنه فيه الرحمه وظاهره من قبله العذاب 13 الحديد 13",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -14676,7 +14829,8 @@
         ],
         "review_batch": "104-153",
         "review_source_file": "Azkar_V12_reviewed_through_source_408.json",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -14688,23 +14842,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            1,
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -16396,11 +16558,11 @@
       "name": "{وَإِن يَكَادُ الَّذِينَ كَفَرُوا لَيُزْلِقُو...",
       "text": "{وَإِن يَكَادُ الَّذِينَ كَفَرُوا لَيُزْلِقُونَكَ بِأَبْصَارِهِمْ لَمَّا سَمِعُوا الذِّكْرَ وَيَقُولُونَ إِنَّهُ لَمَجْنُونٌ (51) وَمَا هُوَ إِلَّا ذِكْرٌ لِّلْعَالَمِينَ (52)} [القلم : 51-52]",
       "benefit": "تُقْرَأُ فِي رُقْيَةِ الْعَيْنِ وَالنَّظْرَةِ؛ لِأَنَّهَا نَزَلَتْ فِي إِثْبَاتِ حَقِيقَةِ الْعَيْنِ وَإِبْطَالِ أَثَرِهَا عَنْ رَسُولِ اللَّهِ ﷺ.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ [الْقَلَم: 51-52]؛ وَيُنْظَرُ فِي تَفْسِيرِهَا بِإِصَابَةِ الْعَيْنِ تَفْسِيرُ ابْنِ كَثِيرٍ.",
       "reliability": "موثوق",
       "plain_text": "وان يكاد الذين كفروا ليزلقونك بابصارهم لما سمعوا الذكر ويقولون انه لمجنون 51 وما هو الا ذكر للعالمين 52 القلم 51 52",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "رقية العين والحسد والسحر"
@@ -16457,7 +16619,8 @@
         ],
         "review_batch": null,
         "review_source_file": null,
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -16469,22 +16632,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -16686,11 +16858,11 @@
       "name": "{وَأَنَّا كُنَّا نَقْعُدُ مِنْهَا مَقَاعِدَ ل...",
       "text": "{وَأَنَّا كُنَّا نَقْعُدُ مِنْهَا مَقَاعِدَ لِلسَّمْعِ ۖ فَمَن يَسْتَمِعِ الْآنَ يَجِدْ لَهُ شِهَابًا رَّصَدًا (9)} [الجن : 9]",
       "benefit": "تُقْرَأُ لِطَرْدِ الشَّيَاطِينِ وَمَرَدَةِ الْجِنِّ وَإِحْرَاقِ تَجَسُّسِهِمْ بِالشُّهُبِ الرَّاصِدَةِ بِإِذْنِ اللَّهِ.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ — سُورَةُ الْجِنِّ (رَقْمُ السُّورَةِ: 72)، الْآيَةُ (9).",
       "reliability": "موثوق",
       "plain_text": "وانا كنا نقعد منها مقاعد للسمع فمن يستمع الان يجد له شهابا رصدا 9 الجن 9",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -16756,7 +16928,8 @@
         ],
         "review_batch": "154-203",
         "review_source_file": null,
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -16768,22 +16941,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -16875,11 +17057,11 @@
       "name": "{كَلَّا إِنَّهُمْ عَن رَّبِّهِمْ يَوْمَئِذٍ ل...",
       "text": "{كَلَّا إِنَّهُمْ عَن رَّبِّهِمْ يَوْمَئِذٍ لَّمَحْجُوبُونَ (15)} [المطففين : 15]",
       "benefit": "تُقْرَأُ لِاسْتِحْضَارِ حِرْمَانِ الظَّالِمِينَ وَالْمُفْسِدِينَ وَحَجْبِهِمْ عَنْ نَيْلِ مَقَاصِدِهِمْ.",
-      "default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ [الْمُطَفِّفِينَ: 15].",
       "reliability": "موثوق",
       "plain_text": "كلا انهم عن ربهم يومئذ لمحجوبون 15 المطففين 15",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -16936,7 +17118,8 @@
         ],
         "review_batch": "154-203",
         "review_source_file": null,
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -16948,23 +17131,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            1,
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -16972,11 +17163,11 @@
       "name": "{إِن كُلُّ نَفْسٍ لَّمَّا عَلَيْهَا حَافِظٌ (...",
       "text": "{إِن كُلُّ نَفْسٍ لَّمَّا عَلَيْهَا حَافِظٌ (4)} [الطارق : 4]",
       "benefit": "تَأْكِيدٌ عَلَى وُجُودِ الْحَفَظَةِ الْمُوَكَّلِينَ بِكُلِّ نَفْسٍ بِأَمْرِ اللَّهِ.",
-      "default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ [الطَّارِقُ: 4].",
       "reliability": "موثوق",
       "plain_text": "ان كل نفس لما عليها حافظ 4 الطارق 4",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -17033,7 +17224,8 @@
         ],
         "review_batch": "154-203",
         "review_source_file": null,
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -17045,23 +17237,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            1,
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -17069,11 +17269,11 @@
       "name": "{إِنَّهُمْ يَكِيدُونَ كَيْدًا (15) وَأَكِيدُ ...",
       "text": "{إِنَّهُمْ يَكِيدُونَ كَيْدًا (15) وَأَكِيدُ كَيْدًا (16) فَمَهِّلِ الْكَافِرِينَ أَمْهِلْهُمْ رُوَيْدًا (17)} [الطارق : 15-17]",
       "benefit": "طَمْأَنَةُ الْقَلْبِ بِأَنَّ كَيْدَ اللَّهِ الْحَقَّ يُبْطِلُ كَيْدَ الْمُبْطِلِينَ وَيُمْهِلُهُمْ وَلَا يُهْمِلُهُمْ.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "الْقُرْآنُ الْكَرِيمُ [الطَّارِقُ: 15-17].",
       "reliability": "موثوق",
       "plain_text": "انهم يكيدون كيدا 15 واكيد كيدا 16 فمهل الكافرين امهلهم رويدا 17 الطارق 15 17",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأوراد اليومية"
@@ -17139,7 +17339,8 @@
         ],
         "review_batch": "154-203",
         "review_source_file": null,
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -17151,22 +17352,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -23252,11 +23462,11 @@
       "name": "«أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا ...",
       "text": "«أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيَّ الْقَيُّومَ وَأَتُوبُ إِلَيْهِ».",
       "benefit": "غَفَرَ اللَّهُ لَهُ ذُنُوبَهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ، وَإِنْ كَانَتْ عَدَدَ وَرَقِ الشَّجَرِ، وَإِنْ كَانَتْ عَدَدَ رَمْلِ عَالِجٍ.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ عِنْدَ إِيوَائِهِ إِلَى فِرَاشِهِ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "رَوَاهُ التِّرْمِذِيُّ (3397) وَأَحْمَدُ (11074)؛ وَهُوَ حَدِيثٌ ضَعِيفٌ ضَعَّفَهُ الْأَلْبَانِيُّ (ضَعِيفُ الْجَامِعِ 5728، الْكَلِمُ الطَّيِّبُ 39). وَالِاسْتِغْفَارُ بِهَذِهِ الصِّيغَةِ ثَابِتٌ بِفَضْلٍ آخَرَ عِنْدَ أَبِي دَاوُدَ (1517) وَالتِّرْمِذِيِّ (3577).",
       "reliability": "غير موثق",
       "plain_text": "استغفر الله العظيم الذي لا اله الا هو الحي القيوم واتوب اليه",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": 3,
       "groups": [
         "أذكار النوم",
@@ -23339,7 +23549,8 @@
         ],
         "review_batch": "304-353",
         "review_source_file": "موسوعة_الأذكار_الشاملة_V12_محدث_3_26.xlsx",
-        "initial_source_editorial_status": "rejected"
+        "initial_source_editorial_status": "rejected",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم، مع الاحتفاظ بالاختيار الاجتهادي منفصلًا في ijtihadi_count."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -23356,13 +23567,13 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ عِنْدَ إِيوَائِهِ إِلَى فِرَاشِهِ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
@@ -23372,6 +23583,15 @@
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ عِنْدَ إِيوَائِهِ إِلَى فِرَاشِهِ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم، مع الاحتفاظ بالاختيار الاجتهادي منفصلًا في ijtihadi_count.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ عِنْدَ إِيوَائِهِ إِلَى فِرَاشِهِ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": 3,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم، مع الاحتفاظ بالاختيار الاجتهادي منفصلًا في ijtihadi_count."
       }
     },
     {
@@ -25027,11 +25247,11 @@
       "name": "تَعْوِيذُ الْأَوْلَادِ وَالنَّفْسِ مِنَ الْعَ...",
       "text": "تَعْوِيذُ الْأَوْلَادِ وَالنَّفْسِ مِنَ الْعَيْنِ وَالسِّحْرِ وَالشَّيَاطِينِ: «أُعِيذُكُمَا (أَوْ أُعِيذُكَ) بِكَلِمَاتِ اللَّهِ التَّامَّةِ، مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ».",
       "benefit": "كَانَ النَّبِيُّ ﷺ يُعَوِّذُ بِهَا الْحَسَنَ وَالْحُسَيْنَ لِلْحِفْظِ مِنَ الْعَيْنِ وَالْحَسَدِ وَالشَّيَاطِينِ وَالْهَوَامِّ.",
-      "default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "رَوَاهُ الْبُخَارِيُّ (3371).",
       "reliability": "موثوق",
       "plain_text": "تعويذ الاولاد والنفس من العين والسحر والشياطين اعيذكما او اعيذك بكلمات الله التامه من كل شيطان وهامه ومن كل عين لامه",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "أذكار الأحوال والمناسبات",
@@ -25103,7 +25323,8 @@
         ],
         "review_batch": "304-353",
         "review_source_file": "موسوعة_الأذكار_الشاملة_V12_محدث_3_26.xlsx",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -25116,23 +25337,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            1,
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -26277,11 +26506,11 @@
       "name": "تَعْوِيذُ الْحَسَنِ وَالْحُسَيْنِ رَضِيَ اللّ...",
       "text": "تَعْوِيذُ الْحَسَنِ وَالْحُسَيْنِ رَضِيَ اللَّهُ عَنْهُمَا: «أُعِيذُكَ (أَوْ أُعِيذُكُمَا) بِكَلِمَاتِ اللَّهِ التَّامَّةِ، مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ».",
       "benefit": "تَحْصِينٌ وَرُقْيَةٌ مِنَ الْعَيْنِ الَّتِي تُصِيبُ بِالسُّوءِ وَمِنَ الشَّيَاطِينِ وَالْهَوَامِّ.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "رَوَاهُ الْبُخَارِيُّ (3371).",
       "reliability": "موثوق",
       "plain_text": "تعويذ الحسن والحسين رضي الله عنهما اعيذك او اعيذكما بكلمات الله التامه من كل شيطان وهامه ومن كل عين لامه",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "رقية العين والحسد والسحر",
@@ -26343,7 +26572,8 @@
         ],
         "review_batch": "304-353",
         "review_source_file": "موسوعة_الأذكار_الشاملة_V12_محدث_3_26.xlsx",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -26356,22 +26586,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -26982,11 +27221,11 @@
       "name": "«لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِ...",
       "text": "«لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ السَّمَاوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ».",
       "benefit": "تَهْلِيلٌ وَتَعْظِيمٌ لِلَّهِ يَكْشِفُ الْكَرْبَ وَالضِّيقَ الْمُصَاحِبَ لِلْمَسِّ وَالسِّحْرِ.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ عِنْدَ الضِّيقِ وَالْكَرْبِ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "رَوَاهُ الْبُخَارِيُّ (6346) وَمُسْلِمٌ (2730).",
       "reliability": "موثوق",
       "plain_text": "لا اله الا الله العظيم الحليم لا اله الا الله رب العرش العظيم لا اله الا الله رب السماوات ورب الارض ورب العرش الكريم",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": 3,
       "groups": [
         "رقية العين والحسد والسحر",
@@ -27048,7 +27287,8 @@
         ],
         "review_batch": "204-253; 254-303",
         "review_source_file": null,
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم، مع الاحتفاظ بالاختيار الاجتهادي منفصلًا في ijtihadi_count."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -27061,13 +27301,13 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ عِنْدَ الضِّيقِ وَالْكَرْبِ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
@@ -27077,6 +27317,15 @@
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ عِنْدَ الضِّيقِ وَالْكَرْبِ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم، مع الاحتفاظ بالاختيار الاجتهادي منفصلًا في ijtihadi_count.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ عِنْدَ الضِّيقِ وَالْكَرْبِ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": 3,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم، مع الاحتفاظ بالاختيار الاجتهادي منفصلًا في ijtihadi_count."
       }
     },
     {
@@ -33007,11 +33256,11 @@
       "name": "",
       "text": "«سُبْحَانَ رَبِّيَ الْعَظِيمِ».",
       "benefit": "تَعْظِيمُ اللَّهِ تَعَالَى فِي حَالِ الرُّكُوعِ.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ أَوْ أَكْثَرَ فِي الرُّكُوعِ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "رَوَاهُ أَبُو دَاوُدَ (870)، وَالتِّرْمِذِيُّ (261)، وَصَحَّحَهُ الْأَلْبَانِيُّ.",
       "reliability": "موثوق",
       "plain_text": "سبحان ربي العظيم",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "أدعية الصلاة"
@@ -33069,7 +33318,8 @@
         ],
         "review_batch": "304-353",
         "review_source_file": "موسوعة_الأذكار_الشاملة_V12_محدث_3_26.xlsx",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -33081,22 +33331,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ أَوْ أَكْثَرَ فِي الرُّكُوعِ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ أَوْ أَكْثَرَ فِي الرُّكُوعِ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ أَوْ أَكْثَرَ فِي الرُّكُوعِ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -33104,11 +33363,11 @@
       "name": "",
       "text": "«سُبْحَانَ رَبِّيَ الْأَعْلَى».",
       "benefit": "تَنْزِيهُ اللَّهِ وَإِثْبَاتُ عُلُوِّهِ فِي حَالِ السُّجُودِ.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ أَوْ أَكْثَرَ فِي السُّجُودِ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "رَوَاهُ أَبُو دَاوُدَ (870)، وَالتِّرْمِذِيُّ (261)، وَصَحَّحَهُ الْأَلْبَانِيُّ.",
       "reliability": "موثوق",
       "plain_text": "سبحان ربي الاعلي",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "أدعية الصلاة"
@@ -33175,7 +33434,8 @@
         ],
         "review_batch": "304-353",
         "review_source_file": "موسوعة_الأذكار_الشاملة_V12_محدث_3_26.xlsx",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -33187,22 +33447,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ أَوْ أَكْثَرَ فِي السُّجُودِ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ أَوْ أَكْثَرَ فِي السُّجُودِ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ أَوْ أَكْثَرَ فِي السُّجُودِ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -34499,11 +34768,11 @@
       "name": "«اللَّهُمَّ رَبَّ النَّاسِ، أَذْهِبِ الْبَأْس...",
       "text": "«اللَّهُمَّ رَبَّ النَّاسِ، أَذْهِبِ الْبَأْسَ، اشْفِ أَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا».",
       "benefit": "رُقْيَةُ الْمَرِيضِ وَسُؤَالُ الشِّفَاءِ التَّامِّ مِنَ اللَّهِ وَحْدَهُ.",
-      "default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا عِنْدَ عِيَادَةِ الْمَرِيضِ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "رَوَاهُ الْبُخَارِيُّ (5675) وَمُسْلِمٌ (2191).",
       "reliability": "موثوق",
       "plain_text": "اللهم رب الناس اذهب الباس اشف انت الشافي لا شفاء الا شفاؤك شفاء لا يغادر سقما",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "المرض والموت"
@@ -34563,7 +34832,8 @@
         ],
         "review_batch": "304-353",
         "review_source_file": "موسوعة_الأذكار_الشاملة_V12_محدث_3_26.xlsx",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -34575,23 +34845,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا عِنْدَ عِيَادَةِ الْمَرِيضِ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            1,
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا عِنْدَ عِيَادَةِ الْمَرِيضِ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا عِنْدَ عِيَادَةِ الْمَرِيضِ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -35292,11 +35570,11 @@
       "name": "«أَسْتَغْفِرُ اللَّهَ الَّذِي لَا إِلَهَ إِلّ...",
       "text": "«أَسْتَغْفِرُ اللَّهَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ».",
       "benefit": "صِيغَةُ اسْتِغْفَارٍ عَظِيمَةٌ بِأَسْمَاءِ اللَّهِ الْحَيِّ الْقَيُّومِ وَالتَّوْبَةِ إِلَيْهِ.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ أَوْ مَا تَيَسَّرَ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "رَوَاهُ أَبُو دَاوُدَ (1517)، وَالتِّرْمِذِيُّ (3577) وَحَسَّنَهُ الْأَلْبَانِيُّ (وَصَحَّحَهُ فِي بَعْضِ طُرُقِهِ).",
       "reliability": "موثوق",
       "plain_text": "استغفر الله الذي لا اله الا هو الحي القيوم واتوب اليه",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "اذكار الاستغفار والتوبة"
@@ -35364,7 +35642,8 @@
         ],
         "review_batch": "304-353",
         "review_source_file": "موسوعة_الأذكار_الشاملة_V12_محدث_3_26.xlsx",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -35376,22 +35655,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ أَوْ مَا تَيَسَّرَ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": true,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ أَوْ مَا تَيَسَّرَ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ أَوْ مَا تَيَسَّرَ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -36985,11 +37273,11 @@
       "name": "«أُعِيذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ...",
       "text": "«أُعِيذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ، مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ».",
       "benefit": "تَعْوِيذُ الْأَوْلَادِ وَحِفْظُهُمْ كَمَا كَانَ النَّبِيُّ ﷺ يُعَوِّذُ الْحَسَنَ وَالْحُسَيْنَ رَضِيَ اللَّهُ عَنْهُمَا.",
-      "default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا لِتَحْصِينِ الْأَوْلَادِ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "رَوَاهُ الْبُخَارِيُّ (3371).",
       "reliability": "موثوق",
       "plain_text": "اعيذكما بكلمات الله التامه من كل شيطان وهامه ومن كل عين لامه",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "الأطفال والأسرة"
@@ -37049,7 +37337,8 @@
         ],
         "review_batch": "304-353",
         "review_source_file": "موسوعة_الأذكار_الشاملة_V12_محدث_3_26.xlsx",
-        "initial_source_editorial_status": "under_review"
+        "initial_source_editorial_status": "under_review",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -37061,23 +37350,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا لِتَحْصِينِ الْأَوْلَادِ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            1,
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا لِتَحْصِينِ الْأَوْلَادِ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا لِتَحْصِينِ الْأَوْلَادِ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -38322,11 +38619,11 @@
       "name": "دُعَاءُ أَصْبَحْتُ مِنْكَ فِي نِعْمَةٍ (مُقَيَّدٌ بِالتَّضْعِيفِ)",
       "text": "«اللَّهُمَّ إِنِّي أَصْبَحْتُ مِنْكَ فِي نِعْمَةٍ وَعَافِيَةٍ وَسِتْرٍ، فَأَتِمَّ نِعْمَتَكَ عَلَيَّ وَعَافِيَتَكَ وَسِتْرَكَ فِي الدُّنْيَا وَالْآخِرَةِ».",
       "benefit": "إِتْمَامُ النِّعْمَةِ.",
-      "default_count": "ثَلَاثَ مَرَّاتٍ",
+      "default_count": "مَرَّةً وَاحِدَةً",
       "source": "ابْنُ السُّنِّيِّ (55)؛ ضَعَّفَهُ الْأَلْبَانِيُّ.",
       "reliability": "غير موثق",
       "plain_text": "اللهم اني اصبحت منك في نعمه وعافيه وستر فاتم نعمتك علي وعافيتك وسترك في الدنيا والاخره",
-      "numeric_count": "3",
+      "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
         "أذكار الصباح",
@@ -38396,7 +38693,8 @@
         ],
         "review_batch": "354-403",
         "review_source_file": "موسوعة_الأذكار_الشاملة_V12_محدث_3_26.xlsx",
-        "initial_source_editorial_status": "rejected"
+        "initial_source_editorial_status": "rejected",
+        "count_resolution": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       },
       "review_workflow_status": "completed",
       "editorial_review_record_ids": [
@@ -38410,22 +38708,31 @@
       ],
       "count_settings": {
         "default": {
-          "display": "ثَلَاثَ مَرَّاتٍ",
-          "value": 3,
+          "display": "مَرَّةً وَاحِدَةً",
+          "value": 1,
           "options": [
-            3
+            1
           ],
           "flexible": false,
-          "source": "V12_source_default_count",
+          "source": "editorial_review_no_fixed_count_default_one",
           "editable": true
         },
         "ijtihadi": {
-          "value": 3,
+          "value": 1,
           "source": "default_fallback",
           "is_fallback": true,
           "editable": true,
           "rule_id": null
         }
+      },
+      "source_default_count_original": "ثَلَاثَ مَرَّاتٍ",
+      "countNote": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original.",
+      "count_resolution": {
+        "status": "editorial_default_corrected",
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "decision": "no_fixed_count_established_default_to_one",
+        "preserved_ijtihadi_count": null,
+        "note": "لا يثبت عدد تعبدي مخصوص في المراجعة؛ القيمة الافتراضية مرة واحدة للتنظيم فقط، والعدد الأصلي محفوظ في count_variants وsource_default_count_original."
       }
     },
     {
@@ -62282,7 +62589,8 @@
     "untouched_legacy_fields": [
       "count_variants",
       "source",
-      "source_ijtihadi_text_ar"
+      "source_ijtihadi_text_ar",
+      "source_default_count_original"
     ],
     "no_content_deleted": true,
     "editorial_default_overrides": [
@@ -62309,6 +62617,230 @@
         "original_default_count": "ثَلَاثَ مَرَّاتٍ",
         "new_default_count": "مَرَّةً وَاحِدَةً",
         "reason": "The cited source does not establish a fixed three repetitions; the wording is a general supplication for refuge."
+      },
+      {
+        "item_id": 6,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "تبقى للتلاوة والتدبر ضمن الآية، دون نسبة أثر تحصيني أو عدد تعبدي."
+      },
+      {
+        "item_id": 27,
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "تبقى للتلاوة والتدبر في باب الصبر والثبات، دون عدد."
+      },
+      {
+        "item_id": 40,
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "تبقى للتلاوة والتدبر، مع وسم فائدة «الحجب عن الناس» بأنها غير موثقة وحذف العدد التعبدي."
+      },
+      {
+        "item_id": 71,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "دمج المادتين في سجل واحد، مع إبقاء النصين كاملين ودون عدد تحصيني."
+      },
+      {
+        "item_id": 72,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "دمج المادتين في سجل واحد، مع إبقاء النصين كاملين ودون عدد تحصيني."
+      },
+      {
+        "item_id": 79,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ / مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "تبقى للتلاوة والتدبر، ويحذف التخصيص العددي والتحصيني أو يوسم بأنه غير موثق."
+      },
+      {
+        "item_id": 84,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ أَوْ سَبْعًا",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "تعتمد في الرقية العامة بالقرآن دون عدد مخصوص؛ يحذف 3 أو7 أو يوسم بأنه غير موثق."
+      },
+      {
+        "item_id": 105,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "تبقى للتلاوة والتدبر دون عدد أو أثر شخصي مخصوص."
+      },
+      {
+        "item_id": 107,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "تبقى للتلاوة والتدبر، ويحذف التخصيص بالإخفاء أو يوسم بأنه غير موثق."
+      },
+      {
+        "item_id": 110,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "تبقى للتلاوة والتدبر دون عدد أو أثر شخصي مخصوص."
+      },
+      {
+        "item_id": 113,
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "تبقى للتلاوة والتدبر دون عدد."
+      },
+      {
+        "item_id": 121,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "تبقى للتلاوة والتدبر دون عدد."
+      },
+      {
+        "item_id": 125,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "تبقى للتلاوة والتدبر دون عدد."
+      },
+      {
+        "item_id": 127,
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "تبقى للتلاوة والتدبر دون عدد."
+      },
+      {
+        "item_id": 136,
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا عِنْدَ الشَّدَائِدِ وَطَلَبِ التَّيْسِيرِ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": 3,
+        "reason": "يحفظ كورد اجتهادي مع وسم النسبة غير المحققة، ولا ينسب إلى السنة."
+      },
+      {
+        "item_id": 147,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "تبقى للتلاوة والتدبر، ويحذف التخصيص العددي والتحصيني أو يوسم بأنه غير موثق."
+      },
+      {
+        "item_id": 148,
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "تبقى للتلاوة والتدبر دون عدد أو أثر تحصيني."
+      },
+      {
+        "item_id": 166,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "يمكن إبقاء الآيات ضمن آيات القرآن التي تُقرأ في الرقية دون ادعاء سنة خاصة أو عدد ثابت. حذف تحديد ثلاث مرات أو وسمه بوضوح بأنه اختيار تنظيمي غير مأثور إذا أصر المستخدم على إبقائه."
+      },
+      {
+        "item_id": 169,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "تبقى للتلاوة والتدبر دون عدد أو أثر تحصيني خاص."
+      },
+      {
+        "item_id": 171,
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "تبقى للتلاوة والتدبر، ويحذف التخصيص التحصيني أو يوسم بأنه غير موثق."
+      },
+      {
+        "item_id": 172,
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "تبقى للتلاوة والتدبر دون عدد أو أثر شخصي مخصوص."
+      },
+      {
+        "item_id": 173,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "تبقى للتلاوة والتدبر دون عدد."
+      },
+      {
+        "item_id": 223,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ عِنْدَ إِيوَائِهِ إِلَى فِرَاشِهِ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": 3,
+        "reason": "يعتمد أصل الاستغفار دون تقييد بثلاث مرات عند النوم أو وعد زبد البحر، ولا تُنسب زيادة «العظيم» إلى لفظ الرواية."
+      },
+      {
+        "item_id": 240,
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "يعتمد اللفظ النبوي كما في البخاري، دون إلزام بثلاث مرات. يمكن تصريفه للمفرد أو المثنى عند الدعاء الشخصي مع بيان أنه تصريف لا لفظ الرواية."
+      },
+      {
+        "item_id": 251,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "يعتمد اللفظ النبوي كما في البخاري، دون إلزام بثلاث مرات. يمكن تصريفه للمفرد أو المثنى عند الدعاء الشخصي مع بيان أنه تصريف لا لفظ الرواية."
+      },
+      {
+        "item_id": 257,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ عِنْدَ الضِّيقِ وَالْكَرْبِ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": 3,
+        "reason": "يعتمد عند الكرب، دون إلزام بعدد؛ عبارة «مرة أو يكررها» توضيح تنظيمي لا رواية عددية."
+      },
+      {
+        "item_id": 312,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ أَوْ أَكْثَرَ فِي الرُّكُوعِ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "يعتمد في الركوع، وتزال دعوى أن الثلاث عدد لازم أو حصري."
+      },
+      {
+        "item_id": 313,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ أَوْ أَكْثَرَ فِي السُّجُودِ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "يعتمد في السجود دون جعل الثلاث عددًا لازمًا أو حصريًا."
+      },
+      {
+        "item_id": 326,
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا عِنْدَ عِيَادَةِ الْمَرِيضِ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "يعتمد الدعاء عند رقية المريض؛ يحذف تحديد ثلاث مرات ما لم يسند إلى رواية مستقلة."
+      },
+      {
+        "item_id": 334,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ أَوْ مَا تَيَسَّرَ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "يعتمد أصل الاستغفار دون تقييد بثلاث مرات عند النوم أو وعد زبد البحر، ولا تُنسب زيادة «العظيم» إلى لفظ الرواية."
+      },
+      {
+        "item_id": 351,
+        "original_default_count": "مَرَّةً وَاحِدَةً أَوْ ثَلَاثًا لِتَحْصِينِ الْأَوْلَادِ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "يعتمد اللفظ النبوي كما في البخاري، دون إلزام بثلاث مرات. يمكن تصريفه للمفرد أو المثنى عند الدعاء الشخصي مع بيان أنه تصريف لا لفظ الرواية."
+      },
+      {
+        "item_id": 366,
+        "original_default_count": "ثَلَاثَ مَرَّاتٍ",
+        "new_default_count": "مَرَّةً وَاحِدَةً",
+        "preserved_ijtihadi_count": null,
+        "reason": "يستبعد من الأذكار النبوية الموثقة؛ إن بقي في الموسوعة فيوسم دعاءً عامًا غير منسوب للسنة، دون عدد أو فضل."
       }
     ]
   },
