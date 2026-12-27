@@ -247,13 +247,9 @@ internal fun DailyPlanDashboardV2Screen(
         }
     }
     BoxWithConstraints(
-        modifier = Modifier.fillMaxSize().then(
-            if (isEmeraldSanctuaryBackground(palette.background)) {
-                Modifier.emeraldSanctuaryBackground(palette.background, palette.accent)
-            } else {
-                Modifier.background(palette.background)
-            }
-        )
+        // The daily plan follows the app-wide matte appearance; it must not
+        // re-enable the retired Emerald/Aurora background treatment.
+        modifier = Modifier.fillMaxSize().background(palette.background)
     ) {
         val contentWidth = maxWidth.coerceAtMost(1080.dp)
         val planScrollState = rememberScrollState(planUiPreferences.getInt("scroll_offset", 0))
@@ -2821,19 +2817,15 @@ private fun DailyPlanCreateAxisCard(
 }
 
 private fun dailyPlanAxisAccent(axis: PlanAxis?, palette: Palette): Color {
-    // Keep each plan axis recognizable in both appearance modes while staying
-    // inside the restrained Emerald Sanctuary palette family.
-    val backgroundLuminance = palette.background.red * 0.299f +
-        palette.background.green * 0.587f +
-        palette.background.blue * 0.114f
-    val darkSurface = backgroundLuminance < 0.42f
-    val candidate = when (axis) {
-        PlanAxis.ADHKAR -> if (darkSurface) Color(0xFF83C9A9) else Color(0xFF2F8068)
-        PlanAxis.QURAN -> if (darkSurface) Color(0xFFE2BF7B) else Color(0xFF9A6B2D)
-        PlanAxis.PRAYER -> if (darkSurface) Color(0xFF91BDE0) else Color(0xFF527FA8)
+    // Keep the whole workspace within the current matte accent system.
+    // Axis identity is carried by its icon and label, not unrelated legacy hues.
+    val tonalAccent = when (axis) {
+        PlanAxis.ADHKAR -> palette.accent
+        PlanAxis.QURAN -> palette.accent.copy(alpha = 0.92f)
+        PlanAxis.PRAYER -> palette.accent.copy(alpha = 0.84f)
         null -> palette.accent
     }
-    return ensureContrast(candidate, listOf(palette.background, palette.surface), minimum = 4.5)
+    return ensureContrast(tonalAccent, listOf(palette.background, palette.surface), minimum = 4.5)
 }
 
 private fun placementLabel(value: PlanPlacement): String = when (value) {
