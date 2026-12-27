@@ -1,3 +1,10 @@
+## 2026-12-27 — V13 revision 8: Hadith Qudsi batch 3
+
+- Added five verified Hadith Qudsi records (460–464), covering spending, love for Allah's sake, the prohibition on cursing time, the precedence of divine mercy, and divine majesty.
+- Preserved variant wordings and source-specific attribution; no composite wording was fabricated.
+- The dedicated section now contains 15 study texts. No devotional repetition counts or timings were assigned.
+- V13 totals: 441 master records and 430 canonical records. Source matrix and V12 unchanged; V13 remains unmerged. CI pending exact-SHA observation; no APK build.
+
 ## 2026-12-27 — V13 revision 4: Quranic prophet-dua coverage
 
 - Added three verified Quranic records: Al-A'raf 7:143 (446), Taha 20:45 (447), and An-Naml 27:19 (448).
