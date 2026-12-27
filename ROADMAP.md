@@ -4062,7 +4062,7 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - [x] Confirmed current achievement projection reads the date ledger and enforces `asOfDate == operational today`.
 - [x] Confirmed immutable closure snapshots suppress live summaries for that date; historical aggregation reads archived snapshots only.
 - [x] Confirmed grouped Dhikr axis scoring uses unique canonical members, each member's target, fallback target 1, and score clamping.
-- [x] Exact-head CI #3057 passed on `e393eff99f977cf7256265e8f3a22481d5010a2c` (APK skipped).
+- [x] Exact-head CI #3057 passed on `e393eff99f977cf7256265e8f3a22491d5010a2c` (APK skipped).
 - [ ] New regression tests for missing grouped targets, over-target counts and shared canonical IDs across groups: authored, awaiting exact-head CI.
 
 ### Next closed task
@@ -9093,7 +9093,7 @@ Next: replace that assumption with a date-scoped Daily Plan progress ledger conn
 - [x] Confirmed current achievement projection reads the date ledger and enforces `asOfDate == operational today`.
 - [x] Confirmed immutable closure snapshots suppress live summaries for that date; historical aggregation reads archived snapshots only.
 - [x] Confirmed grouped Dhikr axis scoring uses unique canonical members, each member's target, fallback target 1, and score clamping.
-- [x] Exact-head CI #3057 passed on `e393eff99f977cf7256265e8f3a22481d5010a2c` (APK skipped).
+- [x] Exact-head CI #3057 passed on `e393eff99f977cf7256265e8f3a22491d5010a2c` (APK skipped).
 - [ ] New regression tests for missing grouped targets, over-target counts and shared canonical IDs across groups: authored, awaiting exact-head CI.
 
 ### Next closed task
@@ -10452,7 +10452,7 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 ## تحديث 2026-12-27 — الأيقونات وأدعية الأنبياء
 - [x] إضافة أيقونة لكل مجموعة رئيسية ولكل فرع فرعي داخل JSON.
 - [x] عرض الأيقونات من بيانات JSON في قائمة الأذكار.
-- [x] مراجعة التكرارات الجزئية في فهرس أدعية الأنبياء وتحديث عدد المواضع إلى 31.
+- [x] مراجعة التكرارات الجزئية في فهرس أدعية الأنبياء وتحديث عدد المواضع إلى 32.
 - [x] إضافة اختبارات تحقق من تغطية الأيقونات والفهرس.
 - [ ] تشغيل اختبارات CI والتأكد من نجاح الاستيراد وعرض القائمة.
 
