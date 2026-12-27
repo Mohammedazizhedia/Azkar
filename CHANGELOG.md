@@ -7752,3 +7752,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 ## 2026-12-27 — V12 full structural audit
 - Added `docs/content/V12_FULL_AUDIT_2026-12-27.md` with record, group, subgroup, count, review-linkage, duplicate-candidate, and source-membership findings.
 - No adhkar text, source, count, group, subgroup, or membership was modified. Existing 28-group taxonomy and 26-workbook-tab discrepancy remain approval-gated.
+
+
+## 2026-12-27 — V12 audit regression coverage
+- Fixed stale test expectations to distinguish 579 source-matrix placements from 589 runtime group references, and 42 source-derived subgroups from 44 total subgroups including the two curated runtime subgroups.
+- Added regression coverage for master/runtime group membership parity, subgroup uniqueness and reference validity, required record evidence/count metadata, and preservation of six unresolved contextual duplicate pairs.
+- No encyclopedia content or taxonomy was modified.
