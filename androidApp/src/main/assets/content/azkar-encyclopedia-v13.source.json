@@ -1,5 +1,5 @@
 {
-  "title": "موسوعة الأذكار الشاملة V13 — مسودة مستقلة قابلة للدمج",
+  "title": "موسوعة الأذكار الشاملة V13 — النسخة الرسمية المعتمدة للتطبيق",
   "schema_version": 3,
   "total_unique_items": 439,
   "sheets": [
@@ -69256,7 +69256,7 @@
   },
   "update_metadata": {
     "dataset_id": "azkar-encyclopedia-v13",
-    "release_version": "13.0.0-draft.15",
+    "release_version": "13.0.0",
     "revision": 15,
     "updated_at": "2026-12-27",
     "schema_version": 3,
@@ -69267,7 +69267,7 @@
     "stable_id_policy": "Existing IDs are immutable and never reused; new canonical records use the next unused integer ID.",
     "compatibility_policy": "Readers must ignore unknown optional root and record fields; schema_version changes only for breaking structural changes.",
     "update_delivery": "The bundled asset is the canonical offline baseline. Remote update delivery requires a separately published manifest with a verified SHA-256 and atomic local activation.",
-    "notes": "Revision 15 adds Abu Hurayrah's distinct Hadith Qudsi narration «إن الله تبارك وتعالى إذا أحب عبدا نادى جبريل» (Bukhari 7485; Muslim 2637). The Bukhari wording is adopted; Muslim's longer variant including the contrast of love and hatred is documented separately, not blended. V13 contains 24 distinct Hadith Qudsi runtime texts. Revisions 13–14 preserved duplicates as aliases and added the separate Muslim 1561 narration. V12 remains unchanged; V13 remains unmerged.",
+    "notes": "Official V13 application baseline, promoted from the lossless V12 revision-7 base. The V12 source asset is retained unchanged as the prior-release reference. Content remains revision 15: 452 master records, 439 canonical unique items, 29 parent groups, 24 distinct Hadith Qudsi texts, and 651 runtime group placements. No new content was added during promotion.",
     "validation_pipeline": ".github/workflows/validate-azkar-encyclopedia-v13.yml",
     "validation_script": "scripts/validate_azkar_encyclopedia_v13.py",
     "forked_from": {
@@ -69308,7 +69308,7 @@
       "Resolve ID collisions and duplicate candidates explicitly during merge review; do not auto-merge records by text similarity alone."
     ],
     "versioning": {
-      "release_version": "13.x.y-draft.n",
+      "release_version": "13.x.y",
       "revision": "monotonically increasing integer for V13 draft revisions; starts at 1 from the recorded V12 base",
       "schema_version": "increment only for structural breaking changes",
       "patch": "corrections/metadata that preserve reader compatibility",
@@ -69634,18 +69634,31 @@
         "حُفظ اختلاف رواية مسلم الأطول التي تذكر البغض في ملاحظة التخريج، دون تركيب متن واحد من ألفاظ مختلفة.",
         "لا عدد تعبدي أو توقيت؛ لا تغيير في مصفوفة المصدر أو التصنيف الأصلي."
       ]
+    },
+    {
+      "version": "13.0.0",
+      "revision": 15,
+      "date": "2026-12-27",
+      "added_record_ids": [],
+      "expanded_record_ids": [],
+      "resolved_duplicate_aliases": [],
+      "changes": [
+        "اعتماد V13 Revision 15 رسميًا كمصدر الأذكار النشط داخل التطبيق.",
+        "الإبقاء على ملف V12 السابق دون تعديل كمرجع للإصدار السابق.",
+        "لم تتم إضافة أي محتوى جديد في خطوة الاعتماد؛ اقتصر التغيير على ترقية حالة الإصدار وربط التطبيق بالمصدر."
+      ]
     }
   ],
   "v13_workspace": {
-    "status": "draft-not-merged",
-    "merge_target_dataset_id": "azkar-encyclopedia-v12",
-    "merge_target_path": "androidApp/src/main/assets/content/azkar-encyclopedia-v12.source.json",
+    "status": "official-active",
+    "merge_target_dataset_id": "azkar-encyclopedia-v13",
+    "merge_target_path": "androidApp/src/main/assets/content/azkar-encyclopedia-v13.source.json",
     "base_dataset_id": "azkar-encyclopedia-v12",
     "base_release_version": "12.0.1",
     "base_revision": 7,
     "base_blob_sha": "43af6a365513d27a1f353cccdc67b608685bd0e1",
     "base_highest_master_id": 445,
-    "merge_policy": "Do not merge or copy V13 into V12 until an explicit item-by-item delta review and user approval. V12 remains the app's canonical asset.",
+    "merge_policy": "V13 revision 15 is the official active Android dataset. The V12 revision-7 base asset is retained unchanged as the prior-release reference and rollback source. Existing V12 lineage IDs remain stable in the app importer. No further content additions are in scope unless explicitly requested.",
     "change_ledger": [
       {
         "revision": 1,
