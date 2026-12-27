@@ -1,3 +1,10 @@
+## 2026-12-27 — V13 revision 4: Quranic prophet-dua coverage
+
+- Added three verified Quranic records: Al-A'raf 7:143 (446), Taha 20:45 (447), and An-Naml 27:19 (448).
+- Reused existing records 108/109 for Al-Qasas 28:21/24; no duplicate text was created. Updated the curated Prophet-dua index and existing subgroup links.
+- Prophet-dua index now contains 51 positions. V13 totals: 425 master records, 414 canonical items, 625 group references, 707 subgroup references.
+- Contexts are retained; no unsupported fixed count or special virtue was assigned. V12 remains unchanged; no APK or emulator.
+
 ## 2026-12-27 — V13 revision 3: reviewed wording variant
 
 - Reviewed records 316/412 against Abu Dawud 3767, Tirmidhi 1858, Bukhari 5376, and Muslim 2022.
