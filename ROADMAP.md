@@ -1,6 +1,6 @@
 ## 2026-12-26 — V12 duplicate resolution and quality closeout
 
-- Source JSON retains 388 source rows and 579 original matrix memberships. Three explicitly linked duplicate aliases (52→53, 159→158, 344→343) now import as 385 canonical dhikr and 576 non-duplicated group placements; original source rows and group matrix remain unchanged.
+- Source JSON retains 388 source-history rows and 579 original matrix memberships. Four explicit aliases (52→53, 159→158, 305→225, 344→343) import as 384 canonical dhikr and 586 canonical runtime placements; original source rows and matrix evidence remain preserved.
 - Completed the 12 flagged quality follow-ups: restored the complete reviewed text for 342; clarified count paths for 191/192; removed unsupported fixed-count implications from 247 and 272–282; cleaned misleading display labels while retaining original names, count variants and source annotations.
 - Open/flexible repetition settings now import as user-selectable instead of being accidentally fixed at one.
 - Added unit coverage for duplicate alias resolution, canonical placement union, source matrix retention, complete reviewed wording, safe count options and ijtihadi preservation; updated Android asset acceptance counts.
@@ -10270,7 +10270,7 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 
 ## V12 audit hardening — 2026-12-27
 - [x] Correct stale test counts to distinguish 579 source-matrix memberships from 589 runtime catalog memberships.
-- [x] Correct total subgroup count to 44 (42 source-derived + 2 curated runtime); keep importer source-placement expectation at 42 subgroups / 576 placements.
+- [x] Correct total subgroup count to 45 (42 source-derived + 3 curated runtime); keep importer canonical placements at 586.
 - [x] Add regression assertions for canonical master/runtime membership parity, subgroup ID uniqueness, valid parent and item references, required evidence/count metadata, and preservation of the six contextual duplicate-review pairs.
 - [ ] Confirm `[verify]` workflow passes unit tests, Kotlin compilation, and lint. No APK or emulator.
 - [ ] Continue contextual review of six candidate pairs; do not merge automatically.
@@ -10281,12 +10281,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Review all six normalized-text pairs against full text, counts, source references, review notes, and group memberships.
 - [x] Keep 191/411, 210/280, 409/281, and 410/282 separate because they represent different authenticated count/performance contexts.
 - [x] Hold 198/342 pending reconciliation of Ahmad numbering and preservation of the intentionally blank source name.
-- [ ] Canonicalize 225/305 only with a provenance-preserving alias (`duplicateOf`), unioned group memberships, preserved source variants, and correction of the unsupported sorcery/envy benefit claim.
+- [x] Canonicalize 225/305 with a provenance-preserving alias (`duplicateOf`), unioned group memberships, preserved source variants, and correction of the unsupported sorcery/envy benefit claim.
 - [x] Correct subgroup reference total to 432 (410 source-derived + 22 curated runtime); retain 171 valid unassigned-to-subgroup parent placements.
 
 
 ## V12 integrity-test finalization — 2026-12-27
-- [x] Keep importer source placements at 576 canonical group placements while carrying all 44 subgroup IDs (42 source-derived + 2 curated runtime).
+- [x] Keep importer canonical placements at 586 while carrying all 45 subgroup IDs (42 source-derived + 3 curated runtime).
 - [x] Assert the 589 runtime group memberships exactly match `master_items[].group_ids`; preserve the separate 579 source-matrix count.
 - [x] Assert all 432 subgroup references resolve, stay within their parent group, and together with each parent's unassigned list cover that parent membership exactly.
 - [x] Assert required text/source/count/review metadata is present without requiring a nonblank name.
