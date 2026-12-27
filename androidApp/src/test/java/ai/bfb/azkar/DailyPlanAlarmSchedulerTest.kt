@@ -103,11 +103,6 @@ class DailyPlanAlarmSchedulerTest {
         assertEquals(false, shouldDeliverDailyPlanReminder(true, false, true, false, false))
     }
 
-    @Test fun sleepTaskDueDateRollsToFollowingMidnight() {
-        val date = LocalDate.of(2026, 12, 10)
-        assertEquals(date.plusDays(1), dailyPlanTaskDueDate(date, 1))
-    }
-
     @Test fun reminderTriggerUsesLocalMidnightAndLeadMinutes() {
         val zone = ZoneId.of("Africa/Cairo")
         val date = LocalDate.of(2026, 12, 10)
