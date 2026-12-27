@@ -6358,3 +6358,5 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Migrates existing canonical lifetime totals plus summed legacy placement baselines once, only after canonical adhkar content is loaded. It does not invent historical daily totals. Existing SharedPreferences data remains intact as migration source; new lifetime writes use SQLite.
 - Ordinary adhkar, Daily Plan sessions, focus mode, manual decrement, and completion undo now submit placement + canonical identity through the same atomic ledger. Reset/hide/day rollover do not write lifetime deltas.
 - Added tests for migration, atomic totals, duplicate event replay, decrement, day rollover, and persistence across repository reopen. Full exact-main CI is still required.
+
+- If prayer settings are temporarily unavailable, the ledger records canonical/app-wide lifetime changes with an explicit unresolved-date sentinel while withholding a fabricated daily date. Core aggregate transaction is committed before the optional bounded analytics history.
