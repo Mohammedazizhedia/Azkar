@@ -3,7 +3,7 @@
 - Audited all 28 parent groups and their unassigned item placements.
 - Added 39 curated thematic subgroups with 96 references to existing canonical records; no dhikr text or canonical record was copied or created in this pass.
 - Reduced parent items without a suitable subgroup from 98 to 2. Record 343 (Istikhara) remains unassigned under the Rizq parent, and record 196 (general refuge) remains unassigned under Travel; neither was forced into an unrelated thematic branch.
-- Final structure: 399 master rows, 395 canonical records, 28 parent groups, 606 runtime group references, 106 subgroups (42 source-derived + 64 curated), and 620 subgroup references (410 source-derived + 210 curated).
+- Final structure: 399 master rows, 395 unique items (384 canonical source records + 11 curated runtime additions), 28 parent groups, 606 runtime group references, 106 subgroups (42 source-derived + 64 curated), and 620 subgroup references (410 source-derived + 210 curated).
 - Preserved all master records, source matrix memberships, parent group item lists, texts, source references, counts, and editorial verdicts. No source reclassification or deletion.
 - JSON structural validation passed: unique subgroup IDs, unique item IDs within each subgroup, valid canonical references, and every subgroup item remains in its original parent group.
 - No APK or emulator. Content-only change; app CI remains a separate acceptance gate.
@@ -14,7 +14,7 @@
 - Linked records 415–416 into both morning and evening adhkar and the daily awrad. Added three daily subgroups: light/sovereignty (415–416), insight/seeing (417–420), and opening/mercy/victory (422, 421, 144, 145).
 - All eight entries are canonical library records; no verse text is duplicated inside group payloads. No source-matrix memberships or original parent-group taxonomy were changed.
 - No fixed devotional count or special prophetic timing is claimed for these verses. Count is open; the numeric 1 is only the UI default.
-- Structural validation: 399 master rows, 395 canonical records, 28 parent groups, 606 group-catalog references (603 canonical runtime placements), 67 subgroups, and 524 subgroup references (410 source-derived + 114 curated). Morning and evening each have a separate curated light/sovereignty subgroup; the daily group has three curated branches.
+- Structural validation: 399 master rows, 395 unique items (384 canonical source records + 11 curated runtime additions), 28 parent groups, 606 group-catalog references (603 canonical runtime placements), 67 subgroups, and 524 subgroup references (410 source-derived + 114 curated). Morning and evening each have a separate curated light/sovereignty subgroup; the daily group has three curated branches.
 - Quran text references: Quran.com for 24:35, 3:26, 6:104, 12:108, 22:46, 75:14, 48:1, and 35:2.
 - Existing exact-main verification run 52066272963 failed in Android unit tests before this content change; its failure is documented separately and must not be represented as passing. No APK or emulator.
 
