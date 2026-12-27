@@ -4432,15 +4432,17 @@ private fun AzkarApp(
                     onIncrement = {
                         val target = targets[currentDhikr.id] ?: currentDhikr.initialTarget
                         val current = progress[currentDhikr.id] ?: 0
+                        val counterEventId = UUID.randomUUID().toString()
                         val next = saveGlobalPlacementCount(
                             currentDhikr.id,
-                            CounterProgress(current.coerceAtLeast(0), target.coerceAtLeast(1)).increment().completed
+                            CounterProgress(current.coerceAtLeast(0), target.coerceAtLeast(1)).increment().completed,
+                            counterEventId
                         )
                         val updatedProgress = progress.toMutableMap()
                         updatedProgress[currentDhikr.id] = next
                         progress = updatedProgress
                         refreshLinkedWidgets()
-                        recordCounterEvent(currentDhikr.id, currentDhikr.canonicalDhikrId, if (next > current) 1 else 0, next, target)
+                        recordCounterEvent(currentDhikr.id, currentDhikr.canonicalDhikrId, if (next > current) 1 else 0, next, target, counterEventId)
                         val now = System.currentTimeMillis()
                         persistFocusSession(session.copy(
                             lastActivityAtEpochMillis = now,
@@ -4450,13 +4452,15 @@ private fun AzkarApp(
                     onDecrement = {
                         val target = targets[currentDhikr.id] ?: currentDhikr.initialTarget
                         val current = progress[currentDhikr.id] ?: 0
+                        val counterEventId = UUID.randomUUID().toString()
                         val next = saveGlobalPlacementCount(
                             currentDhikr.id,
-                            CounterProgress(current.coerceAtLeast(0), target.coerceAtLeast(1)).decrement().completed
+                            CounterProgress(current.coerceAtLeast(0), target.coerceAtLeast(1)).decrement().completed,
+                            counterEventId
                         )
                         progress = progress + (currentDhikr.id to next)
                         refreshLinkedWidgets()
-                        recordCounterEvent(currentDhikr.id, currentDhikr.canonicalDhikrId, if (next < current) -1 else 0, next, target)
+                        recordCounterEvent(currentDhikr.id, currentDhikr.canonicalDhikrId, if (next < current) -1 else 0, next, target, counterEventId)
                         persistFocusSession(session.copy(lastActivityAtEpochMillis = System.currentTimeMillis()))
                     },
                     onPrevious = {
