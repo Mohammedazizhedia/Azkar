@@ -7780,3 +7780,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Replaced unsupported fixed-three defaults for those records with a one-time app default, retaining source count variants.
 - V12 now has 45 subgroups (42 source-derived + 3 curated); the 432 subgroup references and 586 canonical runtime placements remain unchanged.
 - Added regression coverage for subgroup membership and count preservation. No APK or emulator.
+
+## 2026-12-27 — V12 count consistency sweep
+
+- Aligned 32 additional records with completed editorial reviews that reject a fixed repetition count; the app default is now one.
+- Including the four ruqya records corrected earlier, 36 records now use a non-prescriptive one-time default.
+- Preserved all original count variants and source defaults; explicit ijtihadi counts for 136, 223 and 257 remain separate at three.
+- Added tests for source preservation and imported runtime defaults. No content rows or group placements were deleted; no APK or emulator.
