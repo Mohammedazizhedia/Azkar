@@ -6401,3 +6401,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Removed the obsolete Daily Plan-only operational-day preference reader from reminder scheduling. The scheduler now reads `OperationalDaySettingsRepository` and uses the shared resolver; when Fajr/Maghrib prayer settings cannot resolve the date, reminders are withheld instead of silently falling back to midnight.
 - The prior verification run `52145901011` failed at Kotlin compilation. Its actionable diagnostics were these three integration defects; follow-on type-inference errors in the dashboard were cascading from the missing history parameter.
 - Re-run Android unit tests, Android test compilation, Kotlin compilation, and debug/release lint on the repaired `main`. No APK and no emulator.
+
+
+## 2026-12-27 — V12 release APK requested [build]
+
+- User explicitly requested an installable APK containing the current application changes and keeping V12 as the active runtime encyclopedia.
+- Exact starting main head: `bf6a377afeed73c4c41fa31bd8cb2a362081f8ae`. The five commits since the last successful Android verification only changed the independent V13 draft and its documentation; V12 source and Android application code were unchanged.
+- The latest completed Android verification on `287869a4c68808231cab7cdb161041c5d5472754` passed the full configured unit-test, Android-test compilation, Kotlin compilation, and debug/release lint step. The later V13-only commits do not alter that tested Android/V12 source.
+- Trigger a pinned-certificate, update-compatible Debug APK build from current `main`. Emulator execution remains disabled. V12 remains the only app runtime content; V13 remains a separate unmerged draft.
+- Release is not complete until the workflow succeeds, the APK artifact is present, and its package/version/signature checks pass.
