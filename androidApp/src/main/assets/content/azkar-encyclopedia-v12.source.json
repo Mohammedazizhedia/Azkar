@@ -756,7 +756,8 @@
       "numeric_count": "3",
       "ijtihadi_count": null,
       "groups": [
-        "رقية العين والحسد والسحر"
+        "رقية العين والحسد والسحر",
+        "الأوراد اليومية"
       ],
       "source_ids": [
         8
@@ -771,7 +772,8 @@
         }
       ],
       "local_numbers": {
-        "رقية العين والحسد والسحر": 1
+        "رقية العين والحسد والسحر": 1,
+        "الأوراد اليومية": 120
       },
       "custom_count": "",
       "source_ijtihadi_text_ar": "",
@@ -818,7 +820,8 @@
       ],
       "initialEditorialStatusBeforeConsolidation": "under_review",
       "group_ids": [
-        "group_006"
+        "group_006",
+        "group_001"
       ],
       "count_settings": {
         "default": {
@@ -4324,7 +4327,8 @@
       "numeric_count": "3",
       "ijtihadi_count": null,
       "groups": [
-        "رقية العين والحسد والسحر"
+        "رقية العين والحسد والسحر",
+        "الأوراد اليومية"
       ],
       "source_ids": [
         43
@@ -4339,7 +4343,8 @@
         }
       ],
       "local_numbers": {
-        "رقية العين والحسد والسحر": 4
+        "رقية العين والحسد والسحر": 4,
+        "الأوراد اليومية": 121
       },
       "custom_count": "",
       "source_ijtihadi_text_ar": "",
@@ -4387,7 +4392,8 @@
       ],
       "initialEditorialStatusBeforeConsolidation": "under_review",
       "group_ids": [
-        "group_006"
+        "group_006",
+        "group_001"
       ],
       "count_settings": {
         "default": {
@@ -4812,7 +4818,8 @@
       "numeric_count": "3",
       "ijtihadi_count": null,
       "groups": [
-        "رقية العين والحسد والسحر"
+        "رقية العين والحسد والسحر",
+        "الأوراد اليومية"
       ],
       "source_ids": [
         48
@@ -4827,7 +4834,8 @@
         }
       ],
       "local_numbers": {
-        "رقية العين والحسد والسحر": 5
+        "رقية العين والحسد والسحر": 5,
+        "الأوراد اليومية": 122
       },
       "custom_count": "",
       "source_ijtihadi_text_ar": "",
@@ -4875,7 +4883,8 @@
       ],
       "initialEditorialStatusBeforeConsolidation": "under_review",
       "group_ids": [
-        "group_006"
+        "group_006",
+        "group_001"
       ],
       "count_settings": {
         "default": {
@@ -8389,7 +8398,8 @@
       "numeric_count": "3",
       "ijtihadi_count": null,
       "groups": [
-        "رقية العين والحسد والسحر"
+        "رقية العين والحسد والسحر",
+        "الأوراد اليومية"
       ],
       "source_ids": [
         84
@@ -8404,7 +8414,8 @@
         }
       ],
       "local_numbers": {
-        "رقية العين والحسد والسحر": 7
+        "رقية العين والحسد والسحر": 7,
+        "الأوراد اليومية": 123
       },
       "custom_count": "",
       "source_ijtihadi_text_ar": "",
@@ -8452,7 +8463,8 @@
       ],
       "initialEditorialStatusBeforeConsolidation": "under_review",
       "group_ids": [
-        "group_006"
+        "group_006",
+        "group_001"
       ],
       "count_settings": {
         "default": {
@@ -26054,7 +26066,8 @@
       "numeric_count": "3",
       "ijtihadi_count": null,
       "groups": [
-        "رقية العين والحسد والسحر"
+        "رقية العين والحسد والسحر",
+        "الأوراد اليومية"
       ],
       "source_ids": [
         249
@@ -26069,7 +26082,8 @@
         }
       ],
       "local_numbers": {
-        "رقية العين والحسد والسحر": 19
+        "رقية العين والحسد والسحر": 19,
+        "الأوراد اليومية": 116
       },
       "custom_count": "",
       "source_ijtihadi_text_ar": "",
@@ -26117,7 +26131,8 @@
       ],
       "initialEditorialStatusBeforeConsolidation": "under_review",
       "group_ids": [
-        "group_006"
+        "group_006",
+        "group_001"
       ],
       "count_settings": {
         "default": {
@@ -26151,7 +26166,8 @@
       "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
-        "رقية العين والحسد والسحر"
+        "رقية العين والحسد والسحر",
+        "الأوراد اليومية"
       ],
       "source_ids": [
         250
@@ -26166,7 +26182,8 @@
         }
       ],
       "local_numbers": {
-        "رقية العين والحسد والسحر": 20
+        "رقية العين والحسد والسحر": 20,
+        "الأوراد اليومية": 117
       },
       "custom_count": "",
       "source_ijtihadi_text_ar": "",
@@ -26214,7 +26231,8 @@
       ],
       "initialEditorialStatusBeforeConsolidation": "verified",
       "group_ids": [
-        "group_006"
+        "group_006",
+        "group_001"
       ],
       "count_settings": {
         "default": {
@@ -26248,7 +26266,8 @@
       "numeric_count": "3",
       "ijtihadi_count": null,
       "groups": [
-        "رقية العين والحسد والسحر"
+        "رقية العين والحسد والسحر",
+        "الأوراد اليومية"
       ],
       "source_ids": [
         251
@@ -26263,7 +26282,8 @@
         }
       ],
       "local_numbers": {
-        "رقية العين والحسد والسحر": 21
+        "رقية العين والحسد والسحر": 21,
+        "الأوراد اليومية": 118
       },
       "custom_count": "",
       "source_ijtihadi_text_ar": "",
@@ -26313,7 +26333,8 @@
       ],
       "initialEditorialStatusBeforeConsolidation": "under_review",
       "group_ids": [
-        "group_006"
+        "group_006",
+        "group_001"
       ],
       "count_settings": {
         "default": {
@@ -26347,7 +26368,8 @@
       "numeric_count": "3",
       "ijtihadi_count": null,
       "groups": [
-        "رقية العين والحسد والسحر"
+        "رقية العين والحسد والسحر",
+        "الأوراد اليومية"
       ],
       "source_ids": [
         252
@@ -26362,7 +26384,8 @@
         }
       ],
       "local_numbers": {
-        "رقية العين والحسد والسحر": 22
+        "رقية العين والحسد والسحر": 22,
+        "الأوراد اليومية": 124
       },
       "custom_count": "",
       "source_ijtihadi_text_ar": "",
@@ -26412,7 +26435,8 @@
       ],
       "initialEditorialStatusBeforeConsolidation": "under_review",
       "group_ids": [
-        "group_006"
+        "group_006",
+        "group_001"
       ],
       "count_settings": {
         "default": {
@@ -26586,7 +26610,8 @@
       "ijtihadi_count": null,
       "groups": [
         "رقية العين والحسد والسحر",
-        "أدعية وآيات الرزق"
+        "أدعية وآيات الرزق",
+        "الأوراد اليومية"
       ],
       "source_ids": [
         254
@@ -26602,7 +26627,8 @@
       ],
       "local_numbers": {
         "رقية العين والحسد والسحر": 24,
-        "أدعية وآيات الرزق": 34
+        "أدعية وآيات الرزق": 34,
+        "الأوراد اليومية": 119
       },
       "custom_count": "",
       "source_ijtihadi_text_ar": "",
@@ -26652,7 +26678,8 @@
       "initialEditorialStatusBeforeConsolidation": "under_review",
       "group_ids": [
         "group_006",
-        "group_005"
+        "group_005",
+        "group_001"
       ],
       "count_settings": {
         "default": {
@@ -27529,7 +27556,8 @@
       "numeric_count": "1",
       "ijtihadi_count": null,
       "groups": [
-        "رقية العين والحسد والسحر"
+        "رقية العين والحسد والسحر",
+        "الأوراد اليومية"
       ],
       "source_ids": [
         262
@@ -27544,7 +27572,8 @@
         }
       ],
       "local_numbers": {
-        "رقية العين والحسد والسحر": 32
+        "رقية العين والحسد والسحر": 32,
+        "الأوراد اليومية": 125
       },
       "custom_count": "",
       "source_ijtihadi_text_ar": "",
@@ -27595,7 +27624,8 @@
       ],
       "initialEditorialStatusBeforeConsolidation": "verified",
       "group_ids": [
-        "group_006"
+        "group_006",
+        "group_001"
       ],
       "count_settings": {
         "default": {
@@ -60081,6 +60111,7 @@
         5,
         6,
         7,
+        8,
         9,
         10,
         11,
@@ -60097,9 +60128,11 @@
         37,
         38,
         40,
+        43,
         44,
         46,
         47,
+        48,
         54,
         58,
         62,
@@ -60113,6 +60146,7 @@
         78,
         79,
         81,
+        84,
         86,
         93,
         105,
@@ -60153,9 +60187,15 @@
         223,
         247,
         248,
+        249,
+        250,
+        251,
+        252,
+        254,
         256,
         259,
         261,
+        262,
         263,
         264,
         265,
@@ -60994,7 +61034,8 @@
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 576
+    "runtime_membership_reference_count": 586,
+    "curated_runtime_membership_reference_count": 10
   },
   "legacy_by_sheet_status": {
     "status": "legacy_compatibility_projection",
@@ -61164,8 +61205,84 @@
           ]
         },
         {
+          "id": "group_001_sub_11",
+          "name": "ثَالِثًا: الرُّقْيَةُ وَالتَّحْصِينُ مِنَ الْعَيْنِ وَالْحَسَدِ",
+          "item_ids": [
+            17,
+            179,
+            181,
+            195,
+            249,
+            250,
+            251,
+            254,
+            266
+          ],
+          "origin": "curated_runtime",
+          "description": "يجمع الآيات والأذكار والرُّقى الموجودة أصلًا في المكتبة والمتعلقة بالعين والحسد. لا يثبت لهذا الجمع ترتيب أو عدد خاص؛ تُتبع أعداد وتوقيتات كل سجل كما وردت في توثيقه."
+        },
+        {
+          "id": "group_001_sub_12",
+          "name": "رَابِعًا: آيَاتُ الرُّقْيَةِ مِنَ السِّحْرِ وَالْأَدْعِيَةُ الْعَامَّةُ الْمُصَاحِبَةُ لَهَا",
+          "item_ids": [
+            1,
+            8,
+            17,
+            19,
+            43,
+            48,
+            84,
+            179,
+            249,
+            252,
+            259,
+            261,
+            262
+          ],
+          "origin": "curated_runtime",
+          "description": "يجمع آيات القرآن التي أُدرجت في V12 ضمن الرقية المتعلقة بالسحر، مع الرقية والأدعية العامة ذات الصلة. لا يثبت لهذا الجمع عدد موحد أو ضمان نتيجة؛ تُتبع ملاحظات التوثيق لكل سجل."
+        },
+        {
+          "id": "group_001_sub_11",
+          "name": "ثَالِثًا: الرُّقْيَةُ وَالتَّحْصِينُ مِنَ الْعَيْنِ وَالْحَسَدِ",
+          "item_ids": [
+            17,
+            179,
+            181,
+            195,
+            249,
+            250,
+            251,
+            254,
+            266
+          ],
+          "origin": "curated_runtime",
+          "description": "يجمع الآيات والأذكار والرُّقى الموجودة أصلًا في المكتبة والمتعلقة بالعين والحسد. لا يثبت لهذا الجمع ترتيب أو عدد خاص؛ تُتبع أعداد وتوقيتات كل سجل كما وردت في توثيقه."
+        },
+        {
+          "id": "group_001_sub_12",
+          "name": "رَابِعًا: آيَاتُ الرُّقْيَةِ مِنَ السِّحْرِ وَالْأَدْعِيَةُ الْعَامَّةُ الْمُصَاحِبَةُ لَهَا",
+          "item_ids": [
+            1,
+            8,
+            17,
+            19,
+            43,
+            48,
+            84,
+            179,
+            249,
+            252,
+            259,
+            261,
+            262
+          ],
+          "origin": "curated_runtime",
+          "description": "يجمع آيات القرآن التي أُدرجت في V12 ضمن الرقية المتعلقة بالسحر، مع الرقية والأدعية العامة ذات الصلة. لا يثبت لهذا الجمع عدد موحد أو ضمان نتيجة؛ تُتبع ملاحظات التوثيق لكل سجل."
+        },
+        {
           "id": "group_001_sub_10",
-          "name": "ثَالِثًا: أَذْكَارُ التَّحْصِينِ مِنَ السِّحْرِ وَالْمَسِّ وَالْعَيْنِ وَالْحَسَدِ",
+          "name": "خَامِسًا: أَذْكَارُ التَّحْصِينِ الْعَامِّ وَالرُّقْيَةِ الْعَامَّةِ",
           "item_ids": [
             195,
             196,
@@ -62030,11 +62147,14 @@
   "subgroup_catalog_summary": {
     "version": 1,
     "parent_group_count": 28,
-    "subgroup_count": 42,
+    "subgroup_count": 44,
     "explicit_subgroup_memberships": 410,
     "group_items_without_source_subgroup": 171,
-    "note": "Subgroups are source-derived labels and canonical item references. Items without a source subgroup remain in their parent group under unassigned_item_ids; no item is omitted or reclassified. Source subgroup labels may overlap: the same canonical item can appear under multiple original subgroup headings. Preserve each source placement; deduplicate only when resolving a composed custom group's final item_ids.",
-    "overlapping_memberships_allowed": true
+    "note": "Subgroups are source-derived labels and canonical item references. Items without a source subgroup remain in their parent group under unassigned_item_ids; no item is omitted or reclassified. Source subgroup labels may overlap: the same canonical item can appear under multiple original subgroup headings. Preserve each source placement; deduplicate only when resolving a composed custom group's final item_ids. تمت إضافة مجموعتين فرعيتين تشغيليتين للأوراد اليومية، مع إعادة استخدام معرفات السجلات الأصلية دون نسخ النصوص أو تغيير التوثيق؛ وأُبقي القسم العام القديم بمحتواه تحت اسم مستقل.",
+    "overlapping_memberships_allowed": true,
+    "source_derived_subgroup_count": 42,
+    "curated_runtime_subgroup_count": 2,
+    "curated_runtime_subgroup_memberships": 22
   },
   "custom_group_model": {
     "version": 1,
@@ -62309,5 +62429,58 @@
       }
     ],
     "approval_required_record_ids": []
-  }
+  },
+  "runtime_curated_changes": [
+    {
+      "change_id": "daily_ruqya_hasad_sihr_2026_12_27",
+      "parent_group_id": "group_001",
+      "added_subgroups": [
+        "group_001_sub_11",
+        "group_001_sub_12"
+      ],
+      "preserved_subgroup_id": "group_001_sub_10",
+      "added_daily_item_ids": [
+        249,
+        250,
+        251,
+        254,
+        8,
+        43,
+        48,
+        84,
+        252,
+        262
+      ],
+      "hasad_item_ids": [
+        17,
+        179,
+        181,
+        195,
+        249,
+        250,
+        251,
+        254,
+        266
+      ],
+      "sihr_item_ids": [
+        1,
+        8,
+        17,
+        19,
+        43,
+        48,
+        84,
+        179,
+        249,
+        252,
+        259,
+        261,
+        262
+      ],
+      "content_copied": false,
+      "source_texts_or_counts_changed": false,
+      "fixed_combined_count_added": false,
+      "note": "أُعيد استخدام سجلات المكتبة الحالية؛ الترتيب: العين والحسد أولًا ثم آيات الرقية المتعلقة بالسحر. الأعداد والتوقيتات تُحترم على مستوى كل سجل، ولا تُنسب خصوصية غير موثقة إلى الجمع."
+    }
+  ]
 }
