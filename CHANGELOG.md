@@ -1,7 +1,7 @@
 ## 2026-12-27 — V12 multi-group content and subgroup expansion
 
 - Purification: reused canonical record 320 for the post-wudu shahada and supplication; linked existing restroom entry/exit records 236 and 237 without duplication.
-- Food and drink: added record 412 for the authenticated instruction to say Allah's name and eat with the right hand/from what is nearest (Bukhari 5376; Muslim 2022).
+- Food and drink: added record 412 for saying “Bismillah” before eating and “Bismillah awwalahu wa akhirahu” if the initial remembrance is forgotten (Bukhari 5376; Muslim 2022; Abu Dawud 3767; Tirmidhi 1858).
 - Illness: added record 413 for the supplication when visiting a sick person, preserving the hadith's seven repetitions and context (Abu Dawud 3106; Tirmidhi 2083).
 - Travel: added record 414 for the return-from-travel remembrance (Muslim 1342).
 - Added 13 curated subgroups to surface existing Quranic supplications, rizq verses/duas, ruqya/protection entries, and post-prayer adhkar. Source-derived memberships and all 28 parent groups remain intact; weak reports remain clearly labeled.
