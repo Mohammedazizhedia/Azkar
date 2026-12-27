@@ -64953,8 +64953,8 @@
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
     "curated_runtime_subgroup_count": 67,
-    "curated_runtime_subgroup_memberships": 246,
-    "curated_runtime_memberships": 246
+    "curated_runtime_subgroup_memberships": 248,
+    "curated_runtime_memberships": 248
   },
   "custom_group_model": {
     "version": 1,
