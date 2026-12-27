@@ -82,3 +82,12 @@ class SharedPreferencesCounterProgressRepositoryTest {
         assertEquals(mapOf("morning-01" to 0), repository.loadAll(listOf("morning-01", "morning-01")))
     }
 }
+
+    @Test
+    fun appWideLifetimeTotalSumsCanonicalDhikrOnly() {
+        repository.applyLifetimeDelta("canonical-one", "one", 4)
+        repository.applyLifetimeDelta("canonical-two", "two", 7)
+        preferences.edit().putInt("progress_unrelated-placement", 99).putInt("target_unrelated", 50).commit()
+
+        assertEquals(11L, repository.loadAllLifetimeTotal())
+    }
