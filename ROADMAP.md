@@ -10283,3 +10283,11 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Hold 198/342 pending reconciliation of Ahmad numbering and preservation of the intentionally blank source name.
 - [ ] Canonicalize 225/305 only with a provenance-preserving alias (`duplicateOf`), unioned group memberships, preserved source variants, and correction of the unsupported sorcery/envy benefit claim.
 - [x] Correct subgroup reference total to 432 (410 source-derived + 22 curated runtime); retain 171 valid unassigned-to-subgroup parent placements.
+
+
+## V12 integrity-test finalization — 2026-12-27
+- [x] Keep importer source placements at 576 canonical group placements while carrying all 44 subgroup IDs (42 source-derived + 2 curated runtime).
+- [x] Assert the 589 runtime group memberships exactly match `master_items[].group_ids`; preserve the separate 579 source-matrix count.
+- [x] Assert all 432 subgroup references resolve, stay within their parent group, and together with each parent's unassigned list cover that parent membership exactly.
+- [x] Assert required text/source/count/review metadata is present without requiring a nonblank name.
+- [ ] Complete the exact-main `[verify]` workflow (unit tests, Android test compilation, Kotlin compilation, lint). No APK or emulator.
