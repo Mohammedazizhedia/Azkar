@@ -7822,3 +7822,13 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Including the four ruqya records corrected earlier, 36 records now use a non-prescriptive one-time default.
 - Preserved all original count variants and source defaults; explicit ijtihadi counts for 136, 223 and 257 remain separate at three.
 - Added tests for source preservation and imported runtime defaults. No content rows or group placements were deleted; no APK or emulator.
+
+
+## 2026-12-27 — Side curtain UX update
+
+- Removed hamburger-based opening and the empty-list manual-open action; curtain navigation is edge-swipe only.
+- Added reverse edge swipe-to-close while keeping broad drawer gestures disabled to protect list scrolling and reorder gestures.
+- Refined curtain category, subgroup, and action cards for a consistent rounded-card visual system and clearer active selection.
+- Added drag-and-drop ordering for personal groups using the existing group repository; existing category/subgroup/dhikr reorder remains.
+- Updated settings to describe and enforce edge-only navigation. Existing saved preferences remain backward-compatible.
+- No APK/emulator; V12 JSON is out of scope.
