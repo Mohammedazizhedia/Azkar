@@ -8733,15 +8733,21 @@ private fun HomeDashboardScreen(
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     val prayerSettings = remember(prayerRepository) { runCatching { prayerRepository.load() }.getOrNull() }
     var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val operationalDate = remember(context, operationalDayMode, prayerSettings, clock / 60_000L) {
-        runCatching { currentDailyPlanOperationalDate(context, Instant.ofEpochMilli(clock)) }
-            .getOrDefault(LocalDate.now())
+    fun operationalDateAt(instant: Instant): LocalDate? = runCatching {
+        val zone = prayerSettings?.let { ZoneId.of(it.timeZoneId) } ?: ZoneId.systemDefault()
+        if (operationalDayMode == OperationalDayMode.MIDNIGHT_TO_MIDNIGHT) {
+            instant.atZone(zone).toLocalDate()
+        } else {
+            val config = requireNotNull(prayerSettings) { "Prayer times must be configured for Fajr/Maghrib day boundaries." }
+            resolveDailyPlanOperationalDate(instant, operationalDayMode, zone) { date -> prayerTimesFor(config, date) }
+        }
+    }.getOrNull()
+    val operationalDate = remember(operationalDayMode, prayerSettings, clock / 60_000L) {
+        operationalDateAt(Instant.ofEpochMilli(clock)) ?: LocalDate.now()
     }
-    val totalsByOperationalDate = remember(counterEvents, context, operationalDayMode, operationalDate, clock / 60_000L) {
-        counterEvents.groupBy { event ->
-            runCatching { currentDailyPlanOperationalDate(context, Instant.ofEpochMilli(event.occurredAtEpochMillis)) }
-                .getOrNull()
-        }.mapValues { (_, events) -> events.sumOf { event -> event.delta }.coerceAtLeast(0) }
+    val totalsByOperationalDate = remember(counterEvents, operationalDayMode, prayerSettings, operationalDate, clock / 60_000L) {
+        counterEvents.groupBy { event -> operationalDateAt(Instant.ofEpochMilli(event.occurredAtEpochMillis)) }
+            .mapValues { (_, events) -> events.sumOf { event -> event.delta }.coerceAtLeast(0) }
     }
     val weeklyActivity = remember(totalsByOperationalDate, operationalDate) {
         (6 downTo 0).map { offset -> totalsByOperationalDate[operationalDate.minusDays(offset.toLong())] ?: 0 }
