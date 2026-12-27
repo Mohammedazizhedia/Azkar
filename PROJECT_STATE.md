@@ -1,3 +1,11 @@
+## 2026-12-27 — Daily Plan adhkar link-only correction and group editor stability
+
+- Changed V2 Daily Plan presentation so grouped adhkar are represented by a compact group link/progress summary; individual adhkar cards and counters are opened from the linked adhkar list instead of being duplicated inside the plan.
+- Converted legacy/direct adhkar rows in the plan into grouped link actions, preserving their date/rule references and opening the exact selected members through the existing session route.
+- Kept V13 as the source label for group selection; V12 remains historical compatibility content.
+- Stabilized the group editor dialog content as one bounded layout to reduce layout/scroll constraint failures. This is a source-level mitigation, not yet a confirmed device crash resolution; no crash trace was supplied.
+- Changes committed directly to `main` through `99b0c617f477d609742a2ed91f23965a190791e2`. Kotlin/Android tests and device reproduction remain pending. No APK built and no emulator run.
+
 ## 2026-12-27 — User-approved V13 application baseline
 
 - User explicitly approved V13 as the application's target encyclopedia after the V13 content update. V13 is the sole bundled runtime source in MainActivity; repository VERSION is 13.0.0 and BUILD_NUMBER is 40. The management center resolves its displayed version/count from the active package. V12 remains preserved as the prior-release source and test fixture only.
