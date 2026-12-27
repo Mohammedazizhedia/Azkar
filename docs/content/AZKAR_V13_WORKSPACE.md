@@ -132,3 +132,18 @@
 
 - V13 schema/semantic validation: PASS for exact JSON commit `238e2425df854eb25fb8b223c1b139476d66fc57` ([run 52148393195](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52148393195)).
 - The initial run exposed missing explicit unassigned-subgroup references for records 472–473; both were added to the existing group_029 unassigned list, with no artificial subgroup created. The rerun passed.
+
+
+## 2026-12-27 — V13 revision 13 duplicate reconciliation
+
+- A full-text audit found that record 472 repeats the narration already represented by canonical record 457 («أعددت لعبادي الصالحين ما لا عين رأت»), and record 473 repeats canonical record 459 («إذا أحب عبدي لقائي أحببت لقاءه»).
+- Both 472 and 473 remain intact in `master_items` with their independent source references and review notes; they are now explicit aliases to 457 and 459. Only their duplicate runtime placements were removed.
+- Corrected totals: 450 master records, 437 canonical unique items, 22 distinct Hadith Qudsi texts, 649 runtime group placements. V12 and source-matrix membership are unchanged.
+
+## 2026-12-27 — V13 revision 14: Hadith Qudsi batch 8
+
+- Added record 474: Abu Mas'ud Uqbah ibn Amr al-Ansari's narration «حوسب رجل ممن كان قبلكم... قال الله عز وجل: نحن أحق بذلك منك، تجاوزوا عنه».
+- Source: Sahih Muslim 1561; graded sahih in the hadith encyclopedia. This is a distinct report and was not found among existing V13 texts.
+- Record 474 is a reading/study text only; no devotional repetition count or timing is assigned.
+- Totals: 451 master records, 438 canonical unique items, 23 distinct Hadith Qudsi texts in group_029, and 650 runtime placements. V13 remains unmerged; V12 remains unchanged.
+- References: https://dorar.net/hadith/sharh/215201 ; https://sunnah.com/qudsi40:12
