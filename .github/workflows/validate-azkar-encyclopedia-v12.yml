@@ -7,6 +7,7 @@ on:
       - "androidApp/src/main/assets/content/azkar-encyclopedia-v12.source.json"
       - "docs/schemas/azkar-encyclopedia-v12.schema.json"
       - "scripts/validate_azkar_encyclopedia_v12.py"
+      - ".github/workflows/validate-azkar-encyclopedia-v12.yml"
   pull_request:
     paths:
       - "androidApp/src/main/assets/content/azkar-encyclopedia-v12.source.json"
