@@ -1,3 +1,13 @@
+## 2026-12-27 — Daily Plan Legacy presentation isolation
+
+- [x] Add a typed, read-only adapter for the legacy fields required by the V2 dashboard.
+- [x] Move legacy Adhkar membership/snapshot and Quran target interpretation behind the adapter.
+- [x] Remove direct `legacyPayload` references from the V2 dashboard UI.
+- [x] Add domain regression tests for membership deduplication, snapshot retention, typed Quran targets, native-target precedence, and unknown-target rejection.
+- [x] Keep migration, serialization, staged progress, and immutable closure history intact.
+- [ ] Pass exact-main CI: unit tests, Kotlin compilation, Android test compilation, and lint.
+- No APK or emulator.
+
 ## 2026-12-27 — V12 multi-group content and subgroup expansion
 
 - Purification: reused canonical record 320 for the post-wudu shahada and supplication; linked existing restroom entry/exit records 236 and 237 without duplication.
