@@ -6352,3 +6352,9 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Retired the obsolete `DailyPlanOperationalDayPreferencesStore` runtime class and its store-specific test. The only remaining legacy-key read is the verified one-time migration inside `OperationalDaySettingsRepository`; the old store is no longer available as a second live settings source.
 
 - The legacy canonical-lifetime baseline reconciliation (`ensureLifetimeTotalAtLeast`) is now executed on the IO dispatcher from the item lifecycle; no synchronous SharedPreferences commit is performed on the reading-card composition path.
+
+## 2026-12-27 — Atomic counter ledger integration
+- Extended the SQLite ledger to persist placement/event identity, daily operational-date totals, canonical lifetime totals, and the app-wide lifetime total in one transaction. The event ID is the single replay-protection key across all three aggregate layers.
+- Migrates existing canonical lifetime totals plus summed legacy placement baselines once, only after canonical adhkar content is loaded. It does not invent historical daily totals. Existing SharedPreferences data remains intact as migration source; new lifetime writes use SQLite.
+- Ordinary adhkar, Daily Plan sessions, focus mode, manual decrement, and completion undo now submit placement + canonical identity through the same atomic ledger. Reset/hide/day rollover do not write lifetime deltas.
+- Added tests for migration, atomic totals, duplicate event replay, decrement, day rollover, and persistence across repository reopen. Full exact-main CI is still required.
