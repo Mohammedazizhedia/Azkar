@@ -1,3 +1,13 @@
+## 2026-12-27 — V12 current release gate and future-update contract
+
+- Canonical V12 asset on `main`: revision 5; JSON blob SHA `c902e086992671bb0a50023ed55dd20ad43bd4f2`.
+- Snapshot: schema 3; 388 source rows; 422 master rows; 411 unique items; 28 groups / 622 references; 110 subgroups / 698 references; Prophet-dua index 48; highest allocated ID 445.
+- Structural metadata correction changed only the derived curated subgroup-reference summary (279 → 274); no adhkar text, IDs, membership, counts, or taxonomy changed.
+- Exact-main Android verification run 52119739290 is the current gate on `407130267e50f20058cd8ffdcc943ce02e8227bf`; signing-key verification succeeded, while tests/compile/lint were still running at last poll.
+- User explicitly authorized a review APK. Build must use the pinned existing certificate and preserve update compatibility; no emulator.
+- Future JSON updates must follow `docs/ADHKAR_V12_UPDATE_PROTOCOL.md`. Remote manifest/download/staging/diff approval/atomic activation/rollback are documented requirements, not yet implemented; until implemented, bundled asset updates require a new APK.
+- Do not call V12 fully release-verified or hand off APK until the exact final SHA passes CI and APK package/version/signature/checksum are verified.
+
 ## Release gate trigger — exact-main verification and signed APK authorized
 
 - User requested a review APK after validation. Run Android verification and signed APK packaging on this exact commit; emulator remains disabled.
