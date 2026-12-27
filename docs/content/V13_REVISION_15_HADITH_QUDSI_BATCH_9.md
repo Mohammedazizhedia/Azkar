@@ -1,7 +1,7 @@
 # V13 Revision 15 — Hadith Qudsi batch 9
 
 Date: 2026-12-27  
-Status: committed; validation pending  
+Status: committed; automated validation PASS (run 52150856455)  
 Dataset: `13.0.0-draft.15`  
 Group: `group_029` — الأحاديث القدسية
 
@@ -14,6 +14,9 @@ Group: `group_029` — الأحاديث القدسية
 **Narrator:** Abu Hurayrah رضي الله عنه.  
 **Source:** Sahih al-Bukhari 7485; Sahih Muslim 2637 contains a longer related wording with the contrast of love and hatred.  
 **References:** https://dorar.net/h/5PspVFtN?osoul=1 ; https://dorar.net/h/e1WhzEvn/osoul
+
+**Validated JSON commit:** `0c7d36c815b6cc3221113c280395a44eca5baa62`  
+**Workflow:** https://github.com/Mohammedazizhedia/Azkar/actions/runs/52150856455
 
 ## Integrity and scope
 
