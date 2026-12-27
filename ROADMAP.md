@@ -10645,3 +10645,12 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] One-time, idempotent migration from the old Daily Plan preference into the shared app-wide setting; existing new value always wins.
 - [ ] Remove legacy setting controls/stores from normal runtime and route all surfaces through one source of truth.
 - [ ] Test migration, no-overwrite, idempotence, and that legacy keys cannot affect runtime behavior.
+
+## 2026-12-27 — Execution progress: prayer-aware operational day
+- [x] Create shared app-wide operational-day preference repository with verified one-time legacy migration and new-value precedence.
+- [x] Add one Settings selector for midnight / Fajr / Maghrib boundaries.
+- [x] Resolve Fajr and Maghrib using the saved prayer schedule and configured timezone; reuse the same resolver for Daily Plan and home weekly activity grouping.
+- [x] Add migration tests and retain exact prayer-boundary tests.
+- [ ] Route every adhkar daily counter/activity surface through the same operational-date resolver.
+- [ ] Complete placement, daily, canonical-lifetime, and app-wide lifetime counters with exactly-once event handling and undo.
+- [ ] Remove any remaining legacy runtime classes/usages after confirming no consumers; run full CI and verify the final main SHA.
