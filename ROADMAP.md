@@ -10702,3 +10702,5 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 
 - [x] Remove the obsolete Daily Plan-only operational-day store and its legacy runtime test; retain only the one-shot migration reader in the shared repository.
 - [x] Test corrupt legacy preference preservation so migration cannot silently replace unreadable user data.
+
+- Final verification must include legacy-store retirement and corrupt-preference migration coverage; no emulator or APK.
