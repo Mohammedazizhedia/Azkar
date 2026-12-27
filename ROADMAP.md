@@ -10680,3 +10680,6 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - Re-run verification after the final counter wiring, placement-event identity, serialized lifetime updates, and prayer-schedule reuse changes. No emulator or APK requested.
 
 - Verification rerun includes the corrected instrumentation-test placement for the app-wide lifetime-total sum.
+
+- [x] Align completion visibility day keys and undated plan deep links with the shared prayer-aware operational date.
+- [x] Require saved prayer settings before selecting Fajr-to-Fajr or Maghrib-to-Maghrib.
