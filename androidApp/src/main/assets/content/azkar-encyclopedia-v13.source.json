@@ -1,7 +1,7 @@
 {
   "title": "موسوعة الأذكار الشاملة V13 — مسودة مستقلة قابلة للدمج",
   "schema_version": 3,
-  "total_unique_items": 438,
+  "total_unique_items": 439,
   "sheets": [
     "الأوراد اليومية",
     "أدعية القرآن",
@@ -45578,6 +45578,53 @@
         "review_batch": "v13_hadith_qudsi_batch_8_2026_12_27"
       },
       "editorial_review_record_ids": []
+    },
+    {
+      "groups": [
+        "الأحاديث القدسية"
+      ],
+      "group_ids": [
+        "group_029"
+      ],
+      "source_ids": [],
+      "count_variants": [],
+      "custom_count": "",
+      "source_ijtihadi_text_ar": "",
+      "source_matrix_groups": [],
+      "source_group_rows": {},
+      "source_local_numbers": {},
+      "source_subgroups": {},
+      "editorialStatus": "reviewed_sahih",
+      "review_workflow_status": "completed",
+      "content_type": "hadith_qudsi",
+      "count_policy": "not_applicable_not_a_repetition_dhikr",
+      "count_note": "حديث للقراءة والتدبر؛ لا يحدد له عدد تكرار تعبدي.",
+      "id": 475,
+      "name": "حديث أبي هريرة: إن الله إذا أحب عبدا نادى جبريل",
+      "text": "إِنَّ اللَّهَ تَبَارَكَ وَتَعَالَى إِذَا أَحَبَّ عَبْدًا نَادَى جِبْرِيلَ: إِنَّ اللَّهَ قَدْ أَحَبَّ فُلَانًا فَأَحِبَّهُ، فَيُحِبُّهُ جِبْرِيلُ، ثُمَّ يُنَادِي جِبْرِيلُ فِي السَّمَاءِ: إِنَّ اللَّهَ قَدْ أَحَبَّ فُلَانًا فَأَحِبُّوهُ، فَيُحِبُّهُ أَهْلُ السَّمَاءِ، وَيُوضَعُ لَهُ الْقَبُولُ فِي أَهْلِ الْأَرْضِ.",
+      "plain_text": "إن الله تبارك وتعالى إذا أحب عبدا نادى جبريل إن الله قد أحب فلانا فأحبه فيحبه جبريل ثم ينادي جبريل في السماء إن الله قد أحب فلانا فأحبوه فيحبه أهل السماء ويوضع له القبول في أهل الأرض",
+      "benefit": "يبين الحديث أثر محبة الله لعبده، ومحبة جبريل والملائكة له، وما يضعه الله له من القبول في الأرض.",
+      "source": "صحيح البخاري، كتاب بدء الخلق، حديث رقم 7485، عن أبي هريرة رضي الله عنه؛ وأخرجه مسلم (2637) بلفظ أطول يذكر المحبة والبغضاء.",
+      "reliability": "صحيح؛ أخرجه البخاري (7485) ومسلم (2637).",
+      "narrator": "أبو هريرة رضي الله عنه",
+      "local_numbers": {
+        "الأحاديث القدسية": 24
+      },
+      "editorial_review": {
+        "workflow_status": "completed",
+        "mapping_mode": "curated_runtime",
+        "source_status": "صحيح؛ أخرجه البخاري 7485 ومسلم 2637.",
+        "verdict": "صحيح؛ رواه البخاري ومسلم، ويتضمن حكاية قول الله تعالى.",
+        "detail": "اعتمد لفظ البخاري 7485 في ذكر محبة الله لعبده ونداء جبريل وأهل السماء ووضع القبول في الأرض. رواية مسلم 2637 أطول وتضيف مقابلة البغض؛ حُفظت كموازاة تخريجية ولم تُركّب مع لفظ البخاري في متن واحد.",
+        "action": "حديث قدسي للقراءة والتدبر؛ لا عدد تكرار تعبدي ولا توقيت.",
+        "references": [
+          "https://dorar.net/h/5PspVFtN?osoul=1",
+          "https://dorar.net/h/e1WhzEvn/osoul",
+          "https://sunnah.com/qudsi40:24"
+        ],
+        "review_batch": "v13_hadith_qudsi_batch_9_2026_12_27"
+      },
+      "editorial_review_record_ids": []
     }
   ],
   "by_sheet": {
@@ -65928,7 +65975,8 @@
         469,
         470,
         471,
-        474
+        474,
+        475
       ],
       "count_overrides": {},
       "count_rules": [],
@@ -65940,16 +65988,16 @@
   ],
   "group_catalog_summary": {
     "group_count": 29,
-    "unique_item_count": 438,
+    "unique_item_count": 439,
     "membership_reference_count": 576,
     "duplicate_item_payloads_in_groups": 0,
     "membership_source": "master_items[].source_matrix_groups",
     "source_matrix_memberships_match": true,
-    "runtime_membership_reference_count": 650,
-    "curated_runtime_membership_reference_count": 74,
+    "runtime_membership_reference_count": 651,
+    "curated_runtime_membership_reference_count": 75,
     "raw_source_matrix_membership_count": 579,
     "canonicalized_source_matrix_membership_count": 576,
-    "curated_runtime_memberships": 273
+    "curated_runtime_memberships": 274
   },
   "legacy_by_sheet_status": {
     "status": "legacy_compatibility_projection",
@@ -67829,7 +67877,8 @@
         469,
         470,
         471,
-        474
+        474,
+        475
       ]
     }
   ],
@@ -67838,7 +67887,7 @@
     "parent_group_count": 29,
     "subgroup_count": 110,
     "explicit_subgroup_memberships": 709,
-    "group_items_without_source_subgroup": 25,
+    "group_items_without_source_subgroup": 26,
     "note": "الفروع الفرعية تشير إلى السجلات الموحدة ولا تنسخ نصوصها؛ وقد تتكرر الإشارة إلى السجل نفسه في أكثر من فرع موضوعي، ويزال التكرار فقط عند تكوين مجموعة مركبة. توسعت الأوراد اليومية بفروع العين والحسد أولًا، ثم آيات الرقية المتعلقة بالسحر، ثم الأدعية والرقى العامة المصاحبة، مع إعادة استخدام السجلات الموجودة وعدم تغيير عضويات مصفوفة المصدر. توسعت الطهارة باستخدام سجلي دخول وخروج الخلاء (236، 237)، مع إبقاء ذكر ما بعد الوضوء في السجل الموجود (320) دون إنشاء نسخة. أضيف السجل 412 لتجميع لفظ التسمية قبل الطعام ولفظ التسمية عند النسيان مع توثيق مصادر كل سياق، وأضيف سجل عيادة المريض (413). وأُحيل سجل الرجوع من السفر (414) إلى السجل الموحد المطابق (324) مع حفظ بيانات المصدر. أضيفت فروع تشغيلية مكملة للأدعية القرآنية والرزق والرقية وأذكار الصلاة بإعادة استخدام السجلات الموجودة. أضيفت السجلات القرآنية (415–422) للتلاوة والتدبر، مع عدم نسبة عدد أو تخصيص تعبدي غير ثابت. تبقى النصوص والمصادر والأعداد الأصلية محفوظة، وتفصل الأعداد الاجتهادية عن الثابتة. أُنجزت مراجعة تغطية الفروع للمجموعات الرئيسية: أُنشئ 39 فرعًا موضوعيًا تشغيليًا جديدًا يربط 96 موضعًا موجودًا بالفعل في مجموعاته الأم، دون نسخ النصوص أو تغيير مصفوفة المصدر. بقي موضعان دون فرع فرعي مناسب: السجل 343 (دعاء الاستخارة) داخل المجموعة الأم «أدعية وآيات الرزق»، والسجل 196 (الاستعاذة العامة) داخل المجموعة الأم «أذكار السفر». تُرك كل منهما في موضعه الأصلي دون تصنيف قسري أو إعادة تصنيف. في مسودة V13 حُسم الزوج 198/342 بعد مقابلة تخريج مسند أحمد: الرقم الصحيح 20430 لا 20428؛ حُفظ 342 كسجل مصدر alias إلى 198، مع الاحتفاظ بمصفوفة المصدر الأصلية. أُنشئ فهرس تسلسلي لما بعد الصلاة من أربعة سجلات موحدة: التسبيح 33، التحميد 33، التكبير 33، والتهليل مرة لإتمام المائة. ووُحّدت المتون المتطابقة في السجل canonical مع إبقاء سجلات الإحالة كاملة، وحُفظ اختلاف العدد حسب المجموعة/الفرع عبر count_overrides. بقي اختلاف لفظ التسمية قبل الطعام وعند النسيان منفصلًا لأن صيغ الروايات ليست متطابقة. أُضيفت سبعة أدعية قرآنية مستقلة بعد فحص تغطية مجموعة أدعية القرآن: البقرة 127–129، وإبراهيم 35، وغافر 9، والقمر 10، والشعراء 169. رُتبت حسب المصحف، وأُنشئ فرعان موضوعيان، مع إبقاء العدد مفتوحًا وعدم نسبة فضل أو توقيت مخصوص. أُضيف السجل 302 الموجود أصلًا إلى فهرس جوامع الدعاء النبوي؛ لم يُنسخ النص ولم تُغيّر عضويته المصدرية. أُضيف فهرس «أدعية الأنبياء» 🕊️ داخل «أدعية القرآن»، ويربط 38 موضعًا موجودًا بالفعل عبر 14 نبيًا. أزيلت إحالتان جزئيتان مكررتان (61 و65)، وأُدرجت الأدعية المأمور بها للنبي ﷺ (73 و85 و95 و98 و92) والدعاء النبوي الثابت في الصحيحين (12)، مع تمييز أنواعها في item_notes. لا تنسخ الفروع النصوص ولا تغيّر عضويات المصدر. أضيفت أيقونات إلى المجموعات الرئيسية الـ28 والفروع الـ109، وتُقرأ من JSON لعرضها في قائمة الأذكار. وأُضيفت ستة مواضع دعاء قرآنية كانت فجوات تغطية: آل عمران 38، وإبراهيم 37، والأعراف 89 و151، والقصص 16، وص 35؛ أُنشئت لها سجلات مستقلة 430–435، وأُدرجت في فهرس أدعية الأنبياء دون عدد مخصوص. أصبح الفهرس 38 موضعًا عبر 14 نبيًا، مع فصل ألفاظ الدعاء عن السرد القرآني. أضيفت دفعة ثانية من خمسة مواضع لأدعية إبراهيم ونوح ويوسف (السجلات 436–440)، وربطت بفهرس أدعية الأنبياء والفروع الموضوعية المناسبة دون تغيير عضويات المصدر؛ أصبح الفهرس 43 موضعًا. أضيفت خمسة مواضع قرآنية جديدة 441–445؛ رُبطت بفهرس أدعية الأنبياء والفروع الموضوعية، وأُنشئ فرع مستقل لطلب زكريا الآية لتجنب التصنيف القسري. وُسّع السجل 83 إلى دعاء موسى الكامل في طه 25–35 دون إنشاء سجل مكرر. أُكمل فهرس أدعية الأنبياء في دفعة رابعة: أُعيد تأكيد السجلين 108 و109 الموجودين أصلًا، وأُدرج 109 في الفرع المرتب حسب المصحف، وأضيفت السجلات 446–448 للأعراف 143 وطه 45 والنمل 19. لم تتغير عضويات مصفوفة المصدر. أضيف السجلان 468 و469 إلى مجموعة الأحاديث القدسية دون إنشاء فروع فرعية مصطنعة؛ أُدرجا ضمن العناصر غير المسندة إلى فرع فرعي مع بقائهما في المجموعة الأم. أضيف السجلان 470 و471 إلى مجموعة الأحاديث القدسية دون فروع فرعية مصطنعة؛ وأُبقيا ضمن العناصر غير المسندة إلى فرع فرعي. أضيف السجلان 472 و473 إلى مجموعة الأحاديث القدسية دون فروع فرعية مصطنعة؛ وأُبقيا ضمن العناصر غير المسندة إلى فرع فرعي.",
     "overlapping_memberships_allowed": true,
     "source_derived_subgroup_count": 42,
@@ -68242,7 +68291,7 @@
       }
     ],
     "source_matrix_membership_count": 579,
-    "runtime_group_placement_count": 650,
+    "runtime_group_placement_count": 651,
     "quality_followup_record_ids": [],
     "completed": true,
     "non_destructive": true,
@@ -69080,7 +69129,7 @@
       "display_note": "يعرض التسلسل كورد واحد بأربع خطوات قابلة للعد؛ وكل ذكر يبقى سجلًا مستقلًا في المكتبة."
     }
   ],
-  "total_master_records": 451,
+  "total_master_records": 452,
   "prophet_dua_coverage_audit": {
     "version": 1,
     "review_date": "2026-12-27",
@@ -69207,8 +69256,8 @@
   },
   "update_metadata": {
     "dataset_id": "azkar-encyclopedia-v13",
-    "release_version": "13.0.0-draft.14",
-    "revision": 14,
+    "release_version": "13.0.0-draft.15",
+    "revision": 15,
     "updated_at": "2026-12-27",
     "schema_version": 3,
     "minimum_app_content_schema_version": 3,
@@ -69218,7 +69267,7 @@
     "stable_id_policy": "Existing IDs are immutable and never reused; new canonical records use the next unused integer ID.",
     "compatibility_policy": "Readers must ignore unknown optional root and record fields; schema_version changes only for breaking structural changes.",
     "update_delivery": "The bundled asset is the canonical offline baseline. Remote update delivery requires a separately published manifest with a verified SHA-256 and atomic local activation.",
-    "notes": "Revision 14 adds one independently verified Hadith Qudsi: Abu Mas'ud's narration in Sahih Muslim 1561, «نحن أحق بذلك منك، تجاوزوا عنه». Revision 13 reconciled duplicate records 472–473 as preserved source aliases to canonical 457 and 459. Distinct Hadith Qudsi runtime texts now total 23. V12 remains unchanged; V13 remains independent and unmerged.",
+    "notes": "Revision 15 adds Abu Hurayrah's distinct Hadith Qudsi narration «إن الله تبارك وتعالى إذا أحب عبدا نادى جبريل» (Bukhari 7485; Muslim 2637). The Bukhari wording is adopted; Muslim's longer variant including the contrast of love and hatred is documented separately, not blended. V13 contains 24 distinct Hadith Qudsi runtime texts. Revisions 13–14 preserved duplicates as aliases and added the separate Muslim 1561 narration. V12 remains unchanged; V13 remains unmerged.",
     "validation_pipeline": ".github/workflows/validate-azkar-encyclopedia-v13.yml",
     "validation_script": "scripts/validate_azkar_encyclopedia_v13.py",
     "forked_from": {
@@ -69570,6 +69619,21 @@
         "لم يُعثر على سجل سابق بهذا المتن في V13؛ أضيف كسجل canonical مستقل إلى مجموعة الأحاديث القدسية.",
         "لا عدد تعبدي أو توقيت؛ لا تغيير في مصفوفة المصدر أو تصنيف المجموعات."
       ]
+    },
+    {
+      "version": "13.0.0-draft.15",
+      "revision": 15,
+      "date": "2026-12-27",
+      "added_record_ids": [
+        475
+      ],
+      "expanded_record_ids": [],
+      "resolved_duplicate_aliases": [],
+      "changes": [
+        "أضيف حديث أبي هريرة «إن الله تبارك وتعالى إذا أحب عبدا نادى جبريل» بلفظ البخاري 7485، وتخريجه في مسلم 2637.",
+        "حُفظ اختلاف رواية مسلم الأطول التي تذكر البغض في ملاحظة التخريج، دون تركيب متن واحد من ألفاظ مختلفة.",
+        "لا عدد تعبدي أو توقيت؛ لا تغيير في مصفوفة المصدر أو التصنيف الأصلي."
+      ]
     }
   ],
   "v13_workspace": {
@@ -69853,6 +69917,26 @@
         "changed_group_or_subgroup_definitions": [],
         "source_matrix_memberships_changed": false,
         "note": "أضيف حديث أبي مسعود عقبة بن عمرو «نحن أحق بذلك منك تجاوزوا عنه» من صحيح مسلم 1561، بعد فحص عدم وجوده سابقًا في V13. لا عدد أو توقيت تعبدي."
+      },
+      {
+        "revision": 15,
+        "date": "2026-12-27",
+        "type": "verified-hadith-qudsi-batch-9",
+        "added_record_ids": [
+          475
+        ],
+        "expanded_record_ids": [],
+        "changed_memberships": [
+          {
+            "group_id": "group_029",
+            "added_item_ids": [
+              475
+            ]
+          }
+        ],
+        "changed_group_or_subgroup_definitions": [],
+        "source_matrix_memberships_changed": false,
+        "note": "أضيف حديث أبي هريرة «إن الله تبارك وتعالى إذا أحب عبدا نادى جبريل» بلفظ البخاري 7485 ومسلم 2637؛ حُفظ اختلاف اللفظ الأطول دون دمج. لا عدد أو توقيت تعبدي."
       }
     ]
   },
