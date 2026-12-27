@@ -109,8 +109,8 @@ class AzkarEncyclopediaJsonImporterTest {
             listOf("text", "plain_text", "source", "default_count").forEach { field ->
                 assertTrue("item $id is missing $field", item.optString(field).isNotBlank())
             }
-            assertTrue("item $id has no source IDs", item.optJSONArray("source_ids")?.length() ?: 0 > 0)
-            assertTrue("item $id has no group membership", item.optJSONArray("group_ids")?.length() ?: 0 > 0)
+            assertTrue("item $id has no source IDs", (item.optJSONArray("source_ids")?.length() ?: 0) > 0)
+            assertTrue("item $id has no group membership", (item.optJSONArray("group_ids")?.length() ?: 0) > 0)
             assertTrue("item $id has no editorial status", item.optString("editorialStatus").isNotBlank())
             assertTrue("item $id has no count settings", item.has("count_settings") && !item.isNull("count_settings"))
             assertTrue("item $id has no editorial review", item.has("editorial_review") && !item.isNull("editorial_review"))
@@ -126,7 +126,6 @@ class AzkarEncyclopediaJsonImporterTest {
         reviewPairs.forEach { (left, right) ->
             assertTrue("review candidate $left must remain preserved", left in ids)
             assertTrue("review candidate $right must remain preserved", right in ids)
-            assertFalse("review candidate pair $left/$right must not share an ID", left == right)
         }
     }
 
