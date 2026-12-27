@@ -28,7 +28,9 @@ class OperationalDayCounterAggregateRepositoryTest {
         assertEquals(1, repository.apply("tap-1", "2026-12-27", 1))
         assertEquals(2, repository.apply("tap-2", "2026-12-27", 1))
         assertEquals(2, repository.apply("tap-2", "2026-12-27", 1))
-        assertEquals(2, OperationalDayCounterAggregateRepository(context).loadDailyTotal("2026-12-27"))
+        val reopened = OperationalDayCounterAggregateRepository(context)
+        assertEquals(2, reopened.loadDailyTotal("2026-12-27"))
+        reopened.close()
     }
 
     @Test fun decrementCorrectsOnlyItsOperationalDateAndNeverGoesNegative() {
