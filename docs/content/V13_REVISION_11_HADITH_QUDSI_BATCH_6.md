@@ -32,4 +32,4 @@ Status: `draft-not-merged`
 
 ## Validation gate
 
-The V13 schema/semantic workflow must pass against the exact revision-11 JSON commit before this batch is marked validated. No app integration, V12 merge, APK build, or emulator testing is part of this batch.
+V13 schema/semantic validation passed for exact revision-11 JSON commit `e67e068afd455d9317a7988a6610b46f673b77d8` ([run 52146333177](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52146333177)). No app integration, V12 merge, APK build, or emulator testing is part of this batch.
