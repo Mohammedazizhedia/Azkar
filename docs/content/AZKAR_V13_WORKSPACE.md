@@ -1,3 +1,14 @@
+## 2026-12-27 — V13 revision 2
+
+- V13 draft version: `13.0.0-draft.2`, revision 2.
+- Resolved the exact duplicate pair `198/342` after checking the source evidence: the matching Musnad Ahmad number is `20430`, not `20428`; Sunan Abi Dawud 5090 also carries the morning/evening repetition context.
+- Kept record 342 in `master_items` with its full original text, blank name, count variant, source row, and source membership evidence. Its original citation string is preserved in `source_citation_original`; the corrected citation is recorded, and 342 now aliases canonical record 198.
+- Removed only the duplicate runtime placement for the alias; source matrix rows were not deleted or reclassified.
+- New computed totals: 411 canonical items, 622 runtime group references, 110 subgroups / 698 references, 274 curated subgroup references, 6 explicit aliases.
+- V13 semantic parity checks were run against the fetched GitHub files and passed for IDs, alias resolution, group parity, subgroup coverage, icons, counters, and V13 schema identity. GitHub Actions workflow is active; no V13 workflow run result has yet been observed.
+- The 316/412 food wording pair remains separate because the transmitted wordings and contexts differ; no merge was attempted.
+- V12 asset remains unchanged at blob SHA `43af6a365513d27a1f353cccdc67b608685bd0e1`.
+
 # مساحة عمل موسوعة الأذكار V13 — مسودة غير مدمجة
 
 ## الحالة
