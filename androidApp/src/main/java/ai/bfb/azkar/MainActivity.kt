@@ -8251,7 +8251,7 @@ private fun CurtainActionCard(
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                 maxLines = 2, modifier = Modifier.weight(1f)
             )
-            Icon(Icons.AutoMirrored.Filled.ChevronLeft, contentDescription = null,
+            Icon(Icons.Default.ChevronLeft, contentDescription = null,
                 tint = if (enabled) accent.copy(alpha = .72f) else muted.copy(alpha = .35f),
                 modifier = Modifier.size(18.dp))
         }
