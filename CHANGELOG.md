@@ -1,3 +1,10 @@
+## 2026-12-27 — V13 adopted as application baseline
+
+- Recorded the user's explicit approval of V13 as the target application encyclopedia. MainActivity loads the bundled V13 source; app VERSION is 13.0.0 / BUILD_NUMBER 40. The management center shows the active package version and count.
+- V13 source validation passed; Android unit/instrumentation and full Kotlin/lint verification remain pending on the exact current main commit.
+- Per-record editorial states are preserved as authored; release acceptance does not mark disputed/ijtihadi records as verified.
+- V12 remains preserved as historical source. Alias 342→198 user-state migration remains a compatibility gate. No APK or emulator.
+
 ## 2026-12-27 — V13 content comparison and runtime coverage
 
 - Compared V12 and V13 source JSON directly: V13 has 439 canonical items, 29 groups, and 651 runtime placements versus V12's 412, 28, and 623.
