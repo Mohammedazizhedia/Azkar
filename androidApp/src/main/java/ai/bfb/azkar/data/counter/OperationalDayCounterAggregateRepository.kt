@@ -24,7 +24,13 @@ class OperationalDayCounterAggregateRepository(context: Context) :
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Future migrations must preserve the event ledger and all three aggregate layers.
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE applied_counter_events ADD COLUMN placement_id TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE applied_counter_events ADD COLUMN canonical_id TEXT NOT NULL DEFAULT ''")
+            db.execSQL("CREATE TABLE IF NOT EXISTS canonical_lifetime_totals (canonical_id TEXT PRIMARY KEY NOT NULL, total INTEGER NOT NULL CHECK(total >= 0))")
+            db.execSQL("CREATE TABLE IF NOT EXISTS app_lifetime_total (singleton_id INTEGER PRIMARY KEY NOT NULL CHECK(singleton_id = 1), total INTEGER NOT NULL CHECK(total >= 0))")
+            db.execSQL("CREATE TABLE IF NOT EXISTS counter_aggregate_metadata (meta_key TEXT PRIMARY KEY NOT NULL, meta_value TEXT NOT NULL)")
+        }
     }
 
     @Synchronized
