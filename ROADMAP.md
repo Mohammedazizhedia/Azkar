@@ -10778,6 +10778,17 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Preserve the alternate Bukhari wording at 4975 as a variant note, not a duplicate record; preserve record 451 as distinct from record 469.
 - [x] Keep both texts for reading/study only, without devotional repetition counts or timing.
 - [x] Update V13 metadata, cumulative totals, group references, change ledger, and batch documentation.
-- [ ] Observe successful V13 validation for the exact revision-10 JSON commit.
+- [x] Pass V13 schema/semantic validation after reconciling revision-10 subgroup coverage and placement counters; exact validated JSON SHA `ec1dcc9e3b835c21b579630fbe571742bf8a9f56` ([run 52146230827](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52146230827)).
+- [ ] Continue source-based review of further distinct Hadith Qudsi narrations without duplication.
+- [ ] Keep V12 unchanged; no V13 merge, Android runtime wiring, APK, or emulator without explicit approval.
+
+
+## 2026-12-27 — V13 revision 11 Hadith Qudsi batch
+
+- [x] Verify two additional distinct narrations in Sahih Muslim.
+- [x] Add records 470–471 to `group_029`: the narration on visiting the sick, feeding the hungry and giving water (Muslim 2569), and the warning against declaring that Allah will not forgive someone (Muslim 2621).
+- [x] Preserve the exact Muslim wording, including «أو كما قال» in record 471; do not assign devotional counts or timing.
+- [x] Update V13 metadata, cumulative totals, group references, subgroup unassigned coverage, placement audits, and change ledger.
+- [ ] Observe successful V13 validation for the exact revision-11 JSON commit.
 - [ ] Continue source-based review of further distinct Hadith Qudsi narrations without duplication.
 - [ ] Keep V12 unchanged; no V13 merge, Android runtime wiring, APK, or emulator without explicit approval.
