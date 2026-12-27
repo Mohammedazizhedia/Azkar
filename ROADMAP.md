@@ -1,3 +1,14 @@
+## 2026-12-27 — Unified adhkar progress and counter totals
+
+- [x] Resume Daily Plan sessions at the same date/context, dhikr, and saved count.
+- [x] Require confirmation before resetting the active counter.
+- [x] Auto-complete the selected session and clear only presentation counters; preserve cumulative totals and event IDs.
+- [x] Persist canonical lifetime totals and show their app-wide sum.
+- [x] Persist operational-day daily totals in SQLite with unique event IDs; retain prior day buckets and apply same-day decrement/undo.
+- [x] Include Glance widget counter actions in activity, daily aggregate, and lifetime totals.
+- [x] Add coverage for session persistence, completion/reset scope, rollover, decrement, and replay protection.
+- [ ] Observe successful Android verification for the exact current main head; no APK build unless requested.
+
 ## 2026-12-27 — V13 revision 8 Hadith Qudsi batch
 
 - [x] Verify five additional Hadith Qudsi narrations against primary hadith collections and hadith-reference records.
