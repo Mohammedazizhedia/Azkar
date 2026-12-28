@@ -167,3 +167,12 @@
 - [ ] Confirm merged manifest and AndroidX Startup/WorkManager default initialization on a real build.
 - [ ] Complete full resource/lifecycle/reference closure and migration schema tests.
 - [ ] Verify package payloads/signature/rights and physical-device viewport/gesture acceptance.
+
+
+## Verification blocker — scope-correct daily-plan effect key
+- [x] Read the exact CI compiler diagnostic and inspect the composable boundary.
+- [x] Identify the correct date source exposed to the child: source?.date.
+- [ ] Apply the scope-correct key LaunchedEffect(selectedWorkspace, source?.date) in the owning daily-plan source workflow.
+- [ ] Rerun exact-head Kotlin, unit tests, Android test compilation and lint.
+- [ ] Re-run QVP page package checks and perform physical-device viewport/gesture acceptance.
+- No source patch was made in the Quran workstream.
