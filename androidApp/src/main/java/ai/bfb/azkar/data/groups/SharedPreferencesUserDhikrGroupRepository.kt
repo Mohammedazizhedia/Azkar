@@ -42,6 +42,9 @@ class SharedPreferencesUserDhikrGroupRepository(
         if (oldV1 != null) {
             val migrated = UserDhikrGroupJsonCodec.decodeLegacyV1(oldV1)
             saveTree(migrated)
+            // V1 has no projection hash; after successful decode and V5 commit,
+            // archive the exact source snapshot and clear only that migrated copy.
+            clearLegacyStore()
             return migrated
         }
         return UserDhikrGroupTree(emptyList())
