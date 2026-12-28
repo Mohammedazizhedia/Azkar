@@ -1,6 +1,6 @@
 package ai.bfb.azkar
 
-// Exact-head verification trigger for post-Build 19 acceptance fixes; no runtime behavior change.
+// [verify] Exact-main quality gate for Mushaf viewport and Daily Plan scope corrections; no runtime behavior change.
 
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.data.quran.QuranRecitationLibraryStore
