@@ -269,6 +269,7 @@ private fun appointmentRecurrenceLabel(value: PlanRecurrence): String = when (va
     is PlanRecurrence.Monthly -> "شهريًا · يوم " + value.dayOfMonth
     is PlanRecurrence.MonthlyDays -> "شهريًا · أيام " + value.daysOfMonth.sorted().joinToString("،")
     is PlanRecurrence.Yearly -> "سنويًا · " + value.dayOfMonth + "/" + value.month
+    is PlanRecurrence.YearlyDays -> "سنويًا · " + value.days.sortedWith(compareBy({ it.monthValue }, { it.dayOfMonth })).joinToString("،") { "${it.dayOfMonth}/${it.monthValue}" }
 }
 
 private fun appointmentDayLabel(value: DayOfWeek): String = when (value) {
