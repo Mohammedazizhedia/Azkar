@@ -303,6 +303,8 @@ internal fun QuranReaderScreen(
     var madinahPagesInstalled by remember(madinahPageDirectory) { mutableStateOf(false) }
     var madinahPageBytes by remember { mutableStateOf<ByteArray?>(null) }
     var madinahLetterLayerBytes by remember { mutableStateOf<ByteArray?>(null) }
+    // Keep the last complete native page visible until the next page and its letter layer are ready.
+    var madinahRenderedPageNumber by remember { mutableStateOf<Int?>(null) }
     var qvpOrnamentsBytes by remember { mutableStateOf<ByteArray?>(null) }
     var qvpOrnamentsLoadError by remember { mutableStateOf<String?>(null) }
     var tajweedSchemeBytes by remember { mutableStateOf<ByteArray?>(null) }
@@ -425,8 +427,8 @@ internal fun QuranReaderScreen(
     }
 
     LaunchedEffect(selectedPage, madinahPagesInstalled, pageLoadAttempt) {
-        madinahPageBytes = null
-        madinahLetterLayerBytes = null
+        // Do not clear the currently rendered page here: clearing it makes the UI fall back to
+        // Text Reader for a frame (or for the whole disk read). Replace the page atomically below.
         madinahPageError = null
         val result = withContext(Dispatchers.IO) {
             runCatching {
@@ -438,12 +440,14 @@ internal fun QuranReaderScreen(
             }
         }
         result.onSuccess {
+            // Publish the bytes, sidecar and page identity together in one Compose state turn.
             madinahPageBytes = it.first
             madinahLetterLayerBytes = it.second
+            madinahRenderedPageNumber = selectedPage
             madinahPagesInstalled = true
             madinahPageError = null
         }.onFailure {
-            madinahPagesInstalled = false
+            // A failed destination read must not discard the last readable page or its inventory.
             madinahPageError = it.message ?: "تعذر تحميل صفحة المصحف."
         }
     }
@@ -861,6 +865,12 @@ internal fun QuranReaderScreen(
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val showStudyPane = pagePresentationStage == 0 && !isFocusMode && maxWidth >= 840.dp && studyTarget != null
+        val nativePageTransitioning = madinahPageBytes != null && madinahRenderedPageNumber != selectedPage
+        val nativeRenderedPageNumber = madinahRenderedPageNumber ?: selectedPage
+        val nativeDisplayedPage = if (nativePageTransitioning) {
+            activePackage?.page(nativeRenderedPageNumber).orEmpty()
+        } else displayedPage
+        val nativeCurrentHizbNumber = nativeDisplayedPage.firstOrNull()?.ayah?.hizbQuarter?.let { (it + 3) / 4 } ?: 0
         val onPagePresentationPinchAtFit: (Int) -> Boolean = { direction ->
             if (isAyahSelectionMode || showReaderAppearance || showDownloadCenter) {
                 false
@@ -1148,10 +1158,10 @@ internal fun QuranReaderScreen(
     }
 }
         if (madinahPageBytes != null) {
-            val framedSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber
-                ?: madinahSurahNumberForPage(selectedPage)
-            val framedJuzNumber = displayedPage.firstOrNull()?.ayah?.juzNumber
-                ?: madinahJuzNumberForPage(selectedPage)
+            val framedSurahNumber = nativeDisplayedPage.firstOrNull()?.ayah?.surahNumber
+                ?: madinahSurahNumberForPage(nativeRenderedPageNumber)
+            val framedJuzNumber = nativeDisplayedPage.firstOrNull()?.ayah?.juzNumber
+                ?: madinahJuzNumberForPage(nativeRenderedPageNumber)
             Box(
                 Modifier.weight(if (showStudyPane) 0.36f else 1f).fillMaxHeight()
             ) {
@@ -1215,7 +1225,7 @@ internal fun QuranReaderScreen(
                                         )
                                     }
                                 }
-                                Text("المصحف • صفحة $selectedPage", color = Color(0xFF123D32), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).clickable { pageJumpText = selectedPage.toString(); showPageJumpDialog = true })
+                                Text("المصحف • صفحة $nativeRenderedPageNumber", color = Color(0xFF123D32), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).clickable { pageJumpText = selectedPage.toString(); showPageJumpDialog = true })
                                 IconButton(
                                     onClick = {
                                         draftReaderFontScale = readerFontScale
@@ -1248,12 +1258,12 @@ internal fun QuranReaderScreen(
                     paperColorArgb = paperColorArgb,
                     modifier = Modifier.fillMaxSize(),
                     zoomStep = quranWordZoomStep,
-                    onWordTap = resolveNativeWordTap,
-                    onWordLongPress = resolveNativeWordLongPress,
+                    onWordTap = if (nativePageTransitioning) null else resolveNativeWordTap,
+                    onWordLongPress = if (nativePageTransitioning) null else resolveNativeWordLongPress,
                     highlightWordColorRgba = nativeWordHighlightColorRgba,
-                    highlightWordKeys = difficultWordKeysForPage,
-                    highlightWordTextByKey = difficultWordTextByKeyForPage,
-                    selectedAyahs = selectedAyahKeys,
+                    highlightWordKeys = if (nativePageTransitioning) emptySet() else difficultWordKeysForPage,
+                    highlightWordTextByKey = if (nativePageTransitioning) emptyMap() else difficultWordTextByKeyForPage,
+                    selectedAyahs = if (nativePageTransitioning) emptySet() else selectedAyahKeys,
                     selectionColorRgba = nativeAyahSelectionColorRgba,
                     ayahMarkColorRgba = nativeAyahMarkColorRgba,
                     ayahMarker3dEnabled = false,
@@ -1267,13 +1277,13 @@ internal fun QuranReaderScreen(
                     ornamentSurahHeaderEnabled = qvpSurahHeaderEnabled,
                     ornamentPageFrameEnabled = qvpPageFrameEnabled && pagePresentationStage < 2,
                     onPresentationPinchAtFit = onPagePresentationPinchAtFit,
-                    onEmptyPageTap = { if (!isAyahSelectionMode) readerChromeVisible = !readerChromeVisible },
+                    onEmptyPageTap = { if (!nativePageTransitioning && !isAyahSelectionMode) readerChromeVisible = !readerChromeVisible },
                     onVerticalSwipe = { direction ->
                         if (quranMediaPlayerEnabled && !isAyahSelectionMode && !isFocusMode && pagePresentationStage == 0) {
                             showQuranMediaPlayer = direction < 0
                         }
                     },
-                    onPageSwipe = { delta ->
+                    onPageSwipe = if (nativePageTransitioning) null else { delta ->
                         val nextPage = (selectedPage + delta).coerceIn(1, 604)
                         if (nextPage != selectedPage) {
                             selectedPage = nextPage
@@ -1365,7 +1375,7 @@ internal fun QuranReaderScreen(
                                     ) {
                                         Text("الجزء $framedJuzNumber", color = Color(0xFF123D32), fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                         Spacer(Modifier.width(10.dp))
-                                        Text("الحزب $currentHizbNumber", color = Color(0xFF80612D), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                                        Text("الحزب $nativeCurrentHizbNumber", color = Color(0xFF80612D), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                                     }
                                 }
                                 Card(
