@@ -42,3 +42,11 @@
 - Changed manual workflow dispatch default `build_debug_apk` from true to false. APK generation now requires an explicit opt-in; emulator execution remains separately opt-in.
 - Standalone branch verification now forces Quran source validation, so the pinned QVP/page package and Tanzil package checks are not skipped merely because a docs-only commit triggered the run.
 - This workflow configuration change is documentation/CI safety hardening; a subsequent [verify] run is required to exercise the forced source-validation path. No APK/emulator/device test; `main` untouched.
+
+
+## Pass 28 — signed catalog and tafsir archive CI passed (2026-12-28)
+- CI run #7288 / `52356461140` completed successfully on code/workflow head `3f6cc429dbc317bb16893eb39f96e1ac118495cd`.
+- Passed: signed catalog and four Quranpedia archive validation; Quran.ws Tajweed v0.3.0 payload/Hafs fingerprint; JVM unit tests; Android test-source compilation; Kotlin debug/release compilation; debug/release lint.
+- The QVP page-package and Tanzil build steps were skipped in #7288 because its workflow revision predated the forced-validation safety change. The current branch workflow now forces both checks for every standalone-branch verification; a new `[verify]` run is the next gate.
+- Instrumentation tests compiled only; no emulator/device test. No APK; `main` untouched.
+- Gate 0 remains open pending QVP/Tanzil verification, remaining package/license/source closure, full call-site/resource/preference/worker audit, and phone/MatePad geometry/device acceptance.
