@@ -83,3 +83,7 @@
 - Stabilized member order and sequence numbering against visibility filtering by deriving them from complete section membership.
 - Long titles no longer occupy the compact card header; full dhikr text is unchanged.
 - Added unit tests for the large-target threshold and long-title header policy. CI/device verification pending. No APK or emulator.
+## 2026-12-28 — Overall Daily Plan adhkar counter
+- Added a prominent total counter for all adhkar repetitions on the selected plan date, in addition to per-dhikr and per-group cumulative values.
+- The aggregate sums the unscoped and independent group-context cumulative ledgers and uses a Long total to avoid integer overflow. It is preserved when active group counters are reset.
+- Added a unit test for aggregation across multiple independent contexts. No APK or emulator.
