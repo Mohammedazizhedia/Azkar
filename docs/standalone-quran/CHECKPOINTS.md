@@ -182,3 +182,12 @@ APK/emulator/device run?:
 - [ ] Finish indirect resource/lifecycle closure and migration tests.
 - [ ] Verify binaries/signature/rights and device acceptance.
 - No source/build changes; no APK/emulator/device test.
+
+
+## C8 — Daily Plan compile blocker precisely scoped (2026-12-28)
+- [x] Captured exact latest compiler failure: selectedDate unresolved at DailyPlanDashboardV2Preview.kt:600:39.
+- [x] Traced parent/child composable boundary and confirmed child has source?.date, not selectedDate.
+- [x] Identified correct candidate effect key: LaunchedEffect(selectedWorkspace, source?.date).
+- [ ] Apply fix in owning daily-plan source workflow and rerun CI.
+- [ ] Re-run Quran page/catalog validation and device acceptance after Kotlin gate passes.
+- No source patch in Quran workstream; no APK/emulator.
