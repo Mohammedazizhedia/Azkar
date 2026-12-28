@@ -179,3 +179,5 @@
 - The prior two tests remain: append only a validated byte range, and restart from byte zero when the server ignores Range with HTTP 200.
 - Gate 0 remains open. Actual package archive re-hashing/signature verification, rights review, complete dependency closure, viewport/device acceptance and end-to-end user-flow validation remain outstanding.
 - No APK, emulator or physical-device test was run. `main` remains untouched.
+
+- Verification trigger: `[verify]` commit requested for the two new downloader failure-path tests at head `0e1f64de7c6eaf24bff9ee17315047cad8e42e26`; no APK or emulator requested.
