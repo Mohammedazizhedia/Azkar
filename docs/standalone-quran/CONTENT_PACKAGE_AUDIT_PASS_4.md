@@ -39,3 +39,11 @@ All four byte counts and outer SHA-256 values match the existing `quran-content/
 - [ ] Complete full source/resource/preference/worker/lifecycle closure, migration tests, and phone/MatePad geometry and device acceptance.
 
 Gate 0 remains open. No APK, emulator, physical-device test, or merge to `main` was performed.
+
+
+## Official Quranpedia usage-policy review
+- The official Quranpedia API policy says personal, commercial, open-source and closed-source projects may use the service/content, except use against Islam. It states attribution is optional inside apps, but required when republishing the data itself as a downloadable database/dataset; it directs consumers to official versioned data files rather than scraping. Policy: https://quranpedia.net/api-docs (Usage policy section).
+- The inspected archives identify Quranpedia as source and embed the declared official dump policy/license text; the validator checks these declarations and attribution text against each inner manifest.
+- Current intended use is offline content inside the Quran app, not publication of a standalone downloadable dataset. Under the published policy, app attribution is optional; retaining visible source/version attribution is still recommended. Do not expose the ZIPs as independent public datasets without the required source link and version attribution.
+- The official dumps page notes content is corrected over time and points to its changes endpoint. Keep this snapshot pinned for reproducibility; future content refreshes must be explicit, versioned and revalidated rather than silently following a moving branch.
+- This policy review is about Quranpedia's official dataset terms; it does not authorize unrelated assets or third-party packages outside that dataset.
