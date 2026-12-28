@@ -125,3 +125,11 @@
 - Identified fillHeight relayout/reset behavior and QVP overlay dependence on its view matrix.
 - No viewport utilization claim is made; geometry, page proportions and gestures still need phone/tablet acceptance.
 - Documentation-only pass; no APK/emulator/device test.
+
+
+
+## 2026-12-28 — Upstream QVP 0.11.0 viewport contract
+- Reviewed the signed upstream source tag and confirmed fillHeight opens vertical line leading only.
+- Confirmed current stages 1 and 2 share MAGNIFY + fillHeight; focus mode removes frame/footer but has no distinct initial width-first scale.
+- Recorded the need for page geometry reports before changing the reader's zoom behavior.
+- No application code, AAR binary, APK, emulator or device test changed.
