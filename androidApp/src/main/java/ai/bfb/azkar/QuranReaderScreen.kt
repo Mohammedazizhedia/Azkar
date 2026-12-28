@@ -2395,22 +2395,22 @@ internal fun QuranReaderScreen(
             },
             text = {
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
+                    modifier = Modifier.widthIn(max = 360.dp).wrapContentWidth(Alignment.CenterHorizontally),
+                    shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(containerColor = if (isDarkAppearance) Color(0xFF102F29) else Color(0xFFF2F7F3)),
                     border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC5A45D).copy(alpha = .72f)),
                     elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
                 ) {
                     Column(
-                        Modifier.fillMaxWidth().padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(13.dp)
+                        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(12.dp),
                             color = Color(0xFFD8BD7A).copy(alpha = if (isDarkAppearance) .18f else .25f),
                             border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD8BD7A).copy(alpha = .7f))
                         ) {
-                            Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)) {
                                 Text("الكلمة", color = Color(0xFFD8BD7A), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                 Text(
                                     meaning.exactWord,
