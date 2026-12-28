@@ -10984,3 +10984,15 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Preserve V13 stable record IDs and all user-linked progress data.
 - [ ] Run Kotlin/unit-test/compile/lint verification (no APK, no emulator).
 - [ ] Confirm workflow results and resolve any regressions before closing this task.
+
+
+## 2026-12-28 — Quran viewport expansion implementation
+
+- [x] Add a QVP-native magnification stage using the first shipped page zoom step; preserve printed line layout and avoid external scale/crop.
+- [x] Keep stage 0's saved zoom behavior separate from expanded/focus stages.
+- [x] Add compact controls between normal, expanded, and focus presentation.
+- [x] Preserve magnified-page horizontal pan and route edge-start horizontal swipes to page-turn navigation.
+- [ ] Run exact-head compile/quality checks (without producing an APK).
+- [ ] Validate zoom-step availability and actual page scale across the full 604-page Mushaf.
+- [ ] Verify taps, long-press selection, tajweed/highlight overlays, ornaments, page transitions, and edge-swipe navigation on phone/tablet portrait/landscape.
+- [ ] Adjust the magnification level only from measured viewport evidence; keep the original page aspect ratio and never crop Quran text.
