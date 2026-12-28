@@ -249,3 +249,13 @@
 - [ ] Complete run #7216: Kotlin/unit tests, Android test compilation, debug/release lint.
 - [ ] Address any CI failures before further runtime changes.
 - APK packaging and emulator execution remain separate explicit gates and were not requested or run.
+
+## Tafsir package lifecycle — verification follow-up
+- [x] Correct the instrumentation-test API misuse that caused the first standalone CI failure.
+- [x] Pass Kotlin compilation, JVM unit tests, Android-test compilation and lint on run #7237 (`52325872364`). Instrumentation fixtures were compiled, not executed on an emulator.
+- [x] Add JVM tests for valid 206 range append and HTTP 200 restart when Range is ignored.
+- [ ] Pass run #7242 (`52337272590`) on the test commit `da8ddc0dc06075704ba1df92ed308c53cd44c432`.
+- [ ] Add malformed/mismatched Content-Range and interrupted-stream retention tests.
+- [ ] Device-check interruption/resume, cancel/restart, process death, offline lookup, package switch, remove/reinstall and storage pressure on Huawei MatePad and phone.
+- No APK or emulator unless explicitly requested.
+
