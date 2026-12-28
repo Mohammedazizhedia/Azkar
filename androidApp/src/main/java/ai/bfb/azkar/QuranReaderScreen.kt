@@ -1,6 +1,6 @@
 package ai.bfb.azkar
 
-// [verify] Exact-main quality gate after Daily Plan effect scope correction and Mushaf viewport refinement; no runtime behavior change.
+// [verify] Exact-main quality gate after final Daily Plan effect scope correction and Mushaf viewport documentation; no runtime behavior change.
 
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.data.quran.QuranRecitationLibraryStore
