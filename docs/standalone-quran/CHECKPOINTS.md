@@ -106,3 +106,14 @@ Next single action:
 Main untouched?:
 APK/emulator/device run?:
 ```
+
+
+## C1 — Evidence update, 2026-12-28 (partial)
+- [x] Re-verified branch refs and clean ancestry relative to latest main: work branch 40 ahead / 0 behind.
+- [x] Enumerated full repository tree: 674 files, 141 Quran-named paths.
+- [x] Reconfirmed two-module Gradle graph and direct Android/QVP dependency set.
+- [x] Traced direct MainActivity → reader → QVP surface/store path and Quran V2 session identity.
+- [x] Confirmed reflection storage uses MODE_PRIVATE SharedPreferences and manifest backup is enabled; privacy migration remains a blocker.
+- [ ] Full transitive imports/call-site closure for all 141 paths remains incomplete.
+- [ ] Binary package/signature/rights and reader viewport/device gates remain open.
+- **Evidence:** updated `GATE0_DEPENDENCY_MAP.md`; exact branch refs recorded in `PROJECT_STATE.md`.
