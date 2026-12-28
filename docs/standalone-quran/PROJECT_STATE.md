@@ -31,3 +31,12 @@
 - Latest verified work-branch HEAD: `09e3769b3f35d7524d9afb29b07ace5bc669a9de` (40 commits ahead of main, 0 behind at verification).
 - Pass 4: expanded source inventory and direct integration trace; see `GATE0_DEPENDENCY_MAP.md`. The complete transitive call-site graph is still open.
 - Next action: finish source/call-site closure and package byte/signature/rights evidence; then fix current reader P0 viewport/progress defects before Gate 1 extraction.
+
+
+## Pass 5 status — 2026-12-28
+- Audit start ref: work branch `9cf4dc385ea599c4fc8d0b66edc912ddb349d199`; latest main baseline remains `2db77c0e9906ee6a36da2b465989dd106e018dbe`.
+- Repository source inventory and direct runtime boundary review expanded to 81 Quran-related Kotlin/Kotlin-DSL paths plus associated resources, workflows, scripts, assets, tests and provenance docs.
+- Main host ownership is now clearer: `MainActivity` owns navigation, Azkar calendar/daily-plan/session, page-progress callback and personal-dhikr export; the reader owns extensive local preferences and constructs most Quran data/player stores.
+- Extraction must not relocate host calendar/reminders/personal dhikr or copy the app manifest wholesale. Split the monolithic reader before moving it.
+- **Gate 0 remains open:** exhaustive reference closure, local preference migration, binary hash/signature verification, redistribution rights, viewport/crash/gesture acceptance and end-to-end plan progress remain unproven.
+- No app source/build files changed; no Gradle build, APK, emulator or main ref update.
