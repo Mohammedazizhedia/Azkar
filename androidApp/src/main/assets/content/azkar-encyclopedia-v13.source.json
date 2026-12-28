@@ -69890,6 +69890,16 @@
         "changed_group_or_subgroup_definitions": [],
         "source_matrix_memberships_changed": false,
         "note": "أضيف حديث أبي هريرة «إن الله تبارك وتعالى إذا أحب عبدا نادى جبريل» بلفظ البخاري 7485 ومسلم 2637؛ حُفظ اختلاف اللفظ الأطول دون دمج. لا عدد أو توقيت تعبدي."
+      },
+      {
+        "revision": 16,
+        "date": "2026-12-28",
+        "type": "v13-only-baseline-and-update-contract",
+        "added_record_ids": [],
+        "expanded_record_ids": [],
+        "changed_memberships": [],
+        "changed_group_or_subgroup_definitions": [],
+        "note": "Retired obsolete cross-version lineage and merge metadata. All canonical records, source texts, citations, count variants, memberships, and editorial states remain unchanged."
       }
     ],
     "revision": 16
