@@ -188,3 +188,15 @@
 - [ ] Obtain and independently hash page/text/tafsir/tajweed/audio payloads; verify signatures and per-edition rights.
 - [ ] Verify viewport area, page proportions, gestures and landscape on phone and MatePad.
 - Gate 0 remains open. No APK, emulator, or Quran source extraction in this pass.
+
+
+
+## Next bounded pass — Gate 0 / preference and viewport closure
+- [x] Enumerate all 38 direct reader preference keys and identify the separate reading-settings/wird JSON store.
+- [x] Trace stage 0/1/2 presentation flags through the Compose host and QVP surface.
+- [ ] Build a complete read/write call-site matrix for all 38 keys and all separate Quran stores.
+- [ ] Inspect QVP 0.11.0 layout behavior/source contract for fillHeight, MAGNIFY, fit matrix and reset semantics; do not add unsafe reflection.
+- [ ] Define geometry acceptance metrics (content bounds, page aspect ratio, safe insets, width/height utilization) for phone/tablet portrait/landscape.
+- [ ] Add automated geometry/contract tests where deterministic; physical device acceptance remains required for touch/gesture/rendering.
+- [ ] Continue binary/signature/rights audit and merged-manifest startup verification.
+- No runtime changes until the layout mechanism is proven; Gate 0 remains open.
