@@ -137,3 +137,14 @@
 - [ ] Review create/edit/trash/restore and saved-group linking on phone and MatePad.
 - [ ] Build the authorized Debug APK only after verification passes; no emulator.
 - [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint for the saved-group-only Daily Plan editor.
+
+
+## Milestone 13 — Daily Plan adhkar group schedule completion
+- [x] Preserve one group-management owner in Settings → Groups / Adhkar Management; Daily Plan is a shortcut and consumer, not a duplicate editor.
+- [x] Keep composite group creation in the central manager using V13 groups/subgroups and individual library records, with deduplicated ordered membership.
+- [x] Keep Daily Plan links on stable saved-group IDs; the plan owns only schedule/placement/time/range.
+- [x] Add annual recurrence with multiple selected month/day dates while retaining legacy single-date YEARLY decoding.
+- [x] Add domain recurrence coverage and JSON store round-trip coverage for annual multi-date rules.
+- [ ] Pass exact-main unit tests, Android-test compilation, Kotlin compilation, and lint.
+- [ ] Review group creation/edit/merge/delete and schedule behavior on phone and MatePad.
+- [ ] Build the authorized Debug APK after verification; no emulator.

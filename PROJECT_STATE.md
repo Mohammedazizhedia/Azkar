@@ -165,3 +165,11 @@
 - Editing an existing single plan item remains a plan-level schedule/content reference edit; it does not mutate the source adhkar or saved group.
 - The personal library manager owns personal-record create/edit/reorder/trash. The group manager owns group create/edit/delete/reorder. The Daily Plan is a consumer/linker only.
 - Exact-main verification pending. V13 source and memberships, existing daily-plan progress, and closed-day archives were not changed.
+
+
+## Daily Plan adhkar groups — ownership and scheduling
+- The single source of truth for creating, naming, composing, editing, reordering, and deleting adhkar groups is Settings → Groups / Adhkar Management. The Daily Plan entry opens that same manager; it does not own a second group editor.
+- The manager composes saved groups from V13 parent groups, V13 subgroups, and individual records from the unified personal/library picker. Membership is deduplicated and ordered; source V13 content remains unchanged.
+- Daily Plan links a saved group by its stable group ID and owns only its placement, time, recurrence, and active date range. Editing the group in the central manager updates the linked content; closed-day progress snapshots remain immutable.
+- Recurrence supports daily, selected weekdays, selected monthly dates, and multiple annual month/day dates. Annual multi-date rules are persisted with backward compatibility for existing single-date YEARLY rules.
+- Current implementation pass: annual multi-date domain rule, editor selection, JSON persistence, and domain/store regression tests added. Exact-main CI is pending; no emulator.

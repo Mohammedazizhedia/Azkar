@@ -122,3 +122,9 @@
 - Daily Plan now requires an existing saved group from the unified manager, previews its canonical membership read-only, and creates plan links by that exact group ID.
 - Partial or unavailable group membership is rejected. Daily Plan no longer creates, edits, or deletes group definitions.
 - Exact-main verification pending; no APK or emulator.
+
+
+## 2026-12-28 — Daily Plan annual multi-date scheduling
+- Confirmed the single group-management owner remains Settings → Groups / Adhkar Management; Daily Plan links saved groups and owns schedule settings only.
+- Added annual schedules with multiple selected month/day dates, including leap-day behavior. Existing single-date YEARLY records remain readable.
+- Added domain tests and a persisted JSON round-trip regression test. Exact-main CI pending; no APK or emulator.
