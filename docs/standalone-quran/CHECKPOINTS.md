@@ -266,3 +266,13 @@ APK/emulator/device run?:
 - [x] Setup, source-change detection, launcher assets and Tajweed fingerprint steps passed.
 - [ ] Kotlin, unit tests, Android test compilation and lint still running at checkpoint.
 - Main untouched; no merge.
+
+## C16 — Tafsir lifecycle verification recovery (2026-12-28)
+- [x] Run #7216 exposed an Android instrumentation test compile error: `TafsirPackageManifest` has no `availableAyahCount()` method.
+- [x] Corrected the fixture assertion to use `TafsirOfflinePackageStore.coverageCount()`.
+- [x] Run #7237 (`52325872364`) passed Kotlin/unit tests, Android-test compilation and lint. The Android instrumentation tests were compiled but not executed; emulator job skipped.
+- [x] Added JVM tests for correct HTTP 206 range append and safe HTTP 200 full restart when Range is ignored.
+- [ ] Run #7242 (`52337272590`) for exact test commit `da8ddc0dc06075704ba1df92ed308c53cd44c432` is queued; await result.
+- [ ] Verify invalid Content-Range, transient interrupted-stream retention, and physical network/server behavior.
+- No APK, emulator or merge to main.
+
