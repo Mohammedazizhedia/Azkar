@@ -66,7 +66,7 @@ def verify_signed_quran_catalog(root: Path) -> dict:
         fail("signed Quran catalog SHA-256 sidecar mismatch")
     signature = base64.b64decode((root / "catalog.json.sig").read_text(encoding="ascii").strip(), validate=True)
     gradle_text = Path("androidApp/build.gradle.kts").read_text(encoding="utf-8")
-    match = re.search(r'QURAN_CATALOG_PUBLIC_KEY_X509",\\s*"\\\\"([^"]+)\\\\""', gradle_text)
+    match = re.search(r'QURAN_CATALOG_PUBLIC_KEY_X509",\s*"\\"([^"]+)\\""', gradle_text)
     if not match:
         fail("pinned Quran catalog public key is missing from androidApp/build.gradle.kts")
     public_key = serialization.load_der_public_key(base64.b64decode(match.group(1), validate=True))
