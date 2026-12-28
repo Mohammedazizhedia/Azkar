@@ -597,6 +597,7 @@ internal fun DailyPlanDashboardV2Content(
     val adhkarOptionsById = remember(adhkarOptions) { adhkarOptions.associateBy { it.id } }
     val adhkarOptionsByCanonicalId = remember(adhkarOptions) { adhkarOptions.associateBy { it.canonicalDhikrId } }
     val expandedPlanAdhkarGroups = remember { mutableStateMapOf<String, Boolean>() }
+    var pendingAdhkarGroupReset by remember { mutableStateOf<Triple<LocalDate, String?, List<String>>?>(null) }
     LaunchedEffect(selectedWorkspace) {
         // Every entry into the View workspace starts with all adhkar groups collapsed.
         if (selectedWorkspace == DailyPlanV2Workspace.VIEW) expandedPlanAdhkarGroups.clear()
@@ -1209,20 +1210,20 @@ internal fun DailyPlanDashboardV2Content(
                                     ) {
                                         // Collection-style group header: title, item count and
                                         // completion summary, matching the ordinary adhkar group hierarchy.
-                                        val adhkarGroupNames = remember(visibleSectionItems) {
-                                            visibleSectionItems
+                                        val adhkarGroupNames = remember(section.items) {
+                                            section.items
                                                 .filter { it.item.axis == PlanAxis.ADHKAR && !it.item.adhkarGroupId.isNullOrBlank() }
                                                 .groupBy { it.item.adhkarGroupId!! }
                                                 .mapValues { (_, members) -> members.first().item.adhkarGroupName ?: "مجموعة أذكار" }
                                         }
-                                        val adhkarMemberIdsByGroup = remember(visibleSectionItems) {
-                                            visibleSectionItems
+                                        val adhkarMemberIdsByGroup = remember(section.items) {
+                                            section.items
                                                 .filter { it.item.axis == PlanAxis.ADHKAR && !it.item.adhkarGroupId.isNullOrBlank() && !it.item.canonicalContentId.isNullOrBlank() }
                                                 .groupBy { it.item.adhkarGroupId }
                                                 .mapValues { (_, members) -> members.mapNotNull { it.item.canonicalContentId }.distinct() }
                                         }
-                                        val adhkarGroupOrder = remember(visibleSectionItems) {
-                                            visibleSectionItems.mapNotNull { it.item.adhkarGroupId }.distinct()
+                                        val adhkarGroupOrder = remember(section.items) {
+                                            section.items.mapNotNull { it.item.adhkarGroupId }.distinct()
                                                 .withIndex().associate { it.value to it.index }
                                         }
                                         val adhkarMembershipOrder = remember(adhkarMemberIdsByGroup) {
@@ -1272,9 +1273,14 @@ internal fun DailyPlanDashboardV2Content(
                                                     val groupCompletedForCard = groupMemberIdsForCard.count { dhikrId ->
                                                         val progressContext = progressContextId ?: planGroupId
                                                         val current = progressContext?.let { contextId ->
-                                                            dailyDhikrContextTotals[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0
-                                                        } ?: (dailyDhikrTotals[dhikrId] ?: 0)
+                                                            dailyDhikrContextCounts[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0
+                                                        } ?: (dailyDhikrCounts[dhikrId] ?: 0)
                                                         current >= (groupTargetByDhikrId[dhikrId] ?: 1)
+                                                    }
+                                                    val groupCumulativeTotal = groupMemberIdsForCard.sumOf { dhikrId ->
+                                                        val contextId = progressContextId ?: planGroupId
+                                                        contextId?.let { dailyDhikrContextTotals[DailyPlanDhikrProgress.contextKey(dhikrId, it)] ?: 0 }
+                                                            ?: (dailyDhikrTotals[dhikrId] ?: 0)
                                                     }
                                                     val groupPercentForCard = if (groupMemberIdsForCard.isEmpty()) 0 else
                                                         (groupCompletedForCard * 100 / groupMemberIdsForCard.size).coerceIn(0, 100)
@@ -1305,7 +1311,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                                                     )
                                                                     Text(
-                                                                        "${groupMemberIdsForCard.size} ذكر • ${groupCompletedForCard} مكتمل",
+                                                                        "${groupMemberIdsForCard.size} ذكر • ${groupCompletedForCard} مكتمل • التراكمي ${groupCumulativeTotal}",
                                                                         color = palette.muted,
                                                                         fontSize = 10.sp
                                                                     )
@@ -1324,7 +1330,8 @@ internal fun DailyPlanDashboardV2Content(
                                                                 color = sectionAccent,
                                                                 trackColor = sectionAccent.copy(alpha = 0.12f)
                                                             )
-                                                            val expandedGroupKey = (planGroupId.orEmpty() + "|" + (progressContextId ?: ""))
+                                                            TextButton(onClick = { pendingAdhkarGroupReset = Triple(presentation.date, progressContextId, groupMemberIdsForCard) }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) { Text("تصفير المجموعة", fontSize = 10.sp, color = palette.muted) }
+                                                    val expandedGroupKey = (planGroupId.orEmpty() + "|" + (progressContextId ?: ""))
                                                             if (expandedPlanAdhkarGroups[expandedGroupKey] == true) {
                                                                 Column(
                                                                     modifier = Modifier.fillMaxWidth(),
@@ -1870,6 +1877,13 @@ internal fun DailyPlanDashboardV2Content(
                                                                 sequenceNumber = groupSequence,
                                                                 target = item.target,
                                                                 count = adhkarCount,
+                                                                totalCount = item.adhkarProgressContextId?.takeIf { it.isNotBlank() }?.let { contextId -> dailyDhikrContextTotals[DailyPlanDhikrProgress.contextKey(dhikrId, contextId)] ?: 0 } ?: (dailyDhikrTotals[dhikrId] ?: 0),
+                                                                onCompleteTarget = {
+                                                                    runCatching {
+                                                                        dhikrProgressStore.apply(presentation.date, dhikrId, UUID.randomUUID().toString(), DailyPlanDhikrProgressStore.Action.SET, requestedCount = item.target.coerceAtLeast(1), contextId = item.adhkarProgressContextId)
+                                                                        refreshProgress(presentation.date)
+                                                                    }.onFailure { mutationError = it.message ?: "تعذر إكمال هدف الذكر." }
+                                                                },
                                                                 palette = sectionPalette,
                                                                 fontScale = adhkarFontScale,
                                                                 fontFamilyChoice = adhkarFontFamily,
@@ -2292,6 +2306,20 @@ internal fun DailyPlanDashboardV2Content(
                             ) {
                                 Text("إنهاء اليوم وحفظ سجله", fontSize = 10.sp)
                             }
+                        }
+                        pendingAdhkarGroupReset?.let { resetRequest ->
+                            AlertDialog(
+                                onDismissRequest = { pendingAdhkarGroupReset = null },
+                                title = { Text("تصفير عدادات المجموعة؟") },
+                                text = { Text("سيتم تصفير العدادات الحالية لأذكار هذه المجموعة فقط، مع الاحتفاظ بالتراكمي وبقية المجموعات.") },
+                                confirmButton = { TextButton(onClick = {
+                                    runCatching { dhikrProgressStore.resetActiveSession(resetRequest.first, resetRequest.second, resetRequest.third.toSet()); refreshProgress(resetRequest.first) }
+                                        .onFailure { mutationError = it.message ?: "تعذر تصفير المجموعة." }
+                                    pendingAdhkarGroupReset = null
+                                }) { Text("تصفير المجموعة") } },
+                                dismissButton = { TextButton(onClick = { pendingAdhkarGroupReset = null }) { Text("إلغاء") } },
+                                containerColor = palette.surface
+                            )
                         }
                         mutationError?.let {
                             Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
