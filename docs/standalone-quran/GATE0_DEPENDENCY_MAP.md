@@ -168,3 +168,14 @@ No dependency is approved for addition merely to simplify extraction.
 - Tajweed payload verification step passed in the run. Quran catalog/page package validation steps were skipped because the workflow's source-change detector did not classify this commit as a Quran source-data change.
 - APK build, emulator instrumentation and signing-key verification were skipped. No APK was produced.
 - The CI result does not validate the new QVP correction because compilation failed before the quality job completed. Device acceptance remains open.
+
+
+## Pass 9 — Comparison-driven viewport refinement and touch-safe sizing (2026-12-28)
+
+- Rechecked branch heads and inspected the latest mainline changes before syncing.
+- Integrated the mainline Mushaf viewport correction: remove redundant nested page insets, keep the native QVP printed-page renderer/verse geometry, and compact surrounding reader chrome.
+- Latest touch-safe dimensions from QuranReaderScreen: top reader bar 40dp; combined footer bar 38dp; page-jump and surah picker cards 34dp high. Outer horizontal/vertical spacing was reduced to 2–3dp. These are source dimensions, not measured device viewport results.
+- Integrated the Daily Plan compile fix: LaunchedEffect now keys on selectedDate rather than the out-of-scope presentation.date.
+- Mainline quality workflow for exact head cb92fdd45c8e109ec26d0ea6fedacd5e6f57541e is queued as run 52310514220. Earlier runs for intermediate commits were skipped/cancelled by the workflow; do not treat them as pass or failure.
+- Working branch merge commit: f4f49b12ab79f6ed95113d243c56245a5ccdb901. Verified compare: 68 ahead / 0 behind; only the 13 docs/standalone-quran files differ from main.
+- Gate 0 remains open. The new page layout still needs real phone/MatePad portrait/landscape acceptance, page aspect ratio and touch/gesture review. No APK, emulator or device test was run.
