@@ -989,6 +989,14 @@ internal fun QuranReaderScreen(
                     enabled = frameEnabled,
                     backgroundColor = Color.Transparent
                 ) {
+            Card(
+                modifier = Modifier.fillMaxSize()
+                    .quran3dLayer(effective3dDepth, textCard3dEnabled),
+                shape = if (textCard3dEnabled) RoundedCornerShape(18.dp) else RoundedCornerShape(0.dp),
+                colors = CardDefaults.cardColors(containerColor = if (textCard3dEnabled) Color.White else Color.Transparent),
+                border = if (textCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
+                elevation = CardDefaults.cardElevation(defaultElevation = if (textCard3dEnabled) (9f * effective3dDepth).dp else 0.dp)
+            ) {
             Column(Modifier.fillMaxSize()) {
         val currentSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber ?: madinahSurahNumberForPage(selectedPage)
         val currentJuzNumber = displayedPage.firstOrNull()?.ayah?.juzNumber ?: madinahJuzNumberForPage(selectedPage)
@@ -1210,6 +1218,7 @@ internal fun QuranReaderScreen(
                         Text("بدون مشتتات • وضع التركيز", color = accent, fontSize = 12.sp)
                     }
                 }
+            }
             }
         }
         }
