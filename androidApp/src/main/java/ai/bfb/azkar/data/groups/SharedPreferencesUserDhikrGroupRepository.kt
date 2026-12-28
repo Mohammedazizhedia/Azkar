@@ -22,9 +22,11 @@ class SharedPreferencesUserDhikrGroupRepository(
     @Synchronized
     override fun loadTree(): UserDhikrGroupTree {
         preferences.getString(KEY_GROUPS_V5, null)?.let { encoded ->
-            verifyLegacyProjectionHasNotChanged()
+            // V5 is the canonical store once present. A stale or changed legacy
+            // projection must never make current groups unreadable; keep that
+            // legacy copy untouched unless its integrity can still be verified.
             val current = UserDhikrGroupJsonCodec.decode(encoded)
-            clearLegacyStore()
+            clearLegacyStoreIfVerified()
             return current
         }
 
@@ -52,7 +54,14 @@ class SharedPreferencesUserDhikrGroupRepository(
         check(preferences.edit().putString(KEY_GROUPS_V5, canonical).commit()) {
             "Unable to persist the unified user group data"
         }
-        clearLegacyStore()
+        clearLegacyStoreIfVerified()
+    }
+
+    private fun clearLegacyStoreIfVerified() {
+        runCatching {
+            verifyLegacyProjectionHasNotChanged()
+            clearLegacyStore()
+        }
     }
 
     private fun verifyLegacyProjectionHasNotChanged() {
