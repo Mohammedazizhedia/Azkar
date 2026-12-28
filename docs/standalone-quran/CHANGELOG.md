@@ -85,3 +85,11 @@
 - The failing file was not part of the five-commit viewport-fix delta; recorded as a separate mainline blocker, with no unrelated source change made in the Quran workstream.
 - Tajweed payload check passed; Quran catalog/page validation was skipped by the workflow detector. Signing verification, APK build and emulator tests were skipped.
 - The QVP fix is not CI-verified or device-accepted because compilation failed before completion.
+
+
+## 2026-12-28 — Viewport comparison refinement and touch-safe sizing
+- Synced the latest main changes into the standalone Quran workstream.
+- Removed redundant nested page insets while retaining native QVP printed-page rendering and verse geometry.
+- Settled reader chrome source dimensions at 40dp top bar, 38dp combined footer and 34dp page/surah picker controls to balance available page space and touch usability.
+- Corrected the Daily Plan effect key to use selectedDate.
+- Exact-main CI run 52310514220 was queued at the last check; no pass/fail result yet. No APK, emulator or device test.
