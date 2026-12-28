@@ -1,3 +1,12 @@
+## 2026-12-28 — V13 prayer group and visibility correction
+- [x] Consolidate "أذكار الصلاة" and "أدعية الصلاة" into "أذكار وأدعية الصلاة" in the V13 runtime presentation.
+- [x] Arrange the 24 unique prayer adhkar into six subgroups without deleting source records or changing their texts/counts/references.
+- [x] Preserve the original V13 JSON and V12 import behavior; normalize only V13 runtime taxonomy.
+- [x] Add unit and Android asset-import regression assertions for 649 runtime placements and complete prayer-group coverage.
+- [ ] Pass exact-main unit tests, Android-test compilation, Kotlin compilation, and lint.
+- [ ] User confirms all 24 prayer adhkar and their six subgroups are visible on device after the next explicitly requested APK build.
+- [ ] Investigate any remaining missing items by comparing loaded package placements with visible reader rows; do not hide or delete records to make counts match.
+
 ## 2026-12-28 — V13 import reliability
 - [x] Identify why V13 loading fell back to historical drafts: importer threw on source records with no `default_count`.
 - [x] Preserve records with unspecified source repetition counts using default count 1, without inventing source wording.
