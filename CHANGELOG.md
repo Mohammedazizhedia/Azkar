@@ -8226,3 +8226,7 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 
 
 - Requested verification-only CI for the QVP viewport source changes. The workflow is configured to skip APK and emulator jobs for the [verify] trigger.
+
+
+- Guarded deferred QVP zoom application against stale page/mode requests.
+- Tightened expanded-stage footer widths for narrow screens.
