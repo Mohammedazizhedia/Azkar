@@ -117,3 +117,15 @@ APK/emulator/device run?:
 - [ ] Full transitive imports/call-site closure for all 141 paths remains incomplete.
 - [ ] Binary package/signature/rights and reader viewport/device gates remain open.
 - **Evidence:** updated `GATE0_DEPENDENCY_MAP.md`; exact branch refs recorded in `PROJECT_STATE.md`.
+
+
+## C2 — Source boundary review, 2026-12-28 (partial)
+- [x] Enumerated 81 Quran-related Kotlin/Kotlin-DSL paths plus non-Kotlin workflows, scripts, resources, fonts, license notices and fixtures.
+- [x] Reviewed direct imports and ownership for reader, QVP, package/download, audio, tafsir, bookmarks, reflections, share and Quran domain groups.
+- [x] Traced host launch/return/navigation, V2 target resolution, session identity and page-progress callback in MainActivity.
+- [x] Traced download center to WorkManager workers/stores and QVP store to signed package installer.
+- [x] Recorded safe ownership boundaries and blockers in GATE0_DEPENDENCY_MAP.md.
+- [ ] Exhaustive call-site/resource/preference/worker registration closure for all 141 Quran-named paths remains open.
+- [ ] Binary package digest/signature/license gates remain open.
+- [ ] Viewport, crash/gesture and end-to-end daily-plan/device acceptance remain open.
+- **Evidence boundary:** source-text review only; no Gradle build or runtime/device execution.
