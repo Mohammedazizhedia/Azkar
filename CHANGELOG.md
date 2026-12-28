@@ -1,3 +1,8 @@
+## 2026-12-28 — V13 importer count-omission fix
+- Fixed V13 import failure for source records that do not specify `default_count`: retain each record and use the established default repetition value of 1 without inventing source count wording.
+- Added regression coverage for all source records with omitted counts. No encyclopedia records or historical drafts were removed.
+- Verification and V13 APK packaging remain pending; emulator disabled.
+
 ## 2026-12-28 — V13 draft selection correction
 - Corrected the management center's preferred draft lookup to recognize the importer's actual `encyclopedia-v13` content version (while retaining compatibility with the old `encyclopedia-v13-draft` label).
 - Labeled older saved draft packages as historical so V12/legacy counts do not appear to be the current V13 draft.
