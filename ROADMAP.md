@@ -1,3 +1,11 @@
+## 2026-12-28 — V13 import reliability
+- [x] Identify why V13 loading fell back to historical drafts: importer threw on source records with no `default_count`.
+- [x] Preserve records with unspecified source repetition counts using default count 1, without inventing source wording.
+- [x] Add regression test for omitted-count V13 records.
+- [ ] Pass exact-main unit tests, Android-test compilation, Kotlin compilation, and lint.
+- [ ] Build APK containing V13 only after verification succeeds; emulator remains disabled.
+- [ ] User verifies the V13 count and groups on device before closing the task.
+
 ## 2026-12-28 — V13 management-center visibility
 - [x] Fix preferred draft lookup to match the importer's actual `encyclopedia-v13` version string.
 - [x] Keep old 412/288 draft packages preserved while labeling them as historical saved versions.
