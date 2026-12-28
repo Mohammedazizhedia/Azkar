@@ -1258,6 +1258,9 @@ internal fun QuranReaderScreen(
                     paperColorArgb = paperColorArgb,
                     modifier = Modifier.fillMaxSize(),
                     zoomStep = quranWordZoomStep,
+                    // Expanded/focus stages distribute the printed lines across the larger viewport;
+                    // glyph geometry and the page's printed aspect ratio remain unchanged.
+                    fillHeight = pagePresentationStage > 0,
                     onWordTap = if (nativePageTransitioning) null else resolveNativeWordTap,
                     onWordLongPress = if (nativePageTransitioning) null else resolveNativeWordLongPress,
                     highlightWordColorRgba = nativeWordHighlightColorRgba,
