@@ -54,6 +54,8 @@ fun QuranWsPageSurface(
     paperColorArgb: Int = android.graphics.Color.WHITE,
     modifier: Modifier = Modifier,
     zoomStep: Int = 0,
+    /** Open printed line leading to use the available viewport height without stretching glyphs. */
+    fillHeight: Boolean = false,
     onWordTap: ((wordKey: String) -> Boolean)? = null,
     onWordLongPress: ((wordKey: String) -> Unit)? = null,
     highlightWordColorRgba: Int = 0xE1A3B8FF.toInt(),
@@ -157,6 +159,7 @@ fun QuranWsPageSurface(
                         view.surahFrames = showNativeSurahFrames
                         view.page = page
                         view.zoomMode = QvpZoomMode.CONTINUOUS
+                        view.fillHeight = fillHeight
                         view.onWordTap = { word, _ ->
                             latestOnWordTap.value?.invoke(word.wordKey)
                         }
@@ -290,6 +293,11 @@ fun QuranWsPageSurface(
                     if (view.surahFrames != latestSurahFramesEnabled.value) view.surahFrames = latestSurahFramesEnabled.value
                     if (view.page !== page) view.page = page
                     if (view.zoomMode != QvpZoomMode.CONTINUOUS) view.zoomMode = QvpZoomMode.CONTINUOUS
+                    if (view.fillHeight != fillHeight) {
+                        view.fillHeight = fillHeight
+                        view.relayout()
+                        view.resetView()
+                    }
                     view.requestLayout()
                     if (appliedZoomStep != zoomStep) {
                         view.post {
