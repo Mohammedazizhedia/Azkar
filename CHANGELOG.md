@@ -1,3 +1,13 @@
+## 2026-12-28 — V13 and Mushaf review APK Build 41
+- Closed the V13-only source baseline at revision 16 and documented the future JSON update contract: fixed dataset identity, monotonically increasing revision, immutable canonical IDs, matrix integrity, review/diff/approval, and restart persistence.
+- Removed the final obsolete version-specific assertion from the encyclopedia codec test; the test now verifies V13's independent IDs only.
+- Exact-main verification run `52277090700` passed unit tests, Android-test compilation, Kotlin compilation, and lint.
+- Updated the APK workflow naming and built signed Debug APK `Azkar_v13.0.0_build41_debug.apk` from main; run `52278536291` passed package, version, and signature verification.
+- Application ID: `ai.bfb.azkar.debug`; signing certificate SHA-256: `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`.
+- APK SHA-256: `a62e4c5ab461cf2a1f0ed9fa1d57915fa2b292cda44a4655459894af1776a066`; size: 35,856,177 bytes.
+- Quran reader candidate includes Normal/Expand/Focus native page stages; the signed catalog and 604-page Madinah package are available. Physical-device viewport and gesture acceptance remains with the user.
+- No emulator was run.
+
 ## 2026-12-28 — Final V13-only documentation cleanup
 - Rewrote the V13 workspace contract around the sole active dataset and its JSON update process.
 - Removed retired-version comparisons from all V13 batch notes; repository paths, active code, V13 source metadata, and current project docs no longer contain the retired version.
