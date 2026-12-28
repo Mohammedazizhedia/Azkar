@@ -92,7 +92,7 @@ fun QuranWsPageSurface(
     ) {
         runCatching {
             QvpPage(pageBytes).also { decoded ->
-                if (letterLayerBytes != null) runCatching { decoded.attachLetters(letterLayerBytes) }
+                if (letterLayerBytes != null) decoded.attachLetters(letterLayerBytes)
                 if (ornamentsEnabled && ornamentsBytes != null) {
                     runCatching {
                         QvpOrnaments(ornamentsBytes).use { set ->
