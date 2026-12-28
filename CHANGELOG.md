@@ -1,4 +1,5 @@
 ## 2026-12-28 — V13-only encyclopedia baseline and update lifecycle
+- Advanced the dataset metadata to revision 16 and removed obsolete lineage/merge references from the V13 JSON without changing record texts, source citations, count variants, memberships, or editorial states.
 - Made V13 the only bundled/runtime encyclopedia and removed the retired source, schema, validator, workflow, and import-test files.
 - Changed imported record IDs to the independent `encyclopedia-v13-###` namespace; no old-ID migration is required.
 - Added a one-time clean-baseline reset for stored encyclopedia package snapshots. It does not touch unrelated app data; V11 draft packages may remain.
