@@ -93,3 +93,12 @@
 - Settled reader chrome source dimensions at 40dp top bar, 38dp combined footer and 34dp page/surah picker controls to balance available page space and touch usability.
 - Corrected the Daily Plan effect key to use selectedDate.
 - Exact-main CI run 52310514220 was queued at the last check; no pass/fail result yet. No APK, emulator or device test.
+
+
+## 2026-12-28 — Persistent storage and standalone host boundary
+- Enumerated durable page, ornament, offline text, tajweed, tafsir, recitation/timing/clip, bookmarks/search, reflection, reading settings and download-center stores.
+- Recorded 38 Quran reader preference keys and their owning SharedPreferences file for migration planning.
+- Identified cache/quran-share as temporary share output exposed through the current FileProvider; do not migrate it as user content.
+- Recorded allowBackup=true and the need for a standalone-specific backup/privacy policy; reflections require deliberate handling.
+- WorkManager 2.10.0 is present; no custom WorkerFactory or explicit initialize call was found in the inspected paths. Merged-manifest startup verification remains open.
+- No source/build changes or runtime tests.
