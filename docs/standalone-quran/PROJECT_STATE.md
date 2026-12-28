@@ -2,7 +2,7 @@
 
 - Status: Gate 0 remains open. Passes 1–2 and focused Pass 3 dependency/calendar/content metadata audits are documented.
 - Working branch: `standalone-quran-app`.
-- Latest main baseline synchronized into this branch: `5b545fdf06f2f2cfe22c30f425529cc299033677`.
+- Latest main baseline synchronized into this branch: `2db77c0e9906ee6a36da2b465989dd106e018dbe`.
 - Product outcome: new Mushaf replaces current Azkar reader only after feature parity, quality gates, migration tests and explicit user approval.
 - Architecture: one canonical reusable Quran implementation with two hosts: Azkar-integrated and standalone Android.
 - Azkar host: reuse existing Azkar calendar/time/date system for awrad, khatma, memorization/revision schedules and reminders. No second calendar/time engine.
@@ -28,4 +28,6 @@
 - Content evidence boundary: binary package bytes and inner hashes have not been independently rechecked in this session; catalog signature has not been cryptographically verified; tafsir edition redistribution rights remain open. See `CONTENT_PACKAGE_AUDIT_PASS_3.md`.
 - Confirmed privacy blocker: Quran reflections use ordinary private SharedPreferences; decide and test private/encrypted storage migration before standalone extraction.
 - Open release blockers: transitive dependency/call-site closure, feature parity, package byte/hash/signature/license verification, viewport utilization, gestures/crashes/settings/landscape, end-to-end daily-plan completion, Share Studio, migration/rollback, accessibility and device acceptance.
-- Next action: complete source/call-site closure and package byte/signature/rights evidence; then fix current reader P0 viewport/progress defects before Gate 1 extraction.
+- Latest verified work-branch HEAD: `09e3769b3f35d7524d9afb29b07ace5bc669a9de` (40 commits ahead of main, 0 behind at verification).
+- Pass 4: expanded source inventory and direct integration trace; see `GATE0_DEPENDENCY_MAP.md`. The complete transitive call-site graph is still open.
+- Next action: finish source/call-site closure and package byte/signature/rights evidence; then fix current reader P0 viewport/progress defects before Gate 1 extraction.
