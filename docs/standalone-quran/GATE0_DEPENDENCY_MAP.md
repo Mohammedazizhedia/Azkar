@@ -158,3 +158,13 @@ No dependency is approved for addition merely to simplify extraction.
 - The latest main changes were merged into standalone-quran-app using a two-parent merge commit, preserving both histories. Merge commit: 8a648966ace4404f2aa6724f37aee34af2d63224. The branch now compares as 55 ahead / 0 behind main; compare file delta is only the 13 standalone-quran documentation files.
 - The latest main verification check was in progress when inspected; signing-key check was skipped. No APK or emulator job was requested or started by this work. Do not mark the QVP correction device-verified until checks and device review finish.
 - No changes were made to main. Gate 0 remains open; no module extraction started.
+
+
+## Pass 8 — CI result and unrelated compile blocker (2026-12-28)
+
+- GitHub Actions run 52308767442 for main commit d084af600784530a345ccc59704283903464b402 completed with failure in the Kotlin/tests/lint job.
+- Exact compiler diagnostic: androidApp/src/main/java/ai/bfb/azkar/DailyPlanDashboardV2Preview.kt:600:39 — Unresolved reference: presentation. The failing task was :androidApp:compileReleaseKotlin and the debug compile also reported the same source error.
+- This file is outside the Quran source change set from the five commits that advanced main (the only Kotlin file changed there was QuranWsPageSurface.kt). Treat this as a separate pre-existing/mainline build blocker; do not fold an unrelated daily-plan edit into the Quran extraction work without a separate scoped task.
+- Tajweed payload verification step passed in the run. Quran catalog/page package validation steps were skipped because the workflow's source-change detector did not classify this commit as a Quran source-data change.
+- APK build, emulator instrumentation and signing-key verification were skipped. No APK was produced.
+- The CI result does not validate the new QVP correction because compilation failed before the quality job completed. Device acceptance remains open.
