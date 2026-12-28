@@ -9,6 +9,9 @@ import kotlinx.coroutines.CancellationException
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
+import ai.bfb.azkar.QuranRecitationCatalog
+import ai.bfb.azkar.QuranSurahAudioFile
 
 /** Range-resumable MP3 download. WorkManager pause/cancel retains the .part file for resume. */
 class QuranRecitationDownloadWorker(
@@ -47,8 +50,13 @@ class QuranRecitationDownloadWorker(
                 val timingBytes = downloadTiming(recitationCode, surah) ?: return Result.retry()
                 store.saveTimingData(recitationCode, surah, timingBytes)
             }
-            val rawUrl = resolveSurahAudioUrl(recitationCode, surah) ?: return Result.retry()
-            val uri = URL(rawUrl)
+            val audioFile = resolveSurahAudioFile(recitationCode, surah) ?: return Result.retry()
+            val uri = URL(audioFile.url)
+            val expectedBytes = audioFile.bytes
+            val expectedSha256 = audioFile.sha256
+            require(expectedBytes in MIN_VALID_MP3_BYTES..MAX_FILE_BYTES) {
+                "حجم ملف التلاوة المنشور يتجاوز الحدود المسموح بها."
+            }
             require(uri.protocol == "https" && (
                 uri.host.equals("mp3quran.net", ignoreCase = true) ||
                     uri.host.endsWith(".mp3quran.net", ignoreCase = true)
@@ -80,8 +88,11 @@ class QuranRecitationDownloadWorker(
                     val reportedTotal = Regex("^bytes \\*/(\\d+)$")
                         .find(connection.getHeaderField("Content-Range").orEmpty())
                         ?.groupValues?.get(1)?.toLongOrNull()
-                    if (reportedTotal == null || reportedTotal != partial.length() || reportedTotal > MAX_FILE_BYTES) {
-                        return unavailable("لم يتطابق حجم الملف الجزئي مع حجم التسجيل الأصلي؛ أعد التنزيل.")
+                    if (reportedTotal == null || reportedTotal != partial.length() ||
+                        reportedTotal != expectedBytes || sha256(partial) != expectedSha256
+                    ) {
+                        partial.delete()
+                        return unavailable("لم تتطابق بصمة أو أحجام الملف الجزئي مع بيانات المصدر؛ أعد التنزيل.")
                     }
                     if (isStopped) return Result.retry()
                     val completed = store.promotePartial(recitationCode, surah)
@@ -103,8 +114,10 @@ class QuranRecitationDownloadWorker(
                     require(rangeStart == if (append) offset else 0L) {
                         "خادم التلاوة أعاد جزءًا غير متصل بالملف السابق."
                     }
-                    require(rangeEnd >= rangeStart && expectedTotalBytes > rangeEnd && expectedTotalBytes <= MAX_FILE_BYTES) {
-                        "نطاق الملف الصوتي أو حجمه الكامل غير صالح."
+                    require(rangeEnd >= rangeStart && expectedTotalBytes > rangeEnd &&
+                        expectedTotalBytes == expectedBytes && expectedTotalBytes <= MAX_FILE_BYTES
+                    ) {
+                        "نطاق الملف الصوتي لا يطابق الحجم المنشور من المصدر."
                     }
                     expectedRangeBytes = rangeEnd - rangeStart + 1L
                 }
@@ -112,6 +125,9 @@ class QuranRecitationDownloadWorker(
                 val declared = connection.getHeaderFieldLong("Content-Length", -1L)
                 if (status == HttpURLConnection.HTTP_OK && declared <= 0L) {
                     return unavailable("لم يعلن خادم التلاوة الحجم الكامل للملف؛ لن نعتمد تنزيلًا قد يكون مبتورًا. حاول مجددًا لاحقًا.")
+                }
+                if (status == HttpURLConnection.HTTP_OK && declared != expectedBytes) {
+                    return unavailable("الحجم الذي أعاده خادم الصوت لا يطابق الحجم المنشور في فهرس التلاوات.")
                 }
                 if (declared > 0 && startingBytes + declared > MAX_FILE_BYTES) {
                     return unavailable("حجم ملف التلاوة تجاوز الحد المسموح.")
@@ -151,8 +167,12 @@ class QuranRecitationDownloadWorker(
                 if (declared > 0 && received - startingBytes != declared) return Result.retry()
                 if (expectedRangeBytes > 0 && received - startingBytes != expectedRangeBytes) return Result.retry()
                 if (expectedTotalBytes > 0 && received < expectedTotalBytes) return Result.retry()
-                if (expectedTotalBytes > 0 && received != expectedTotalBytes) {
-                    return unavailable("لم يكتمل ملف التلاوة بالحجم الأصلي المعلن.")
+                if (received != expectedBytes || (expectedTotalBytes > 0 && received != expectedTotalBytes)) {
+                    return unavailable("لم يكتمل ملف التلاوة بالحجم المنشور في فهرس المصدر.")
+                }
+                if (sha256(partial) != expectedSha256) {
+                    partial.delete()
+                    return unavailable("فشلت مطابقة بصمة ملف التلاوة المنشورة؛ لم يتم تثبيته.")
                 }
                 val completed = store.promotePartial(recitationCode, surah)
                 setProgress(workDataOf(KEY_PROGRESS to 100))
@@ -169,7 +189,7 @@ class QuranRecitationDownloadWorker(
         }
     }
 
-    private fun resolveSurahAudioUrl(recitationCode: String, surah: Int): String? {
+    private fun resolveSurahAudioFile(recitationCode: String, surah: Int): QuranSurahAudioFile? {
         val endpoint = URL("https://api.mp3quran.net/v4/recitations/$recitationCode/surahs/$surah")
         val connection = (endpoint.openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
@@ -188,15 +208,7 @@ class QuranRecitationDownloadWorker(
             if (status == 404) error("لا يتوفر ملف صوتي لهذه السورة مع هذا القارئ.")
             check(status in 200..299) { "تعذر جلب رابط ملف السورة (HTTP $status)." }
             val json = org.json.JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
-            val data = json.optJSONObject("data") ?: error("استجابة ملف السورة غير صحيحة.")
-            val original = data.optJSONObject("files")?.optJSONObject("original")
-                ?: error("ملف التلاوة الأصلي غير متاح.")
-            val raw = original.optString("url")
-            val audio = URL(raw)
-            require(audio.protocol == "https" && (audio.host.equals("mp3quran.net", true) || audio.host.endsWith(".mp3quran.net", true))) {
-                "رابط ملف التلاوة غير موثوق."
-            }
-            return raw
+            return QuranRecitationCatalog.parseSurahAudioFile(json)
         } finally { connection.disconnect() }
     }
 
@@ -237,6 +249,19 @@ class QuranRecitationDownloadWorker(
         } finally {
             connection.disconnect()
         }
+    }
+
+    private fun sha256(file: java.io.File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     private fun failure(message: String) = Result.failure(workDataOf(KEY_ERROR to message))
