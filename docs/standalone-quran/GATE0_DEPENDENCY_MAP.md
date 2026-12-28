@@ -148,3 +148,13 @@ No dependency is approved for addition merely to simplify extraction.
 - Improved: reader preference families, separate stores, download worker launch points, manifest host components and QVP Gradle pins are now explicitly recorded.
 - Still open: exhaustive repository-wide references and resource lookups; all preference reads/writes and data-directory schemas; WorkManager initializer/runtime factory behavior; package archive bytes and inner hashes; catalog signature cryptographic verification; edition rights; viewport/device/crash/gesture and daily-plan end-to-end acceptance.
 - No application source/build files changed. No build, APK, emulator or device test was run. main was not modified.
+
+
+## Pass 7 — Synchronize the latest verified main viewport correction (2026-12-28)
+
+- During Pass 6, main advanced from 2db77c0 to d084af6 through five commits. The change set was inspected before synchronization.
+- The source correction in c609d82 changes QuranWsPageSurface so MAGNIFY mode no longer invokes QVP zoomToStep; that command switches the renderer to STEPPED/reflow mode. The host now preserves native MAGNIFY scaling and only applies zoomToStep in non-MAGNIFY modes.
+- This is a source-level correction to the mode conflict, not proof that the user's ~70% viewport utilization issue is solved. Actual page-area utilization and gesture behavior still require device acceptance.
+- The latest main changes were merged into standalone-quran-app using a two-parent merge commit, preserving both histories. Merge commit: 8a648966ace4404f2aa6724f37aee34af2d63224. The branch now compares as 55 ahead / 0 behind main; compare file delta is only the 13 standalone-quran documentation files.
+- The latest main verification check was in progress when inspected; signing-key check was skipped. No APK or emulator job was requested or started by this work. Do not mark the QVP correction device-verified until checks and device review finish.
+- No changes were made to main. Gate 0 remains open; no module extraction started.
