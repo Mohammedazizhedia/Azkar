@@ -147,3 +147,13 @@
 - [ ] Resolve DailyPlanDashboardV2Preview.kt:600:39 unresolved reference 'presentation' as a separately scoped Azkar daily-plan fix; keep it out of Quran extraction changes unless explicitly assigned.
 - [ ] Re-run the no-APK verification gate after that blocker is corrected.
 - [ ] Confirm QVP magnify behavior independently; current CI run did not complete Kotlin compilation.
+
+
+## Latest source sync — viewport and touch-safe bars
+- [x] Remove nested page insets that wasted available viewport.
+- [x] Compact reader chrome while retaining usable touch sizing: top 40dp, footer 38dp, page/surah controls 34dp.
+- [x] Correct Daily Plan effect key to selectedDate.
+- [x] Merge latest main into standalone-quran-app; verify 68 ahead / 0 behind and docs-only delta.
+- [ ] Record exact-main quality run 52310514220 after it completes; queued at last check.
+- [ ] Measure real page-area utilization and verify page aspect ratio, touch targets and gestures on phone and MatePad, portrait and landscape.
+- Gate 0 remains open; no APK/emulator.
