@@ -259,3 +259,9 @@
 - [ ] Device-check interruption/resume, cancel/restart, process death, offline lookup, package switch, remove/reinstall and storage pressure on Huawei MatePad and phone.
 - No APK or emulator unless explicitly requested.
 
+
+
+## Gate 0 — latest execution note (2026-12-28)
+- [x] Add JVM regression coverage for valid HTTP 206 append, HTTP 200 range-ignore restart, mismatched Content-Range rejection without modifying the partial file, and retention of bytes received before a transient stream interruption.
+- [ ] Re-run CI against the new failure-path tests; the successful #7247 run predates these two additions.
+- [ ] Continue package-byte/signature/rights evidence and full source/call-site closure. These downloader tests do not certify the remote package archives or their publishers.

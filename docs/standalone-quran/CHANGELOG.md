@@ -164,3 +164,10 @@
 - Run #7242 is queued against the test commit; no pass/fail claim until it completes.
 - No APK, emulator, or main-branch changes.
 
+
+
+## 2026-12-28 — Range downloader failure-path hardening
+- Added regression tests proving a mismatched HTTP 206 Content-Range is rejected before the partial file is modified.
+- Added a simulated interrupted-stream test proving bytes received before a transient I/O failure remain available for the next retry.
+- CI run #7247 passed on the preceding commit, including JVM unit tests, Android test compilation, Kotlin compilation and debug/release lint. The new two tests still require a fresh CI run.
+- No APK, emulator, device test or merge to `main`.

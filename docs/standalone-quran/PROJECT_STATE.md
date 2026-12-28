@@ -169,3 +169,13 @@
 - Latest test commit: `da8ddc0dc06075704ba1df92ed308c53cd44c432`. Verification run #7242 / `52337272590` is queued for this exact head; its result is pending.
 - No APK or emulator was run. `main` remains untouched; standalone branch remains isolated. Gate 0 remains open.
 - CI trigger checkpoint: validate the transport-injected range downloader and its new JVM regression tests at the current branch head; no release artifact is requested.
+
+
+## Pass 20 — range-download failure-path coverage and CI confirmation (2026-12-28)
+- Rechecked the latest branch head: `ad9d6acac992a104834af88e22a3ad3b6687d6d9`; latest `main` head is `d4b3534915b3a51100db24f884b2c44c0b7c22e9`. GitHub compare reports 138 ahead / 41 behind and `diverged`; no merge, rebase or main update performed.
+- Verification run #7247 / `52337422437` completed successfully on the exact branch head. The job ran Kotlin/unit tests, Android test compilation, Kotlin compilation and debug/release lint. The unit-test task completed successfully; the Android instrumentation source compiled but the emulator job was skipped.
+- The run also passed launcher asset and Tajweed payload/fingerprint checks. Quran package source-validation steps were skipped because this commit did not change those sources.
+- Added two focused JVM regression cases: reject a mismatched HTTP 206 Content-Range without altering the existing partial file, and preserve bytes received before a simulated transient stream interruption. These additions are not yet CI-verified at this checkpoint.
+- The prior two tests remain: append only a validated byte range, and restart from byte zero when the server ignores Range with HTTP 200.
+- Gate 0 remains open. Actual package archive re-hashing/signature verification, rights review, complete dependency closure, viewport/device acceptance and end-to-end user-flow validation remain outstanding.
+- No APK, emulator or physical-device test was run. `main` remains untouched.

@@ -276,3 +276,10 @@ APK/emulator/device run?:
 - [ ] Verify invalid Content-Range, transient interrupted-stream retention, and physical network/server behavior.
 - No APK, emulator or merge to main.
 
+
+
+## C1 — latest evidence update (2026-12-28)
+- [x] JVM downloader regression tests cover validated range append, ignored-Range restart, mismatched range rejection and interrupted-stream partial retention.
+- [x] Run #7247 passed Kotlin/unit tests, Android test compilation and debug/release lint on its exact head.
+- [ ] Run the expanded downloader tests in CI; they were added after #7247.
+- [ ] Actual 604-page package bytes/signature, tafsir and audio redistribution rights, complete dependency closure, viewport/device acceptance and full user-flow validation remain open.
