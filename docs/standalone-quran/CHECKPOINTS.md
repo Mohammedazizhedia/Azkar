@@ -225,3 +225,14 @@ APK/emulator/device run?:
 - [ ] Verify ornament/border bounds, page aspect ratio, touch and overlay alignment.
 - [ ] Decide whether stage 1 or focus needs a distinct width-first scale/pan contract.
 - No app source/build/APK/emulator/device test; Gate 0 remains open.
+
+
+
+## C12 — Selective settings synchronization (2026-12-28)
+- [x] Al-Baghawi added to selected-tafsir validation allowlist.
+- [x] Added Android save/load regression test for ar.baghawi.
+- [x] Appearance reset now restores all native QVP and fallback frame/3D/player controls.
+- [x] PR #252 closed unmerged due documentation conflicts; equivalent code/test changes applied directly to standalone-quran-app. Main untouched.
+- [ ] Verify on standalone CI; no successful branch build yet.
+- [ ] Verify appearance state after process restart on phone/MatePad.
+- No APK/emulator/device test.
