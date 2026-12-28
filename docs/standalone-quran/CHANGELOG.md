@@ -51,3 +51,12 @@
 - Confirmed the current stage 1/2 viewport requests share QVP MAGNIFY mode; actual viewport utilization remains unproven.
 - Recorded two additional standalone blockers: reflection data is ordinary private SharedPreferences, and app backup is enabled in the manifest.
 - Dependency/call-site closure remains partial; no app source changes, Gradle build, APK, emulator or main update.
+
+
+## 2026-12-28 — Gate 0 audit pass 5
+- Reviewed Kotlin source/import boundaries across reader/QVP, page package pipeline, study packages, audio, persistence, search/share, Quran domain and V2 plan contracts.
+- Enumerated supporting workflows, scripts, assets, licenses, resource paths, content fixtures and docs as part of the extraction closure.
+- Traced MainActivity host composition, reader-local persistence, V2 session/page-progress callback, download-center worker wiring and QVP page-store/installer chain.
+- Established explicit ownership rules: Azkar calendar/daily-plan/reminders and personal-dhikr export remain host adapters; Quran domain/UI/data are shared modules; standalone host supplies its own calendar/time adapter.
+- Confirmed a 3,800+ line reader screen and multiple local preference keys make direct file relocation unsafe.
+- Binary archive bytes/signature and rights remain unverified; no Gradle build, APK, emulator, source-code changes or main ref update.
