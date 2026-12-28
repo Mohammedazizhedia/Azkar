@@ -1,3 +1,9 @@
+## 2026-12-28 — V13 draft selection correction
+- Corrected the management center's preferred draft lookup to recognize the importer's actual `encyclopedia-v13` content version (while retaining compatibility with the old `encyclopedia-v13-draft` label).
+- Labeled older saved draft packages as historical so V12/legacy counts do not appear to be the current V13 draft.
+- Verified source data consistency: 439 canonical records and 651 group placements across 29 groups; subgroup and group catalogs reconcile.
+- No data was deleted or rewritten. No APK or emulator; Android verification remains pending.
+
 ## 2026-12-27 — Daily Plan adhkar links and group editor stability
 - Daily Plan group links now resolve membership from the current saved V13 user-group tree after group-setting changes; existing projected members remain a compatibility fallback for older groups.
 
