@@ -1,3 +1,10 @@
+## 2026-12-28 — Daily Plan group expansion and save consistency
+- Added collapsible group sections with inline adhkar preview rows and retained a full-group opening action.
+- Added persisted-group read-back validation before creating the daily-plan rules.
+- Added rollback of a newly created group if the combined group/rule save fails.
+- Exact-main Kotlin, unit, Android-test compilation, and lint verification passed (workflow `52264256006`). No APK or emulator.
+- Device acceptance and direct counter interaction inside expanded plan remain open.
+
 ## 2026-12-28 — Restore all V13 subgroup memberships in the reader
 - Fixed the display layer that previously kept only the first subgroup for each dhikr despite the importer retaining all memberships.
 - Landing subgroup counts, navigation drawer, subgroup filtering, reorder scopes, batch group selection, and subgroup-target resolution now account for all subgroup IDs.
