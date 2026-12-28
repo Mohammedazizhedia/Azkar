@@ -36,3 +36,9 @@
 - Reviewed the official Quranpedia usage policy: app use is permitted, including commercial/open/closed-source projects; attribution is optional inside apps and required when republishing the data as a downloadable dataset. The policy directs users to official versioned data files instead of scraping.
 - The four archives are embedded offline app content and retain their own source/license metadata; do not expose them as standalone downloadable datasets without Quranpedia attribution and version.
 - Keep the audited source snapshot pinned; refresh only through an explicit versioned content update and integrity revalidation. This does not clear rights for unrelated QVP/QVL, audio or other third-party assets.
+
+
+## Pass 27 — standalone verification safety defaults (2026-12-28)
+- Changed manual workflow dispatch default `build_debug_apk` from true to false. APK generation now requires an explicit opt-in; emulator execution remains separately opt-in.
+- Standalone branch verification now forces Quran source validation, so the pinned QVP/page package and Tanzil package checks are not skipped merely because a docs-only commit triggered the run.
+- This workflow configuration change is documentation/CI safety hardening; a subsequent [verify] run is required to exercise the forced source-validation path. No APK/emulator/device test; `main` untouched.
