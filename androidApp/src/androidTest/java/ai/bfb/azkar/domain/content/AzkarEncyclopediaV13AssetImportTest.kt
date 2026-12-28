@@ -20,7 +20,7 @@ class AzkarEncyclopediaV13AssetImportTest {
         val root = JSONObject(json)
 
         assertEquals("azkar-encyclopedia-v13", root.getJSONObject("update_metadata").getString("dataset_id"))
-        assertEquals(15, root.getJSONObject("update_metadata").getInt("revision"))
+        assertEquals(16, root.getJSONObject("update_metadata").getInt("revision"))
         assertEquals(452, root.getInt("total_master_records"))
         assertEquals(439, root.getInt("total_unique_items"))
         assertEquals(29, root.getJSONObject("group_catalog_summary").getInt("group_count"))
