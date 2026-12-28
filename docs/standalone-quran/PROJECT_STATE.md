@@ -20,3 +20,10 @@
 - A follow-up code review found the download-center readiness check still described QVL as optional. Updated it to require readable QVP and matching QVL payloads for both first and last pages, consistent with the reader's fail-closed policy. This follow-up commit still requires exact-head CI.
 - MP3Quran v4 documentation confirms audio URLs, byte sizes, SHA-256, range support and stable files, but the API docs themselves are marked UNLICENSED; the provider privacy page contains a broad copying/link statement. This does not yet establish recording-by-recording reciter/label rights for redistribution or offline packaging. Keep the audio rights gate open pending explicit recording scope/terms confirmation.
 - No APK, emulator or device test; `main` remains untouched.
+
+
+## Pass 32 — recitation audio integrity pinning (2026-12-29)
+- MP3Quran v4 per-surah metadata now requires the provider's published byte count and SHA-256 in addition to a trusted HTTPS audio URL.
+- The full-surah download worker checks HTTP 200/206 response size against the published byte count, checks range totals on 206, checks resumed 416 partial files against the same total and SHA-256, and verifies the completed partial file SHA-256 before atomic promotion.
+- Parser tests now cover valid provider integrity metadata, untrusted hosts and missing size/hash metadata.
+- Exact-head CI is pending. This is a transfer-integrity improvement, not a grant of redistribution rights; recording-level offline rights remain open. No APK/device test; main untouched.
