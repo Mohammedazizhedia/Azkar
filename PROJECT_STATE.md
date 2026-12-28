@@ -69,8 +69,8 @@
 - Daily Plan implementation commits: `2e6cf9017ab49dff550a809d1a0f35eaff914ce0` and `5b545fdf06f2f2cfe22c30f425529cc299033677`.
   - View workspace entry clears the expanded-group state.
   - All adhkar previews render inside one parent group card, with no separate member cards or links; the group-level `فتح المجموعة` action opens the complete canonical membership.
-- Mushaf implementation commit: `4a3462c3bbb4f907958d8ea8eea18f61a93c60ce`.
-  - Tablet study split requires an installed verified text package; without it, the native page retains the full viewport.
+- Mushaf implementation commits: `4a3462c3bbb4f907958d8ea8eea18f61a93c60ce` and `a6e29251e8b4abba802839d91edd4fa721095950`.
+  - Tablet study split requires an installed verified text package and an actually rendered study pane; otherwise the native page retains the full viewport and study details use the dialog fallback.
   - Back unwinds selection/focus/presentation states before exiting the reader; explicit focus-exit controls are visible.
 - V13 source JSON, canonical records, groups, and memberships were not modified.
 - Verification status: pending exact-main CI. No APK was built and no emulator was run.
