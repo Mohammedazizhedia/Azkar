@@ -118,3 +118,15 @@
   3. Resolve content rights and attribution per edition.
   4. Define the full reader preference/data migration inventory and safe standalone manifest.
   5. Then perform focused viewport/crash/gesture and daily-plan progress verification before Gate 1.
+
+
+## Latest bounded execution — Gate 0 / Pass 6
+- [x] Recheck both branch heads before work.
+- [x] Trace reader-local preference families and identify separate Quran stores requiring migration.
+- [x] Trace WorkManager request creation from Quran download and recitation dialogs to corresponding worker families.
+- [x] Inspect current app manifest and QVP Gradle dependency/pinning boundary.
+- [ ] Resolve GitHub compare ancestry inconsistency (ahead 49 / behind 1 but merge base equals main) with direct parent-chain evidence; no ref movement until resolved.
+- [ ] Finish all preference read/write call sites, filesystem data directories, resource references, worker initialization/factory and navigation/lifecycle closure.
+- [ ] Independently obtain package bytes, recompute outer/inner hashes and cryptographically verify catalog signature.
+- [ ] Verify redistribution rights/attribution for each enabled content edition.
+- Gate 0 remains open. No source extraction, APK, emulator, build or main update in this pass.
