@@ -1,3 +1,11 @@
+## 2026-12-28 — Direct counters inside expanded Daily Plan groups
+- [x] Show achieved count beside the configured target for each adhkar in an expanded group.
+- [x] Add inline increment/decrement controls backed by the existing daily progress store and the same group progress context used by full cards.
+- [x] Refresh the plan projection after each counter mutation; keep the full-session action for complete adhkar interaction.
+- [ ] Pass exact-main Kotlin/unit/Android-test compilation and lint.
+- [ ] Device acceptance: verify target/achieved values, decrement boundaries, persistence after reopening, and shared adhkar in multiple groups.
+- No APK build or emulator until explicitly requested.
+
 ## 2026-12-28 — Daily Plan group display and save consistency
 - [x] Add expandable/collapsible group sections with inline adhkar summaries.
 - [x] Verify saved user-group data by reading it back and comparing selected membership.
