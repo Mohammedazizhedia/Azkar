@@ -1,12 +1,17 @@
 # Standalone Quran — Closed Roadmap
 
 ## Gate 0 — Discovery and baseline (current)
-- [ ] Audit every Quran-related source file, screen, store, worker, service, asset, test, and document in the current app.
+- [x] First-pass inventory of 146 Quran-related repository paths, major reader/store/worker files, specs and tests.
+- [ ] Complete transitive dependency review of every Quran source, helper, resource and test.
 - [ ] Inspect all Quran-related Git branches and content repositories; identify the latest proven source for each feature.
 - [ ] Build a feature matrix: complete / partial / hidden / broken / absent.
-- [ ] Inventory Quran text, 604 Madinah pages, word meanings, tajweed, tafsir editions, translations, recitation catalogs/audio, timing metadata, and licenses.
+- [x] First-pass inventory of Quran text, 604 Madinah pages, Quranics V5 meanings, tajweed scheme, five tafsir package paths, MP3Quran v4 catalog/audio and content catalogs.
+- [ ] Verify each binary archive, inner file, exact coverage, source/license and timing dataset.
 - [ ] Validate dataset coverage, version, checksum, source and licensing claims.
 - [ ] Record the copy/adapt/rebuild decision for each component.
+- [ ] Add word/letter-synchronized playback using exact word identities and MP3Quran timing data, subject to reliability and source review.
+- [ ] Evaluate Quranpedia's 12 ayah-study services and per-book tafsir catalog; evaluate QUL resources individually.
+- [ ] Decide Content Sync integration only with a compliant backend and seven-day sync lifecycle.
 - **Exit:** signed-off audit and architecture; no unresolved ambiguity about what will be copied or what is externally sourced.
 
 ## Gate 1 — Isolated application foundation
