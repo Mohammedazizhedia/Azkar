@@ -116,3 +116,12 @@
 - Recorded the final Daily Plan effect key as selectedWorkspace only; supersedes earlier scope diagnoses.
 - Exact-main run 52311438277 passed Kotlin compilation, unit tests, Android-test compilation and lint. The PR-triggered run skipped that job; no APK/emulator was produced.
 - Mushaf device acceptance, package-byte verification and Gate 0 closure remain pending.
+
+
+
+## 2026-12-28 — Reader preference and viewport audit
+- Recorded all 38 direct reader preference keys and the separate reading-settings/wird JSON store.
+- Traced the three presentation stages through Compose and QVP: stages 1/2 use MAGNIFY and fillHeight; stage 2 removes frame/footer chrome.
+- Identified fillHeight relayout/reset behavior and QVP overlay dependence on its view matrix.
+- No viewport utilization claim is made; geometry, page proportions and gestures still need phone/tablet acceptance.
+- Documentation-only pass; no APK/emulator/device test.
