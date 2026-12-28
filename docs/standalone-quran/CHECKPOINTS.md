@@ -8,8 +8,11 @@ This file is the operational handoff ledger. Update it with every meaningful mil
 - [x] One implementation / two hosts direction recorded.
 - [x] Existing Azkar calendar/time reuse requirement recorded.
 - [x] Future synchronization separated from current delivery and scoped.
-- [ ] Re-verify current branch HEAD and main baseline at the start of implementation.
-- **Transition to C1:** branch/source inventory and docs agree; no untracked user changes are overwritten.
+- [x] Branch HEAD re-verified before this audit: `7a4e3f67ba1efff08df28717aeaa6540058ebce2`.
+- [x] Existing Gradle module graph and QVP dependency pin inspected.
+- [x] Azkar calendar/time and Quran daily-plan integration points traced.
+- **Evidence:** `GATE0_DEPENDENCY_MAP.md`, `CALENDAR_TIME_ADAPTER_CONTRACT.md`.
+- **Transition to C1:** baseline is understood; Gate 0 evidence closure continues.
 
 ## Checkpoint C1 — Gate 0 evidence closure
 - [ ] Complete transitive dependency and module coupling map.
@@ -22,6 +25,7 @@ This file is the operational handoff ledger. Update it with every meaningful mil
 - [ ] Validate Share Studio and reflection privacy/storage.
 - [ ] Verify Azkar V2 daily plan mapping and existing calendar/time contracts.
 - [ ] Define migration/rollback for all existing Quran user data.
+- **Partial evidence:** Gradle module/dependency baseline and core Azkar calendar/time adapters inspected. The full transitive source graph, package bytes, viewport, and device acceptance are not yet verified.
 - **Evidence:** source paths, test names/results, manifests, rights matrix, reproducible defects and signed decisions.
 - **Transition to C2:** no unresolved P0; all P1 have an approved mitigation; feature/data/license baseline approved.
 
@@ -38,9 +42,9 @@ This file is the operational handoff ledger. Update it with every meaningful mil
 ## Checkpoint C3 — Extract shared implementation
 - [ ] Extract Quran domain and reusable data contracts.
 - [ ] Extract Android renderer/data stores/package installers/study/audio/share services.
-- [ ] Split monolithic reader into focused UI components.
 - [ ] Keep QVP as renderer unless measured evidence justifies a documented replacement.
-- [ ] Add Azkar and standalone hosts without duplicating business logic.
+- [ ] Split monolithic reader into focused UI components.
+- [ ] Keep Azkar and standalone hosts on one canonical Quran implementation.
 - **Evidence:** module graph, compile/test results for each module, no duplicated feature implementation.
 - **Transition to C4:** both hosts compile independently against the same canonical Quran modules.
 
