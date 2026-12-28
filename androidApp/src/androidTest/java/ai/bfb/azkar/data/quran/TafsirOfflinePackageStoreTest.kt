@@ -26,8 +26,8 @@ class TafsirOfflinePackageStoreTest {
         store.remove(packageId)
         val archive = createCompleteArchive()
         try {
-            val installed = store.installQuranpediaArchive(archive, packageId)
-            assertEquals(6236, installed.availableAyahCount())
+            store.installQuranpediaArchive(archive, packageId)
+            assertEquals(6236, store.coverageCount(packageId))
             assertEquals(6236, TafsirOfflinePackageStore(context).coverageCount(packageId))
             assertEquals("شرح 1:1", TafsirOfflinePackageStore(context).commentaryFor(packageId, 1, 1))
         } finally {
