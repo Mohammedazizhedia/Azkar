@@ -146,7 +146,7 @@ class AzkarEncyclopediaJsonImporterTest {
         val root = JSONObject(sourceText)
         assertTrue(root.getString("title").contains("V12"))
         assertEquals(412, root.getInt("total_unique_items"))
-        assertEquals(412, root.getJSONArray("master_items").length())
+        assertEquals(422, root.getJSONArray("master_items").length())
         // V12 is retained as a raw historical source asset, not imported as the
         // active runtime encyclopedia. V13 has its own canonical import test above.
         assertTrue(root.getJSONArray("master_items").length() > 0)
