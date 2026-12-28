@@ -1,3 +1,9 @@
+## 2026-12-28 — Restore all V13 subgroup memberships in the reader
+- Fixed the display layer that previously kept only the first subgroup for each dhikr despite the importer retaining all memberships.
+- Landing subgroup counts, navigation drawer, subgroup filtering, reorder scopes, batch group selection, and subgroup-target resolution now account for all subgroup IDs.
+- Added regression assertions for full record placement coverage and multi-subgroup membership preservation.
+- No source JSON or content text changes; no APK built.
+
 ## 2026-12-28 — Quran difficult-word response and compact meaning card
 - Removed the intentional 260 ms highlight transition for verified difficult words and streamlined exact word-key/text matching to a single page-word pass.
 - Resized the difficult-word meaning card to its content, bounded long text to 360 dp, and reduced unnecessary margins and spacing.
