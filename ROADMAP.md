@@ -97,3 +97,6 @@
 - [ ] Pass exact-main unit tests, Android-test compilation, Kotlin compilation, and lint.
 - [ ] User verifies counters, group reset isolation, hide/show ordering, and cumulative values on device.
 - APK and emulator remain disabled unless explicitly requested.
+- [x] Add one visible overall cumulative counter for all adhkar repetitions on the selected plan date, aggregating unscoped and independent group-context totals.
+- [ ] Exact-main unit tests, Android-test compilation, Kotlin compilation, and lint for the overall counter and preceding adhkar changes.
+- [ ] User device review of overall total, individual/group totals, reset isolation, and stable ordering after hiding/showing adhkar.
