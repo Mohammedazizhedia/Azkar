@@ -2636,7 +2636,7 @@ internal fun DailyPlanDashboardV2Content(
                                             editingAdhkar = null
                                             selectedWorkspace = DailyPlanV2Workspace.VIEW
                                             selectedViewAxis = PlanAxis.ADHKAR
-                                            mutationError = if (editing != null) "تم تعديل الذكر." else "تم إنشاء مجموعة $groupName وحفظ عناصرها دون تكرار الذكر نفسه."
+                                            mutationError = if (editing != null) "تم تعديل الذكر." else if (linkedGroupId != null) "تم ربط المجموعة المحفوظة بالخطة دون نسخ محتوياتها." else "تم إنشاء مجموعة $groupName وربطها بالخطة."
                                             onQuranRuleChanged()
                                             null
                                         },
