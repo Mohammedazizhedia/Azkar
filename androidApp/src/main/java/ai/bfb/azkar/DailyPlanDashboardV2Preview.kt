@@ -1358,7 +1358,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                 trackColor = sectionAccent.copy(alpha = 0.12f)
                                                             )
                                                             TextButton(onClick = { pendingAdhkarGroupReset = Triple(presentation.date, progressContextId, groupMemberIdsForCard) }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) { Text("تصفير المجموعة", fontSize = 10.sp, color = palette.muted) }
-                                                    val expandedGroupKey = (planGroupId.orEmpty() + "|" + (progressContextId ?: ""))
+                                                            val expandedGroupKey = (planGroupId.orEmpty() + "|" + (progressContextId ?: ""))
                                                             if (expandedPlanAdhkarGroups[expandedGroupKey] == true) {
                                                                 Column(
                                                                     modifier = Modifier.fillMaxWidth(),
