@@ -32,3 +32,11 @@
 - [ ] Device/runtime verification of letter-level QVL rendering, taps and word alignment.
 - [ ] Audio rights: confirm the actual redistribution/offline-cache scope for each recording or obtain explicit provider/rights-holder permission. API discoverability, URL availability, checksums and a general website copying statement are not a substitute for recording-specific clearance.
 - [ ] Complete package storage/backup/restore, worker lifecycle, viewport/crash and device acceptance.
+
+
+## Audio transfer-integrity hardening (2026-12-29)
+- [x] Use MP3Quran v4 per-surah original-file bytes and SHA-256 metadata as integrity pins for full-surah downloads.
+- [x] Verify full and resumed HTTP responses against the published byte count and verify the completed file SHA-256 before atomic promotion.
+- [x] Reject missing/invalid provider integrity metadata rather than accepting an MP3 header alone.
+- [ ] Exact-head CI and device test pause/resume/offline playback.
+- [ ] Recording-level redistribution/offline-cache rights clearance remains a separate release gate.
