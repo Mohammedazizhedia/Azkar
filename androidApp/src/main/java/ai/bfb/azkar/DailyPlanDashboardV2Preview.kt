@@ -2419,6 +2419,7 @@ internal fun DailyPlanDashboardV2Content(
                                             require(directDhikrIds.all { it in canonicalMemberIds }) {
                                                 "توجد عضوية مباشرة خارج محتويات المجموعة المختارة."
                                             }
+                                            try {
                                             groupController.saveGroup(
                                                 groupId = null,
                                                 newGroupId = groupId,
@@ -2463,10 +2464,9 @@ internal fun DailyPlanDashboardV2Content(
                                                     activeUntil = activeUntil
                                                 )
                                             }
-                                            try {
-                                                adhkarAuthoringRepository.addRules(presentation.date, drafts)
+                                            adhkarAuthoringRepository.addRules(presentation.date, drafts)
                                             } catch (failure: Throwable) {
-                                                // Avoid leaving an orphaned shared group if plan authoring fails.
+                                                // Keep the group tree and plan rules consistent if either write or its read-back fails.
                                                 runCatching { groupController.delete(groupId) }
                                                 throw failure
                                             }
