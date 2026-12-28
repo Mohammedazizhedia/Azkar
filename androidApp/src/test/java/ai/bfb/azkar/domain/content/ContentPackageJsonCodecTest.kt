@@ -2,6 +2,7 @@ package ai.bfb.azkar.domain.content
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -92,7 +93,7 @@ class ContentPackageJsonCodecTest {
     }
 
     @Test
-    fun bundledV13SourceIsCurrentAndV12SourceRemainsHistoricalArchive() {
+    fun bundledV13SourceIsCurrentAndNoRetiredV12AssetRemains() {
         val v13Source = java.io.File("src/main/assets/content/azkar-encyclopedia-v13.source.json")
             .readText(Charsets.UTF_8)
         val v13Root = JSONObject(v13Source)
@@ -101,12 +102,10 @@ class ContentPackageJsonCodecTest {
         assertEquals(439, active.dhikr.size)
         assertEquals(v13Root.getInt("total_unique_items"), active.dhikr.size)
 
-        val v12Archive = java.io.File("src/main/assets/content/azkar-encyclopedia-v12.source.json")
-            .readText(Charsets.UTF_8)
-        val archiveRoot = JSONObject(v12Archive)
-        assertTrue(archiveRoot.getString("title").contains("V12"))
-        assertEquals(412, archiveRoot.getInt("total_unique_items"))
-        assertEquals(422, archiveRoot.getJSONArray("master_items").length())
+        assertTrue(active.dhikr.all { it.id.startsWith("encyclopedia-v13-") })
+        assertFalse(
+            java.io.File("src/main/assets/content/azkar-encyclopedia-v12.source.json").exists()
+        )
     }
 
     @Test
