@@ -26,4 +26,12 @@
 - Compared WARATTIL, Mushaf Imad, Quran for Android and Quran.ws. Decision: retain QVP as the primary renderer; use other apps as references, subject to their distinct code/data licenses.
 - Recorded current reader completion gaps: viewport utilization, exact page/word data verification, study/audio package rights and acceptance, share, privacy, daily-plan end-to-end flow, accessibility and device validation.
 - Identified architecture blocker: Quran implementation is not yet extracted from the monolithic `:androidApp` into reusable modules.
-- No source code copied, no APK, no emulator and no changes to `main`.
+- No application source code copied, no APK, no emulator and no changes to `main`.
+
+## 2026-12-28 — Closed plan, calendar reuse and sync-ready design
+- Added canonical master implementation prompt, checkpoint/handoff ledger and future synchronization architecture.
+- Expanded closed roadmap to include awrad center, khatma, memorization/revision/tasmee', Azkar calendar reuse and sync-readiness.
+- Confirmed Azkar host must reuse the existing Azkar calendar/time/date system; no duplicate calendar.
+- Confirmed standalone host has its own independent calendar/time adapter and data namespace.
+- Future Quran + Azkar sync is planned as opt-in and local-first; no cloud provider, account requirement or network sync implementation is included.
+- This milestone changes project documentation only; no application source code, APK, emulator or device tests.
