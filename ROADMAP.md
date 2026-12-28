@@ -49,7 +49,7 @@
 
 ## Milestone 6 — Daily Plan group and Mushaf navigation fixes
 - [x] Reset adhkar group expansion when entering the View workspace; all groups begin collapsed.
-- [x] Keep adhkar members as previews; provide one group-level action to open the full group.
+- [x] Render all adhkar members inside one parent group card, without separate member cards or links; provide one group-level action to open the full group.
 - [x] Prevent the tablet split pane from reserving space when the verified text package is unavailable.
 - [x] Add predictable Back behavior through selection, focus, and presentation stages, plus explicit focus exit.
 - [ ] Run exact-main unit tests, Android-test compilation, Kotlin compilation, and lint.
