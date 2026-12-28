@@ -124,3 +124,13 @@
 - [ ] Run exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
 - [ ] Diagnose and device-confirm the user's remaining create/edit/delete behavior with the actual persisted group store; Build 46 was not accepted as resolving it.
 - APK and emulator remain disabled until explicitly requested.
+
+## Milestone 12 — One owner for adhkar and group management
+- [x] Keep personal adhkar create/edit/reorder in the personal library manager.
+- [x] Remove duplicate personal-adhkar creation from the group editor.
+- [x] Add soft-delete to the existing 30-day trash with restore compatibility.
+- [x] Hide trashed personal records from the active personal library and group-member picker.
+- [x] Keep saved-group create/edit/delete/reorder in the same Settings → Groups destination.
+- [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
+- [ ] Review create/edit/trash/restore and saved-group linking on phone and MatePad.
+- [ ] Build the authorized Debug APK only after verification passes; no emulator.

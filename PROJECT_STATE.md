@@ -148,3 +148,12 @@
 - Added an Android regression test for V5 reads/writes with changed legacy snapshots. The test has been added but has not yet been run.
 - Build 46 was not accepted by the user as resolving group management. This source pass addresses the missing Daily Plan saved-group link and a storage-lockout failure mode; add/edit/delete still require exact-main verification and user-device confirmation.
 - No V13 JSON, canonical records, source memberships, or V13 taxonomy were changed. No APK, emulator, or test run was started.
+
+
+## Unified adhkar and group management — 2026-12-28
+- The single Settings → Groups management destination now owns both the personal adhkar library and saved-group management.
+- Personal adhkar creation/editing/reordering remains in the library manager. The group editor only selects existing V13 and personal-library records; its duplicate inline "create dhikr" path was removed.
+- Personal adhkar can be moved to the existing 30-day trash from the same management destination. Trashed records are hidden from the personal library and from active group-member selection; restore remains available through the existing Trash screen.
+- Saved-group creation/edit/delete/reorder remains in the same destination and continues to store canonical IDs/references, not copied adhkar payloads.
+- No V13 source records, memberships, or taxonomy were changed. No plan progress or historical records were intentionally rewritten.
+- Exact-main compile/tests/lint verification is pending. No APK or emulator has been run for this patch.

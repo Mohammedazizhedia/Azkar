@@ -110,3 +110,9 @@
 - Added a prominent total counter for all adhkar repetitions on the selected plan date, in addition to per-dhikr and per-group cumulative values.
 - The aggregate sums the unscoped and independent group-context cumulative ledgers and uses a Long total to avoid integer overflow. It is preserved when active group counters are reset.
 - Added a unit test for aggregation across multiple independent contexts. No APK or emulator.
+
+## 2026-12-28 — Unify personal adhkar and group management
+- Removed the second personal-dhikr creation dialog from the group editor. New personal adhkar are authored only in the personal library manager; group editing selects existing library records and V13 references.
+- Added a delete action for personal adhkar that moves records into the existing 30-day trash, keeps the record available for restoration, and hides trashed IDs from the active library and group-member picker.
+- Kept group creation, editing, deletion, and ordering in the same Settings → Groups destination. Canonical group IDs and V13 source memberships remain unchanged.
+- V13 content and daily-plan progress/history were not modified. Exact-main verification pending; no APK/emulator.
