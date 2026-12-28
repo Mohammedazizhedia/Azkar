@@ -21,58 +21,22 @@ class QuranpediaTafsirPackageDownloadWorker(
         val packageId = inputData.getString(KEY_PACKAGE_ID) ?: return failure("لم يتم تحديد التفسير.")
         val spec = PACKAGES[packageId] ?: return failure("حزمة التفسير غير معتمدة.")
         val target = File(applicationContext.cacheDir, "$packageId.zip.part")
-        target.delete()
-
         return try {
-            val connection = (URL(spec.url).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 20_000
-                readTimeout = 90_000
-                instanceFollowRedirects = true
-                setRequestProperty("Accept", "application/zip, application/octet-stream")
-                setRequestProperty("User-Agent", "Azkar-Android")
-            }
-            try {
-                connection.connect()
-                check(connection.url.protocol == "https" && connection.url.host in TRUSTED_DOWNLOAD_HOSTS) {
-                    "تم تحويل تنزيل التفسير إلى مصدر غير موثوق."
+            PinnedHttpFileDownload.download(
+                url = spec.url,
+                target = target,
+                expectedBytes = spec.sizeBytes,
+                maxBytes = MAX_DOWNLOAD_BYTES,
+                connectTimeoutMs = 20_000,
+                readTimeoutMs = 90_000,
+                trustedHosts = TRUSTED_DOWNLOAD_HOSTS,
+                isStopped = { isStopped },
+                onProgress = { received ->
+                    setProgress(workDataOf(
+                        KEY_PROGRESS to ((received * 100L / spec.sizeBytes).toInt()).coerceIn(0, 99)
+                    ))
                 }
-                val status = connection.responseCode
-                if (status == 429 || status in 500..599) return Result.retry()
-                if (status != HttpURLConnection.HTTP_OK) {
-                    return failure("تعذر تنزيل التفسير (HTTP $status).")
-                }
-                var received = 0L
-                connection.inputStream.use { input ->
-                    FileOutputStream(target).use { output ->
-                        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                        while (true) {
-                            if (isStopped) {
-                                target.delete()
-                                return Result.retry()
-                            }
-                            val count = input.read(buffer)
-                            if (count < 0) break
-                            received += count
-                            if (received > spec.sizeBytes || received > MAX_DOWNLOAD_BYTES) {
-                                target.delete()
-                                return failure("حجم حزمة التفسير تجاوز الحد المسموح.")
-                            }
-                            output.write(buffer, 0, count)
-                            setProgress(workDataOf(
-                                KEY_PROGRESS to ((received * 100L / spec.sizeBytes).toInt()).coerceIn(0, 99)
-                            ))
-                        }
-                    }
-                }
-            } finally {
-                connection.disconnect()
-            }
-
-            if (target.length() != spec.sizeBytes) {
-                target.delete()
-                return Result.retry()
-            }
+            )
             if (!sha256(target).equals(spec.sha256, ignoreCase = true)) {
                 target.delete()
                 return failure("فشل التحقق من بصمة حزمة التفسير.")
@@ -96,7 +60,6 @@ class QuranpediaTafsirPackageDownloadWorker(
                 KEY_INSTALLED_VERSION to manifest.version
             ))
         } catch (error: IOException) {
-            target.delete()
             Result.retry()
         } catch (error: Exception) {
             target.delete()
