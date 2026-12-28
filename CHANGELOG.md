@@ -1,3 +1,10 @@
+## 2026-12-28 — Build 46 delivered
+- Built and verified Azkar 13.0.0 Build 46 from main after the Daily Plan collapsed-summary and group-management repairs.
+- The existing stable Debug signing certificate was verified; APK package, versionCode 46, versionName 13.0.0-debug, and signature all passed.
+- APK SHA-256: 46edd65a9dd6a48d6508ec216b2788b9151cb8ac3b01b292251b5f48c2ef6535.
+- Workflow run 52340297029 succeeded and artifact 18068233945 was uploaded.
+- No tests or emulator were run. Debug package ID remains ai.bfb.azkar.debug, distinct from Release ai.bfb.azkar.
+
 ## 2026-12-28 — Daily Plan cumulative visibility and group management repair
 - Made each adhkar's cumulative total visible in the group summary even while the group content remains collapsed; group cumulative totals remain in the header.
 - Reset all Daily Plan groups to collapsed on entry and whenever the source/date projection changes.

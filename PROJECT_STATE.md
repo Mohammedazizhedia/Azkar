@@ -128,3 +128,13 @@
 - Build 46 is the next APK-only review artifact after the group-management and cumulative-summary correction. It remains the Debug variant (ai.bfb.azkar.debug) signed with the existing pinned Debug certificate; it is not a Release APK for ai.bfb.azkar.
 
 - Build 45 compile exposed one invalid effect key (`selectedDate` was not in the content composable scope); the collapse effect now keys off the in-scope `source` projection, which changes on date/source refresh. Build 46 contains this scope correction.
+
+## Build 46 — verified APK artifact
+- Source commit: b3371207e86a5b380dac6df2cdb2390e414fa789 on main.
+- Workflow run: 52340297029 (success); signing key, Gradle assembly, package/version/signature verification, and artifact upload all passed.
+- APK: Azkar_v13.0.0_build46_debug.apk; size 35,872,561 bytes.
+- Application ID: ai.bfb.azkar.debug; versionName: 13.0.0-debug; versionCode: 46.
+- Signing certificate SHA-256: 57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c.
+- APK SHA-256: 46edd65a9dd6a48d6508ec216b2788b9151cb8ac3b01b292251b5f48c2ef6535.
+- Artifact: azkar-current-main-debug-apk-1367 (GitHub artifact ID 18068233945).
+- Tests and emulator: not run. The artifact is a separate Debug package and does not replace Release package ai.bfb.azkar.
