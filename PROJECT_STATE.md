@@ -6561,3 +6561,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Non-V13 user imports may remain saved as drafts for later processing, but cannot replace the active V13 package.
 - Keep the V13 content version label `encyclopedia-v13`. Its stable record IDs intentionally retain the `encyclopedia-v12-` lineage prefix to preserve counters, favorites, notes, and sessions; this is ID compatibility, not V12 content.
 - Runtime fallback and content-management selection/activation guards were updated on `main`. Verification is pending; no APK or emulator run was requested or started.
+
+
+## 2026-12-28 — Quran viewport expansion implementation (source-only)
+
+- QuranWsPageSurface now accepts a presentation stage. Stage 0 preserves the user's saved zoom step and existing continuous mode; stages 1/2 switch to QVP MAGNIFY and request the first shipped page zoom step, clamped per page.
+- QVP MAGNIFY scales the original printed page without reflowing its rows. No external Compose/graphics-layer scaling or bitmap crop is used.
+- Stage 1 exposes compact controls for normal view and full focus. Stage 2 removes the footer/frame chrome and provides a small return-to-expanded control.
+- Because QVP pans a magnified page on horizontal drags, a narrow edge-start horizontal swipe now invokes the existing next/previous page callback; body drags remain available for pan. Stage 0 retains the normal QVP page-turn gesture.
+- The viewport implementation has not yet passed compile/CI or device acceptance. The actual zoom factor varies by page; verify usefulness and safe clamping on all 604 pages and on phone/tablet portrait/landscape. No APK/emulator was produced or run.
