@@ -4,14 +4,13 @@ This file is the operational handoff ledger. Update it with every meaningful mil
 
 ## Checkpoint C0 — Baseline and scope lock
 - [x] Existing work branch identified: `standalone-quran-app`.
-- [x] Current work is isolated from `main`.
+- [x] Work isolated from `main`; latest main was merged into this work branch as a second parent, with Quran project docs preserved.
 - [x] One implementation / two hosts direction recorded.
 - [x] Existing Azkar calendar/time reuse requirement recorded.
 - [x] Future synchronization separated from current delivery and scoped.
-- [x] Branch HEAD re-verified before this audit: `7a4e3f67ba1efff08df28717aeaa6540058ebce2`.
-- [x] Existing Gradle module graph and QVP dependency pin inspected.
+- [x] Gradle module graph and QVP dependency pin inspected.
 - [x] Azkar calendar/time and Quran daily-plan integration points traced.
-- **Evidence:** `GATE0_DEPENDENCY_MAP.md`, `CALENDAR_TIME_ADAPTER_CONTRACT.md`.
+- **Evidence:** `GATE0_DEPENDENCY_MAP.md`, `CALENDAR_TIME_ADAPTER_CONTRACT.md`, `CONTENT_PACKAGE_AUDIT_PASS_3.md`.
 - **Transition to C1:** baseline is understood; Gate 0 evidence closure continues.
 
 ## Checkpoint C1 — Gate 0 evidence closure
@@ -25,8 +24,9 @@ This file is the operational handoff ledger. Update it with every meaningful mil
 - [ ] Validate Share Studio and reflection privacy/storage.
 - [ ] Verify Azkar V2 daily plan mapping and existing calendar/time contracts.
 - [ ] Define migration/rollback for all existing Quran user data.
-- **Partial evidence:** Gradle module/dependency baseline and core Azkar calendar/time adapters inspected. The full transitive source graph, package bytes, viewport, and device acceptance are not yet verified.
-- **Evidence:** source paths, test names/results, manifests, rights matrix, reproducible defects and signed decisions.
+- **Partial evidence:** source/configuration and Azkar calendar adapters inspected. Content branch metadata/reports inspected, including known word-alignment exceptions and separate tafsir manifest.
+- **Still missing:** actual binary package re-hashing, cryptographic catalog signature verification, publisher rights for each tafsir edition, full transitive import/call-site graph, viewport and device acceptance.
+- **Evidence:** `CONTENT_PACKAGE_AUDIT_PASS_3.md`, `GATE0_DEPENDENCY_MAP.md`, `CALENDAR_TIME_ADAPTER_CONTRACT.md`.
 - **Transition to C2:** no unresolved P0; all P1 have an approved mitigation; feature/data/license baseline approved.
 
 ## Checkpoint C2 — Reusable core boundaries
@@ -42,7 +42,7 @@ This file is the operational handoff ledger. Update it with every meaningful mil
 ## Checkpoint C3 — Extract shared implementation
 - [ ] Extract Quran domain and reusable data contracts.
 - [ ] Extract Android renderer/data stores/package installers/study/audio/share services.
-- [ ] Keep QVP as renderer unless measured evidence justifies a documented replacement.
+- [ ] Keep QVP as renderer unless measured evidence justifies a documented change.
 - [ ] Split monolithic reader into focused UI components.
 - [ ] Keep Azkar and standalone hosts on one canonical Quran implementation.
 - **Evidence:** module graph, compile/test results for each module, no duplicated feature implementation.
@@ -71,7 +71,7 @@ This file is the operational handoff ledger. Update it with every meaningful mil
 - [ ] Startup, render/navigation performance, memory, battery and storage measurements.
 - [ ] Offline/recovery/download integrity and security/dependency/license checks.
 - [ ] Both host CI builds and test suites pass.
-- [ ] Huawei MatePad 2023 / HarmonyOS 4.2 acceptance when explicitly authorized.
+- [ ] Huawei MatePad 2023 / HarmonyOS 4.2 acceptance when authorized.
 - **Evidence:** CI run links, test reports, measurements and device acceptance record.
 - **Transition to C7:** all P0/P1 closed and user can review a stable candidate.
 
