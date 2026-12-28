@@ -1,0 +1,73 @@
+# Current Azkar Mushaf — Completion Audit (Pass 2)
+
+Audit date: 2026-12-28  
+Audited baseline: `standalone-quran-app`, based on `main` commit `773aa85a8c074845f19fd890ad81551c268164e2`.  
+Scope: current source, Quran-related tests, package stores/installers, daily-plan contracts, and design handoff. This is a source audit, not device acceptance.
+
+## Executive decision
+
+The current Mushaf has a substantial working foundation. We should **not replace its rendering engine with a random complete app**. The best technical base is already integrated: Quran.ws QVP native vector rendering + verified page/letter package handling + the existing Azkar reader/study/audio/daily-plan services.
+
+The current reader is not yet a proven release-ready whole. Finish the following gaps before porting it into the shared two-host architecture.
+
+## Confirmed foundations in source
+
+| Area | Existing foundation | Evidence / boundary |
+|---|---|---|
+| Printed Mushaf | Quran.ws QVP Android renderer 0.11.0, pinned AAR SHA-256, QVP page decoding, 604-page package contract and page store | `QuranWsPageSurface.kt`, `QuranWsPageStore.kt`, `QuranWsMadinahPagesInstaller.kt`, `androidApp/build.gradle.kts`. Exact physical-device behavior remains unverified. |
+| Word/ayah interaction | QVP word tap, long-press selection, selected ayahs, word-key highlights, optional QVL letter layer | Source exposes exact word identities and selected-ayah callbacks. Verify all page/letter pairings against the release manifest. |
+| Reader modes | Pages and Text surfaces; normal/expanded/focus presentation stages; zoom and page gestures | Stage and gesture code exists. The known viewport issue (page uses substantially less than available screen) is still an acceptance defect until measured and corrected on phone/tablet. |
+| Mushaf decorations | QVP ornament data plus approved Azkar ornamental frame as a separate overlay | Keep Quran page content and paper independent from decorations. Do not replace approved art with a generic frame. |
+| Quran text | Quran.ws Hafs source adapter and Tanzil-based source/provenance path | Preserve the exact selected Hafs edition and word boundaries. Do not silently merge text editions. |
+| Navigation/search | Surah/page/juz navigation, offline search, last position and bookmarks | Domain/store/test coverage exists; verify all navigation targets against the canonical page map. |
+| Study | Quranics V5 word-meaning package, exact QVP word keys, difficult-word highlights, tajweed scheme support, tafsir package store and lookup | The installer/store code exists. Each actual edition still needs its own binary/hash/license/coverage verification and an end-to-end offline acceptance test. |
+| Recitation | MP3Quran v4 catalog, stable recitation codes, ayah timing, queues, explicit clip/surah downloads and local store | Do not equate API access with redistribution rights. Verify provider terms, redirected hosts, timing accuracy, offline playback and Huawei behavior. |
+| Sharing | Multi-ayah selection (up to 30), ordered payload collection, image/text path, share-card renderer and Android multiple-file handoff | Source path exists; test long passages, Arabic fidelity, overflow, template preview and actual share/save flows. |
+| Daily plan | Quran rule repository, Quran rule editor, V2 plan projection/session context and unit/instrumentation tests | Foundation exists. Complete end-to-end mapping from projected Quran item → exact target pages/ayahs → reader progress → completion, with no duplicate plan item or false completion. |
+| User data | Reading settings, last page, bookmarks, reflections and recitation storage contracts | Reflections currently use SharedPreferences; decide privacy-safe storage/encryption before standalone extraction and migrate without data loss. |
+
+## Work that must be completed in the current Mushaf first
+
+### P0 — reading surface and data correctness
+1. **Viewport utilization:** repair and prove the three existing stages, not add duplicate modes:
+   - Stage 0: normal Hafs printed-page fit, default.
+   - Stage 1: expanded page using available viewport while preserving proportions.
+   - Stage 2: focus, remove frame/chrome and maximize reading area.
+   - Current source already calls QVP magnification/fill-height. The user's reported ~60% viewport use means this is not accepted. Inspect the parent Compose constraints, page/dress sizing and tablet/phone insets; no stretching or cropping of Quran text.
+2. **604-page integrity:** validate every QVP page and its paired QVL letter layer against the signed manifest, including page number, format version, byte size and SHA-256. Verify the exact page release used by the current branch; do not infer completion from the installer code alone.
+3. **Canonical text mapping:** validate all 6,236 ayahs, 604 pages and QVP word identities. Retain the documented four segmentation-exception ayahs and two orthographic word exceptions rather than inventing fuzzy matches.
+4. **Gesture reliability:** prove swipe/page-turn, pinch stage transitions, zoom, word tap, long-press ayah selection and scrolling do not conflict. Add regression tests for boundaries and transition state.
+5. **Reader crash path:** run static path review for QVP page decode, package recovery, ornament dressing, settings load and page transition. The prior crash report is not closed until reproducible tests and user-device verification pass.
+
+### P1 — finish study, audio and share
+6. **Offline study packages:** for every enabled tafsir/translation/word/tajweed package, verify source edition, license, outer archive hash, inner file hashes, exact coverage and offline lookup. A selector or download link is not proof that a package is installed.
+7. **Recitation:** verify v4 catalog, clip 302/202/404/429/503 handling, trusted final hosts, timing files, explicit user download, atomic storage, offline playback and deletion. Do not bundle audio without rights.
+8. **Share Studio:** verify multi-ayah rendering/export, all approved formats, source attribution, preview/edit controls, save and Android share handoff. Never silently truncate Arabic text.
+9. **Personal notes:** move reflections to an appropriate private store before standalone packaging; keep notes separate from canonical Quran content.
+10. **Accessibility and responsive UI:** TalkBack labels/actions, touch targets, large Arabic text, RTL, landscape and phone/tablet safe areas.
+
+### P1 — daily-plan continuity
+11. Connect V2 projected Quran tasks to exact target ranges and the same session identity throughout the reader.
+12. Count progress only for pages/ayahs actually read within the task range; opening a page must not automatically complete it.
+13. Test one-time and repeating Quran targets, dates, reminders, pause/skip/reopen, completion and archive/restore.
+14. Preserve existing plan state and avoid creating a second independent Quran plan in the Azkar host.
+
+## Architecture blocker before the new app
+
+The repository currently includes only `:core-domain` and `:androidApp` in `settings.gradle.kts`. Most Quran UI, data stores, installers, workers and even some domain models are still under `androidApp`; `QuranReaderScreen.kt` is a very large monolithic Compose source file. Therefore the current reader is **not yet a reusable feature module**.
+
+Before adding the standalone APK host:
+- Extract platform-neutral Quran domain models, page/word mapping, search, reading targets and validation into a dedicated Quran core module.
+- Extract Android data/storage/install/audio adapters into a reusable Android Quran data module.
+- Split the reader into page surface, text reader, navigation, study, audio, share and settings components with stable contracts.
+- Keep Azkar daily-plan adapters in the Azkar host; do not make the reusable Quran core depend on Azkar's daily-plan implementation.
+- Keep a standalone host that uses the same Quran core but supplies its own plan adapter and storage namespace.
+- Add a migration adapter for current bookmarks, last page, notes, reading settings and downloaded content.
+
+## Evidence boundary
+
+- Source files and tests demonstrate implementation contracts, not successful execution on the user's device.
+- No emulator or physical device was run for this audit.
+- No APK was built.
+- No code was changed in `main`.
+- Gate 0 remains open until the data/license, end-to-end, architecture and current-reader defect checks above are closed.
