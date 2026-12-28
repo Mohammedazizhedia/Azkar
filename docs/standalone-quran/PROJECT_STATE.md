@@ -142,3 +142,13 @@
 - Commit: a5139110751e171ce2ede6f57bf7fbf4c80949f0.
 - CI has not run on this branch after the latest test change. The workflow supports manual dispatch and pull requests; ordinary pushes to standalone-quran-app do not trigger its verification job. No PR to main was opened solely to trigger CI.
 - No APK, emulator, or device test. Main remains untouched; Gate 0 remains open.
+
+
+
+## Pass 17 — Tafsir offline lifecycle hardening (2026-12-28)
+- Fixed a real integrity gap: Quranpedia commentary lookup and installed coverage previously trusted the stored manifest count without revalidating the package after process restart. They now route through `installedManifest()`, which verifies the complete archive, all 114 surah payload byte counts and SHA-256 values, ayah keys/counts, and aggregate digest before reporting coverage or exposing commentary. The validated manifest is cached for the process.
+- Added `PinnedHttpFileDownload`: immutable SHA-pinned packages now retain partial files on transient I/O failure and request the remaining byte range on retry. It validates HTTPS redirect hosts, HTTP 206 Content-Range start/end/total, chunk length, expected final size, and still requires the pinned SHA-256 before installation. If the server ignores Range and returns 200, the file is safely restarted rather than appended.
+- Updated both QuranEnc Al-Muyassar and Quranpedia tafsir download workers to use the resumable downloader. A stopped/cancelled request may retain a partial cache file for a later retry; incomplete or untrusted files are never installed.
+- Added Android instrumentation coverage for a complete 6,236-ayah Quranpedia fixture surviving store recreation and for a corrupted installed archive being rejected after reopening the store.
+- Existing coverage audit: the Ibn Kathir package builder explicitly expects eight missing Dar al-Kutub ayahs and supplements only those exact keys from the separately identified Quranpedia book 136, preserving fallback provenance; no synthetic or guessed commentary is created. The current package gate requires 6,236 verified records.
+- CI/build/device execution remains pending. No APK, emulator, or device test. Main remains untouched; Gate 0 remains open.
