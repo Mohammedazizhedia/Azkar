@@ -6570,3 +6570,7 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Stage 1 exposes compact controls for normal view and full focus. Stage 2 removes the footer/frame chrome and provides a small return-to-expanded control.
 - Because QVP pans a magnified page on horizontal drags, a narrow edge-start horizontal swipe now invokes the existing next/previous page callback; body drags remain available for pan. Stage 0 retains the normal QVP page-turn gesture.
 - The viewport implementation has not yet passed compile/CI or device acceptance. The actual zoom factor varies by page; verify usefulness and safe clamping on all 604 pages and on phone/tablet portrait/landscape. No APK/emulator was produced or run.
+
+
+- Follow-up hardening: queued QVP zoom applications now verify that the requested page, mode, and zoom step are still current before applying, preventing a late posted zoom from overwriting a newer page/stage.
+- Stage 1 footer metadata widths are reduced responsively so the normal/expanded controls do not force the page footer beyond a phone-width viewport.
