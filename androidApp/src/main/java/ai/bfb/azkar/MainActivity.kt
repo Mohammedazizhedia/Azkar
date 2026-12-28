@@ -6876,8 +6876,9 @@ private fun ContentManagementScreen(
     }
     var staged by remember(repository) {
         mutableStateOf(runCatching {
-            repository.stagedRevisions().lastOrNull { it.contentVersion == "encyclopedia-v13-draft" }
-                ?: screenPrefs.getString("staged_batch_id", null)?.let { batchId ->
+            repository.stagedRevisions().lastOrNull {
+                it.contentVersion == "encyclopedia-v13" || it.contentVersion == "encyclopedia-v13-draft"
+            } ?: screenPrefs.getString("staged_batch_id", null)?.let { batchId ->
                     val revision = screenPrefs.getInt("staged_revision", -1)
                     if (revision > 0) repository.staged(batchId, revision) else null
                 } ?: repository.stagedRevisions().lastOrNull()
@@ -7282,7 +7283,14 @@ private fun ContentManagementScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
                                         Text("${revision.batch.id} • مراجعة ${revision.batch.revision}", color = palette.text, fontSize = 12.sp)
-                                        Text("${revision.batch.status} • ${revision.dhikr.size} أذكار", color = palette.muted, fontSize = 10.sp)
+                                        Text(
+                                            if (revision.contentVersion == "encyclopedia-v13" || revision.contentVersion == "encyclopedia-v13-draft") {
+                                                "V13 • مسودة مرجعية • ${revision.dhikr.size} ذكرًا"
+                                            } else {
+                                                "نسخة تاريخية محفوظة • ${revision.batch.status} • ${revision.dhikr.size} ذكرًا"
+                                            },
+                                            color = palette.muted, fontSize = 10.sp
+                                        )
                                     }
                                     TextButton(onClick = {
                                         staged = revision
