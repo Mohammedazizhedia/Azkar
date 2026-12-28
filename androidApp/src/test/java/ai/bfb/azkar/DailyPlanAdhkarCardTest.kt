@@ -27,6 +27,17 @@ class DailyPlanAdhkarCardTest {
     }
 
     @Test
+    fun overallAdhkarTotalAddsEveryIndependentCounterContext() {
+        assertEquals(
+            19L,
+            dailyPlanAllAdhkarCumulativeTotal(
+                unscopedTotals = mapOf("dhikr-a" to 5, "dhikr-b" to 2),
+                contextualTotals = mapOf("group-1/dhikr-a" to 7, "group-2/dhikr-a" to 5)
+            )
+        )
+    }
+
+    @Test
     fun longTitlesAreOmittedFromTheHeader() {
         assertEquals("ذكر 3", dailyPlanAdhkarHeaderTitle("", 3))
         assertEquals("قصير", dailyPlanAdhkarHeaderTitle("قصير", 1))
