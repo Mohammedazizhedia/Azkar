@@ -8,3 +8,11 @@
 - [ ] Validate inner archive manifest/content hashes and catalog signature.
 - [ ] Complete publisher rights/attribution review and all remaining Gate 0 dependency, storage, lifecycle and device checks.
 - No APK, emulator/device test, or change to `main`.
+
+
+## C18 — Inner tafsir archive validation added (2026-12-28)
+- [x] Added a read-only Python validator for original Quranpedia ZIPs and their outer/inner hashes, manifests, 114 surah payloads, ayah coverage and aggregate content digest.
+- [x] CI now checks out the pinned `quran-content` source branch read-only and runs the validator before Android verification.
+- [ ] Await CI for this exact change; prior #7255 success predates the validator and workflow edit.
+- [ ] Catalog signature, rights/attribution, remaining Quran source closure and device acceptance remain open.
+- No APK, emulator, device test or main-branch change.
