@@ -10963,3 +10963,14 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Confirm actual space utilization and line-leading quality on phone/tablet in portrait/landscape; tune only from measured captures.
 - [x] Finish explicit persisted Pages/Text selection and initial Pages-mode loading state.
 - [ ] Measure and optimize actual QVP viewport fit on phone/tablet in portrait/landscape; do not claim the screen-area target until verified.
+
+
+## 2026-12-28 — Quran viewport fit: implementation gate
+
+- [x] Audit the QVP renderer's actual fit and `fillHeight` semantics against upstream v0.11.0 source.
+- [x] Correct source comments and project status: `fillHeight` changes line leading, not page scale; stages 1 and 2 are not yet geometrically distinct.
+- [ ] Implement a genuine expanded/focus viewport that increases readable page width without distorting or permanently cropping the printed page.
+- [ ] Preserve vertical pan, horizontal page-turn behavior, word taps, long-press selection, ornament alignment, and page transitions in the expanded/focus stage.
+- [ ] Measure all three stages on phone/tablet in portrait/landscape; only then close the viewport-fit task.
+- [ ] Continue the separate readability pass: font size, weight, Arabic clarity, and contrast, without changing Quran text or printed page ordering.
+
