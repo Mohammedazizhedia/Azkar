@@ -6875,8 +6875,7 @@ private data class ContentMatrixGroupOption(
 )
 
 private fun ContentPackage.isLegacyV12Archive(): Boolean =
-    contentVersion.equals("encyclopedia-v12", ignoreCase = true) ||
-        contentVersion.equals("encyclopedia-v12-draft", ignoreCase = true)
+    contentVersion.startsWith("encyclopedia-v12", ignoreCase = true)
 
 @Composable
 private fun ContentManagementScreen(
