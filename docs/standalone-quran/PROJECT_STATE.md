@@ -50,3 +50,11 @@
 - Standalone manifest must be purpose-built: current manifest has allowBackup=true and Azkar-only services/receivers/widget/FileProvider declarations.
 - Gate 0 remains open; no application source/build change, build, APK, emulator or device test. Main untouched.
 - Next: resolve branch ancestry discrepancy; complete repository-wide reference/resource/preference/data-directory closure; then binary integrity/signature/rights evidence. Do not start module extraction before Gate 0.
+
+
+## Pass 7 — latest main synchronization
+- Latest main baseline synchronized: d084af600784530a345ccc59704283903464b402.
+- The main QVP correction (c609d829) was inspected and merged into the working branch. In MAGNIFY mode, the host skips zoomToStep because QVP changes to STEPPED/reflow; other zoom modes retain step selection.
+- Working branch merge commit: 8a648966ace4404f2aa6724f37aee34af2d63224; compare after merge: 55 ahead / 0 behind; only docs/standalone-quran/* differ from main.
+- Main's Kotlin/tests/lint verification check was in progress at inspection; signing check was skipped. No APK or emulator run was started here. The viewport fix remains unaccepted on physical devices.
+- Main untouched by this session. Gate 0 remains open; no extraction/build/APK/emulator.
