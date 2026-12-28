@@ -19,7 +19,7 @@ Created `group_029` (الأحاديث القدسية) as an empty, expandable ma
 ## Safety and compatibility
 
 - V13 revision: `13.0.0-draft.5` (revision 5).
-- V12 remains unchanged and remains the app's canonical content source.
+- V13 is the sole active Android encyclopedia.
 - V13 is not merged into the app.
 - GitHub Actions V13 validation: PASS — run [52128246658](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52128246658).
 - Commit: `0dc8fc27ab3ae2e27cf421d6ff75a3da22f40800`.
