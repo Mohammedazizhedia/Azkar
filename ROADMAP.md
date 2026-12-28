@@ -29,7 +29,8 @@
 - [x] Keep the last complete native page visible while loading the next page.
 - [x] Add an explicit persisted Pages/Text choice; Pages remains the default.
 - [x] Add three native page-presentation stages: Normal, Expand, and Focus.
-- [x] Use QVP magnification and expanded line leading without reflowing or stretching Quran text.
+- [x] Keep QVP MAGNIFY mode active in expanded stages by skipping `zoomToStep` (which resets QVP to STEPPED/reflow); preserve printed row geometry.
+- [ ] Confirm actual page-area utilization after this correction on phone/tablet in portrait/landscape.
 - [x] Verify the signed catalog and its pinned Ed25519 signature; catalog contains the 604-page Madinah package.
 - [ ] Measure actual page-area utilization on phone/tablet in portrait/landscape.
 - [ ] Device-verify pan, page turns, word taps, long-press selection, tajweed/highlights, ornaments, and transitions at each stage.
