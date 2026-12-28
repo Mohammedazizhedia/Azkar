@@ -1,3 +1,10 @@
+## 2026-12-28 — V13 subgroup visibility root cause and fix
+- Root cause of partially missing adhkar inside subgroups: the V13 importer already retained all subgroup IDs/titles in `DhikrPlacement.subgroupIds/subgroupTitlesAr`, but the reader projection copied only the first subgroup into the UI `Dhikr` model. Landing counts, drawer navigation, subgroup filters, and batch subgroup selection also inspected only the primary subgroup.
+- Updated the reader projection and all user-facing subgroup navigation/filter/count paths to preserve and use every subgroup membership. A dhikr remains a single placement in its parent collection, while appearing in each source-defined subgroup it belongs to.
+- Added regression coverage that every imported canonical record has at least one placement, subgroup ID/title arrays remain aligned, and a known three-subgroup source record keeps all three memberships.
+- This is a reader/navigation fix; it does not change V13 source JSON, dhikr text, counts, provenance, or the six-group prayer consolidation.
+- Exact-main verification pending. No APK build or emulator run.
+
 ## 2026-12-28 — Quran reader readability and difficult-word response
 - Implemented a source-level correction in `QuranWsPageSurface`: difficult-word overlays now apply with zero transition duration, and exact QVP word identity plus source text are checked in one page-word pass. This removes the intentional 260 ms color fade and avoids a second full-page key pass; actual device timing still needs user verification.
 - Compacted the single-word meaning card: content-width layout, maximum width 360 dp for long meanings, smaller corner radius, and reduced internal spacing/padding. It no longer forces a full-width card; long Arabic meanings wrap within the bounded width.
