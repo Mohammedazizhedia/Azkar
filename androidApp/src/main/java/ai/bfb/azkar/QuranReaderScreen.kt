@@ -438,7 +438,7 @@ internal fun QuranReaderScreen(
                 val store = QuranWsPageStore(madinahPageDirectory)
                 val pageBytes = store.readPageBytes(requestedPage)
                 require(pageBytes.isNotEmpty()) { "ملف صفحة المصحف الحالية غير موجود أو فارغ." }
-                val letterLayerBytes = runCatching { store.readLetterLayerBytes(requestedPage) }.getOrNull()
+                val letterLayerBytes = store.readLetterLayerBytes(requestedPage)
                 pageBytes to letterLayerBytes
             }
         }
