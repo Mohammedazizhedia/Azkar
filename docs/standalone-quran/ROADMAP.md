@@ -8,7 +8,9 @@
 - [x] Lock one canonical implementation/two hosts and retain current reader as rollback.
 - [x] Record Azkar existing calendar/time reuse rule and standalone calendar adapter boundary.
 - [x] Define future sync scope and security boundary without implementing cloud sync.
-- [ ] Complete transitive dependency review of every Quran source/helper/resource/test.
+- [x] Focused Gradle/module/dependency baseline audit; document current two-module graph and QVP dependency pin.
+- [x] Trace key Azkar date/time/calendar/daily-plan integration points; document the required host adapter contract.
+- [ ] Complete transitive dependency and call-site review of every Quran source/helper/resource/test/worker.
 - [ ] Build complete feature parity matrix: complete / partial / hidden / broken / absent.
 - [ ] Verify every QVP/QVL page package and inner asset against signed release manifest; exact 604-page inventory.
 - [ ] Validate Quran text/ayah/page/word mapping, including documented segmentation exceptions.
