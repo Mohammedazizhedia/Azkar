@@ -6541,3 +6541,5 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Source commit: `a5b5881900dc5914b85e3b3c4cd95ad43ecfff1c`.
 - Android compilation and physical-device acceptance have not been run. No APK or emulator was produced.
 - Still open in phase one: measure and optimize actual QVP viewport fit on phone/tablet in portrait/landscape; no screen-area target is claimed yet.
+
+- Follow-up correction: the optional letter-layer sidecar is now read using the same captured `requestedPage` as the page bytes, preventing a late request from pairing a page with another page's letter layer. Commit: `c3029a9527f4bf64e8b26fc0d6a34f854c15c8f2`.
