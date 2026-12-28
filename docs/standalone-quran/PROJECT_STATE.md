@@ -10,3 +10,10 @@
 - CI run #7255 / `52353109577` passed on exact head `2fe5d1296acfa0581f379096e87415ff9b4e7c93`: Kotlin/unit tests, Android test compilation, Kotlin compilation, and debug/release lint. Instrumentation fixtures compiled only; no emulator test was run.
 - The package-pin correction and downloader failure-path JVM tests are now CI-verified. No APK was built, no emulator/device was run, and `main` remains untouched.
 - Still open in Gate 0: verify ZIP inner manifests/content digests against the actual extracted payloads, verify the catalog signature with the production verifier, close publisher redistribution/attribution rights, verify the other active Quran package bytes/signatures, finish source/resource/preference/worker closure, and complete phone/MatePad geometry/device acceptance.
+
+
+## Pass 23 — inner Quranpedia archive validator added (2026-12-28)
+- Added `scripts/verify-quranpedia-tafsir-archives.py`, a read-only validator for the four original archives from the pinned `quran-content` branch. It checks the catalog's outer size/SHA, exact ZIP entry set, inner manifest identity/edition/source/license declarations, all 114 surah payload sizes and SHA-256 values, ayah keys/counts, complete 6,236-ayah coverage, Ibn Kathir's exact eight supplemental references/provenance, and aggregate content digest against both inner manifest and catalog.
+- Updated Android verification workflow to checkout `quran-content` read-only and run this validator before Android checks. It does not rebuild or replace any source archive.
+- CI trigger is pending for this exact script/workflow change. The previously passed #7255 remains evidence for the prior head only; it does not validate this new script.
+- Gate 0 remains open pending CI result, catalog signature verification, publisher rights review, remaining package/source closure, and device acceptance. No APK/emulator/device run; `main` untouched.
