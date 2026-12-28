@@ -1,3 +1,9 @@
+## 2026-12-28 — Expanded Daily Plan groups now support inline counters
+- Expanded group rows now show the effective target and achieved count, with direct increment/decrement controls.
+- Counter mutations use the same `DailyPlanDhikrProgressStore`, operational date, and per-group progress context as the full Daily Plan card; each mutation refreshes the projection so group progress stays synchronized.
+- The full adhkar session action remains available for complete reading/details. No APK build or emulator run.
+- Exact-main verification is required before treating this source change as accepted; device checks remain open for persistence, shared-membership behavior, and responsive layout.
+
 ## 2026-12-28 — Daily Plan group/save consistency update
 - Added per-group expand/collapse state and inline adhkar preview rows in `DailyPlanDashboardV2Preview.kt`; full-group opening remains available.
 - Group creation now reads the persisted group back and validates name, canonical membership, direct membership, and source selections before saving daily-plan rules.
