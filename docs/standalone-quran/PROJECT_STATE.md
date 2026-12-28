@@ -17,3 +17,9 @@
 - Updated Android verification workflow to checkout `quran-content` read-only and run this validator before Android checks. It does not rebuild or replace any source archive.
 - CI trigger is pending for this exact script/workflow change. The previously passed #7255 remains evidence for the prior head only; it does not validate this new script.
 - Gate 0 remains open pending CI result, catalog signature verification, publisher rights review, remaining package/source closure, and device acceptance. No APK/emulator/device run; `main` untouched.
+
+
+## Pass 24 — validator bound correction (2026-12-28)
+- First run #7258 executed the new archive validator and stopped on an overly restrictive 16 MiB total-uncompressed limit. The Android Quranpedia validator applies per-entry bounds and does not impose that global 16 MiB limit on this archive format.
+- Corrected the read-only CI validator's aggregate expansion ceiling to 256 MiB while retaining strict 8 MiB per-surah, 256 KiB metadata, 24 MiB archive, exact 116-entry and full per-file digest checks. This is a validator correction only; source archives and application code are unchanged.
+- Re-triggering verification on the corrected validator. Do not treat run #7258 as a package-integrity pass.
