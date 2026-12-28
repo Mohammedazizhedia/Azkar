@@ -23,3 +23,10 @@
 - First run #7258 executed the new archive validator and stopped on an overly restrictive 16 MiB total-uncompressed limit. The Android Quranpedia validator applies per-entry bounds and does not impose that global 16 MiB limit on this archive format.
 - Corrected the read-only CI validator's aggregate expansion ceiling to 256 MiB while retaining strict 8 MiB per-surah, 256 KiB metadata, 24 MiB archive, exact 116-entry and full per-file digest checks. This is a validator correction only; source archives and application code are unchanged.
 - Re-triggering verification on the corrected validator. Do not treat run #7258 as a package-integrity pass.
+
+
+## Pass 25 — signed catalog verification added (2026-12-28)
+- Extended the archive validator to verify the signed Quran text/Madinah catalog's sidecar SHA-256 and Ed25519 signature against the public key pinned in `androidApp/build.gradle.kts`.
+- Pinned the read-only `quran-content` checkout to exact commit `2b672955af9187e818331e2c0f3962a601bfc3b8`, preventing a moving branch ref from silently changing the source under test.
+- The workflow now installs the cryptography verifier before running the catalog and tafsir checks. CI for this exact signature-verification change is pending.
+- Note: the signed `catalog.json` covers Quran text and Madinah pages; `tafsir-catalog.json` is a separate manifest, validated through the four archive outer/inner hashes and provenance checks, not covered by that signature.
