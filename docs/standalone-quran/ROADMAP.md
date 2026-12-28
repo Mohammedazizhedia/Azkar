@@ -11,3 +11,14 @@
 - [ ] Audit audio source rights, URL/redirect reliability, timing metadata and offline redistribution permission.
 - [ ] Complete remaining dependency, storage, backup/restore, worker lifecycle and call-site closure.
 - No APK, emulator/device test or merge to `main`.
+
+ 
+## Gate 0 — Quranics V5 and QVL closure work (2026-12-28)
+- [x] Record QVP archive evidence for 604 QVL layers: outer archive pin, per-file SHA-256, QVL1 magic, format version and embedded page identity are checked by CI/installer.
+- [x] Make QVL read and native `attachLetters` failures explicit; a page must not silently render without its required letter layer.
+- [x] Add an independent Quranics V5 archive/report validator covering pinned bytes, embedded hashes, canonical Hafs offsets/word indices, attribution and morphology-field exclusion.
+- [x] Make Quranics V5 download resumable after transient I/O interruption using the shared pinned downloader.
+- [x] Show verification/install as active indeterminate work rather than a fixed 99% progress bar.
+- [ ] Pass exact-head CI for the new validator and Kotlin changes.
+- [ ] Runtime-test QVL attachment on device and verify letter-level interactions; CI archive integrity alone does not prove renderer behavior.
+- [ ] Audit MP3/audio rights and source availability; complete storage, backup/restore, worker lifecycle and device acceptance.
