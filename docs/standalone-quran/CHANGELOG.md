@@ -133,3 +133,11 @@
 - Confirmed current stages 1 and 2 share MAGNIFY + fillHeight; focus mode removes frame/footer but has no distinct initial width-first scale.
 - Recorded the need for page geometry reports before changing the reader's zoom behavior.
 - No application code, AAR binary, APK, emulator or device test changed.
+
+
+
+## 2026-12-28 — Selective mainline settings fixes
+- Added Al-Baghawi to the accepted selected-tafsir IDs and added a save/load regression test.
+- Corrected appearance «استعادة الافتراضي» to reset all QVP ornament, style, ayah mark, surah header and page frame settings alongside fallback/3D/player controls.
+- PR #252 was closed unmerged because of overlapping documentation changes; these code/test changes were applied selectively to the standalone branch. Main was not modified.
+- Standalone CI and device verification remain pending.
