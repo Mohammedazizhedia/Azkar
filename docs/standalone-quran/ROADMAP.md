@@ -176,3 +176,15 @@
 - [ ] Rerun exact-head Kotlin, unit tests, Android test compilation and lint.
 - [ ] Re-run QVP page package checks and perform physical-device viewport/gesture acceptance.
 - No source patch was made in the Quran workstream.
+
+
+## Latest verified checkpoint — 2026-12-28 (Pass 12)
+- [x] Rechecked main and standalone branch heads.
+- [x] Merged PR #251 from main into standalone-quran-app only; main was not changed by the merge.
+- [x] Verified branch is 84 ahead / 0 behind; merge base equals main; only the 13 standalone Quran documentation paths differ.
+- [x] Confirmed the final Daily Plan effect key on main is selectedWorkspace only; supersedes earlier selectedDate/source?.date notes.
+- [x] Exact-main workflow 52311438277 passed Kotlin compilation, unit tests, Android-test compilation and lint.
+- [ ] Complete source/resource/preference/worker/lifecycle closure and migration schema tests.
+- [ ] Obtain and independently hash page/text/tafsir/tajweed/audio payloads; verify signatures and per-edition rights.
+- [ ] Verify viewport area, page proportions, gestures and landscape on phone and MatePad.
+- Gate 0 remains open. No APK, emulator, or Quran source extraction in this pass.
