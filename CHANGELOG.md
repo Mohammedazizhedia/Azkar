@@ -1,3 +1,10 @@
+## 2026-12-28 — Mushaf settings consistency pass
+- Fixed the Quran reading preference validator to accept every tafsir ID already supported by the persistence repository, including Al-Baghawi.
+- Added an Android regression test proving the Al-Baghawi selection survives save/load.
+- Corrected «استعادة الافتراضي» in the Mushaf appearance dialog so it resets every QVP ornament switch/style and every fallback-frame/3D/player option to the same defaults used by initial preference state.
+- The appearance dialog continues to stage changes until «حفظ المظهر»; dismiss/cancel does not persist the draft. Reopening reloads the saved values.
+- Preserved the pure-white printed-page default, native Quran page assets/text, V13, reading progress, and bookmarks. No APK or emulator.
+
 ## 2026-12-28 — Mushaf viewport comparison corrections
 - Applied the supplied page-531 comparison as a layout-only correction: removed nested default-stage page insets, tightened the native reader header and footer, and reduced footer spacing while preserving the green surah identity and all page metadata.
 - Kept the native QVP printed-page rendering and verse geometry intact; no Quran text, page assets, or V13 content changed.
