@@ -256,3 +256,12 @@ No dependency is approved for addition merely to simplify extraction.
 - Before changing stages, measure page bounds and compare fitScale/contentW/contentH for representative 604-page layouts across phone/tablet portrait/landscape, with/without ornament dress.
 - Stage contract must explicitly distinguish: whole printed-page fit; expanded bordered presentation; and focus presentation. If focus requires a width-first magnification with vertical pan, it must be a deliberate separate interaction and pass word-hit/ayah-overlay/gesture tests.
 - No app source/build change, AAR download/hash verification, APK, emulator or physical-device test in this pass.
+
+
+
+## Pass 14 — Tafsir lifecycle and branch verification (2026-12-28)
+- Quranpedia archive integrity is now checked after process recreation before its installed coverage is reported or commentary is exposed. The check covers all 114 surah payload hashes, sizes, ayah references/counts and the aggregate digest.
+- Both Al-Muyassar and Quranpedia pinned downloads now retain partial data on transient I/O failures and use validated HTTP byte ranges on retry; final SHA-256 remains mandatory before installation.
+- Added instrumentation fixtures for store recreation and corrupted archive rejection.
+- Enabled the standalone branch in the no-APK Android verification workflow. Run #7216 is in progress; only setup and source integrity steps have passed so far.
+- No APK/emulator/device test; main remains unchanged.
