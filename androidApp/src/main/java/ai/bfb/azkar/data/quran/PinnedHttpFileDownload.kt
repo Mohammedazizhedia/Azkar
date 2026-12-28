@@ -22,7 +22,8 @@ internal object PinnedHttpFileDownload {
         readTimeoutMs: Int,
         trustedHosts: Set<String>,
         isStopped: () -> Boolean,
-        onProgress: suspend (Long) -> Unit
+        onProgress: suspend (Long) -> Unit,
+        connectionFactory: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection }
     ) {
         require(expectedBytes in 1..maxBytes) { "Invalid pinned download size." }
         var existingBytes = target.takeIf { it.isFile }?.length() ?: 0L
@@ -35,7 +36,7 @@ internal object PinnedHttpFileDownload {
             return
         }
 
-        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+        val connection = connectionFactory(URL(url)).apply {
             requestMethod = "GET"
             connectTimeout = connectTimeoutMs
             readTimeout = readTimeoutMs
