@@ -22,3 +22,13 @@
 - [ ] Pass exact-head CI for the new validator and Kotlin changes.
 - [ ] Runtime-test QVL attachment on device and verify letter-level interactions; CI archive integrity alone does not prove renderer behavior.
 - [ ] Audit MP3/audio rights and source availability; complete storage, backup/restore, worker lifecycle and device acceptance.
+
+ 
+## Gate 0 — source audit status after CI #7318 (2026-12-28)
+- [x] Quranics V5 archive/report validator passed: 6,236 canonical Hafs ayahs, 17,769 exact gloss records, pinned archive/payload hashes, CC BY 4.0 notices and GPL morphology-field exclusion.
+- [x] QVP archive inventory includes all 604 QVL layers; per-file hashes and QVL1 header/version/page identities are verified.
+- [x] Reader QVL load/attach now fails closed; download-center installed readiness now requires readable QVP+QVL for pages 1 and 604.
+- [ ] Exact-head CI for the follow-up readiness change.
+- [ ] Device/runtime verification of letter-level QVL rendering, taps and word alignment.
+- [ ] Audio rights: confirm the actual redistribution/offline-cache scope for each recording or obtain explicit provider/rights-holder permission. API discoverability, URL availability, checksums and a general website copying statement are not a substitute for recording-specific clearance.
+- [ ] Complete package storage/backup/restore, worker lifecycle, viewport/crash and device acceptance.
