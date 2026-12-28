@@ -49,6 +49,24 @@ class AzkarEncyclopediaJsonImporterTest {
     }
 
     @Test
+    fun v13RecordsWithoutSourceRepetitionCountsAreImportedWithDefaultOneWithoutInventingSourceText() {
+        val root = JSONObject(approvedV13SourceFile().readText(Charsets.UTF_8))
+        val master = root.getJSONArray("master_items")
+        val missingCountIds = (0 until master.length())
+            .map { master.getJSONObject(it) }
+            .filter { it.optString("default_count").isBlank() }
+            .map { it.getInt("id") }
+            .toSet()
+        assertTrue("V13 should exercise records without an explicit source count", missingCountIds.isNotEmpty())
+
+        val imported = AzkarEncyclopediaJsonImporter.importDraft(root.toString(), "v13-unspecified-count-test")
+        val affectedPlacements = imported.placements.filter { it.sourceItemId in missingCountIds }
+        assertTrue(affectedPlacements.isNotEmpty())
+        assertTrue(affectedPlacements.all { it.repetition.defaultCount == 1 })
+        assertTrue(affectedPlacements.all { it.repetition.sourceTextAr == null })
+    }
+
+    @Test
     fun v13HadithQudsiGroupAndNightPrayerDhikr449AreVisibleInTheirDeclaredPositions() {
         val sourceText = approvedV13SourceFile().readText(Charsets.UTF_8)
         val imported = AzkarEncyclopediaJsonImporter.importDraft(sourceText, "v13-visible-groups-test")
