@@ -6552,3 +6552,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Existing stage 1 and stage 2 currently share the same QVP fit geometry; stage 2 only removes chrome/frame and requests fill-height leading. Stage 3 removes further distractions but still uses the same fit constraint.
 - Next implementation gate: define a page-width/focus viewport with vertical pan while preserving horizontal page turns, word taps, long-press ayah selection, page ornaments, and all 604 page boundaries. Avoid external scale transforms or cropping as a shortcut.
 - No runtime code behavior changed in this audit; no Android compile, emulator, APK, or device test was run.
+
+
+## 2026-12-28 — V13 is the only active encyclopedia
+- Decision: V13 is the sole active/runtime encyclopedia and the only version eligible for activation, approval, or rollback through the content-management UI.
+- V12 remains preserved as an internal historical archive only. It is excluded from active fallback, staged selection, approved-version history, import into the current workflow, activation, and rollback. No V12 archive files are deleted.
+- If V13 cannot be read or installed, the app reports the V13 loading error and does not silently display a legacy V12 package.
+- Non-V13 user imports may remain saved as drafts for later processing, but cannot replace the active V13 package.
+- Keep the V13 content version label `encyclopedia-v13`. Its stable record IDs intentionally retain the `encyclopedia-v12-` lineage prefix to preserve counters, favorites, notes, and sessions; this is ID compatibility, not V12 content.
+- Runtime fallback and content-management selection/activation guards were updated on `main`. Verification is pending; no APK or emulator run was requested or started.
