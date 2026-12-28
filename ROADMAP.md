@@ -1,3 +1,11 @@
+## 2026-12-28 — Daily Plan group display and save consistency
+- [x] Add expandable/collapsible group sections with inline adhkar summaries.
+- [x] Verify saved user-group data by reading it back and comparing selected membership.
+- [x] Roll back a newly created group if any part of the combined group/rule save fails.
+- [x] Exact-main Kotlin compilation, unit tests, Android-test compilation, and lint passed on commit `773aa85a8c074845f19fd890ad81551c268164e2` (workflow run `52264256006`).
+- [ ] Device acceptance: verify group expand/collapse, actual rule persistence after leaving/reopening the plan, and counters/progress behavior on the Huawei tablet and phone after an explicitly requested APK build.
+- [ ] Replace the compact inline preview with the full ordinary adhkar card/session interaction if device review confirms that counters must be usable directly inside the expanded plan.
+
 ## 2026-12-28 — V13 full visibility follow-through
 - [x] Preserve all subgroup IDs/titles from imported placements in the reader model.
 - [x] Show each dhikr in every source-defined subgroup without duplicating it in its parent collection.
