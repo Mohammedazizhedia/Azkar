@@ -4,6 +4,7 @@
 - [x] Make V13 the only bundled/runtime encyclopedia source.
 - [x] Preserve all 439 canonical records and the complete source matrix, subgroup data, source evidence, count metadata, and editorial states.
 - [x] Give V13 its own `encyclopedia-v13-###` record-ID namespace.
+- [x] Remove obsolete cross-version lineage/merge metadata from the V13 JSON while preserving all records, evidence, counts, and memberships; advance dataset revision to 16.
 - [x] Remove obsolete source, schema, validator, workflow, and test files.
 - [x] Add one-time cleanup of old encyclopedia package snapshots without touching unrelated app data.
 - [ ] Pass exact-main unit tests, Android-test compilation, Kotlin compilation, and lint after the cleanup changes.
