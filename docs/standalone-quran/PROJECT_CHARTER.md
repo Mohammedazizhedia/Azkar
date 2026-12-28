@@ -10,7 +10,7 @@ Build the next-generation Quran/Mushaf experience as the future replacement for 
   2. Standalone host: a lightweight separate Android application with its own application ID, launcher identity and independent build task.
 - Prefer shared Quran implementation and shared Quran data contracts over two diverging copies. The standalone host must not require the Azkar app to be installed or running.
 - Keep the existing Azkar reader available as a fallback until the new reader passes acceptance. Do not delete or overwrite it early.
-- Merge the completed replacement into `main) only after the full quality gate and explicit user approval. Until then, no changes to `main`.
+- Merge the completed replacement into `main` only after the full quality gate and explicit user approval. Until then, no changes to `main`.
 - Verify the proposed standalone application ID (initial candidate: `ai.bfb.azkar.quran`) before implementation.
 
 ## Required Azkar integration
