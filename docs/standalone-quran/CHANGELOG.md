@@ -156,3 +156,11 @@
 - Added resumable byte-range downloads for pinned Al-Muyassar and Quranpedia tafsir archives.
 - Added instrumentation tests for package persistence after store recreation and rejection of corrupted installed archives.
 - Verification remains pending; no APK/emulator/device test.
+
+## 2026-12-28 — Tafsir lifecycle verification and range-download tests
+- Fixed the Android instrumentation fixture API mismatch found by standalone CI; the store's public coverage query is now used.
+- Standalone verification run #7237 passed Kotlin/unit tests, Android-test compilation and lint. Instrumentation fixtures compiled but were not run on an emulator.
+- Added JVM regression tests for validated HTTP 206 append and HTTP 200 restart when the server ignores a Range request.
+- Run #7242 is queued against the test commit; no pass/fail claim until it completes.
+- No APK, emulator, or main-branch changes.
+
