@@ -1,3 +1,10 @@
+## 2026-12-28 — Daily Plan group/save consistency update
+- Added per-group expand/collapse state and inline adhkar preview rows in `DailyPlanDashboardV2Preview.kt`; full-group opening remains available.
+- Group creation now reads the persisted group back and validates name, canonical membership, direct membership, and source selections before saving daily-plan rules.
+- Combined group/rule save is guarded so a failure triggers best-effort rollback of the newly created group.
+- Exact-main workflow `52264256006` passed: unit tests, Android test compilation, Kotlin compilation, and lint. No APK build and no emulator run.
+- Remaining acceptance is device-level: reopen the plan and confirm rules persist, validate counters/progress and expand/collapse on tablet/phone. Inline preview currently displays text and target; it is not a replacement for the full counter session.
+
 ## 2026-12-28 — V13 subgroup visibility root cause and fix
 - Root cause of partially missing adhkar inside subgroups: the V13 importer already retained all subgroup IDs/titles in `DhikrPlacement.subgroupIds/subgroupTitlesAr`, but the reader projection copied only the first subgroup into the UI `Dhikr` model. Landing counts, drawer navigation, subgroup filters, and batch subgroup selection also inspected only the primary subgroup.
 - Updated the reader projection and all user-facing subgroup navigation/filter/count paths to preserve and use every subgroup membership. A dhikr remains a single placement in its parent collection, while appearing in each source-defined subgroup it belongs to.
