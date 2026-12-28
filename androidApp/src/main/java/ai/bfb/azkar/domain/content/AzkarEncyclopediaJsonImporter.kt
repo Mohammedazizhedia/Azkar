@@ -258,10 +258,13 @@ object AzkarEncyclopediaJsonImporter {
         // The three legacy prayer collections are one user-facing collection.
         // Preserve the source matrix for audit, but normalize runtime memberships.
         val prayerCollectionTitle = "أذكار وأدعية الصلاة"
-        fun canonicalGroupTitle(value: String): String = when (cleanGroupTitle(value)) {
-            "أذكار الصلاة", "أدعية الصلاة" -> prayerCollectionTitle
-            else -> cleanGroupTitle(value)
-        }
+        val mergePrayerCollections = sourceTitle.contains("V13", ignoreCase = true)
+        fun canonicalGroupTitle(value: String): String = if (mergePrayerCollections) {
+            when (cleanGroupTitle(value)) {
+                "أذكار الصلاة", "أدعية الصلاة" -> prayerCollectionTitle
+                else -> cleanGroupTitle(value)
+            }
+        } else cleanGroupTitle(value)
 
         val matrixGroupIdByName = linkedMapOf<String, String>()
         val matrixGroupNameById = linkedMapOf<String, String>()
@@ -444,28 +447,32 @@ object AzkarEncyclopediaJsonImporter {
                 }
             }
         }
-        // Replace the legacy prayer subgroup headings with one coherent hierarchy.
-        // Every prayer item is assigned exactly once; shared records 212 and 214
-        // therefore remain visible without duplicate entries in the merged collection.
-        subgroupByGroupAndSourceId.keys.removeAll { it.first == prayerCollectionTitle }
-        val prayerSubgroups = listOf(
-            Triple("prayer_after_prayer", "أذكار ما بعد الصلاة", listOf(207, 208, 209, 280, 281, 282, 191, 212, 213, 216, 323, 355, 404)),
-            Triple("prayer_supplication", "أدعية الاستعاذة والتضرع في الصلاة", listOf(211, 214, 215)),
-            Triple("prayer_protection", "المعوذات المقروءة بعد الصلاة", listOf(177, 179, 181)),
-            Triple("prayer_opening", "أدعية الاستفتاح", listOf(311, 315)),
-            Triple("prayer_bowing_prostration", "أذكار الركوع والسجود", listOf(312, 313)),
-            Triple("prayer_between_prostrations", "الدعاء بين السجدتين", listOf(314))
-        )
-        prayerSubgroups.forEach { (id, title, sourceIds) ->
-            sourceIds.forEach { sourceId ->
-                subgroupByGroupAndSourceId.getOrPut(prayerCollectionTitle to sourceId) { mutableListOf() }
-                    .add(SubgroupDefinition(id, title))
+        if (mergePrayerCollections) {
+            // Replace the legacy prayer subgroup headings with one coherent hierarchy.
+            // Every prayer item is assigned exactly once; shared records 212 and 214
+            // therefore remain visible without duplicate entries in the merged collection.
+            subgroupByGroupAndSourceId.keys.removeAll { it.first == prayerCollectionTitle }
+            val prayerSubgroups = listOf(
+                Triple("prayer_after_prayer", "أذكار ما بعد الصلاة", listOf(207, 208, 209, 280, 281, 282, 191, 212, 213, 216, 323, 355, 404)),
+                Triple("prayer_supplication", "أدعية الاستعاذة والتضرع في الصلاة", listOf(211, 214, 215)),
+                Triple("prayer_protection", "المعوذات المقروءة بعد الصلاة", listOf(177, 179, 181)),
+                Triple("prayer_opening", "أدعية الاستفتاح", listOf(311, 315)),
+                Triple("prayer_bowing_prostration", "أذكار الركوع والسجود", listOf(312, 313)),
+                Triple("prayer_between_prostrations", "الدعاء بين السجدتين", listOf(314))
+            )
+            prayerSubgroups.forEach { (id, title, sourceIds) ->
+                sourceIds.forEach { sourceId ->
+                    subgroupByGroupAndSourceId.getOrPut(prayerCollectionTitle to sourceId) { mutableListOf() }
+                        .add(SubgroupDefinition(id, title))
+                }
             }
-        }
-        val expectedPrayerIds = setOf(177, 179, 181, 191, 207, 208, 209, 211, 212, 213, 214, 215, 216, 280, 281, 282, 311, 312, 313, 314, 315, 323, 355, 404)
-        require(prayerSubgroups.flatMap { it.third }.toSet() == expectedPrayerIds &&
-            prayerSubgroups.sumOf { it.third.size } == expectedPrayerIds.size) {
-            "Runtime prayer subgroups must cover every merged prayer item exactly once."
+            val expectedPrayerIds = setOf(177, 179, 181, 191, 207, 208, 209, 211, 212, 213, 214, 215, 216, 280, 281, 282, 311, 312, 313, 314, 315, 323, 355, 404)
+            require(prayerSubgroups.flatMap { it.third }.toSet() == expectedPrayerIds &&
+                prayerSubgroups.sumOf { it.third.size } == expectedPrayerIds.size) {
+                "Runtime prayer subgroups must cover every merged prayer item exactly once."
+            }
+
+
         }
 
         // by_sheet rows identify content by text only. Never guess a subgroup when
