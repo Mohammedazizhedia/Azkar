@@ -1,3 +1,9 @@
+## 2026-12-28 — V13 prayer collection consolidation
+- Unified the three prayer collections into one runtime collection, "أذكار وأدعية الصلاة", while preserving V13 source JSON and V12 behavior.
+- Organized its 24 unique adhkar into six subgroups and collapsed two duplicate memberships that previously split the same content across three parent collections.
+- Runtime V13 presentation is now expected to contain 439 canonical records, 649 placements, 27 parent groups, and 108 subgroups; source catalog remains unchanged at 29 raw groups / 651 memberships.
+- Added regression assertions for prayer group completeness. Exact-main verification pending; no APK or emulator.
+
 ## 2026-12-28 — V13 importer count-omission fix
 - Fixed V13 import failure for source records that do not specify `default_count`: retain each record and use the established default repetition value of 1 without inventing source count wording.
 - Added regression coverage for all source records with omitted counts. No encyclopedia records or historical drafts were removed.
