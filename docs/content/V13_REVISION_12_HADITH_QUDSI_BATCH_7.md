@@ -29,7 +29,7 @@ Group: `group_029` — الأحاديث القدسية
 - No repetition count or devotional timing is assigned to either Hadith Qudsi text.
 - Existing records and IDs are preserved; no duplicate text was found in the 22 prior group entries.
 - No source-matrix membership or taxonomy was changed; both records are curated runtime entries in the existing parent group only.
-- V13 remains an independent, unmerged draft. V12 remains unchanged and is still the active Android content source.
+- V13 is the sole active Android encyclopedia.
 - No APK or emulator was run.
 
 ## Totals after this batch
