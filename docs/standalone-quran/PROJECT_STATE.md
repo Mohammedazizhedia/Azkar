@@ -1,20 +1,21 @@
 # Quran Replacement — Project State
 
-- Status: discovery and audit in progress; pass 1 feature/source inventory recorded.
+- Status: Gate 0 discovery/audit in progress; source inventory pass 1 and current-Mushaf/design/source research pass 2 recorded.
 - Working branch: `standalone-quran-app`.
 - Baseline: `main` at `773aa85a8c074845f19fd890ad81551c268164e2`.
-- Product outcome: replace the current Mushaf inside Azkar after completion, testing and explicit user approval.
-- Parallel deliverable: the same Quran implementation must have an independent standalone APK build path on demand.
-- Architecture decision: one canonical reusable Quran implementation with two hosts (Azkar-integrated host and standalone host); avoid maintaining divergent copies.
-- Daily plan: required integration in the Azkar host, including Quran routines/goals/progress/completion. Standalone host gets a self-contained Quran-only plan equivalent.
-- Current Azkar app: unchanged; current Mushaf remains available as fallback until replacement acceptance.
-- Merge: prohibited until all quality gates pass and user explicitly approves. No changes to `main` yet.
-- Standalone application ID candidate: `ai.bfb.azkar.quran` (verify uniqueness before implementation).
-- APK: not requested; none produced.
-- Emulator/device testing: not started.
-- Current step: finish transitive dependency review, verify binary package hashes/licenses, reconcile stale documentation, and create copy/adapt/rebuild plus integration matrices.
-- Audit evidence: `docs/standalone-quran/FEATURE_AUDIT_PASS_1.md`.
-- Findings: current Mushaf includes QVP Pages/Text, navigation/search/bookmarks, study tabs, offline tafsir/word packages, tajweed layers, sharing/reflections, MP3Quran v4 playback/download/timing. See Pass 1 audit.
-- Risks: word/letter-synchronized playback is not yet implemented; external audio rights require review; Content Sync requires compliant backend and seven-day sync; old docs contradict current source.
-- Blockers: binary hashes/licenses, page/word mapping audit, complete dependency extraction, daily-plan integration mapping, migration/rollback plan and device acceptance remain open; no source code copied yet.
-- Next action: complete audit and design the shared Quran implementation/two-host architecture before selective porting.
+- Product outcome: new Mushaf replaces current Azkar reader after completion, quality gates and explicit user approval.
+- Parallel deliverable: the same canonical Quran implementation must have an independent standalone APK build path on demand.
+- Architecture: one reusable Quran implementation with two hosts (Azkar-integrated and standalone); avoid divergent copies.
+- Daily plan: required in Azkar host, including Quran routines/goals/progress/completion. Standalone host gets a self-contained Quran-only plan adapter.
+- Current Azkar app: unchanged; current Mushaf remains rollback fallback until replacement acceptance.
+- Merge: no changes to `main` until quality gates pass and user explicitly approves.
+- APK: not requested; none produced. Emulator/device testing: not started.
+- Pass 1 evidence: `FEATURE_AUDIT_PASS_1.md`.
+- Pass 2 current-reader findings: `CURRENT_MUSHAF_COMPLETION_AUDIT.md`.
+- Pass 2 ready source/design research: `READY_MUSHAF_AND_DESIGN_RESEARCH.md`.
+- Main technical decision: retain Quran.ws QVP 0.11.0 as the primary renderer; it is already integrated and supports native vector pages and word/letter interactions. Do not replace it with a static image renderer.
+- Ready projects found: WARATTIL (complete app source, MIT code but third-party Quran content has separate non-commercial terms), Mushaf Imad 0.3.0 (MIT Android library/demo, redundant engine/dependencies), and Quran for Android (GPL-3.0; reference only).
+- Designs confirmed: canonical Penpot-ready five-screen SVG, component library SVG, tokens, Mushaf preview HTML and approved frame asset exist in the repository. Hosted Penpot import and device-level visual acceptance are not verified.
+- Current Mushaf is not yet release-ready: known viewport utilization issue; 604 QVP/QVL package verification; full source/word alignment; study-package rights/coverage; audio rights/device tests; share acceptance; reflection privacy; daily-plan end-to-end progress; and accessibility/device acceptance remain open.
+- Architecture blocker: settings currently include only `:core-domain` and `:androidApp`; most Quran UI/data/workers are in `:androidApp`, and `QuranReaderScreen.kt` is monolithic. Reusable Quran modules must be extracted before adding the standalone host.
+- Next action: close current-Mushaf P0/P1 completion checks and verify exact page/content packages; then split reusable Quran modules and add the standalone host.
