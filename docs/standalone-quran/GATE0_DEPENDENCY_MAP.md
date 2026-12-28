@@ -119,3 +119,32 @@ No dependency is approved for addition merely to simplify extraction.
 - Direct runtime entry points and major dependency classes are mapped.
 - **Not complete:** exhaustive reference/call-site closure for all 141 Quran-named paths, every preference key, resource lookup, worker registration, navigation path and test fixture. Gate 0 remains open.
 - No application source code, build files, APK, emulator or `main` ref changed.
+
+
+## Pass 6 — Preference, worker, manifest and host-closure review (2026-12-28)
+
+### Verified persistence inventory (source-level)
+- QuranReaderScreen owns the SharedPreferences file azkar_quran_reader and directly reads/writes reader state beyond the dedicated settings repository. Reviewed key families:
+  - Position/content: last_read_page, quran_reader_content_mode.
+  - Text presentation: reader_font_scale, quran_word_zoom_step, reader_line_spacing.
+  - Audio selection: quran_recitation_code.
+  - Word/ayah colors: difficult_word_color, ayah_marker_color, ayah_selection_color.
+  - Page/frame presentation: ornamental_frame_enabled/style/color/thickness/density/opacity; qvp_ornaments_enabled/style; qvp_ayah_marks_enabled; qvp_surah_header_enabled; qvp_page_frame_enabled; quran_3d_cards_enabled/depth; quran_page_card_3d_enabled; quran_text_card_3d_enabled; quran_surah_card_3d_enabled; quran_surah_header_frame_enabled; quran_media_player_enabled.
+  - Share customization: share_template, share_as_image, share_include_quran_text, share_background_index, share_font_scale, share_frame_thickness, share_ornament_enabled, share_include_translation, share_include_tafsir, share_include_meanings, share_include_sources.
+- Other independently persisted Quran stores identified: azkar_quran_reading_settings_v1 (reading preferences + wird schedule), azkar_quran_reflections (personal reflections), azkar_quran_library (bookmarks/library), and azkar_quran_download_center (download-center UI state).
+- This is a concrete initial inventory, not proof that every preference access and migration edge is captured. QuranRecitationLibraryStore and offline package stores also own filesystem data; their exact directory/schema migration remains open.
+- The dedicated reading-settings repository intentionally persists only presentation and wird settings; it does not subsume reader-local keys or reading progress. Migration must preserve stable key semantics and test import/export before standalone use.
+
+### Worker and manifest trace
+- Quran download workers are not manually registered in MainActivity. WorkManager requests are created by QuranDownloadCenterDialog and QuranRecitationLibraryDialog; source-level trace covered text/page, Quranics meanings, Quranpedia tafsir, Al-Muyassar, recitation surah and recitation clip flows.
+- AndroidManifest.xml sets android:allowBackup="true", declares Azkar-specific playback/bubble services, prayer/daily-plan receivers, widget receiver and a FileProvider whose paths include Quran share paths. A standalone manifest must not inherit these host components or backup behavior by copy/paste.
+- androidApp/build.gradle.kts pins the QVP 0.11.0 AAR by SHA-256 and declares ws.quran:quran-text:0.1.0. The current Gradle graph remains only :core-domain and :androidApp; no extracted Quran or standalone module exists.
+
+### Branch ancestry evidence warning
+- Recheck at this pass: main=2db77c0e9906ee6a36da2b465989dd106e018dbe and standalone-quran-app=85459199228606313b589d058f811dc2e1673b4f.
+- GitHub compare returned status=diverged, ahead_by=49 and behind_by=1, while reporting the merge base as the exact main SHA and listing only the 13 documentation additions. These fields are internally inconsistent; do not infer safe ancestry from ahead/behind counters alone. No rebase, merge, ref movement or source change was attempted. Resolve with direct commit-parent/ancestry evidence before future integration.
+
+### Gate 0 status
+- Improved: reader preference families, separate stores, download worker launch points, manifest host components and QVP Gradle pins are now explicitly recorded.
+- Still open: exhaustive repository-wide references and resource lookups; all preference reads/writes and data-directory schemas; WorkManager initializer/runtime factory behavior; package archive bytes and inner hashes; catalog signature cryptographic verification; edition rights; viewport/device/crash/gesture and daily-plan end-to-end acceptance.
+- No application source/build files changed. No build, APK, emulator or device test was run. main was not modified.
