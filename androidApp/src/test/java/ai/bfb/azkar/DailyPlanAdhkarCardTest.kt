@@ -19,4 +19,17 @@ class DailyPlanAdhkarCardTest {
     fun progressLabelClampsInvalidValuesWithoutChangingTheOrder() {
         assertEquals("1 / 0", dailyPlanAdhkarProgressLabel(target = 0, achieved = -4))
     }
+    @Test
+    fun quickCompleteAppearsOnlyForLargeIncompleteTargets() {
+        assertEquals(false, dailyPlanAdhkarShowsQuickComplete(99, 0))
+        assertEquals(true, dailyPlanAdhkarShowsQuickComplete(100, 0))
+        assertEquals(false, dailyPlanAdhkarShowsQuickComplete(100, 100))
+    }
+
+    @Test
+    fun longTitlesAreOmittedFromTheHeader() {
+        assertEquals("ذكر 3", dailyPlanAdhkarHeaderTitle("", 3))
+        assertEquals("قصير", dailyPlanAdhkarHeaderTitle("قصير", 1))
+        assertEquals(null, dailyPlanAdhkarHeaderTitle("هذا اسم طويل جدًا للذكر ويجب ألا يظهر في الهيدر", 1))
+    }
 }
