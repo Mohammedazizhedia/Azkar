@@ -34,4 +34,11 @@
 - Confirmed Azkar host must reuse the existing Azkar calendar/time/date system; no duplicate calendar.
 - Confirmed standalone host has its own independent calendar/time adapter and data namespace.
 - Future Quran + Azkar sync is planned as opt-in and local-first; no cloud provider, account requirement or network sync implementation is included.
-- This milestone changes project documentation only; no application source code, APK, emulator or device tests.
+
+## 2026-12-28 — Gate 0 audit pass 3
+- Re-verified branch baseline and inspected Gradle module configuration, Android app dependencies and QVP pin.
+- Confirmed current module graph contains only `:core-domain` and `:androidApp`; there is no standalone host or reusable Android Quran feature module yet.
+- Traced the Azkar calendar/time chain: operational-day resolver, Hijri engine and saved offset, V2 calendar projection, Quran rule repository, session context and existing alarm scheduler.
+- Added explicit adapter contract: Azkar-host Quran plans use the existing Azkar date/calendar/reminder system; standalone uses its own adapter without Azkar runtime dependencies.
+- Documented the SharedPreferences reflections privacy/migration blocker.
+- This pass is source/configuration inspection only. No app source changed, no Gradle build, no APK, no emulator, and no main changes.
