@@ -236,3 +236,13 @@ APK/emulator/device run?:
 - [ ] Verify on standalone CI; no successful branch build yet.
 - [ ] Verify appearance state after process restart on phone/MatePad.
 - No APK/emulator/device test.
+
+
+
+## C13 — Tafsir preference regression coverage (2026-12-28)
+- [x] All five supported tafsir IDs confirmed in domain and reader mappings.
+- [x] Instrumentation test now round-trips all five IDs.
+- [x] Unknown persisted ID fallback to ar.muyassar is covered.
+- [ ] Standalone CI execution pending; branch workflow is not push-triggered.
+- [ ] Device test after process restart and offline package switch pending.
+- No APK/emulator/device test.
