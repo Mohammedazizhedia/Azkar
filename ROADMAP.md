@@ -10955,3 +10955,10 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Measure and optimize QVP viewport fit on phone/tablet in portrait/landscape without cropping or distorting the printed page.
 - [ ] Add an explicit persisted Pages/Text viewer choice; Pages must never flash Text Reader during initial or subsequent page loading.
 - [ ] Run source/CI verification and obtain physical-device acceptance. No APK or emulator run unless explicitly requested.
+
+
+## Quran Reader — expanded viewport follow-up (2026-12-28)
+
+- [x] Expanded and focus presentation stages request QVP fill-height layout while preserving glyph geometry and the printed page aspect ratio.
+- [ ] Confirm actual space utilization and line-leading quality on phone/tablet in portrait/landscape; tune only from measured captures.
+- [ ] Finish explicit persisted Pages/Text selection and initial Pages-mode loading state.
