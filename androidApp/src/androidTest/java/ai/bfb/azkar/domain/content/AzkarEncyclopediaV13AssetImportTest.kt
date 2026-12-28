@@ -13,7 +13,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AzkarEncyclopediaV13AssetImportTest {
     @Test
-    fun bundledV13SourceImportsOfficialContentAndPreservesV12LineageIds() {
+    fun bundledV13SourceImportsOfficialContentWithFreshV13Ids() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val json = context.assets.open("content/azkar-encyclopedia-v13.source.json")
             .bufferedReader(Charsets.UTF_8).use { it.readText() }
@@ -39,11 +39,11 @@ class AzkarEncyclopediaV13AssetImportTest {
         assertEquals(24, prayer.map { it.dhikrId }.distinct().size)
         assertFalse(imported.placements.any { it.sectionId in setOf("group_018", "group_022") })
 
-        // V13 is based on V12: retain lineage IDs so existing user progress remains addressable.
-        assertTrue(imported.dhikr.any { it.id == "encyclopedia-v12-001" })
-        assertTrue(imported.dhikr.any { it.id == "encyclopedia-v12-475" })
-        assertFalse(imported.dhikr.any { it.id in setOf("encyclopedia-v12-472", "encyclopedia-v12-473") })
+        // V13 uses an independent namespace; no prior-version progress migration is required.
+        assertTrue(imported.dhikr.any { it.id == "encyclopedia-v13-001" })
+        assertTrue(imported.dhikr.any { it.id == "encyclopedia-v13-475" })
+        assertFalse(imported.dhikr.any { it.id in setOf("encyclopedia-v13-472", "encyclopedia-v13-473") })
         assertTrue(imported.placements.any { it.sourceItemId == 475 && it.sectionId == "group_029" })
-        assertTrue(imported.dhikr.all { it.id.startsWith("encyclopedia-v12-") })
+        assertTrue(imported.dhikr.all { it.id.startsWith("encyclopedia-v13-") })
     }
 }
