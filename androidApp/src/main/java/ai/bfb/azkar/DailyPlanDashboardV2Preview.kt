@@ -1368,11 +1368,71 @@ internal fun DailyPlanDashboardV2Content(
                                                                                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                                                                     )
                                                                                 }
-                                                                                Text(
-                                                                                    "الهدف ${projected.item.target.coerceAtLeast(1)}",
-                                                                                    color = palette.muted,
-                                                                                    fontSize = 10.sp
-                                                                                )
+                                                                                val target = projected.item.target.coerceAtLeast(1)
+                                                                                val dhikrId = canonicalId
+                                                                                val progressContext = projected.item.adhkarProgressContextId
+                                                                                    ?.takeIf { it.isNotBlank() }
+                                                                                val achieved = if (progressContext != null && !dhikrId.isNullOrBlank()) {
+                                                                                    dailyDhikrContextCounts[
+                                                                                        DailyPlanDhikrProgress.contextKey(dhikrId, progressContext)
+                                                                                    ] ?: 0
+                                                                                } else if (!dhikrId.isNullOrBlank()) {
+                                                                                    dailyDhikrCounts[dhikrId] ?: 0
+                                                                                } else 0
+                                                                                Row(
+                                                                                    modifier = Modifier.fillMaxWidth(),
+                                                                                    verticalAlignment = Alignment.CenterVertically,
+                                                                                    horizontalArrangement = Arrangement.SpaceBetween
+                                                                                ) {
+                                                                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                                                                        TextButton(
+                                                                                            enabled = achieved > 0 && !dhikrId.isNullOrBlank(),
+                                                                                            onClick = {
+                                                                                                runCatching {
+                                                                                                    dhikrProgressStore.apply(
+                                                                                                        presentation.date,
+                                                                                                        requireNotNull(dhikrId),
+                                                                                                        UUID.randomUUID().toString(),
+                                                                                                        DailyPlanDhikrProgressStore.Action.DECREMENT,
+                                                                                                        contextId = progressContext
+                                                                                                    )
+                                                                                                    refreshProgress(presentation.date)
+                                                                                                }.onFailure {
+                                                                                                    mutationError = it.message ?: "تعذر تقليل تكرارات الذكر."
+                                                                                                }
+                                                                                            },
+                                                                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                                                                                        ) {
+                                                                                            Text("−", color = palette.accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                                                                        }
+                                                                                        TextButton(
+                                                                                            enabled = !dhikrId.isNullOrBlank() && achieved < target,
+                                                                                            onClick = {
+                                                                                                runCatching {
+                                                                                                    dhikrProgressStore.apply(
+                                                                                                        presentation.date,
+                                                                                                        requireNotNull(dhikrId),
+                                                                                                        UUID.randomUUID().toString(),
+                                                                                                        DailyPlanDhikrProgressStore.Action.INCREMENT,
+                                                                                                        contextId = progressContext
+                                                                                                    )
+                                                                                                    refreshProgress(presentation.date)
+                                                                                                }.onFailure {
+                                                                                                    mutationError = it.message ?: "تعذر زيادة تكرارات الذكر."
+                                                                                                }
+                                                                                            },
+                                                                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                                                                                        ) {
+                                                                                            Text("+", color = palette.accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                                                                        }
+                                                                                    }
+                                                                                    Text(
+                                                                                        "الهدف $target • المنجز $achieved",
+                                                                                        color = if (achieved >= target) Color(0xFF45A889) else palette.muted,
+                                                                                        fontSize = 10.sp,
+                                                                                        fontWeight = FontWeight.SemiBold
+                                                                                    )
+                                                                                }
                                                                             }
                                                                         }
                                                                     }
