@@ -1264,8 +1264,9 @@ internal fun QuranReaderScreen(
                     paperColorArgb = paperColorArgb,
                     modifier = Modifier.fillMaxSize(),
                     zoomStep = quranWordZoomStep,
-                    // Expanded/focus stages distribute the printed lines across the larger viewport;
-                    // glyph geometry and the page's printed aspect ratio remain unchanged.
+                    // QVP fillHeight only opens the printed line leading to use available height.
+                    // It does not enlarge the page's fitted scale or make stages 1 and 2
+                    // geometrically distinct; true viewport expansion is tracked separately.
                     fillHeight = pagePresentationStage > 0,
                     onWordTap = if (nativePageTransitioning) null else resolveNativeWordTap,
                     onWordLongPress = if (nativePageTransitioning) null else resolveNativeWordLongPress,
