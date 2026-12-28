@@ -111,3 +111,4 @@
 - Group membership order and sequence numbering now derive from the complete section membership list, not the currently filtered presentation list, so hiding/filtering an item does not renumber or reorder its siblings.
 - Long dhikr titles are omitted from the compact card header; the complete dhikr body remains unchanged.
 - Added unit coverage for the large-target threshold and compact header title policy. Exact-main CI and device acceptance remain pending. No APK/emulator; V13 content untouched.
+- Exact-main verification gate requested for the Daily Plan adhkar counter/order pass; awaiting GitHub Actions result.
