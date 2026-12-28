@@ -30,3 +30,9 @@
 - Pinned the read-only `quran-content` checkout to exact commit `2b672955af9187e818331e2c0f3962a601bfc3b8`, preventing a moving branch ref from silently changing the source under test.
 - The workflow now installs the cryptography verifier before running the catalog and tafsir checks. CI for this exact signature-verification change is pending.
 - Note: the signed `catalog.json` covers Quran text and Madinah pages; `tafsir-catalog.json` is a separate manifest, validated through the four archive outer/inner hashes and provenance checks, not covered by that signature.
+
+
+## Pass 26 — Quranpedia official data-use terms reviewed (2026-12-28)
+- Reviewed the official Quranpedia usage policy: app use is permitted, including commercial/open/closed-source projects; attribution is optional inside apps and required when republishing the data as a downloadable dataset. The policy directs users to official versioned data files instead of scraping.
+- The four archives are embedded offline app content and retain their own source/license metadata; do not expose them as standalone downloadable datasets without Quranpedia attribution and version.
+- Keep the audited source snapshot pinned; refresh only through an explicit versioned content update and integrity revalidation. This does not clear rights for unrelated QVP/QVL, audio or other third-party assets.
