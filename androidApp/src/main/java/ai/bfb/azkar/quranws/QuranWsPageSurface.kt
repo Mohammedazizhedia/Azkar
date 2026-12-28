@@ -362,16 +362,20 @@ fun QuranWsPageSurface(
         difficultWordStyleHandles.value.forEach { handle ->
             runCatching { page.removeStyle(handle) }
         }
-        val exactKeys = exactQvpWordKeys(page.words, latestDifficultWordTexts.value)
-            .intersect(latestDifficultWordKeys.value)
+        // Apply the verified word overlay in the same render cycle as page readiness.
+        // A delayed color transition made the user perceive the glossary as loading late.
+        val expectedText = latestDifficultWordTexts.value
+        val enabledKeys = latestDifficultWordKeys.value
         val handles = page.words.asSequence()
-            .filter { it.wordKey in exactKeys }
+            .filter { word ->
+                word.wordKey in enabledKeys && expectedText[word.wordKey] == word.text
+            }
             .mapNotNull { word ->
                 runCatching {
                     page.style(
                         Selector.word(word.index),
                         latestHighlightWordColor.value,
-                        transitionMs = 260,
+                        transitionMs = 0,
                         layer = QvpLayer.THEME
                     ).takeIf { it != 0 }
                 }.getOrNull()
