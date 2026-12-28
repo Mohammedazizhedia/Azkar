@@ -102,3 +102,9 @@
 - Recorded allowBackup=true and the need for a standalone-specific backup/privacy policy; reflections require deliberate handling.
 - WorkManager 2.10.0 is present; no custom WorkerFactory or explicit initialize call was found in the inspected paths. Merged-manifest startup verification remains open.
 - No source/build changes or runtime tests.
+
+
+## 2026-12-28 — Corrected diagnosis of Daily Plan compile blocker
+- Latest exact-main CI still fails because selectedDate is not in scope inside DailyPlanDashboardV2Content.
+- Traced the composable boundary: parent owns selectedDate; child receives DailyPlanDashboardSource?, which exposes date. Recommended effect key is source?.date with selectedWorkspace.
+- No unrelated Daily Plan source edit was made in the Quran workstream. Tajweed payload check passed; QVP/catalog/Tanzil validation and APK/emulator/signing jobs were skipped.
