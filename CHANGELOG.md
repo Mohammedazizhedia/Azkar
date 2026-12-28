@@ -8185,3 +8185,9 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Fixed the native Pages loading path so it no longer clears the current QVP page before reading the next one.
 - The new page and letter sidecar become visible together after successful loading; stale-page interactions are disabled during replacement, and a failed read preserves the last readable page.
 - Updated Quran Reader interaction specification and project tracking. Source-level change only; Android build and device acceptance remain pending.
+
+
+## 2026-12-28 — Expanded Mushaf viewport
+
+- Expanded/focus stages now use QVP fill-height layout to use available page viewport height without stretching glyphs or changing the printed page aspect ratio. Default stage remains unchanged.
+- Visual device acceptance and Android compilation remain pending.
