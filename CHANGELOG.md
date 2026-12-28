@@ -74,3 +74,12 @@
 
 - Completed renderer separation: the text-card 3D preference now decorates the text-reader surface, while both native printed-page surfaces use the page-card 3D preference.
 - Exact-main verification for all settings fixes is queued; no APK/emulator.
+
+## 2026-12-28 — Daily Plan adhkar counters and stable group ordering
+- Corrected group completion calculations to use active counts, not cumulative totals.
+- Exposed per-group and per-dhikr cumulative repetition totals in the Daily Plan view and expanded group reader.
+- Added a one-tap «إكمال الهدف» action for targets of 100 or more, applying the target through the existing date/context ledger.
+- Added a confirmed group reset that clears only active counts for the selected group context and preserves cumulative totals.
+- Stabilized member order and sequence numbering against visibility filtering by deriving them from complete section membership.
+- Long titles no longer occupy the compact card header; full dhikr text is unchanged.
+- Added unit tests for the large-target threshold and long-title header policy. CI/device verification pending. No APK or emulator.
