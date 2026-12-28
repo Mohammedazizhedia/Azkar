@@ -31,3 +31,11 @@
 - [x] Make manual APK build opt-in by default (default false).
 - [x] Force Quran source validation for `standalone-quran-app` verification runs, including page/text package checks.
 - [ ] Verify the forced QVP/Tanzil source-validation path on a new no-APK run.
+
+
+## CI run #7288 — completed successfully (2026-12-28)
+- [x] Signed catalog and four Quranpedia archives validated.
+- [x] Quran.ws Tajweed payload and Hafs edition fingerprint validated.
+- [x] JVM/unit tests, Android test compilation, Kotlin debug/release compilation and debug/release lint passed.
+- [ ] Run a new standalone `[verify]` commit to exercise the forced QVP 604-page package and Tanzil offline-package validation added to the current workflow revision.
+- Instrumentation execution, APK build, emulator/device testing and merge to `main` remain intentionally off.
