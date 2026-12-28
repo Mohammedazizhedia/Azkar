@@ -71,3 +71,12 @@ Before adding the standalone APK host:
 - No APK was built.
 - No code was changed in `main`.
 - Gate 0 remains open until the data/license, end-to-end, architecture and current-reader defect checks above are closed.
+
+
+
+## QVP 0.11.0 viewport contract review — 2026-12-28
+- Reviewed the exact upstream v0.11.0 source tag (commit 3b65c408c4e97c8ad852379669a29c41fb121503); GitHub reports the signed tag valid. This is not an independent AAR-byte verification.
+- QVP fillHeight adds vertical leading between printed lines to fill viewport height; it does not widen text or scale glyphs. QVP printed-page fit preserves aspect ratio and may be height-limited on landscape displays.
+- The current app sets the same MAGNIFY + fillHeight configuration for stages 1 and 2. Stage 2 removes footer/frame chrome, but no distinct initial width-first scale is configured. Thus source inspection does not support a claim that stage 1 expands page width or stage 2 independently zooms further.
+- Required next evidence: measured content/page bounds and fit matrix for representative pages in phone/tablet portrait/landscape, with and without ornament dress; then gesture, word-hit and overlay alignment checks.
+- No source patch, AAR binary verification, build, APK, emulator or device test.
