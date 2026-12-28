@@ -19,6 +19,7 @@ on:
       - rebuild/clean-application-2026-12-11
       - fix/v2-primary-ux-stability-2026-12-19
       - fix/build13-mushaf-daily-plan-ux-2026-12-20
+      - standalone-quran-app
   pull_request:
 
 # Push commits marked [verify] run unit tests, Android compilation and lint only; [build] is the explicit APK gate.
