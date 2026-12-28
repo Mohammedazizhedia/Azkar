@@ -8,6 +8,7 @@ import org.junit.Test
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
+import java.time.MonthDay
 import java.time.LocalTime
 import java.time.ZoneId
 
@@ -245,6 +246,24 @@ class DailyPlanRulesTest {
         assertFalse(leapDay.occursOn(LocalDate.of(2025, 2, 28)))
         assertTrue(leapDay.occursOn(LocalDate.of(2028, 2, 29)))
         assertFalse(leapDay.occursOn(LocalDate.of(2028, 3, 29)))
+    }
+
+    @Test fun yearlyMultiDateRuleRepeatsOnEverySelectedMonthDayAndSkipsInvalidLeapDates() {
+        val recurrence = PlanRecurrence.YearlyDays(
+            anchorDate = LocalDate.of(2026, 1, 1),
+            days = setOf(MonthDay.of(1, 1), MonthDay.of(8, 15), MonthDay.of(2, 29))
+        )
+        assertTrue(recurrence.occursOn(LocalDate.of(2026, 1, 1)))
+        assertTrue(recurrence.occursOn(LocalDate.of(2026, 8, 15)))
+        assertFalse(recurrence.occursOn(LocalDate.of(2026, 8, 16)))
+        assertTrue(recurrence.occursOn(LocalDate.of(2028, 2, 29)))
+        assertFalse(recurrence.occursOn(LocalDate.of(2027, 2, 28)))
+    }
+
+    @Test fun yearlyMultiDateRuleRejectsEmptySelection() {
+        assertThrows(IllegalArgumentException::class.java) {
+            PlanRecurrence.YearlyDays(LocalDate.of(2026, 1, 1), emptySet())
+        }
     }
 
     @Test fun routineRejectsOneTimeRecurrence() {
