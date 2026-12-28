@@ -71,3 +71,12 @@ Status: interaction contract / implementation in progress; this document does no
 - Keep the style application to one pass over the current page words where practical. If a noticeable delay remains, profile glossary availability/page readiness separately from rendering rather than hiding it with a timer.
 - The single-word meaning card should size to its content, use a bounded maximum width for longer Arabic definitions, and avoid oversized empty margins. Longer meanings wrap naturally and remain readable; the card must not obscure the Mushaf page unnecessarily.
 - Acceptance: check first open, rapid page turns, short/long definitions, phone/tablet, portrait/landscape, and light/dark. Source-level implementation is present; device acceptance is still pending.
+
+
+## 2026-12-28 — Atomic native-page transitions
+
+- In Pages mode, keep the last fully decoded QVP page and its matching letter sidecar attached while the destination page is read from disk.
+- Publish destination bytes, letter sidecar, and rendered page number together only after the read succeeds; never clear the visible page to trigger a Text Reader fallback.
+- While the visible page number differs from the requested page, disable page-specific word/ayah actions and page-turn gestures so stale-page hit targets cannot act on destination-page metadata.
+- On destination read failure, preserve the last readable page and expose the error state rather than blanking the reader.
+- Remaining in phase one: measured viewport/fit optimization on phone/tablet and a deterministic Pages/Text mode selection with no initial-load fallback flash. No device-level acceptance is claimed.
