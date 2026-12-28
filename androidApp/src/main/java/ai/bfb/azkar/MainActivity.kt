@@ -184,6 +184,8 @@ internal data class Dhikr(
     val categoryLabel: String = "أذكار",
     val subgroupId: String? = null,
     val subgroupLabel: String? = null,
+    val subgroupIds: List<String> = subgroupId?.let(::listOf).orEmpty(),
+    val subgroupLabels: List<String> = subgroupLabel?.let(::listOf).orEmpty(),
     val repetitionDescription: String? = null,
     val repetitionNeedsReview: Boolean = false,
     val editorialStatus: ai.bfb.azkar.domain.content.EditorialStatus = ai.bfb.azkar.domain.content.EditorialStatus.USER_SUBMITTED_UNVERIFIED,
@@ -193,7 +195,15 @@ internal data class Dhikr(
     val occasionTriggers: List<HijriOccasionTrigger> = emptyList()
 )
 
-private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
+internal fun Dhikr.belongsToSubgroup(id: String): Boolean = id == subgroupId || id in subgroupIds
+
+internal fun Dhikr.subgroupMemberships(): List<Pair<String, String>> =
+    subgroupIds.mapIndexedNotNull { index, id ->
+        val label = subgroupLabels.getOrNull(index) ?: if (id == subgroupId) subgroupLabel else null
+        label?.takeIf { it.isNotBlank() }?.let { id to it }
+    }.distinctBy { it.first }
+
+internal fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
     val byId = dhikr.associateBy { it.id }
     return placements.sortedWith(compareBy<DhikrPlacement>({ it.collection.ordinal }, { it.position }))
         .mapNotNull { placement ->
@@ -226,6 +236,8 @@ private fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 }),
                 subgroupId = placement.subgroupId,
                 subgroupLabel = placement.subgroupTitleAr,
+                subgroupIds = placement.subgroupIds,
+                subgroupLabels = placement.subgroupTitlesAr,
                 repetitionDescription = placement.repetition.sourceTextAr ?: placement.repetition.noteAr,
                 repetitionNeedsReview = placement.repetition.selectionPolicy == CountSelectionPolicy.EDITORIAL_REVIEW_REQUIRED,
                 editorialStatus = item.editorialStatus,
@@ -868,8 +880,8 @@ private fun AzkarApp(
         if (subgroupId == targetId) return
         val key = "adhkar_subgroup_order_$collectionId"
         val current = prefs.getString(key, null)?.split("|")?.filter { it.isNotBlank() }.orEmpty()
-        val known = allAdhkar.filter { it.categoryId == collectionId && !it.subgroupId.isNullOrBlank() }
-            .mapNotNull { it.subgroupId }.distinct()
+        val known = allAdhkar.filter { it.categoryId == collectionId }
+            .flatMap { it.subgroupMemberships().map { membership -> membership.first } }.distinct()
         val currentOrder = current.filter { it in known } + known.filterNot { it in current }
         val order = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy.moveWithinScope(currentOrder, subgroupId, targetId)
         prefs.edit().putString(key, order.joinToString("|")).apply()
@@ -878,7 +890,7 @@ private fun AzkarApp(
     fun moveCurtainDhikrTo(collectionId: String, subgroupId: String, dhikrId: String, targetId: String) {
         if (dhikrId == targetId) return
         val scopeId = dhikrOrderScopeId(collectionId, subgroupId)
-        val scopedItems = allAdhkar.filter { it.categoryId == collectionId && it.subgroupId == subgroupId }
+        val scopedItems = allAdhkar.filter { it.categoryId == collectionId && it.belongsToSubgroup(subgroupId) }
         val currentOrder = personalizationRepository.ordered(scopeId, scopedItems).map { it.id }
         val order = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy.moveWithinScope(currentOrder, dhikrId, targetId)
         personalizationRepository.saveOrder(scopeId, order)
@@ -1271,7 +1283,7 @@ private fun AzkarApp(
             selectedUserGroupDhikrOrder.mapNotNull { byId[it] }
         } else {
             allAdhkar.filter { it.categoryId == selectedCollection &&
-                (selectedSubgroupId == null || it.subgroupId == selectedSubgroupId) }
+                (selectedSubgroupId == null || it.belongsToSubgroup(selectedSubgroupId!!)) }
         }.let { items ->
             prayerSessionDhikrIds?.let { ids -> items.filter { it.id in ids } } ?: items
         }
@@ -1300,7 +1312,7 @@ private fun AzkarApp(
                 selectedCollection == "favorites" -> item.id in favoriteIds
                 selectedCollection.startsWith("usergroup:") -> item.id in selectedUserGroupDhikrIds
                 else -> item.categoryId == selectedCollection &&
-                    (selectedSubgroupId == null || item.subgroupId == selectedSubgroupId)
+                    (selectedSubgroupId == null || item.belongsToSubgroup(selectedSubgroupId!!))
             }
         }.map { it.id }.toSet()
     }
@@ -1321,7 +1333,7 @@ private fun AzkarApp(
     // A subgroup override sits between its parent category and individual dhikr overrides.
     var subgroupTargets by remember {
         mutableStateOf(
-            allAdhkar.mapNotNull { it.subgroupId }.distinct().mapNotNull { subgroupId ->
+            allAdhkar.flatMap { it.subgroupIds }.distinct().mapNotNull { subgroupId ->
                 if (prefs.contains("subgroup_target_$subgroupId")) {
                     subgroupId to prefs.getInt("subgroup_target_$subgroupId", globalTarget).coerceAtLeast(1)
                 } else null
@@ -1334,7 +1346,7 @@ private fun AzkarApp(
         }.toMap())
     }
     fun normalDefaultTarget(item: Dhikr): Int =
-        (item.subgroupId?.let { subgroupTargets[it] } ?: categoryTargets[item.categoryId] ?: item.initialTarget).coerceAtLeast(1)
+        (item.subgroupIds.firstNotNullOfOrNull { subgroupTargets[it] } ?: categoryTargets[item.categoryId] ?: item.initialTarget).coerceAtLeast(1)
     fun ijtihadiDefaultTarget(item: Dhikr, userGroupId: String? = null): Int {
         val selectedUserGroup = userGroupId?.let { id -> userDhikrGroupTree?.groups?.firstOrNull { it.id == id } }
         val resolved = IjtihadiCountRuleEngine.resolve(
@@ -1343,14 +1355,14 @@ private fun AzkarApp(
             rules = ijtihadiCountRules,
             placementOverride = ijtihadiPlacementOverrides[item.id],
             sourceFileIjtihadiCount = item.ijtihadiTarget,
-            placementGroupIds = setOfNotNull(item.categoryId, item.subgroupId, selectedUserGroup?.id),
+            placementGroupIds = setOf(item.categoryId) + item.subgroupIds + setOfNotNull(selectedUserGroup?.id),
             placementGroupDepths = buildMap {
                 put(item.categoryId, 1)
-                item.subgroupId?.let { put(it, 2) }
+                item.subgroupIds.forEach { put(it, 2) }
                 selectedUserGroup?.let { put(it.id, 3) }
             }
         )
-        val legacyGroupTarget = item.subgroupId?.let { ijtihadiGroupTargets["subgroup:$it"] }
+        val legacyGroupTarget = item.subgroupIds.firstNotNullOfOrNull { ijtihadiGroupTargets["subgroup:$it"] }
             ?: ijtihadiGroupTargets["section:" + item.categoryId]
         return when (resolved.origin) {
             DhikrCountOrigin.PLACEMENT_OVERRIDE, DhikrCountOrigin.IJTIHADI_RULE -> resolved.effectiveCount
@@ -1389,7 +1401,7 @@ private fun AzkarApp(
             selectedCollection == "favorites" -> allAdhkar.filter { it.id in favoriteIds }
             selectedCollection.startsWith("usergroup:") -> allAdhkar.filter { it.id in selectedUserGroupDhikrIds }
             else -> allAdhkar.filter { it.categoryId == selectedCollection &&
-                (selectedSubgroupId == null || it.subgroupId == selectedSubgroupId) }
+                (selectedSubgroupId == null || it.belongsToSubgroup(selectedSubgroupId!!)) }
         }
         selectedItems.filterNot { it.id in hiddenDhikrIds }
     }
@@ -1457,7 +1469,7 @@ private fun AzkarApp(
 
         val members = allAdhkar.filter { item ->
             item.categoryId == selectedCollection &&
-                (subgroupId == null || item.subgroupId == subgroupId) &&
+                (subgroupId == null || item.belongsToSubgroup(subgroupId)) &&
                 item.id !in hiddenDhikrIds
         }
         val complete = members.isNotEmpty() && members.all { item ->
@@ -1729,7 +1741,7 @@ private fun AzkarApp(
 
         val members = allAdhkar.filter { item ->
             item.categoryId == selectedCollection &&
-                (subgroupId == null || item.subgroupId == subgroupId) &&
+                (subgroupId == null || item.belongsToSubgroup(subgroupId)) &&
                 item.id !in hiddenDhikrIds
         }
         if (members.isEmpty()) return
@@ -1771,7 +1783,7 @@ private fun AzkarApp(
 
     fun resetAdhkarSubgroupProgress(categoryId: String, subgroupId: String) {
         val members = allAdhkar.filter {
-            it.categoryId == categoryId && it.subgroupId == subgroupId && it.id !in hiddenDhikrIds
+            it.categoryId == categoryId && it.belongsToSubgroup(subgroupId) && it.id !in hiddenDhikrIds
         }
         if (members.isEmpty()) return
         val ids = members.map { it.id }.toSet()
@@ -1889,7 +1901,7 @@ private fun AzkarApp(
                 ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(collectionId.removePrefix("usergroup:"))) { memberId -> allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId }
             }.orEmpty()
             else -> {
-                val members = allAdhkar.filter { it.categoryId == collectionId && (subgroupId == null || it.subgroupId == subgroupId) }
+                val members = allAdhkar.filter { it.categoryId == collectionId && (subgroupId == null || it.belongsToSubgroup(subgroupId)) }
                 personalizationRepository.ordered(dhikrOrderScopeId(collectionId, subgroupId), members).map { it.id }
             }
         }.distinct()
@@ -2264,7 +2276,7 @@ private fun AzkarApp(
                                                     handleAdhkarCollectionChange(id)
                                                     selectedCollection = id
                                                     selectedSubgroupId = null
-                                                    val hasSubgroups = id != "favorites" && allAdhkar.any { it.categoryId == id && !it.subgroupId.isNullOrBlank() }
+                                                    val hasSubgroups = id != "favorites" && allAdhkar.any { it.categoryId == id && it.subgroupIds.isNotEmpty() }
                                                     adhkarBrowseLevel = 2
                                                     scope.launch { drawerState.close() }
                                                 },
@@ -2428,10 +2440,10 @@ private fun AzkarApp(
                             val savedOrder = prefs.getString("adhkar_subgroup_order_$selectedCollection", null)
                                 ?.split("|")?.filter { it.isNotBlank() }.orEmpty()
                             val savedRank = savedOrder.withIndex().associate { it.value to it.index }
-                            allAdhkar
-                                .filter { it.categoryId == selectedCollection && it.subgroupId != null && it.subgroupLabel != null }
-                                .distinctBy { it.subgroupId }
-                                .sortedWith(compareBy<Dhikr> { savedRank[it.subgroupId.orEmpty()] ?: Int.MAX_VALUE }.thenBy { it.subgroupLabel.orEmpty() })
+                            allAdhkar.filter { it.categoryId == selectedCollection }
+                                .flatMap { it.subgroupMemberships() }
+                                .distinctBy { it.first }
+                                .sortedWith(compareBy<Pair<String, String>> { savedRank[it.first] ?: Int.MAX_VALUE }.thenBy { it.second })
                         }
                         if (drawerSubgroups.isNotEmpty()) {
                             Text("التصنيفات الفرعية", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -2447,8 +2459,8 @@ private fun AzkarApp(
                                 showLabel = curtainPreferences.showLabels
                             ) { selectedSubgroupId = null; adhkarBrowseLevel = 0; scope.launch { drawerState.close() } }
                             drawerSubgroups.forEach { sub ->
-                                val subgroupId = sub.subgroupId.orEmpty()
-                                val subgroupEntries = allAdhkar.filter { it.categoryId == selectedCollection && it.subgroupId == subgroupId }
+                                val subgroupId = sub.first
+                                val subgroupEntries = allAdhkar.filter { it.categoryId == selectedCollection && it.belongsToSubgroup(subgroupId) }
                                 Column {
                                     Row(
                                         Modifier.fillMaxWidth()
@@ -3124,11 +3136,11 @@ private fun AzkarApp(
                     if (adhkarBrowseLevel == 0) {
                         item(key = "adhkar-redesigned-landing") {
                             val landingCollections = rootCategories.map { (categoryId, categoryLabel, count) ->
-                                val subgroups = allAdhkar
-                                    .filter { it.categoryId == categoryId && it.subgroupId != null && it.subgroupLabel != null }
-                                    .groupBy { it.subgroupId!! }
-                                    .map { (id, entries) ->
-                                        AdhkarLandingSubgroup(id, entries.first().subgroupLabel.orEmpty(), entries.size, adhkarGroupIcons[id] ?: "📿")
+                                val subgroups = allAdhkar.filter { it.categoryId == categoryId }
+                                    .flatMap { it.subgroupMemberships() }
+                                    .groupBy { it.first }
+                                    .map { (id, memberships) ->
+                                        AdhkarLandingSubgroup(id, memberships.first().second, memberships.size, adhkarGroupIcons[id] ?: "📿")
                                     }
                                     .let { values ->
                                         val saved = prefs.getString("adhkar_subgroup_order_$categoryId", null)
@@ -3782,9 +3794,9 @@ private fun AzkarApp(
                                 if (appSettings.useIjtihadiCounts) {
                                     allAdhkar.filter { item ->
                                         customTargets[item.id] != true && when {
-                                            groupKey.startsWith("subgroup:") -> item.subgroupId == groupKey.removePrefix("subgroup:")
+                                            groupKey.startsWith("subgroup:") -> item.belongsToSubgroup(groupKey.removePrefix("subgroup:"))
                                             else -> item.categoryId == groupKey.removePrefix("section:") &&
-                                                (item.subgroupId == null || updated["subgroup:" + item.subgroupId] == null)
+                                                (item.subgroupIds.isEmpty() || item.subgroupIds.all { updated["subgroup:$it"] == null })
                                         }
                                     }.forEach { item -> targets = targets + (item.id to ijtihadiDefaultTarget(item)) }
                                 }
@@ -3851,7 +3863,7 @@ private fun AzkarApp(
             }
             if (showGroupSelection) {
                 val sectionGroups = allAdhkar.map { it.categoryId to it.categoryLabel }.distinctBy { it.first }
-                val subgroupGroups = allAdhkar.mapNotNull { item -> item.subgroupId?.let { "subgroup:$it" to ("↳ " + item.subgroupLabel.orEmpty()) } }.distinctBy { it.first }
+                val subgroupGroups = allAdhkar.flatMap { item -> item.subgroupMemberships().map { (id, label) -> "subgroup:$id" to ("↳ $label") } }.distinctBy { it.first }
                 val availableGroups = sectionGroups + subgroupGroups + ("favorites" to "المفضلة")
                 val userGroupTreeResult = remember(context) { runCatching {
                     ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository(context.applicationContext).loadTree()
@@ -3903,7 +3915,7 @@ private fun AzkarApp(
                                 when {
                                     group == "favorites" -> item.id in favoriteIds
                                     group.startsWith("usergroup:") -> false
-                                    group.startsWith("subgroup:") -> item.subgroupId == group.removePrefix("subgroup:")
+                                    group.startsWith("subgroup:") -> item.belongsToSubgroup(group.removePrefix("subgroup:"))
                                     else -> item.categoryId == group
                                 }
                             } }.map { it.id }.toSet()
@@ -6419,7 +6431,7 @@ private fun SettingsDialog(
                     }
                 }
                 val adhkarByCategory = remember(adhkar) { adhkar.groupBy { it.categoryId } }
-                val adhkarBySubgroup = remember(adhkar) { adhkar.filter { it.subgroupId != null }.groupBy { it.subgroupId!! } }
+                val adhkarBySubgroup = remember(adhkar) { adhkar.flatMap { item -> item.subgroupIds.map { it to item } }.groupBy({ it.first }, { it.second }) }
                 val adhkarSourceReferences = remember(adhkar) {
                     adhkar.mapNotNull { it.source.trim().takeIf(String::isNotBlank) }.distinct().sorted()
                 }
