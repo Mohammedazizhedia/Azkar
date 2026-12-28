@@ -257,3 +257,12 @@ APK/emulator/device run?:
 - [ ] CI execution pending; workflow has no push trigger for `standalone-quran-app`, and no workflow-dispatch action is available in the current GitHub connection.
 - [ ] Real network range support and interruption/restart must be verified in CI/device testing.
 - No APK/emulator/device test.
+
+
+
+## C15 — Standalone verification run started (2026-12-28)
+- [x] Added standalone branch to workflow push allowlist.
+- [x] Triggered no-APK/no-emulator verification run #7216 at `18cc0adb838a0126cbdfc6e8e7a7615eec915919`.
+- [x] Setup, source-change detection, launcher assets and Tajweed fingerprint steps passed.
+- [ ] Kotlin, unit tests, Android test compilation and lint still running at checkpoint.
+- Main untouched; no merge.
