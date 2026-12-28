@@ -138,3 +138,13 @@
 - APK SHA-256: 46edd65a9dd6a48d6508ec216b2788b9151cb8ac3b01b292251b5f48c2ef6535.
 - Artifact: azkar-current-main-debug-apk-1367 (GitHub artifact ID 18068233945).
 - Tests and emulator: not run. The artifact is a separate Debug package and does not replace Release package ai.bfb.azkar.
+
+
+## Unified user-group linking and storage resilience — 2026-12-28
+- Restored the saved-group picker in the Daily Plan adhkar editor. Choosing a saved group links by its existing canonical group ID; it does not create a copy or rewrite the saved membership.
+- Before creating the plan link, the editor verifies that every member of the selected saved group is available from the active V13/personal library. An incomplete mapping is rejected rather than creating a partial link.
+- Daily Plan items retain the same group ID and progress context; member order follows the saved group's canonical order. Each plan-link instance receives unique item IDs. A failed plan save rolls back only a newly created group and never deletes a pre-existing linked group.
+- Hardened the V5 user-group repository: once V5 exists it remains readable/writable even if an old V1 projection has drifted. Unverified legacy keys are retained rather than allowed to block current group CRUD or be silently cleared. A successful one-time V1 migration still archives its exact source snapshot before clearing the migrated keys.
+- Added an Android regression test for V5 reads/writes with changed legacy snapshots. The test has been added but has not yet been run.
+- Build 46 was not accepted by the user as resolving group management. This source pass addresses the missing Daily Plan saved-group link and a storage-lockout failure mode; add/edit/delete still require exact-main verification and user-device confirmation.
+- No V13 JSON, canonical records, source memberships, or V13 taxonomy were changed. No APK, emulator, or test run was started.
