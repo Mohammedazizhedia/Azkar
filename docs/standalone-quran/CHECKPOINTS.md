@@ -16,3 +16,10 @@
 - [ ] Await CI for this exact change; prior #7255 success predates the validator and workflow edit.
 - [ ] Catalog signature, rights/attribution, remaining Quran source closure and device acceptance remain open.
 - No APK, emulator, device test or main-branch change.
+
+
+## C19 — Signed Quran catalog verification added (2026-12-28)
+- [x] Added SHA-256 sidecar and Ed25519 signature validation using the pinned client public key.
+- [x] Pinned source checkout to exact content commit `2b672955af9187e818331e2c0f3962a601bfc3b8`.
+- [x] Kept tafsir catalog clearly separate: its package manifests/content are validated, but it is not claimed to be covered by `catalog.json.sig`.
+- [ ] CI verification of this latest change pending.
