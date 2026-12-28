@@ -100,3 +100,14 @@
 - [x] Add one visible overall cumulative counter for all adhkar repetitions on the selected plan date, aggregating unscoped and independent group-context totals.
 - [ ] Exact-main unit tests, Android-test compilation, Kotlin compilation, and lint for the overall counter and preceding adhkar changes.
 - [ ] User device review of overall total, individual/group totals, reset isolation, and stable ordering after hiding/showing adhkar.
+
+
+## Milestone 10 — Daily Plan totals and user-group management
+- [x] Show each member's cumulative total without expanding the group content.
+- [x] Keep all Daily Plan groups collapsed on entry and date changes.
+- [x] Make «إدارة مجموعاتي» open the actual group-management section.
+- [x] Add search and direct edit/delete access for large group lists.
+- [x] Raise the user-created group capacity to 1,000.
+- [x] Keep V13 source groups collapsed when editing a saved group.
+- [ ] Verify Build 44 package ID/version/signature and deliver the artifact.
+- [ ] User reviews edit, delete, create, and group-link behavior on device.

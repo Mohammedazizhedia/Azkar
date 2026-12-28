@@ -114,3 +114,11 @@
 - Exact-main verification gate requested for the Daily Plan adhkar counter/order pass; awaiting GitHub Actions result.
 - Added a date-wide «إجمالي تكرارات الأذكار» counter at the top of the Daily Plan view. It sums the independent unscoped and group-context cumulative ledgers, so a shared dhikr's separate context progress is counted as actually performed; group reset preserves this total. The value is scoped to the selected plan date, not a lifetime total.
 - Exact-main verification gate requested for the overall adhkar total and the full Daily Plan counter/order patch; result pending.
+
+
+## Daily Plan and group-management correction — Build 44 source
+- The «إدارة مجموعاتي» curtain shortcut now opens Settings directly on the Groups management section; the batch-selection dialog's «إدارة المجموعات» link opens the same section instead of the General settings tab.
+- Group management now supports searching existing groups, tapping the group name to edit, larger edit/delete controls, and up to 1,000 user groups (the prior hard limit was 100).
+- Editing a group no longer auto-expands its selected V13 source groups. Source group and subgroup lists begin collapsed.
+- Daily Plan group cards remain collapsed on entry and date change, while each member's cumulative total is visible in the collapsed group summary; group cumulative total remains in the header.
+- No V13 source records or memberships were changed. APK build 44 requested; no emulator or tests.

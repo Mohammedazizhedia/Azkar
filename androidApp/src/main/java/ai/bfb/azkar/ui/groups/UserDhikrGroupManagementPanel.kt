@@ -92,6 +92,7 @@ internal fun UserDhikrGroupManagementPanel(
     var tree by remember(controller) { mutableStateOf(initial.getOrNull() ?: UserDhikrGroupTree(emptyList())) }
     var error by remember(controller) { mutableStateOf(initial.exceptionOrNull()?.message) }
     var expanded by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var groupSearch by remember { mutableStateOf("")}
     var editingGroup by remember { mutableStateOf<UserDhikrGroup?>(null) }
     var groupName by remember { mutableStateOf("") }
     var groupDescription by remember { mutableStateOf("") }
@@ -117,6 +118,13 @@ internal fun UserDhikrGroupManagementPanel(
     val groupListState = rememberLazyListState()
     var groupListViewport by remember { mutableStateOf(0f to 0f) }
     val latestTree by rememberUpdatedState(tree)
+    val visibleGroups = remember(tree.groups, groupSearch) {
+        val query = groupSearch.trim()
+        val ordered = tree.groups.sortedBy { it.position }
+        if (query.isBlank()) ordered else ordered.filter { group ->
+            group.name.contains(query, ignoreCase = true) || group.description.contains(query, ignoreCase = true)
+        }
+    }
 
     fun refresh() {
         runCatching { controller.load() }
@@ -195,7 +203,7 @@ internal fun UserDhikrGroupManagementPanel(
                 Text("إدارة مجموعات الأذكار", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Text("كل مجموعة تُركّب من مجموعات V13 ومجموعاتها الفرعية، مع إمكانية الإضافة من المكتبة الموحدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             }
-            Text("${tree.groups.size}/100", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+            Text("عدد المجموعات: ${tree.groups.size}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
         }
         Button(
             onClick = {
@@ -217,11 +225,23 @@ internal fun UserDhikrGroupManagementPanel(
             Spacer(Modifier.width(7.dp))
             Text("إنشاء مجموعة")
         }
+        if (tree.groups.isNotEmpty()) {
+            OutlinedTextField(
+                value = groupSearch,
+                onValueChange = { groupSearch = it.take(80) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = { Text("ابحث عن مجموعة بالاسم") }
+            )
+            Text("المعروض ${visibleGroups.size} من ${tree.groups.size}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+        }
         if (error != null) {
             Text("تعذر تحميل المجموعات أو حفظها. لم يتم تجاوز الخطأ أو استبدال البيانات.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
             OutlinedButton(onClick = { refresh() }, modifier = Modifier.fillMaxWidth()) { Text("إعادة المحاولة") }
         } else if (tree.groups.isEmpty()) {
             Text("لا توجد مجموعات بعد. أنشئ مجموعة من مصادر V13 أو من المكتبة الموحدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+        } else if (visibleGroups.isEmpty()) {
+            Text("لا توجد مجموعة بهذا الاسم.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         } else {
             LazyColumn(
                 state = groupListState,
@@ -231,7 +251,7 @@ internal fun UserDhikrGroupManagementPanel(
                 },
                 verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                items(tree.groups.sortedBy { it.position }, key = { it.id }) { group ->
+                items(visibleGroups, key = { it.id }) { group ->
                     GroupManagementRow(
                         group = group,
                         subtitle = "${group.dhikrIds.size} ذكر • ${group.sourceSelections.size} مصدر V13",
@@ -243,7 +263,7 @@ internal fun UserDhikrGroupManagementPanel(
                             memberSelection = group.directDhikrIds.toSet()
                             memberOrder = group.directDhikrIds
                             sourceSelections = group.sourceSelections
-                            expandedSourceGroupIds = group.sourceSelections.map { it.groupId }.toSet()
+                            expandedSourceGroupIds = emptySet()
                             effectiveMemberOrder = group.dhikrIds
                             groupEditorOpen = true
                         },
@@ -284,7 +304,7 @@ internal fun UserDhikrGroupManagementPanel(
                     sourceGroups.forEach { source ->
                         val wholeSelected = sourceSelections.any { it.groupId == source.id && it.subgroupId == null }
                         val sourceExpanded = source.id in expandedSourceGroupIds
-                        item(key = "v12-group:${source.id}") {
+                        item(key = "v13-group:${source.id}") {
                             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(
                                     checked = wholeSelected,
@@ -313,7 +333,7 @@ internal fun UserDhikrGroupManagementPanel(
                             val subgroupSelected = sourceSelections.any {
                                 it.groupId == source.id && it.subgroupId == subgroup.id
                             }
-                            item(key = "v12-subgroup:${source.id}:${subgroup.id}") {
+                            item(key = "v13-subgroup:${source.id}:${subgroup.id}") {
                                 Row(
                                     Modifier.fillMaxWidth().padding(start = 20.dp).clickable {
                                         sourceSelections = ai.bfb.azkar.domain.groups.UserDhikrSourceSelectionOperations
@@ -604,16 +624,16 @@ private fun GroupManagementRow(
             .background(tint.copy(alpha = .09f), RoundedCornerShape(12.dp)).padding(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).clickable(onClick = onRename)) {
             Text(group.name, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
         }
         Icon(Icons.Default.DragHandle, contentDescription = "اسحب لترتيب المجموعة",
-            modifier = Modifier.size(30.dp).then(dragHandleModifier))
-        IconButton(onClick = onRename, modifier = Modifier.size(30.dp)) {
+            modifier = Modifier.size(40.dp).then(dragHandleModifier))
+        IconButton(onClick = onRename, modifier = Modifier.size(44.dp)) {
             Icon(Icons.Default.Edit, contentDescription = "تعديل المجموعة")
         }
-        IconButton(onClick = onDelete, modifier = Modifier.size(30.dp)) {
+        IconButton(onClick = onDelete, modifier = Modifier.size(44.dp)) {
             Icon(Icons.Default.DeleteOutline, contentDescription = "حذف المجموعة")
         }
     }

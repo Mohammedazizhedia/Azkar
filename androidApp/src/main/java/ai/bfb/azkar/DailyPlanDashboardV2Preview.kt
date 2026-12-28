@@ -598,8 +598,8 @@ internal fun DailyPlanDashboardV2Content(
     val adhkarOptionsByCanonicalId = remember(adhkarOptions) { adhkarOptions.associateBy { it.canonicalDhikrId } }
     val expandedPlanAdhkarGroups = remember { mutableStateMapOf<String, Boolean>() }
     var pendingAdhkarGroupReset by remember { mutableStateOf<Triple<LocalDate, String?, List<String>>?>(null) }
-    LaunchedEffect(selectedWorkspace) {
-        // Every entry into the View workspace starts with all adhkar groups collapsed.
+    LaunchedEffect(selectedWorkspace, selectedDate) {
+        // Every entry into the View workspace and every date change starts with all adhkar groups collapsed.
         if (selectedWorkspace == DailyPlanV2Workspace.VIEW) expandedPlanAdhkarGroups.clear()
     }
     val adhkarRuleDragCenters = remember { mutableStateMapOf<String, Float>() }
@@ -1357,6 +1357,43 @@ internal fun DailyPlanDashboardV2Content(
                                                                 color = sectionAccent,
                                                                 trackColor = sectionAccent.copy(alpha = 0.12f)
                                                             )
+                                                            // Collapsed groups still expose each member's cumulative total without revealing its text.
+                                                            Column(
+                                                                modifier = Modifier.fillMaxWidth(),
+                                                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                                                            ) {
+                                                                groupItems.forEach { member ->
+                                                                    val memberId = member.item.canonicalContentId
+                                                                    val memberContext = member.item.adhkarProgressContextId?.takeIf { it.isNotBlank() }
+                                                                    val memberCumulative = if (!memberId.isNullOrBlank() && memberContext != null) {
+                                                                        dailyDhikrContextTotals[DailyPlanDhikrProgress.contextKey(memberId, memberContext)] ?: 0
+                                                                    } else if (!memberId.isNullOrBlank()) {
+                                                                        dailyDhikrTotals[memberId] ?: 0
+                                                                    } else 0
+                                                                    val memberTitle = memberId?.let { adhkarOptionsByCanonicalId[it]?.title }
+                                                                        ?.takeIf { it.isNotBlank() } ?: member.item.title
+                                                                    Row(
+                                                                        modifier = Modifier.fillMaxWidth(),
+                                                                        verticalAlignment = Alignment.CenterVertically,
+                                                                        horizontalArrangement = Arrangement.SpaceBetween
+                                                                    ) {
+                                                                        Text(
+                                                                            memberTitle,
+                                                                            modifier = Modifier.weight(1f),
+                                                                            color = palette.text,
+                                                                            fontSize = 10.sp,
+                                                                            maxLines = 1,
+                                                                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                                                        )
+                                                                        Text(
+                                                                            "التراكمي $memberCumulative",
+                                                                            color = sectionAccent,
+                                                                            fontSize = 10.sp,
+                                                                            fontWeight = FontWeight.SemiBold
+                                                                        )
+                                                                    }
+                                                                }
+                                                            }
                                                             TextButton(onClick = { pendingAdhkarGroupReset = Triple(presentation.date, progressContextId, groupMemberIdsForCard) }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) { Text("تصفير المجموعة", fontSize = 10.sp, color = palette.muted) }
                                                             val expandedGroupKey = (planGroupId.orEmpty() + "|" + (progressContextId ?: ""))
                                                             if (expandedPlanAdhkarGroups[expandedGroupKey] == true) {

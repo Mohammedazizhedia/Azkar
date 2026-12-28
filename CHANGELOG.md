@@ -1,3 +1,11 @@
+## 2026-12-28 — Daily Plan cumulative visibility and group management repair
+- Made each adhkar's cumulative total visible in the group summary even while the group content remains collapsed; group cumulative totals remain in the header.
+- Reset all Daily Plan groups to collapsed on entry and when changing the selected date.
+- Routed «إدارة مجموعاتي» directly to Settings → Groups; fixed the batch selector's «إدارة المجموعات» shortcut to open the same section.
+- Added group-name search, tappable group rows for editing, larger edit/delete controls, and raised the user-group storage limit from 100 to 1,000.
+- Editing a group starts with V13 source groups collapsed. No V13 content or memberships changed.
+- Build 44 requested; APK-only workflow, no emulator or tests.
+
 ## 2026-12-28 — Mushaf settings consistency pass
 - Fixed the Quran reading preference validator to accept every tafsir ID already supported by the persistence repository, including Al-Baghawi.
 - Added an Android regression test proving the Al-Baghawi selection survives save/load.

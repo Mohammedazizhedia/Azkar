@@ -98,7 +98,7 @@ class SharedPreferencesUserDhikrGroupRepository(
         const val KEY_GROUPS_V2_ARCHIVE = "legacy_custom_dhikr_groups_v2_archive"
         const val KEY_GROUPS_V1_PROJECTION_SHA256_ARCHIVE = "legacy_custom_dhikr_groups_v1_projection_sha256_archive"
         const val KEY_GROUPS_V1 = "custom_dhikr_groups_v1"
-        const val MAX_GROUPS = 100
+        const val MAX_GROUPS = 1_000
 
         private fun sha256(value: String): String {
             val digest = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
