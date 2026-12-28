@@ -1,3 +1,9 @@
+## 2026-12-28 — Mushaf viewport comparison corrections
+- Applied the supplied page-531 comparison as a layout-only correction: removed nested default-stage page insets, tightened the native reader header and footer, and reduced footer spacing while preserving the green surah identity and all page metadata.
+- Kept the native QVP printed-page rendering and verse geometry intact; no Quran text, page assets, or V13 content changed.
+- Fixed a Daily Plan effect key that referenced an out-of-scope `presentation` value; it now keys off the existing selected date.
+- Exact-main verification is required after these changes. No APK or emulator.
+
 ## 2026-12-28 — [verify] Mushaf magnify-mode correction
 - Fixed the native QVP host calling `zoomToStep(1)` while presentation stages requested `MAGNIFY`. QVP's step command changes the zoom state back to `STEPPED`, so the expanded page could reflow instead of remaining the original printed page under native magnification.
 - The host now skips step commands while `MAGNIFY` is active and retains normal step selection in the other zoom modes.

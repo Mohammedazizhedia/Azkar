@@ -56,3 +56,13 @@
 - [ ] Run exact-main unit tests, Android-test compilation, Kotlin compilation, and lint.
 - [ ] User rechecks group opening/collapse and Mushaf layout/navigation on phone and MatePad in portrait and landscape.
 - APK build and emulator remain disabled until explicitly requested.
+
+## Milestone 7 — Mushaf comparison-based viewport refinement
+- [x] Remove redundant nested page padding in the native Madinah page container.
+- [x] Compact the reader top bar and the combined Juz/Hizb/page/Surah footer without removing their content.
+- [x] Preserve the page renderer, verse layout, and green Surah header identity.
+- [x] Correct the Daily Plan effect key that blocked Kotlin compilation.
+- [ ] Pass exact-main unit tests, Android-test compilation, Kotlin compilation, and lint.
+- [ ] Device-check page 531 and other pages in portrait/landscape; do not infer final width/fit from source alone.
+- APK and emulator remain disabled unless explicitly requested.
+
