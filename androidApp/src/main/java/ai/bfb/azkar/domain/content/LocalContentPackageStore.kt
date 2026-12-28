@@ -125,6 +125,16 @@ class LocalContentPackageStore(context: Context) {
             ).also(::stage)
         }
 
+        if (
+            packageToInstall.contentVersion == "encyclopedia-v13" &&
+            current != null &&
+            (current.batch.id != previousBatchId || current.batch.status == BatchStatus.APPROVED)
+        ) {
+            // A user-selected V13 revision must survive process restarts. The bundled
+            // source is still staged above, but it cannot silently replace that revision.
+            return current
+        }
+
         if (current != null) {
             val hasLaterStagedRevision = stagedPackages.any {
                 it.batch.id == current.batch.id &&
