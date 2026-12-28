@@ -74,7 +74,7 @@ internal fun DailyPlanAdhkarCard(
     target: Int,
     count: Int,
     totalCount: Int = 0,
-    onCompleteTarget: () -> Unit = {},
+    onCompleteTarget: (() -> Unit)? = null,
     targetOptions: List<Int>,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
@@ -275,9 +275,9 @@ internal fun DailyPlanAdhkarCard(
                 showTasbeehButton = false,
                 compactCounterWidth = true
             )
-        if (dailyPlanAdhkarShowsQuickComplete(target, count)) {
+        if (dailyPlanAdhkarShowsQuickComplete(target, count) && onCompleteTarget != null) {
             Button(
-                onClick = onCompleteTarget,
+                onClick = { onCompleteTarget() },
                 modifier = Modifier.fillMaxWidth().height(38.dp),
                 shape = RoundedCornerShape(AzkarVisualTokens.BUTTON_RADIUS_DP.dp),
                 colors = ButtonDefaults.buttonColors(
