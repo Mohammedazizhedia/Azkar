@@ -13,3 +13,10 @@
 - Added `scripts/verify-quranics-word-package.py` and wired it into the pinned read-only Quran source CI. It checks the original ZIP bytes and source report, package inventory, embedded manifest and hashes, exact canonical Hafs word spans/indices, CC BY 4.0 attribution, and exclusion of GPL morphology fields.
 - QVP CI #7298 reported 604 QVL letter layers and validated their per-file hashes, QVL1 magic, header version and embedded page identity. Runtime review found two silent fallbacks: the reader swallowed QVL read failures and the Compose surface swallowed `attachLetters` failures. Both now fail closed rather than rendering a page without its required letter layer.
 - New code and package-validator CI are pending exact-head verification. No APK, emulator or device test; `main` remains untouched.
+
+ 
+## Pass 31 — Quranics/QVL validation gate passed (2026-12-28)
+- CI run #7318 / `52380449183` completed successfully on code head `c87b6fa35ae9588833ae92c8e7572cf5708f386d`. All source checks passed, including the independent Quranics V5 archive validator, signed Quranpedia archives/catalog, Quran.ws QVP/QVL, Tajweed/Hafs fingerprint, Tanzil package, unit tests, Android test compilation, Kotlin debug/release compilation and lint.
+- A follow-up code review found the download-center readiness check still described QVL as optional. Updated it to require readable QVP and matching QVL payloads for both first and last pages, consistent with the reader's fail-closed policy. This follow-up commit still requires exact-head CI.
+- MP3Quran v4 documentation confirms audio URLs, byte sizes, SHA-256, range support and stable files, but the API docs themselves are marked UNLICENSED; the provider privacy page contains a broad copying/link statement. This does not yet establish recording-by-recording reciter/label rights for redistribution or offline packaging. Keep the audio rights gate open pending explicit recording scope/terms confirmation.
+- No APK, emulator or device test; `main` remains untouched.
