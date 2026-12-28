@@ -113,3 +113,4 @@
 - Added unit coverage for the large-target threshold and compact header title policy. Exact-main CI and device acceptance remain pending. No APK/emulator; V13 content untouched.
 - Exact-main verification gate requested for the Daily Plan adhkar counter/order pass; awaiting GitHub Actions result.
 - Added a date-wide «إجمالي تكرارات الأذكار» counter at the top of the Daily Plan view. It sums the independent unscoped and group-context cumulative ledgers, so a shared dhikr's separate context progress is counted as actually performed; group reset preserves this total. The value is scoped to the selected plan date, not a lifetime total.
+- Exact-main verification gate requested for the overall adhkar total and the full Daily Plan counter/order patch; result pending.
