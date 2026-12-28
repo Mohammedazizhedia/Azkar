@@ -116,13 +116,15 @@
 - Exact-main verification gate requested for the overall adhkar total and the full Daily Plan counter/order patch; result pending.
 
 
-## Daily Plan and group-management correction — Build 45 source
+## Daily Plan and group-management correction — Build 46 source
 - The «إدارة مجموعاتي» curtain shortcut now opens Settings directly on the Groups management section; the batch-selection dialog's «إدارة المجموعات» link opens the same section instead of the General settings tab.
 - Group management now supports searching existing groups, tapping the group name to edit, larger edit/delete controls, and up to 1,000 user groups (the prior hard limit was 100).
 - Editing a group no longer auto-expands its selected V13 source groups. Source group and subgroup lists begin collapsed.
 - Daily Plan group cards remain collapsed on entry and date change, while each member's cumulative total is visible in the collapsed group summary; group cumulative total remains in the header.
-- No V13 source records or memberships were changed. APK build 45 requested; no emulator or tests.
+- No V13 source records or memberships were changed. APK build 46 requested; no emulator or tests.
 
 
-## Build 45 packaging note
-- Build 45 is the next APK-only review artifact after the group-management and cumulative-summary correction. It remains the Debug variant (ai.bfb.azkar.debug) signed with the existing pinned Debug certificate; it is not a Release APK for ai.bfb.azkar.
+## Build 46 packaging note
+- Build 46 is the next APK-only review artifact after the group-management and cumulative-summary correction. It remains the Debug variant (ai.bfb.azkar.debug) signed with the existing pinned Debug certificate; it is not a Release APK for ai.bfb.azkar.
+
+- Build 45 compile exposed one invalid effect key (`selectedDate` was not in the content composable scope); the collapse effect now keys off the in-scope `source` projection, which changes on date/source refresh. Build 46 contains this scope correction.

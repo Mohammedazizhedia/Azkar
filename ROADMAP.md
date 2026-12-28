@@ -109,5 +109,5 @@
 - [x] Add search and direct edit/delete access for large group lists.
 - [x] Raise the user-created group capacity to 1,000.
 - [x] Keep V13 source groups collapsed when editing a saved group.
-- [ ] Verify Build 45 package ID/version/signature and deliver the artifact.
+- [ ] Verify Build 46 package ID/version/signature and deliver the artifact.
 - [ ] User reviews edit, delete, create, and group-link behavior on device.

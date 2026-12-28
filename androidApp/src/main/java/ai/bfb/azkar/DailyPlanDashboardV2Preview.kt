@@ -598,8 +598,8 @@ internal fun DailyPlanDashboardV2Content(
     val adhkarOptionsByCanonicalId = remember(adhkarOptions) { adhkarOptions.associateBy { it.canonicalDhikrId } }
     val expandedPlanAdhkarGroups = remember { mutableStateMapOf<String, Boolean>() }
     var pendingAdhkarGroupReset by remember { mutableStateOf<Triple<LocalDate, String?, List<String>>?>(null) }
-    LaunchedEffect(selectedWorkspace, selectedDate) {
-        // Every entry into the View workspace and every date change starts with all adhkar groups collapsed.
+    LaunchedEffect(selectedWorkspace, source) {
+        // Every entry into the View workspace and every source/date refresh starts with all adhkar groups collapsed.
         if (selectedWorkspace == DailyPlanV2Workspace.VIEW) expandedPlanAdhkarGroups.clear()
     }
     val adhkarRuleDragCenters = remember { mutableStateMapOf<String, Float>() }
