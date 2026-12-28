@@ -41,3 +41,10 @@
 - Added an explicit persisted Pages/Text mode; Pages is the default and no longer falls through to text cards during loading.
 - Added native QVP magnification for expanded/focus stages and guarded deferred zoom against stale page requests.
 - Actual viewport fit and gesture behavior still require physical-device validation. No APK or emulator.
+
+## 2026-12-28 — Daily Plan and Mushaf usability corrections
+- Daily Plan: returning to the View workspace now resets adhkar group expansion so every group starts collapsed.
+- Daily Plan: individual adhkar preview rows no longer act as separate navigation links; the single group action opens the complete group using its canonical, deduplicated membership.
+- Mushaf: the tablet study split is shown only when a verified text package exists, preventing a blank pane from shrinking the page to a narrow column.
+- Mushaf: Back now unwinds selection, focus, and presentation stages before leaving the reader; explicit exit controls restore the normal reader.
+- No encyclopedia V13 content, taxonomy, or memberships were changed. No APK or emulator run was requested or started.
