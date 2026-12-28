@@ -246,3 +246,14 @@ APK/emulator/device run?:
 - [ ] Standalone CI execution pending; branch workflow is not push-triggered.
 - [ ] Device test after process restart and offline package switch pending.
 - No APK/emulator/device test.
+
+
+
+## C14 — Tafsir offline lifecycle hardening (2026-12-28)
+- [x] Quranpedia lookup and installed coverage require full package validation after a process restart.
+- [x] Added resumable range download for the Al-Muyassar and Quranpedia tafsir workers.
+- [x] Retained final pinned SHA-256 verification and atomic store installation.
+- [x] Added Android instrumentation fixtures for restart recovery and corrupted package rejection.
+- [ ] CI execution pending; workflow has no push trigger for `standalone-quran-app`, and no workflow-dispatch action is available in the current GitHub connection.
+- [ ] Real network range support and interruption/restart must be verified in CI/device testing.
+- No APK/emulator/device test.
