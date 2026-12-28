@@ -1,3 +1,8 @@
+## 2026-12-28 — Inline counters for expanded Daily Plan groups
+- Added per-adhkar achieved counts and direct plus/minus controls inside expanded group previews.
+- Mutations use the existing daily progress store, date, and group context, then refresh the dashboard; the full adhkar session remains available.
+- Verification and device acceptance pending. No APK or emulator.
+
 ## 2026-12-28 — Daily Plan group expansion and save consistency
 - Added collapsible group sections with inline adhkar preview rows and retained a full-group opening action.
 - Added persisted-group read-back validation before creating the daily-plan rules.
