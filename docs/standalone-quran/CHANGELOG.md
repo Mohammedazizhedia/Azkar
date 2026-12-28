@@ -70,3 +70,11 @@
 - Reconfirmed QVP 0.11.0 SHA pin and Quran text dependency; no Quran module/standalone host exists yet.
 - GitHub compare metadata showed an unresolved ancestry inconsistency; no merge/rebase/ref update performed.
 - Gate 0 remains open. No application source/build changes, build, APK, emulator or device test.
+
+
+## 2026-12-28 — Synchronize latest main Mushaf magnify correction
+- Inspected the five commits added to main after the previous work baseline.
+- Integrated the QVP MAGNIFY correction into the isolated Quran workstream: do not call zoomToStep while MAGNIFY is active, preventing an unintended switch to STEPPED/reflow.
+- Preserved the viewport acceptance gate: no claim that the page-area utilization issue is solved until phone/tablet device review.
+- Merged main into standalone-quran-app; working branch is 55 ahead / 0 behind and retains only standalone Quran documentation as its delta from main.
+- Main Kotlin/tests/lint check was in progress when checked; no APK or emulator run was started here.
