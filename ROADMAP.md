@@ -77,3 +77,12 @@
 - [ ] Complete a source-level audit of which settings apply to native printed pages versus text-card fallback, and remove/label any controls that do not affect the active renderer.
 - [ ] Exact-main unit tests, Android-test compilation, Kotlin compilation, and lint.
 - No APK or emulator unless explicitly requested.
+
+ 
+## Mushaf settings follow-up — 2026-12-28
+- [x] Centralize draft synchronization from committed appearance preferences; cancel/back/dismiss now discard unsaved changes.
+- [x] Synchronize every draft field, including global 3D depth, whenever the settings dialog opens.
+- [x] Bind both native QVP printed-page surfaces to the page-card 3D preference, not the text-card preference.
+- [ ] Verify text-card 3D behavior against the actual text-mode renderer; do not misapply it to a printed page.
+- [ ] Verify on device after a user-requested APK; no APK/emulator in this milestone.
+- [ ] QVP 0.11.0 exposes no confirmed public programmatic magnify setter in the current integration; keep actual printed-page zoom separate from word zoom and do not use reflection or synthetic gestures.
