@@ -231,3 +231,13 @@
 - [x] Add safe fallback coverage for an unsupported persisted tafsir ID.
 - [ ] Run Android instrumentation test and Kotlin/lint verification on the standalone branch.
 - [ ] Device-check tafsir selection, app restart, offline package lookup and edition switching.
+
+
+
+## Tafsir package lifecycle — implementation status
+- [x] Revalidate Quranpedia package integrity after process recreation before reporting installed coverage or returning commentary.
+- [x] Resume immutable pinned archive downloads from a validated HTTP byte range after transient I/O interruption.
+- [x] Keep final SHA-256 and package-manifest verification mandatory before atomic installation.
+- [x] Add instrumentation fixtures for restart persistence and corrupted archive rejection.
+- [ ] Run Android instrumentation, Kotlin compilation, unit tests and lint on the standalone branch.
+- [ ] Device-check interruption/resume, cancel/restart, app process death, offline lookup, package switch, remove/reinstall and storage pressure on Huawei MatePad and phone.
