@@ -204,3 +204,12 @@ No dependency is approved for addition merely to simplify extraction.
 ### Gate 0 remaining
 - Remaining: exhaustive app-wide reference/resource closure (including indirect resource names and all lifecycle routes); merged-manifest/WorkManager runtime verification; migration schema/import-export tests; independent package bytes/inner hashes/signature verification; per-edition redistribution rights; and physical-device viewport/gesture/plan acceptance.
 - No application source or build file changed. No build/APK/emulator/device test was run. main untouched.
+
+
+## Pass 11 — Correct diagnosis of the remaining Kotlin gate (2026-12-28)
+
+- Exact-main CI run 52310514220 failed again in both debug and release Kotlin compilation at DailyPlanDashboardV2Preview.kt:600:39.
+- The latest attempted replacement, selectedDate, is also unresolved because line 600 belongs to the separate DailyPlanDashboardV2Content composable. selectedDate is owned by the parent DailyPlanDashboardV2Screen and is not passed into the child.
+- The child receives source: DailyPlanDashboardSource?, whose sealed interface explicitly exposes val date: LocalDate. The safe scope-correct effect key is therefore source?.date (alongside selectedWorkspace), not selectedDate or presentation.date. This is a source-level diagnosis only; no code patch was made in this Quran workstream.
+- The failure occurs before Kotlin/test/lint completion. Tajweed payload verification passed; QVP page package, catalog signing and Tanzil packaging steps were skipped by workflow conditions. Signing, APK and emulator jobs were skipped.
+- Keep this daily-plan compile correction separate from Quran feature implementation. Once corrected on the owning source branch, rerun exact-head Kotlin/tests/lint; then device-verify the viewport change.
