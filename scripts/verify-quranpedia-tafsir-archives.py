@@ -5,11 +5,16 @@ This is a read-only release gate: it never rebuilds or rewrites source packages.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path
+
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 AYAH_COUNTS = [
     7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135,
@@ -50,6 +55,29 @@ def read_entry(archive: zipfile.ZipFile, name: str, limit: int) -> bytes:
     if len(data) != info.file_size:
         fail(f"{name}: ZIP entry length mismatch")
     return data
+
+
+def verify_signed_quran_catalog(root: Path) -> dict:
+    catalog_bytes = (root / "catalog.json").read_bytes()
+    checksum_line = (root / "catalog.json.sha256").read_text(encoding="ascii").strip()
+    expected_checksum = checksum_line.split()[0]
+    actual_checksum = hashlib.sha256(catalog_bytes).hexdigest()
+    if actual_checksum != expected_checksum:
+        fail("signed Quran catalog SHA-256 sidecar mismatch")
+    signature = base64.b64decode((root / "catalog.json.sig").read_text(encoding="ascii").strip(), validate=True)
+    gradle_text = Path("androidApp/build.gradle.kts").read_text(encoding="utf-8")
+    match = re.search(r'QURAN_CATALOG_PUBLIC_KEY_X509",\\s*"\\\\"([^"]+)\\\\""', gradle_text)
+    if not match:
+        fail("pinned Quran catalog public key is missing from androidApp/build.gradle.kts")
+    public_key = serialization.load_der_public_key(base64.b64decode(match.group(1), validate=True))
+    if not isinstance(public_key, Ed25519PublicKey):
+        fail("pinned Quran catalog public key is not Ed25519")
+    try:
+        public_key.verify(signature, catalog_bytes)
+    except Exception as error:
+        fail(f"signed Quran catalog Ed25519 signature verification failed: {error}")
+    catalog = json.loads(catalog_bytes)
+    return {"catalogSha256": actual_checksum, "signature": "VERIFIED", "packageCount": len(catalog.get("packages", []))}
 
 
 def validate_package(root: Path, catalog_item: dict) -> dict:
@@ -188,6 +216,8 @@ def validate_package(root: Path, catalog_item: dict) -> dict:
 def main() -> int:
     root = Path(sys.argv[1] if len(sys.argv) > 1 else "quran-content-source")
     catalog_path = root / "tafsir-catalog.json"
+    signed_catalog_result = verify_signed_quran_catalog(root)
+    print(json.dumps(signed_catalog_result, ensure_ascii=False, sort_keys=True))
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     packages = catalog.get("packages", [])
     if {item.get("packageId") for item in packages} != set(EXPECTED_BOOK_IDS):
