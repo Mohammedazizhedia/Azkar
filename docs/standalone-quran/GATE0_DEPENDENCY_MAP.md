@@ -179,3 +179,28 @@ No dependency is approved for addition merely to simplify extraction.
 - Mainline quality workflow for exact head cb92fdd45c8e109ec26d0ea6fedacd5e6f57541e is queued as run 52310514220. Earlier runs for intermediate commits were skipped/cancelled by the workflow; do not treat them as pass or failure.
 - Working branch merge commit: f4f49b12ab79f6ed95113d243c56245a5ccdb901. Verified compare: 68 ahead / 0 behind; only the 13 docs/standalone-quran files differ from main.
 - Gate 0 remains open. The new page layout still needs real phone/MatePad portrait/landscape acceptance, page aspect ratio and touch/gesture review. No APK, emulator or device test was run.
+
+
+## Pass 10 — Persistent data, backup boundary and share/resource closure (2026-12-28)
+
+### Filesystem-backed Quran data
+- Native 604-page package root: filesDir/quran-ws/madinah-pages-data-v0.7.0 (QVP/QVL page store). MainActivity's diagnostic/status surface also reads this path directly; host-specific path ownership must be replaced by a host-neutral package-store contract.
+- QVP ornament asset root: filesDir/quran-ws/ornaments-data-v0.7.0/ornaments.qvo.
+- Quran text offline package: filesDir/quran/offline-hafs-package.zip with .bak/.tmp/.corrupt recovery siblings.
+- Recitations and ayah clips/timing: filesDir/quran/recitations/{recitation-code}/ with MP3, clips/, timing JSON, .part/.bak files.
+- Tafsir packages: filesDir/quran/tafsir/{package-id}.zip with temporary/backup files.
+- Tajweed scheme: filesDir/quran-ws/tajweed-v0.3.0/dar-al-maarifa.qtd.
+- Share-card scratch output: cacheDir/quran-share/, exposed through the existing FileProvider path quran_share_cards. This is temporary data and should not be migrated as user content.
+- Download workers also use cacheDir .part files for staged packages/audio; only verified installed packages belong in the durable standalone store.
+- Existing bookmark/search history store: SharedPreferences azkar_quran_library (keys bookmarks, search_history). Reflections: azkar_quran_reflections/reflections_v1. Reading settings/wird: azkar_quran_reading_settings_v1 (reading_preferences, wird_schedule). Download center: azkar_quran_download_center/signed_catalog_url. Reader presentation: azkar_quran_reader with 38 discovered preference keys, including last_read_page, content mode, fonts/spacing, recitation, frame/ornament/3D settings, word/ayah colors and share customization. Preserve all keys/types/defaults in migration tests.
+- The Amiri Quran font asset carries an OFL 1.1 notice. The Tanzil notice in assets/licenses explicitly states that it is a candidate terms record and that no Tanzil Quran text data is bundled there yet; re-check the exact source release notice before packaging.
+
+### Backup, FileProvider and worker initialization boundary
+- Current app manifest has allowBackup=true. Standalone host must set an explicit backup/data-extraction policy rather than inherit Azkar backup defaults, especially because Quran reflections are personal user content.
+- Existing FileProvider authority is applicationId.fileprovider and exposes only cache/quran-share/. Standalone share export should use its own application ID authority and explicit cache-only paths.
+- Source inspection found WorkManager 2.10.0 and CoroutineWorker subclasses; no app-owned WorkerFactory or explicit WorkManager.initialize call was found in the inspected Quran call paths. Default AndroidX Startup/merged-manifest initialization still needs build-manifest confirmation. Standalone workers must be scoped to their own app storage and unique-work namespace.
+- No custom Application-level lifecycle/worker bootstrap was established by this pass. Confirm merged manifest, provider startup and worker construction when a standalone host skeleton exists.
+
+### Gate 0 remaining
+- Remaining: exhaustive app-wide reference/resource closure (including indirect resource names and all lifecycle routes); merged-manifest/WorkManager runtime verification; migration schema/import-export tests; independent package bytes/inner hashes/signature verification; per-edition redistribution rights; and physical-device viewport/gesture/plan acceptance.
+- No application source or build file changed. No build/APK/emulator/device test was run. main untouched.
