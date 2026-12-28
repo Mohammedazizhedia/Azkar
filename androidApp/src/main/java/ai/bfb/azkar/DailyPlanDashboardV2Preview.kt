@@ -376,7 +376,8 @@ internal fun DailyPlanDashboardV2Screen(
             palette = palette,
             loading = loading,
             contentRevision = contentRevision,
-            userDhikrGroupMemberIds = { groupId -> userDhikrGroupsById[groupId]?.dhikrIds },
+            userDhikrGroupMemberIds = { groupId -> userDhikrGroupsById[groupId]?.dhikrIds ?: emptyList() },
+            userDhikrGroupName = { groupId -> userDhikrGroupsById[groupId]?.name },
             operationalToday = operationalToday,
             showAppointments = showAppointments,
             onShowAppointmentsChange = { showAppointments = it },
@@ -426,6 +427,7 @@ internal fun DailyPlanDashboardV2Content(
     loading: Boolean,
     contentRevision: Int,
     userDhikrGroupMemberIds: (String) -> List<String>?,
+    userDhikrGroupName: (String) -> String?,
     operationalToday: LocalDate,
     showAppointments: Boolean,
     onShowAppointmentsChange: (Boolean) -> Unit,
@@ -1241,7 +1243,11 @@ internal fun DailyPlanDashboardV2Content(
                                             section.items
                                                 .filter { it.item.axis == PlanAxis.ADHKAR && !it.item.adhkarGroupId.isNullOrBlank() }
                                                 .groupBy { it.item.adhkarGroupId!! }
-                                                .mapValues { (_, members) -> members.first().item.adhkarGroupName ?: "مجموعة أذكار" }
+                                                .mapValues { (groupId, members) ->
+                                                    userDhikrGroupName(groupId)
+                                                        ?: if (userDhikrGroupMemberIds(groupId).isNullOrEmpty()) "مجموعة محذوفة"
+                                                        else members.first().item.adhkarGroupName ?: "مجموعة أذكار"
+                                                }
                                         }
                                         val adhkarMemberIdsByGroup = remember(section.items) {
                                             section.items
@@ -1276,15 +1282,56 @@ internal fun DailyPlanDashboardV2Content(
                                                 adhkarItemsByPlanGroup.forEachIndexed { groupIndex, (groupKey, unsortedGroupItems) ->
                                                     val planGroupId = groupKey.first
                                                     val progressContextId = groupKey.second
-                                                    val groupItems = remember(unsortedGroupItems, adhkarMembershipOrder, planGroupId) {
+                                                    val persistedGroupItems = remember(unsortedGroupItems, adhkarMembershipOrder, planGroupId) {
                                                         unsortedGroupItems.sortedBy { projected ->
                                                             val canonicalId = projected.item.canonicalContentId
                                                             canonicalId?.let { adhkarMembershipOrder[planGroupId]?.get(it) } ?: Int.MAX_VALUE
                                                         }
                                                     }
                                                     val savedUserGroupMemberIds = planGroupId?.let(userDhikrGroupMemberIds)
+                                                    // Resolve linked membership from the live central manager, not the
+                                                    // stale member snapshot stored when this plan link was first created.
+                                                    val groupItems = if (savedUserGroupMemberIds == null) {
+                                                        persistedGroupItems
+                                                    } else {
+                                                        val persistedByCanonicalId = persistedGroupItems
+                                                            .mapNotNull { item -> item.item.canonicalContentId?.let { it to item } }
+                                                            .toMap()
+                                                        val template = persistedGroupItems.firstOrNull()
+                                                        savedUserGroupMemberIds.distinct().mapNotNull { canonicalId ->
+                                                            persistedByCanonicalId[canonicalId] ?: run {
+                                                                val base = template ?: return@mapNotNull null
+                                                                val dhikr = adhkarOptionsByCanonicalId[canonicalId] ?: return@mapNotNull null
+                                                                val placement = officialPrimaryPlacementByDhikrId[canonicalId]
+                                                                    ?: v11PrimaryPlacementByDhikrId[canonicalId]
+                                                                    ?: personalDhikrPlacement(dhikr, 1)
+                                                                val target = resolveAdhkarTarget(
+                                                                    placement.id, planGroupId,
+                                                                    placement.repetition.defaultCount ?: 1
+                                                                ).coerceAtLeast(1)
+                                                                val currentGroupName = planGroupId?.let(userDhikrGroupName)
+                                                                    ?: base.item.adhkarGroupName ?: "مجموعة أذكار"
+                                                                val dynamicItem = PlanItem(
+                                                                    id = "managed-group-member:$planGroupId:$canonicalId",
+                                                                    axis = PlanAxis.ADHKAR,
+                                                                    title = dhikr.title.ifBlank { dhikr.text.take(80).ifBlank { "ذكر" } },
+                                                                    canonicalContentId = canonicalId,
+                                                                    target = target,
+                                                                    scheduledAt = base.item.scheduledAt,
+                                                                    sourcePlacementId = placement.id,
+                                                                    adhkarGroupId = planGroupId,
+                                                                    adhkarProgressContextId = progressContextId ?: planGroupId,
+                                                                    adhkarGroupName = currentGroupName
+                                                                )
+                                                                base.copy(
+                                                                    projectionId = "${base.projectionId}:current:$canonicalId",
+                                                                    item = dynamicItem
+                                                                )
+                                                            }
+                                                        }
+                                                    }
                                                     val groupMemberIdsForCard = if (savedUserGroupMemberIds != null) {
-                                                        savedUserGroupMemberIds.distinct()
+                                                        groupItems.mapNotNull { it.item.canonicalContentId }.distinct()
                                                     } else {
                                                         groupItems.mapNotNull { it.item.canonicalContentId }.distinct()
                                                     }
@@ -1401,7 +1448,13 @@ internal fun DailyPlanDashboardV2Content(
                                                                     modifier = Modifier.fillMaxWidth(),
                                                                     verticalArrangement = Arrangement.spacedBy(6.dp)
                                                                 ) {
-                                                                    groupItems.forEach { projected ->
+                                                                    if (groupItems.isEmpty()) {
+                                                                        Text(
+                                                                            "المجموعة فارغة أو لم تعد موجودة. راجع مركز إدارة المجموعات والأذكار.",
+                                                                            color = palette.muted,
+                                                                            fontSize = 11.sp
+                                                                        )
+                                                                    } else groupItems.forEach { projected ->
                                                                         val canonicalId = projected.item.canonicalContentId
                                                                         val dhikr = canonicalId?.let { adhkarOptionsByCanonicalId[it] }
                                                                         Column(

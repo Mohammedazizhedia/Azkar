@@ -173,3 +173,5 @@
 - Daily Plan links a saved group by its stable group ID and owns only its placement, time, recurrence, and active date range. Editing the group in the central manager updates the linked content; closed-day progress snapshots remain immutable.
 - Recurrence supports daily, selected weekdays, selected monthly dates, and multiple annual month/day dates. Annual multi-date rules are persisted with backward compatibility for existing single-date YEARLY rules.
 - Current implementation pass: annual multi-date domain rule, editor selection, JSON persistence, and domain/store regression tests added. Exact-main CI is pending; no emulator.
+
+- Daily Plan group links now resolve current membership and current group name from the central manager at render time. Added/removed/reordered members therefore update the linked plan view without rewriting the stored plan rule or touching prior progress ledgers; deleted/empty groups show an empty state.

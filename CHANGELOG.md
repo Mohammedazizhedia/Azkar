@@ -134,3 +134,5 @@
 - The Daily Plan group-management ownership and annual multi-date recurrence implementation are ready for exact-main verification.
 - Run the Kotlin/unit-test, Android-test compilation, Kotlin compilation, and lint gates before packaging the authorized stable-signed Debug APK.
 - Emulator execution remains disabled.
+
+- Daily Plan linked-group rendering now reads the current saved group name and ordered member IDs from the central manager. Membership edits immediately affect the plan reader, counters, and reset scope without rewriting plan rules; empty/deleted groups no longer keep displaying stale members.
