@@ -66,3 +66,14 @@
 - [ ] Device-check page 531 and other pages in portrait/landscape; do not infer final width/fit from source alone.
 - APK and emulator remain disabled unless explicitly requested.
 
+
+ 
+## Milestone 8 — Mushaf settings consistency
+- [x] Align selected-tafsir validation with the persistence repository, including Al-Baghawi.
+- [x] Add save/load regression coverage for Al-Baghawi.
+- [x] Make «استعادة الافتراضي» reset every QVP ornament and fallback-frame/3D/player setting.
+- [x] Keep dialog edits staged until explicit save; dismissing the dialog does not persist them.
+- [ ] Verify settings survive app restart on the user's phone and MatePad.
+- [ ] Complete a source-level audit of which settings apply to native printed pages versus text-card fallback, and remove/label any controls that do not affect the active renderer.
+- [ ] Exact-main unit tests, Android-test compilation, Kotlin compilation, and lint.
+- No APK or emulator unless explicitly requested.
