@@ -42,6 +42,14 @@ internal fun dailyPlanAdhkarProgressLabel(target: Int, achieved: Int): String =
 internal fun dailyPlanAdhkarIsComplete(target: Int, achieved: Int): Boolean =
     achieved >= target.coerceAtLeast(1)
 
+internal fun dailyPlanAdhkarShowsQuickComplete(target: Int, achieved: Int): Boolean =
+    target >= 100 && achieved < target
+
+internal fun dailyPlanAdhkarHeaderTitle(title: String, sequenceNumber: Int): String? {
+    val resolved = title.ifBlank { "ذكر $sequenceNumber" }
+    return resolved.takeIf { it.length <= 24 }
+}
+
 /**
  * Dedicated Daily Plan presentation. It intentionally does not delegate its layout
  * to AdhkarReadingCard: plan cards have a compact group header, a focused reading
@@ -66,6 +74,7 @@ internal fun DailyPlanAdhkarCard(
     target: Int,
     count: Int,
     totalCount: Int = 0,
+    onCompleteTarget: () -> Unit = {},
     targetOptions: List<Int>,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
@@ -188,8 +197,10 @@ internal fun DailyPlanAdhkarCard(
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("${dhikr.categoryLabel.ifBlank { if (dailyPlanPresentation) "أذكار الخطة اليومية" else "الأذكار" }} • ذكر $sequenceNumber",
                         color = palette.accent, fontSize = (11 * fontScale).sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(dhikr.title.ifBlank { "ذكر $sequenceNumber" }, color = bodyColor, fontSize = (14 * fontScale).sp,
-                        fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    dailyPlanAdhkarHeaderTitle(dhikr.title, sequenceNumber)?.let { headerTitle ->
+                        Text(headerTitle, color = bodyColor, fontSize = (14 * fontScale).sp,
+                            fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Clip)
+                    }
                 }
             }
             val status: @Composable () -> Unit = {
@@ -264,6 +275,17 @@ internal fun DailyPlanAdhkarCard(
                 showTasbeehButton = false,
                 compactCounterWidth = true
             )
+        if (dailyPlanAdhkarShowsQuickComplete(target, count)) {
+            Button(
+                onClick = onCompleteTarget,
+                modifier = Modifier.fillMaxWidth().height(38.dp),
+                shape = RoundedCornerShape(AzkarVisualTokens.BUTTON_RADIUS_DP.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = palette.accent.copy(alpha = 0.16f),
+                    contentColor = ensureContrast(palette.text, listOf(palette.surface), minimum = 4.5)
+                )
+            ) { Text("إكمال الهدف", fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold) }
+        }
         if (!focusMode) {
             Button(
                 onClick = onIncrement,
