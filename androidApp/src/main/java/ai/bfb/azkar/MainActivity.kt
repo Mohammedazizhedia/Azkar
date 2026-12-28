@@ -6874,11 +6874,11 @@ private data class ContentMatrixGroupOption(
     val collection: DhikrCollection
 )
 
-@Composable
 private fun ContentPackage.isLegacyV12Archive(): Boolean =
     contentVersion.equals("encyclopedia-v12", ignoreCase = true) ||
         contentVersion.equals("encyclopedia-v12-draft", ignoreCase = true)
 
+@Composable
 private fun ContentManagementScreen(
     palette: Palette,
     activeTargets: Map<String, Int>,
@@ -6928,7 +6928,7 @@ private fun ContentManagementScreen(
         })
     }
     var approvedRevisions by remember(repository) {
-        mutableStateOf(runCatching { repository.approvedRevisions().filterNot { it.isLegacyV12Archive() } }.getOrElse {
+        mutableStateOf(runCatching { repository.approvedRevisions().filter { it.contentVersion == "encyclopedia-v13" } }.getOrElse {
             storageError = it.message ?: "تعذرت قراءة سجل الإصدارات المعتمدة."
             emptyList()
         })
@@ -7229,8 +7229,8 @@ private fun ContentManagementScreen(
                                     }.onFailure { errorMessage = it.message ?: "تعذر تطبيق النسخة على الجهاز." }
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
-                            , enabled = staged!!.contentVersion == "encyclopedia-v13"
+                                colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background),
+                                enabled = staged!!.contentVersion == "encyclopedia-v13"
                             ) { Text("تطبيق هذه النسخة على الجهاز (مسودة)") }
                             Text(
                                 "سيظهر المحتوى فورًا على جهازك مع بقاء حالته غير معتمدة؛ هذا لا يعني التحقق من صحة النصوص أو التخريج.",
