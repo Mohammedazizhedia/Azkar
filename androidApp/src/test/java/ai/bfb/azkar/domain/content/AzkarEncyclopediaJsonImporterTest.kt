@@ -141,23 +141,15 @@ class AzkarEncyclopediaJsonImporterTest {
     }
 
     @Test
-    fun approvedV12SourceImportsAllCanonicalRecordsAndSourceMemberships() {
+    fun legacyV12SourceRemainsPreservedAsHistoricalArchive() {
         val sourceText = originalSourceFile().readText(Charsets.UTF_8)
         val root = JSONObject(sourceText)
-        assertTrue(AzkarEncyclopediaJsonImporter.isSourceFormat(sourceText))
-        val imported = AzkarEncyclopediaJsonImporter.importDraft(sourceText, "azkar-encyclopedia-v12-test")
-        assertEquals(JSONObject(sourceText).getInt("total_unique_items"), imported.dhikr.size)
-        assertEquals(JSONObject(sourceText).getJSONObject("group_catalog_summary").getInt("runtime_membership_reference_count"), imported.placements.size)
-        assertEquals(imported.placements.size, imported.placements.map { it.sectionId to it.dhikrId }.distinct().size)
-        assertEquals(root.getJSONObject("group_catalog_summary").getInt("group_count"), imported.placements.mapNotNull { it.sectionId }.distinct().size)
-        assertEquals(root.getJSONObject("group_catalog_summary").getInt("group_count"), imported.groupOrder.size)
-        assertEquals("group_001", imported.groupOrder.first())
-        assertEquals(JSONObject(sourceText).getJSONObject("subgroup_catalog_summary").getInt("subgroup_count"), imported.placements.flatMap { it.subgroupIds }.distinct().size)
-        assertEquals(expectedImportedBlankNameCount(root), imported.dhikr.count { it.titleAr.isBlank() })
-        assertEquals(BatchStatus.DRAFT, imported.batch.status)
-        assertTrue(imported.dhikr.all { it.bodyAr.isNotBlank() && it.referenceText?.isNotBlank() == true })
-        assertTrue(imported.placements.none { it.sectionTitleAr.orEmpty().contains("خصائص التطبيق") })
-        assertEquals("encyclopedia-v12", imported.contentVersion)
+        assertTrue(root.getString("title").contains("V12"))
+        assertEquals(412, root.getInt("total_unique_items"))
+        assertEquals(412, root.getJSONArray("master_items").length())
+        // V12 is retained as a raw historical source asset, not imported as the
+        // active runtime encyclopedia. V13 has its own canonical import test above.
+        assertTrue(root.getJSONArray("master_items").length() > 0)
     }
 
     @Test
