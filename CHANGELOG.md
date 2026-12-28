@@ -1,4 +1,4 @@
-## 2026-12-28 — Mushaf magnify-mode correction
+## 2026-12-28 — [verify] Mushaf magnify-mode correction
 - Fixed the native QVP host calling `zoomToStep(1)` while presentation stages requested `MAGNIFY`. QVP's step command changes the zoom state back to `STEPPED`, so the expanded page could reflow instead of remaining the original printed page under native magnification.
 - The host now skips step commands while `MAGNIFY` is active and retains normal step selection in the other zoom modes.
 - This fixes the source-level mode conflict; it does not establish that the 70% viewport issue is solved. Actual page-area utilization remains pending device review. No APK or emulator.
