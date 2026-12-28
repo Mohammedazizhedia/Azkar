@@ -1,3 +1,7 @@
+## 2026-12-28 — V13 APK packaging request
+- User requested an installable APK for manual testing of the already-approved V13 baseline (13.0.0, BUILD_NUMBER 40); no new content is in scope.
+- The previous exact-main verification run 52155067707 passed, but it predates the latest 2026-12-28 source correction. This `[build]` commit requests fresh verification plus the pinned-signing Debug APK from the resulting exact main commit. Emulator remains disabled.
+
 ## 2026-12-28 — V13 draft selection and historical draft labeling
 - Fixed the content-management screen selecting an obsolete saved draft: its preferred V13 filter expected the obsolete contentVersion `encyclopedia-v13-draft`, while the current importer emits `encyclopedia-v13`. It now prefers the actual V13 content version first, before consulting the stale saved-selection preference.
 - Historical V12/older staged packages remain preserved and selectable, but are labeled as historical saved versions rather than being confused with the active V13 reference draft.
