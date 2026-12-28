@@ -597,7 +597,7 @@ internal fun DailyPlanDashboardV2Content(
     val adhkarOptionsById = remember(adhkarOptions) { adhkarOptions.associateBy { it.id } }
     val adhkarOptionsByCanonicalId = remember(adhkarOptions) { adhkarOptions.associateBy { it.canonicalDhikrId } }
     val expandedPlanAdhkarGroups = remember { mutableStateMapOf<String, Boolean>() }
-    LaunchedEffect(selectedWorkspace, presentation.date) {
+    LaunchedEffect(selectedWorkspace, selectedDate) {
         // Every entry into the View workspace starts with all adhkar groups collapsed.
         if (selectedWorkspace == DailyPlanV2Workspace.VIEW) expandedPlanAdhkarGroups.clear()
     }
