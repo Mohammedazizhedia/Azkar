@@ -54,6 +54,8 @@ fun QuranWsPageSurface(
     paperColorArgb: Int = android.graphics.Color.WHITE,
     modifier: Modifier = Modifier,
     zoomStep: Int = 0,
+    /** 0 = original print fit; 1/2 = expanded/focus presentation using QVP magnification. */
+    presentationStage: Int = 0,
     /** Open printed line leading to use the available viewport height without stretching glyphs. */
     fillHeight: Boolean = false,
     onWordTap: ((wordKey: String) -> Boolean)? = null,
@@ -134,6 +136,8 @@ fun QuranWsPageSurface(
     val latestMarkerColor = rememberUpdatedState(ayahMarkColorRgba)
     val latestPaperColor = rememberUpdatedState(paperColorArgb)
     var appliedZoomStep by remember(page) { mutableIntStateOf(Int.MIN_VALUE) }
+    val requestedZoomMode = if (presentationStage > 0) QvpZoomMode.MAGNIFY else QvpZoomMode.CONTINUOUS
+    val requestedZoomStep = if (presentationStage > 0) 1 else zoomStep
     val latestOnWordTap = rememberUpdatedState(onWordTap)
     val latestOnWordLongPress = rememberUpdatedState(onWordLongPress)
     val latestHighlightWordColor = rememberUpdatedState(highlightWordColorRgba)
@@ -158,7 +162,7 @@ fun QuranWsPageSurface(
                         view.paperColor = paperColorArgb
                         view.surahFrames = showNativeSurahFrames
                         view.page = page
-                        view.zoomMode = QvpZoomMode.CONTINUOUS
+                        view.zoomMode = requestedZoomMode
                         view.fillHeight = fillHeight
                         view.onWordTap = { word, _ ->
                             latestOnWordTap.value?.invoke(word.wordKey)
@@ -262,8 +266,9 @@ fun QuranWsPageSurface(
                         view.post {
                             view.requestLayout()
                             if (view.zoomSteps.isNotEmpty()) {
-                                view.zoomToStep(zoomStep.coerceIn(0, view.zoomSteps.lastIndex))
-                                appliedZoomStep = zoomStep
+                                val targetStep = requestedZoomStep.coerceIn(0, view.zoomSteps.lastIndex)
+                                view.zoomToStep(targetStep)
+                                appliedZoomStep = targetStep
                             }
                             view.invalidate()
                             markerOverlayRef.value?.invalidate()
@@ -291,19 +296,27 @@ fun QuranWsPageSurface(
                 runCatching {
                     if (view.paperColor != paperColorArgb) view.paperColor = paperColorArgb
                     if (view.surahFrames != latestSurahFramesEnabled.value) view.surahFrames = latestSurahFramesEnabled.value
-                    if (view.page !== page) view.page = page
-                    if (view.zoomMode != QvpZoomMode.CONTINUOUS) view.zoomMode = QvpZoomMode.CONTINUOUS
+                    if (view.page !== page) {
+                        view.page = page
+                        appliedZoomStep = Int.MIN_VALUE
+                    }
+                    if (view.zoomMode != requestedZoomMode) {
+                        view.zoomMode = requestedZoomMode
+                        appliedZoomStep = Int.MIN_VALUE
+                    }
                     if (view.fillHeight != fillHeight) {
                         view.fillHeight = fillHeight
                         view.relayout()
                         view.resetView()
+                        appliedZoomStep = Int.MIN_VALUE
                     }
                     view.requestLayout()
-                    if (appliedZoomStep != zoomStep) {
+                    if (appliedZoomStep != requestedZoomStep) {
                         view.post {
                             if (view.zoomSteps.isNotEmpty()) {
-                                view.zoomToStep(zoomStep.coerceIn(0, view.zoomSteps.lastIndex))
-                                appliedZoomStep = zoomStep
+                                val targetStep = requestedZoomStep.coerceIn(0, view.zoomSteps.lastIndex)
+                                view.zoomToStep(targetStep)
+                                appliedZoomStep = targetStep
                             }
                         }
                     }
