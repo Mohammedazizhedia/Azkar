@@ -2597,6 +2597,7 @@ internal fun DailyPlanDashboardV2Content(
                                                 val orderedSelections = uniqueSelections.sortedBy { selection ->
                                                     savedGroup.dhikrIds.indexOf(selection.content.id).let { if (it < 0) Int.MAX_VALUE else it }
                                                 }
+                                                val planLinkId = UUID.randomUUID().toString()
                                             val ruleRecurrence = recurrence?.takeUnless { it is PlanRecurrence.Once }
                                             val drafts = orderedSelections.map { selection ->
                                                 val target = resolveAdhkarTarget(
@@ -2606,7 +2607,7 @@ internal fun DailyPlanDashboardV2Content(
                                                 val item = AdhkarPlanItemFactory.fromCanonical(
                                                     content = selection.content,
                                                     placement = selection.placement,
-                                                    planItemId = selection.placement.id + "::group::" + groupId,
+                                                    planItemId = selection.placement.id + "::group::" + groupId + "::link::" + planLinkId,
                                                     targetCountOverride = target,
                                                     adhkarGroupId = groupId,
                                                     adhkarProgressContextId = groupId
