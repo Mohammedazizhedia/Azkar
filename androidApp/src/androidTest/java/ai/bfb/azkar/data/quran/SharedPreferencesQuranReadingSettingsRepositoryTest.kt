@@ -44,12 +44,23 @@ class SharedPreferencesQuranReadingSettingsRepositoryTest {
     }
 
     @Test
-    fun baghawiTafsirChoicePersists() {
-        preferences.edit().clear().commit()
-        val selected = repository.loadReading().copy(selectedTafsirId = "ar.baghawi")
+    fun everySupportedTafsirChoicePersists() {
+        listOf("ar.muyassar", "ar.saddi", "ar.ibn-kathir", "ar.tabari", "ar.baghawi").forEach { tafsirId ->
+            preferences.edit().clear().commit()
+            val selected = repository.loadReading().copy(selectedTafsirId = tafsirId)
 
-        repository.saveReading(selected)
+            repository.saveReading(selected)
 
-        assertEquals("ar.baghawi", repository.loadReading().selectedTafsirId)
+            assertEquals(tafsirId, repository.loadReading().selectedTafsirId)
+        }
+    }
+
+    @Test
+    fun unsupportedSavedTafsirFallsBackToMuyassar() {
+        preferences.edit()
+            .putString("reading_preferences", """{"selectedTafsirId":"ar.unknown"}""")
+            .commit()
+
+        assertEquals("ar.muyassar", repository.loadReading().selectedTafsirId)
     }
 }
