@@ -1379,7 +1379,7 @@ internal fun QuranReaderScreen(
                                     elevation = CardDefaults.cardElevation(defaultElevation = (4f * effective3dDepth).dp)
                                 ) {
                                     Row(
-                                        Modifier.widthIn(min = 144.dp).padding(horizontal = 10.dp, vertical = 8.dp),
+                                        Modifier.widthIn(min = if (pagePresentationStage == 1) 108.dp else 144.dp).padding(horizontal = 8.dp, vertical = 8.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.Center
                                     ) {
@@ -1389,7 +1389,7 @@ internal fun QuranReaderScreen(
                                     }
                                 }
                                 Card(
-                                    modifier = Modifier.size(width = 52.dp, height = 36.dp)
+                                    modifier = Modifier.size(width = if (pagePresentationStage == 1) 44.dp else 52.dp, height = 36.dp)
                                         .quran3dLayer(effective3dDepth, pageCard3dEnabled)
                                         .clickable { pageJumpText = selectedPage.toString(); showPageJumpDialog = true },
                                     shape = RoundedCornerShape(10.dp),
@@ -1402,7 +1402,7 @@ internal fun QuranReaderScreen(
                                     }
                                 }
                                 Card(
-                                    modifier = Modifier.widthIn(min = 92.dp, max = 132.dp).height(36.dp)
+                                    modifier = Modifier.widthIn(min = if (pagePresentationStage == 1) 80.dp else 92.dp, max = if (pagePresentationStage == 1) 112.dp else 132.dp).height(36.dp)
                                         .quran3dLayer(effective3dDepth, surahCard3dEnabled)
                                         .clickable { showSurahPicker = true },
                                     shape = RoundedCornerShape(9.dp),
