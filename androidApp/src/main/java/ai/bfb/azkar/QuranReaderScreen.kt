@@ -867,10 +867,38 @@ internal fun QuranReaderScreen(
         onImmersiveModeChange(true)
         onDispose { onImmersiveModeChange(false) }
     }
-    BackHandler(enabled = true, onBack = onBack)
+    BackHandler(enabled = true) {
+        when {
+            showReaderToolsMenu -> showReaderToolsMenu = false
+            showDownloadCenter -> showDownloadCenter = false
+            showReaderAppearance -> showReaderAppearance = false
+            showSurahPicker -> showSurahPicker = false
+            showJuzPicker -> showJuzPicker = false
+            showPageJumpDialog -> showPageJumpDialog = false
+            isAyahSelectionMode -> {
+                isAyahSelectionMode = false
+                selectedAyahKeys = emptySet()
+                readerChromeVisible = true
+            }
+            isFocusMode -> {
+                isFocusMode = false
+                readerChromeVisible = true
+            }
+            pagePresentationStage == 2 -> {
+                pagePresentationStage = 1
+                readerChromeVisible = true
+            }
+            pagePresentationStage == 1 -> {
+                pagePresentationStage = 0
+                readerChromeVisible = true
+                showQuranMediaPlayer = pagePresentationPlayerBefore
+            }
+            else -> onBack()
+        }
+    }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val showStudyPane = quranContentMode == "pages" && madinahPageBytes != null && pagePresentationStage == 0 && !isFocusMode && maxWidth >= 840.dp && studyTarget != null
+        val showStudyPane = quranContentMode == "pages" && madinahPageBytes != null && activePackage != null && pagePresentationStage == 0 && !isFocusMode && maxWidth >= 840.dp && studyTarget != null
         val nativePageTransitioning = madinahPageBytes != null && madinahRenderedPageNumber != selectedPage
         val nativeRenderedPageNumber = madinahRenderedPageNumber ?: selectedPage
         val nativeDisplayedPage = if (nativePageTransitioning) {
@@ -945,6 +973,13 @@ internal fun QuranReaderScreen(
             Column(Modifier.fillMaxSize()) {
         val currentSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber ?: madinahSurahNumberForPage(selectedPage)
         val currentJuzNumber = displayedPage.firstOrNull()?.ayah?.juzNumber ?: madinahJuzNumberForPage(selectedPage)
+        if (isFocusMode) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = { isFocusMode = false; readerChromeVisible = true }) {
+                    Text("إنهاء وضع التركيز", color = accent, fontSize = 11.sp)
+                }
+            }
+        }
         if (!readerChromeVisible) {
             // Keep a full-size, reachable menu target while reading chrome is hidden.
             // A 36dp row used to constrain Compose's 48dp minimum touch target and
@@ -1450,10 +1485,14 @@ internal fun QuranReaderScreen(
                 }
                 if (pagePresentationStage == 2) {
                     TextButton(
-                        onClick = { pagePresentationStage = 1 },
+                        onClick = {
+                            pagePresentationStage = 0
+                            readerChromeVisible = true
+                            showQuranMediaPlayer = pagePresentationPlayerBefore
+                        },
                         modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)
                     ) {
-                        Text("رجوع", color = Color(0xFF123D32), fontSize = 11.sp)
+                        Text("خروج من وضع التركيز", color = Color(0xFF123D32), fontSize = 11.sp)
                     }
                 }
             }
