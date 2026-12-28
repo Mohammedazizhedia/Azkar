@@ -36,9 +36,10 @@
 - Future Quran + Azkar sync is planned as opt-in and local-first; no cloud provider, account requirement or network sync implementation is included.
 
 ## 2026-12-28 — Gate 0 audit pass 3
-- Re-verified branch baseline and inspected Gradle module configuration, Android app dependencies and QVP pin.
-- Confirmed current module graph contains only `:core-domain` and `:androidApp`; there is no standalone host or reusable Android Quran feature module yet.
-- Traced the Azkar calendar/time chain: operational-day resolver, Hijri engine and saved offset, V2 calendar projection, Quran rule repository, session context and existing alarm scheduler.
-- Added explicit adapter contract: Azkar-host Quran plans use the existing Azkar date/calendar/reminder system; standalone uses its own adapter without Azkar runtime dependencies.
-- Documented the SharedPreferences reflections privacy/migration blocker.
-- This pass is source/configuration inspection only. No app source changed, no Gradle build, no APK, no emulator, and no main changes.
+- Inspected Gradle modules/dependencies and the QVP artifact pin; confirmed only `:core-domain` and `:androidApp` exist.
+- Traced Azkar operational date, Hijri correction, V2 date projection, Quran schedule repository/session identity and existing reminder scheduler.
+- Added the explicit host calendar/time adapter contract and module dependency map.
+- Inspected `quran-content` catalog and reports: text/page package metadata, Quranics V5 alignment report, four Quranpedia tafsir package records and Al-Muyassar report.
+- Recorded that catalog metadata/report hashes are not substitutes for recomputing actual binary bytes or verifying signature/rights.
+- Synced the latest Azkar main into the work branch as a merge parent; current main source changes are retained and the branch delta remains limited to Quran project documentation.
+- No application source code changed, no Gradle build, no APK, no emulator, and no main ref update.
