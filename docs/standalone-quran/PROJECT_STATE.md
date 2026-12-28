@@ -65,3 +65,12 @@
 - This file was not part of the five-commit main delta that introduced the QVP magnify correction. Track it as a separate mainline build blocker; no unrelated source edit was made in the Quran workstream.
 - Tajweed payload check passed. Quran catalog/page archive checks were skipped by the workflow source-change detector. APK, emulator and signing-key checks were skipped; no APK was created.
 - The QVP fix remains source-reviewed only, not CI-verified or device-accepted.
+
+
+## Pass 9 — 2026-12-28
+- Synced latest main head cb92fdd45c8e109ec26d0ea6fedacd5e6f57541e into the isolated Quran workstream.
+- Current Mushaf layout source dimensions: reader top bar 40dp, unified footer 38dp, page-jump/surah picker cards 34dp. Redundant page insets removed; native QVP page rendering and verse geometry retained.
+- Daily Plan Kotlin scope issue corrected on main: LaunchedEffect uses selectedDate, not presentation.date.
+- Exact-main CI run 52310514220 is queued. Intermediate verification runs were skipped/cancelled; no passing verification claim.
+- Work branch merge commit f4f49b12ab79f6ed95113d243c56245a5ccdb901; compare 68 ahead / 0 behind, with only 13 standalone Quran documentation paths as the delta.
+- Gate 0 remains open. No build/APK/emulator/device test. Main untouched by this session.
