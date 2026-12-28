@@ -1,3 +1,7 @@
+## 2026-12-28 — V13 APK build request after passing verification
+- Exact-main verification passed on `ba979de4e4e60e3e24ee93ccc6db96f2950fa197` (unit tests, Android test compilation, Kotlin compilation, and lint).
+- User requested an APK containing the approved V13 adhkar. Triggering the pinned-signing Debug APK build from main; emulator remains disabled.
+
 ## 2026-12-28 — V13 importer missing-count compatibility fix
 - Diagnosed the verification failure: 26 V13 source records (including Hadith Qudsi entries) legitimately omit `default_count`; the importer previously threw `JSONObject["default_count"] not found`, causing the V13 install path to fail and leaving the old local draft visible.
 - Updated the matrix importer to retain these records with the established default repetition count of 1 while keeping sourceTextAr null and recording that the source did not specify a count. No source text, count evidence, or records were fabricated or deleted.
