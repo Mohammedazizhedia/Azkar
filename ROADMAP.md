@@ -3,6 +3,7 @@
 - [x] Arrange the 24 unique prayer adhkar into six subgroups without deleting source records or changing their texts/counts/references.
 - [x] Preserve the original V13 JSON and V12 import behavior; normalize only V13 runtime taxonomy.
 - [x] Add unit and Android asset-import regression assertions for 649 runtime placements and complete prayer-group coverage.
+- [x] Normalize legacy by-sheet subgroup fallback keys after the V13 prayer merge so source projections cannot reintroduce split groups.
 - [ ] Pass exact-main unit tests, Android-test compilation, Kotlin compilation, and lint.
 - [ ] User confirms all 24 prayer adhkar and their six subgroups are visible on device after the next explicitly requested APK build.
 - [ ] Investigate any remaining missing items by comparing loaded package placements with visible reader rows; do not hide or delete records to make counts match.
