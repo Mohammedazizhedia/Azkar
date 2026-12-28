@@ -202,3 +202,15 @@ APK/emulator/device run?:
 - [ ] Independently verify all relevant package bytes, hashes, signatures and rights.
 - [ ] Physical-device acceptance for page utilization, page aspect ratio, gestures and landscape.
 - No APK/emulator/device test; Gate 0 remains open.
+
+
+
+## C10 — Reader preference and viewport source audit (2026-12-28)
+- [x] Enumerated the 38 direct keys in azkar_quran_reader.
+- [x] Confirmed separate azkar_quran_reading_settings_v1 JSON keys: reading_preferences, wird_schedule.
+- [x] Traced stage 0/1/2 into QVP CONTINUOUS/MAGNIFY and fillHeight behavior.
+- [x] Recorded that fillHeight toggles call relayout() and resetView(); MAGNIFY must not call zoomToStep.
+- [ ] Complete preference read/write call-site matrix and migration tests.
+- [ ] Verify QVP layout geometry and page-area utilization on phone/tablet, portrait/landscape.
+- [ ] Complete package byte/signature/license and merged-manifest checks.
+- No runtime code/build/APK/emulator/device test; Gate 0 remains open.
