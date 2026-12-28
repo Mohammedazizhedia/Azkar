@@ -110,7 +110,14 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     onSave: (List<SelectedAdhkarPlacement>, String?, List<UserDhikrSourceSelection>, List<String>, PlanPlacement, String?, PlanRecurrence?, LocalDate?) -> String?
 ) {
     val context = LocalContext.current
-    val creating = initialSelection.isEmpty()
+    var linkedGroupId by remember(selectionSession) { mutableStateOf<String?>(null) }
+    var showSavedGroups by remember(selectionSession) { mutableStateOf(false) }
+    val savedUserGroups = remember(context, selectionSession) {
+        runCatching {
+            ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository(context.applicationContext).loadTree().groups
+        }.getOrDefault(emptyList())
+    }
+    val creating = initialSelection.isEmpty() && linkedGroupId == null
     var groupName by remember(selectionSession) { mutableStateOf("") }
     var nameAccepted by remember(selectionSession, initialSelection) { mutableStateOf(!creating) }
     var repeat by remember(selectionSession, initialRecurrence, initialRoutine) { mutableStateOf(when (initialRecurrence) {
@@ -167,8 +174,33 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (creating && !nameAccepted) {
-                    Text("ابدأ باسم المجموعة، ثم اختر محتوياتها من موسوعة V13.")
-                    OutlinedTextField(value = groupName, onValueChange = { groupName = it.take(80) }, label = { Text("اسم المجموعة") }, singleLine = true)
+                    if (showSavedGroups) {
+                        Text("اختر مجموعة محفوظة لربطها بالخطة دون نسخ محتوياتها.")
+                        if (savedUserGroups.isEmpty()) Text("لا توجد مجموعات محفوظة حاليًا.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 260.dp)) {
+                            items(savedUserGroups, key = { it.id }) { group ->
+                                TextButton(onClick = {
+                                    linkedGroupId = group.id
+                                    groupName = group.name
+                                    selected.clear()
+                                    val ids = group.dhikrIds.toSet()
+                                    placements.filter { it.dhikrId in ids }.forEach { selected[it.id] = true }
+                                    nameAccepted = true
+                                    showSavedGroups = false
+                                }, modifier = Modifier.fillMaxWidth()) {
+                                    Column(Modifier.fillMaxWidth()) {
+                                        Text(group.name, color = MaterialTheme.colorScheme.onSurface)
+                                        Text("${group.dhikrIds.size} ذكر • ربط مباشر بنفس المجموعة", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                                    }
+                                }
+                            }
+                        }
+                        TextButton(onClick = { showSavedGroups = false }) { Text("رجوع لإنشاء مجموعة جديدة") }
+                    } else {
+                        Text("ابدأ باسم المجموعة، ثم اختر محتوياتها من موسوعة V13.")
+                        OutlinedTextField(value = groupName, onValueChange = { groupName = it.take(80) }, label = { Text("اسم المجموعة") }, singleLine = true)
+                        TextButton(onClick = { showSavedGroups = true }) { Text("أو اربط مجموعة محفوظة بالخطة") }
+                    }
                 } else {
                     if (creating) Text("المجموعة: " + groupName, color = MaterialTheme.colorScheme.primary)
                     if (sourcePackage == null && personalDhikrOptions.isEmpty()) {
@@ -254,7 +286,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     )
                     error = onSave(
                         selections, groupName.trim().takeIf { creating }, membership.sourceSelections,
-                        membership.directDhikrIds, planPlacement, time.ifBlank { null }, recurrence, until
+                        membership.directDhikrIds, planPlacement, time.ifBlank { null }, recurrence, until, linkedGroupId
                     )
                 }
             }) { Text(if (creating && !nameAccepted) "تأكيد الاسم" else if (creating) "حفظ المجموعة" else "حفظ التعديل") }
