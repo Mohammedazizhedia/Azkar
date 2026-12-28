@@ -211,3 +211,14 @@
 - [ ] Report native content bounds, fitScale, fitX/fitY, contentW/contentH, viewport size and occupied-area ratio for phone/tablet portrait/landscape.
 - [ ] Compare bordered vs borderless dress geometry; ensure no text, ornaments, ayah marks or hit areas are clipped.
 - [ ] Only then implement a distinct stage-1/2 scale policy if measurements prove it necessary; retain page proportions and word/ayah interaction.
+
+
+
+## Latest settings synchronization follow-up
+- [x] Reviewed the six new mainline commits and identified the three code/test changes relevant to the standalone host.
+- [x] Applied those changes selectively to standalone-quran-app.
+- [x] Closed PR #252 unmerged after GitHub reported overlapping documentation conflicts; main was not changed.
+- [ ] Run standalone-branch Kotlin compilation, unit tests, Android-test compilation and lint.
+- [ ] Verify appearance reset defaults against initial state and persistence behavior.
+- [ ] Device-check settings persistence and page 531 appearance.
+- [ ] Continue viewport geometry report and Gate 0 closure.
