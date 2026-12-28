@@ -11000,3 +11000,10 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 
 - [x] Guard deferred QVP zoom applications against stale page/stage updates.
 - [x] Reduce expanded-stage footer widths for narrow phone layouts.
+
+
+## 2026-12-28 — V13/V12 verification alignment
+- [x] Replace obsolete tests that treated V12 as the current encyclopedia with archive-preservation assertions.
+- [x] Verify the V13 source is the active canonical import (439 unique records).
+- [x] Verify the V12 source remains intact as a historical archive (412 unique records; 422 source master rows).
+- [ ] Run the full Kotlin/unit-test/Android-test-compilation/lint workflow on this exact main commit.
