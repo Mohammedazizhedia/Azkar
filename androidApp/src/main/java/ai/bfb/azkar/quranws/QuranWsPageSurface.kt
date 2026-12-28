@@ -281,12 +281,17 @@ fun QuranWsPageSurface(
                             view.requestLayout()
                             if (view.page === page &&
                                 view.zoomMode == latestRequestedZoomMode.value &&
-                                requestedZoomStep == latestRequestedZoomStep.value &&
-                                view.zoomSteps.isNotEmpty()
+                                requestedZoomStep == latestRequestedZoomStep.value
                             ) {
-                                val targetStep = latestRequestedZoomStep.value.coerceIn(0, view.zoomSteps.lastIndex)
-                                view.zoomToStep(targetStep)
-                                appliedZoomStep = targetStep
+                                if (latestRequestedZoomMode.value == QvpZoomMode.MAGNIFY) {
+                                    // MAGNIFY scales the printed page as-is. zoomToStep would
+                                    // switch QVP to STEPPED and reflow the printed rows.
+                                    appliedZoomStep = latestRequestedZoomStep.value
+                                } else if (view.zoomSteps.isNotEmpty()) {
+                                    val targetStep = latestRequestedZoomStep.value.coerceIn(0, view.zoomSteps.lastIndex)
+                                    view.zoomToStep(targetStep)
+                                    appliedZoomStep = targetStep
+                                }
                             }
                             view.invalidate()
                             markerOverlayRef.value?.invalidate()
@@ -333,12 +338,17 @@ fun QuranWsPageSurface(
                         view.post {
                             if (view.page === page &&
                                 view.zoomMode == latestRequestedZoomMode.value &&
-                                requestedZoomStep == latestRequestedZoomStep.value &&
-                                view.zoomSteps.isNotEmpty()
+                                requestedZoomStep == latestRequestedZoomStep.value
                             ) {
-                                val targetStep = latestRequestedZoomStep.value.coerceIn(0, view.zoomSteps.lastIndex)
-                                view.zoomToStep(targetStep)
-                                appliedZoomStep = targetStep
+                                if (latestRequestedZoomMode.value == QvpZoomMode.MAGNIFY) {
+                                    // MAGNIFY scales the printed page as-is. zoomToStep would
+                                    // switch QVP to STEPPED and reflow the printed rows.
+                                    appliedZoomStep = latestRequestedZoomStep.value
+                                } else if (view.zoomSteps.isNotEmpty()) {
+                                    val targetStep = latestRequestedZoomStep.value.coerceIn(0, view.zoomSteps.lastIndex)
+                                    view.zoomToStep(targetStep)
+                                    appliedZoomStep = targetStep
+                                }
                             }
                         }
                     }

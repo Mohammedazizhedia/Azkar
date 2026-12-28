@@ -45,7 +45,8 @@
 ## Quran Reader — current implementation
 - Native Pages mode is the default; Text mode is an explicit persisted alternative.
 - Presentation stages: **0 Normal** (default Hafs page fit), **1 Expand** (native magnification and reduced chrome), **2 Focus** (native magnification with the page frame removed).
-- Expanded stages use QVP magnification and expanded line leading without reflowing Quran text or changing glyph geometry.
+- Expanded stages request QVP MAGNIFY mode and expanded line leading without changing glyph geometry. The host must not call `zoomToStep` while MAGNIFY is active: QVP's step command switches the page back to STEPPED/reflow mode. The Android host now skips that command in MAGNIFY mode.
+- The page-area target is still unaccepted: stage controls/chrome and actual viewport utilization need device review; do not claim the 70% issue is solved from source inspection alone.
 - During page transitions, the last complete native page remains visible until the destination page and sidecar are ready.
 - The signed catalog is available at `https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/catalog.json`; its Ed25519 signature was verified against the public key pinned in Android. It lists the Hafs Quran text and the 604-page Madinah page package.
 - The Madinah page archive is a one-time download of approximately 51.8 MB; after installation, page reading is offline.
