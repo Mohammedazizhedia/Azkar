@@ -168,4 +168,4 @@
 - Added a transport seam to `PinnedHttpFileDownload` and JVM unit tests for validated HTTP 206 append behavior and safe restart when a server ignores Range with HTTP 200.
 - Latest test commit: `da8ddc0dc06075704ba1df92ed308c53cd44c432`. Verification run #7242 / `52337272590` is queued for this exact head; its result is pending.
 - No APK or emulator was run. `main` remains untouched; standalone branch remains isolated. Gate 0 remains open.
-
+- CI trigger checkpoint: validate the transport-injected range downloader and its new JVM regression tests at the current branch head; no release artifact is requested.
