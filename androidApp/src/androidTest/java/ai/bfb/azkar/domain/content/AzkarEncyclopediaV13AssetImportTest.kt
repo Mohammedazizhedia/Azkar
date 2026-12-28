@@ -30,9 +30,14 @@ class AzkarEncyclopediaV13AssetImportTest {
         val imported = AzkarEncyclopediaJsonImporter.importDraft(json, "asset-v13-test")
         assertEquals("encyclopedia-v13", imported.contentVersion)
         assertEquals(439, imported.dhikr.size)
-        assertEquals(651, imported.placements.size)
-        assertEquals(29, imported.placements.mapNotNull { it.sectionId }.distinct().size)
-        assertEquals(110, imported.placements.flatMap { it.subgroupIds }.distinct().size)
+        assertEquals(649, imported.placements.size)
+        assertEquals(27, imported.placements.mapNotNull { it.sectionId }.distinct().size)
+        assertEquals(108, imported.placements.flatMap { it.subgroupIds }.distinct().size)
+        val prayer = imported.placements.filter { it.sectionId == "group_021" }
+        assertEquals(24, prayer.size)
+        assertEquals(6, prayer.flatMap { it.subgroupIds }.distinct().size)
+        assertEquals(24, prayer.map { it.dhikrId }.distinct().size)
+        assertFalse(imported.placements.any { it.sectionId in setOf("group_018", "group_022") })
 
         // V13 is based on V12: retain lineage IDs so existing user progress remains addressable.
         assertTrue(imported.dhikr.any { it.id == "encyclopedia-v12-001" })
