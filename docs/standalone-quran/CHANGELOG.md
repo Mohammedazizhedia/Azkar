@@ -108,3 +108,11 @@
 - Latest exact-main CI still fails because selectedDate is not in scope inside DailyPlanDashboardV2Content.
 - Traced the composable boundary: parent owns selectedDate; child receives DailyPlanDashboardSource?, which exposes date. Recommended effect key is source?.date with selectedWorkspace.
 - No unrelated Daily Plan source edit was made in the Quran workstream. Tajweed payload check passed; QVP/catalog/Tanzil validation and APK/emulator/signing jobs were skipped.
+
+
+## 2026-12-28 — Main synchronization and corrected verification
+- Merged the six latest main commits into standalone-quran-app through PR #251; no merge into main occurred.
+- The branch is now 84 commits ahead / 0 behind; only the 13 standalone Quran documentation files differ from main.
+- Recorded the final Daily Plan effect key as selectedWorkspace only; supersedes earlier scope diagnoses.
+- Exact-main run 52311438277 passed Kotlin compilation, unit tests, Android-test compilation and lint. The PR-triggered run skipped that job; no APK/emulator was produced.
+- Mushaf device acceptance, package-byte verification and Gate 0 closure remain pending.
