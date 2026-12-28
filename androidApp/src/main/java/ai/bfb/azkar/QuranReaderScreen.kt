@@ -318,6 +318,8 @@ internal fun QuranReaderScreen(
     var readerChromeVisible by remember { mutableStateOf(true) }
     // Three temporary page-presentation stages; stage 0 is the unchanged Hafs default.
     var pagePresentationStage by remember { mutableIntStateOf(0) }
+    // Pages and text are separate, persistent reader choices; never fall back between them during page loading.
+    var quranContentMode by remember { mutableStateOf(prefs.getString("quran_reader_content_mode", "pages")?.takeIf { it == "pages" || it == "text" } ?: "pages") }
     var pagePresentationChromeBefore by remember { mutableStateOf(true) }
     var pagePresentationPlayerBefore by remember { mutableStateOf(false) }
     var showReaderToolsMenu by remember { mutableStateOf(false) }
@@ -427,28 +429,32 @@ internal fun QuranReaderScreen(
     }
 
     LaunchedEffect(selectedPage, madinahPagesInstalled, pageLoadAttempt) {
+        val requestedPage = selectedPage
         // Do not clear the currently rendered page here: clearing it makes the UI fall back to
         // Text Reader for a frame (or for the whole disk read). Replace the page atomically below.
         madinahPageError = null
         val result = withContext(Dispatchers.IO) {
             runCatching {
                 val store = QuranWsPageStore(madinahPageDirectory)
-                val pageBytes = store.readPageBytes(selectedPage)
+                val pageBytes = store.readPageBytes(requestedPage)
                 require(pageBytes.isNotEmpty()) { "ملف صفحة المصحف الحالية غير موجود أو فارغ." }
                 val letterLayerBytes = runCatching { store.readLetterLayerBytes(selectedPage) }.getOrNull()
                 pageBytes to letterLayerBytes
             }
         }
         result.onSuccess {
-            // Publish the bytes, sidecar and page identity together in one Compose state turn.
-            madinahPageBytes = it.first
-            madinahLetterLayerBytes = it.second
-            madinahRenderedPageNumber = selectedPage
-            madinahPagesInstalled = true
-            madinahPageError = null
+            // A slow read from an older request must never replace a newer selected page.
+            if (selectedPage == requestedPage) {
+                // Publish bytes, sidecar and page identity together in one Compose state turn.
+                madinahPageBytes = it.first
+                madinahLetterLayerBytes = it.second
+                madinahRenderedPageNumber = requestedPage
+                madinahPagesInstalled = true
+                madinahPageError = null
+            }
         }.onFailure {
-            // A failed destination read must not discard the last readable page or its inventory.
-            madinahPageError = it.message ?: "تعذر تحميل صفحة المصحف."
+            // Keep the last readable page; ignore failures belonging to a superseded request.
+            if (selectedPage == requestedPage) madinahPageError = it.message ?: "تعذر تحميل صفحة المصحف."
         }
     }
     LaunchedEffect(showDownloadCenter) {
@@ -864,7 +870,7 @@ internal fun QuranReaderScreen(
     BackHandler(enabled = true, onBack = onBack)
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val showStudyPane = pagePresentationStage == 0 && !isFocusMode && maxWidth >= 840.dp && studyTarget != null
+        val showStudyPane = quranContentMode == "pages" && madinahPageBytes != null && pagePresentationStage == 0 && !isFocusMode && maxWidth >= 840.dp && studyTarget != null
         val nativePageTransitioning = madinahPageBytes != null && madinahRenderedPageNumber != selectedPage
         val nativeRenderedPageNumber = madinahRenderedPageNumber ?: selectedPage
         val nativeDisplayedPage = if (nativePageTransitioning) {
@@ -914,7 +920,7 @@ internal fun QuranReaderScreen(
             else with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }
         ) {
             Row(Modifier.weight(1f).fillMaxWidth()) {
-            if (madinahPageBytes == null || showStudyPane) {
+            if (quranContentMode == "text" || showStudyPane) {
             Box(
                 Modifier.weight(if (showStudyPane) 0.64f else 1f).fillMaxHeight()
                     .pointerInput(Unit) {
@@ -1157,7 +1163,7 @@ internal fun QuranReaderScreen(
 }
     }
 }
-        if (madinahPageBytes != null) {
+        if (madinahPageBytes != null && quranContentMode == "pages") {
             val framedSurahNumber = nativeDisplayedPage.firstOrNull()?.ayah?.surahNumber
                 ?: madinahSurahNumberForPage(nativeRenderedPageNumber)
             val framedJuzNumber = nativeDisplayedPage.firstOrNull()?.ayah?.juzNumber
@@ -1425,7 +1431,7 @@ internal fun QuranReaderScreen(
                     }
                 }
             }
-        } else if (displayedPage.isEmpty()) {
+        } else if (quranContentMode == "pages" && madinahPageBytes == null) {
             Column(
                 Modifier.fillMaxSize().padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -2082,6 +2088,21 @@ internal fun QuranReaderScreen(
                     Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    Text("عارض المصحف", color = accent, fontWeight = FontWeight.Bold)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = { quranContentMode = "pages"; prefs.edit().putString("quran_reader_content_mode", "pages").apply() },
+                            enabled = quranContentMode != "pages",
+                            modifier = Modifier.weight(1f)
+                        ) { Text("صفحات المصحف") }
+                        OutlinedButton(
+                            onClick = { quranContentMode = "text"; prefs.edit().putString("quran_reader_content_mode", "text").apply() },
+                            enabled = quranContentMode != "text",
+                            modifier = Modifier.weight(1f)
+                        ) { Text("بطاقات الآيات") }
+                    }
+                    Text(if (quranContentMode == "pages") "يعرض صفحات المصحف الأصلية، ويظل على الصفحة الحالية أثناء تجهيز الصفحة التالية." else "يعرض بطاقات الآيات النصية فقط، دون تبديل تلقائي إلى صفحات المصحف.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+                    HorizontalDivider(color = accent.copy(alpha = .18f))
                     Text("حجم الكلمات: ${(draftReaderFontScale * 100).toInt()}%", color = accent, fontWeight = FontWeight.SemiBold)
                     Slider(
                         value = draftReaderFontScale,
