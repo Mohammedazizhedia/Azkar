@@ -5009,6 +5009,7 @@ private fun AzkarApp(
                     resetAdhkarSubgroupProgress(categoryId, subgroupId)
                 },
                 personalDhikrRecords = personalDhikrLibrary.records,
+                hiddenDhikrIds = hiddenDhikrIds,
                 personalDhikrStorageError = personalDhikrStorageError,
                 onSavePersonalDhikr = { record ->
                     val nextLibrary = PersonalDhikrLibrary(personalDhikrLibrary.records.filterNot { it.id == record.id } + record)
@@ -6232,6 +6233,7 @@ private fun SettingsDialog(
     onResetItem: (String) -> Unit,
     adhkar: List<Dhikr>,
     personalDhikrRecords: List<PersonalDhikrRecord>,
+    hiddenDhikrIds: Set<String>,
     personalDhikrStorageError: String?,
     onSavePersonalDhikr: (PersonalDhikrRecord) -> Boolean,
     onMovePersonalDhikrToTrash: (String) -> Boolean,
@@ -6806,8 +6808,8 @@ private fun SettingsDialog(
                         )
                         HorizontalDivider(color = palette.accent.copy(alpha = .16f))
                         ai.bfb.azkar.ui.groups.UserDhikrGroupManagementPanel(
-                            dhikrOptions = remember(adhkar) {
-                                adhkar.distinctBy { it.canonicalDhikrId }.map { item ->
+                            dhikrOptions = remember(adhkar, hiddenDhikrIds) {
+                                adhkar.distinctBy { it.canonicalDhikrId }.filterNot { it.canonicalDhikrId in hiddenDhikrIds }.map { item ->
                                     AdhkarGroupMemberOption(
                                         id = item.canonicalDhikrId,
                                         title = item.title,
