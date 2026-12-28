@@ -23,7 +23,7 @@ Group: `group_029` — الأحاديث القدسية
 - A V13 text search found no existing match for the distinctive wording «أحب فلانا فأحبه» / «دعا جبريل» / «نادى جبريل».
 - The Bukhari wording is adopted; the longer Muslim variant is documented separately, not blended into the matn.
 - Reading/study only; no devotional repetition count or timing.
-- V13 remains independent and unmerged; V12 remains unchanged. No APK or emulator was run.
+- V13 is the sole active Android encyclopedia.
 
 ## Totals after revision 15
 
