@@ -8206,3 +8206,12 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Audited QVP v0.11.0 fit behavior: `fillHeight` changes line leading only; it does not scale the printed page up. The prior “Expanded Mushaf viewport” note must not be read as proof that screen utilization improved.
 - Corrected the reader source comment and recorded the actual implementation gate: width expansion with safe vertical pan and preserved page-turn/ayah gestures.
 - No runtime behavior changed in this audit. No Android compile, APK, emulator, or device acceptance was performed.
+
+
+## 2026-12-28 — V13 is the only active encyclopedia
+- Decision: V13 is the sole active/runtime encyclopedia and the only version eligible for activation, approval, or rollback through the content-management UI.
+- V12 remains preserved as an internal historical archive only. It is excluded from active fallback, staged selection, approved-version history, import into the current workflow, activation, and rollback. No V12 archive files are deleted.
+- If V13 cannot be read or installed, the app reports the V13 loading error and does not silently display a legacy V12 package.
+- Non-V13 user imports may remain saved as drafts for later processing, but cannot replace the active V13 package.
+- Keep the V13 content version label `encyclopedia-v13`. Its stable record IDs intentionally retain the `encyclopedia-v12-` lineage prefix to preserve counters, favorites, notes, and sessions; this is ID compatibility, not V12 content.
+- Runtime fallback and content-management selection/activation guards were updated on `main`. Verification is pending; no APK or emulator run was requested or started.
