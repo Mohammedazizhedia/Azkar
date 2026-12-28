@@ -118,7 +118,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         }.getOrDefault(emptyList())
     }
     val linkedGroup = linkedGroupId?.let { id -> savedUserGroups.singleOrNull { it.id == id } }
-    val creating = initialSelection.isEmpty() && linkedGroupId == null
+    val linking = linkedGroupId != null
+    val creating = initialSelection.isEmpty() && !linking
     var groupName by remember(selectionSession) { mutableStateOf("") }
     var nameAccepted by remember(selectionSession, initialSelection) { mutableStateOf(!creating) }
     var repeat by remember(selectionSession, initialRecurrence, initialRoutine) { mutableStateOf(when (initialRecurrence) {
@@ -171,7 +172,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val validUntil = untilText.isBlank() || (until != null && until >= activeDate)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (creating && !nameAccepted) "اسم مجموعة الأذكار" else if (creating) "اختيار محتويات المجموعة" else "تعديل أذكار الخطة") },
+        title = { Text(if (creating && !nameAccepted) "اسم مجموعة الأذكار" else if (creating) "اختيار محتويات المجموعة" else if (linking) "ربط مجموعة محفوظة بالخطة" else "تعديل أذكار الخطة") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (creating && !nameAccepted) {
@@ -203,7 +204,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         TextButton(onClick = { showSavedGroups = true }) { Text("أو اربط مجموعة محفوظة بالخطة") }
                     }
                 } else {
-                    if (creating) Text("المجموعة: " + groupName, color = MaterialTheme.colorScheme.primary)
+                    if (creating || linking) Text("المجموعة: " + groupName, color = MaterialTheme.colorScheme.primary)
                     if (sourcePackage == null && personalDhikrOptions.isEmpty()) {
                         Text("تعذر تحميل موسوعة الأذكار V13.", color = MaterialTheme.colorScheme.error)
                     } else {
@@ -293,7 +294,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         membership.directDhikrIds, planPlacement, time.ifBlank { null }, recurrence, until, linkedGroupId
                     )
                 }
-            }) { Text(if (creating && !nameAccepted) "تأكيد الاسم" else if (creating) "حفظ المجموعة" else "حفظ التعديل") }
+            }) { Text(if (creating && !nameAccepted) "تأكيد الاسم" else if (creating) "حفظ المجموعة" else if (linking) "ربط المجموعة بالخطة" else "حفظ التعديل") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
     )
