@@ -595,6 +595,8 @@ internal fun DailyPlanDashboardV2Content(
             .orEmpty()
     }
     val adhkarOptionsById = remember(adhkarOptions) { adhkarOptions.associateBy { it.id } }
+    val adhkarOptionsByCanonicalId = remember(adhkarOptions) { adhkarOptions.associateBy { it.canonicalDhikrId } }
+    val expandedPlanAdhkarGroups = remember { mutableStateMapOf<String, Boolean>() }
     val adhkarRuleDragCenters = remember { mutableStateMapOf<String, Float>() }
     val quranDragCenters = remember { mutableStateMapOf<String, Float>() }
     val prayerGoalDragCenters = remember { mutableStateMapOf<String, Float>() }
@@ -1318,17 +1320,81 @@ internal fun DailyPlanDashboardV2Content(
                                                                 color = sectionAccent,
                                                                 trackColor = sectionAccent.copy(alpha = 0.12f)
                                                             )
-                                                            Text(
-                                                                "الخطة تحفظ رابط المجموعة فقط؛ افتح المجموعة لعرض الأذكار والعدادات في مكانها الأصلي.",
-                                                                color = palette.muted,
-                                                                fontSize = 10.sp,
-                                                                textAlign = TextAlign.End,
-                                                                modifier = Modifier.fillMaxWidth()
-                                                            )
+                                                            val expandedGroupKey = (planGroupId.orEmpty() + "|" + (progressContextId ?: ""))
+                                                            if (expandedPlanAdhkarGroups[expandedGroupKey] == true) {
+                                                                Column(
+                                                                    modifier = Modifier.fillMaxWidth(),
+                                                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                                                ) {
+                                                                    groupItems.forEach { projected ->
+                                                                        val canonicalId = projected.item.canonicalContentId
+                                                                        val dhikr = canonicalId?.let { adhkarOptionsByCanonicalId[it] }
+                                                                        Surface(
+                                                                            color = palette.background.copy(alpha = 0.72f),
+                                                                            shape = RoundedCornerShape(12.dp),
+                                                                            modifier = Modifier.fillMaxWidth().clickable {
+                                                                                if (!canonicalId.isNullOrBlank()) {
+                                                                                    onOpenAdhkar(
+                                                                                        listOf(canonicalId),
+                                                                                        mapOf(canonicalId to projected.item.target.coerceAtLeast(1)),
+                                                                                        presentation.date,
+                                                                                        projected.item.adhkarGroupName ?: "مجموعة أذكار",
+                                                                                        planGroupId,
+                                                                                        progressContextId ?: planGroupId,
+                                                                                        listOf(projected.item.id)
+                                                                                    )
+                                                                                }
+                                                                            }
+                                                                        ) {
+                                                                            Column(
+                                                                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+                                                                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                                                                horizontalAlignment = Alignment.End
+                                                                            ) {
+                                                                                Text(
+                                                                                    dhikr?.title ?: projected.item.title,
+                                                                                    color = palette.text,
+                                                                                    fontSize = 13.sp,
+                                                                                    fontWeight = FontWeight.SemiBold,
+                                                                                    textAlign = TextAlign.End
+                                                                                )
+                                                                                if (!dhikr?.text.isNullOrBlank()) {
+                                                                                    Text(
+                                                                                        dhikr?.text.orEmpty(),
+                                                                                        color = palette.adhkarText,
+                                                                                        fontSize = 13.sp,
+                                                                                        textAlign = TextAlign.End,
+                                                                                        maxLines = 4,
+                                                                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                                                                    )
+                                                                                }
+                                                                                Text(
+                                                                                    "الهدف ${projected.item.target.coerceAtLeast(1)}",
+                                                                                    color = palette.muted,
+                                                                                    fontSize = 10.sp
+                                                                                )
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
                                                             Row(
                                                                 modifier = Modifier.fillMaxWidth(),
                                                                 horizontalArrangement = Arrangement.End
                                                             ) {
+                                                                TextButton(
+                                                                    onClick = {
+                                                                        expandedPlanAdhkarGroups[expandedGroupKey] =
+                                                                            expandedPlanAdhkarGroups[expandedGroupKey] != true
+                                                                    },
+                                                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                                                                ) {
+                                                                    Text(
+                                                                        if (expandedPlanAdhkarGroups[expandedGroupKey] == true) "طي الأذكار" else "عرض الأذكار",
+                                                                        fontSize = 10.sp,
+                                                                        color = sectionAccent
+                                                                    )
+                                                                }
                                                                 TextButton(
                                                                     onClick = {
                                                                         val placementIds = groupMemberIdsForCard
@@ -1345,7 +1411,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                     },
                                                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                                                                 ) {
-                                                                    Text("فتح المجموعة", fontSize = 10.sp, color = sectionAccent)
+                                                                    Text("فتح كاملة", fontSize = 10.sp, color = sectionAccent)
                                                                 }
                                                             }
                                                         }
