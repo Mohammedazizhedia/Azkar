@@ -1,7 +1,7 @@
 ## 2026-12-28 — Mushaf viewport comparison corrections
 - Applied the supplied page-531 comparison as a layout-only correction: removed nested default-stage page insets, tightened the native reader header and footer, and reduced footer spacing while preserving the green surah identity and all page metadata.
 - Kept the native QVP printed-page rendering and verse geometry intact; no Quran text, page assets, or V13 content changed.
-- Fixed a Daily Plan effect key that referenced an out-of-scope `presentation` value; it now keys off the existing selected date.
+- Fixed a Daily Plan effect key that referenced an out-of-scope `presentation` value; it now keys only off `selectedWorkspace`, which is in scope and resets groups when entering View.
 - Exact-main verification is required after these changes. No APK or emulator.
 
 ## 2026-12-28 — [verify] Mushaf magnify-mode correction
