@@ -171,3 +171,14 @@ APK/emulator/device run?:
 - [ ] Record exact-main CI run 52310514220 after completion (queued at last check).
 - [ ] Physical-device acceptance for page utilization, aspect ratio, touch targets, gestures and landscape.
 - No APK/emulator/device test; Gate 0 remains open.
+
+
+## C7 — Persistence and host boundary (2026-12-28, partial)
+- [x] Enumerated durable Quran filesystem roots and temporary share/download cache paths.
+- [x] Recorded reader preference inventory (38 keys) and separate bookmark/reflection/wird/download stores.
+- [x] Identified current backup=true and FileProvider cache-only scope; standalone policy remains to be designed.
+- [x] Confirmed WorkManager dependency; no app-owned WorkerFactory/explicit initialization in reviewed paths.
+- [ ] Confirm merged-manifest and AndroidX Startup behavior.
+- [ ] Finish indirect resource/lifecycle closure and migration tests.
+- [ ] Verify binaries/signature/rights and device acceptance.
+- No source/build changes; no APK/emulator/device test.
