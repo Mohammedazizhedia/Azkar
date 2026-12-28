@@ -8223,3 +8223,6 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Added compact stage controls and a return control in full focus.
 - Added edge-swipe page-turn routing while preserving horizontal pan within a magnified page.
 - Source-only update; compile/CI and device acceptance remain pending. No APK or emulator run.
+
+
+- Requested verification-only CI for the QVP viewport source changes. The workflow is configured to skip APK and emulator jobs for the [verify] trigger.
