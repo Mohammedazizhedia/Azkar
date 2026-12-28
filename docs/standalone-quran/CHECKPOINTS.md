@@ -16,3 +16,11 @@
 - [x] QVL 604-file inventory and header/hash checks passed; runtime read/attach failures fail closed.
 - [ ] Follow-up exact-head CI for QVL-required installed-readiness check.
 - [ ] QVL device rendering/touch acceptance and audio recording rights remain open; no APK/device run and `main` untouched.
+
+
+## C23 — MP3Quran publisher-integrity enforcement added (2026-12-29)
+- [x] Parse original audio URL, byte count and SHA-256 from MP3Quran v4 per-surah metadata.
+- [x] Full-surah downloads verify expected size/range and final SHA-256 before atomic promotion; resumed 416 completion verifies both.
+- [x] Unit tests cover required metadata and trusted URL.
+- [ ] Exact-head CI and physical-device resume/offline acceptance.
+- Audio rights remain gated; no APK or main merge.
