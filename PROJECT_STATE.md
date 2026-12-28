@@ -1,3 +1,8 @@
+## 2026-12-28 — Quran reader readability and difficult-word response
+- Implemented a source-level correction in `QuranWsPageSurface`: difficult-word overlays now apply with zero transition duration, and exact QVP word identity plus source text are checked in one page-word pass. This removes the intentional 260 ms color fade and avoids a second full-page key pass; actual device timing still needs user verification.
+- Compacted the single-word meaning card: content-width layout, maximum width 360 dp for long meanings, smaller corner radius, and reduced internal spacing/padding. It no longer forces a full-width card; long Arabic meanings wrap within the bounded width.
+- These changes are on `main`; no APK build, emulator, or device test was run. Continue the broader accepted Quran work: actual screen-area utilization across the existing three stages, Arabic font size/weight/clarity/contrast, and atomic page transitions. Do not mark the whole Quran readability scope complete until exact-main verification and device review.
+
 ## 2026-12-28 — V13 prayer collections consolidated; visibility verification requested
 - Consolidated the runtime presentation of the source collections "أذكار الصلاة", "أدعية الصلاة", and "أذكار وأدعية الصلاة" into one parent collection using the existing stable parent ID `group_021`. The original V13 JSON/source catalog remains unchanged for audit; V12 import behavior is unchanged.
 - The merged prayer collection contains 24 unique canonical adhkar across six curated subgroups: after-prayer adhkar, supplications for refuge and humility, post-prayer protective surahs, opening supplications, bowing/prostration adhkar, and the supplication between prostrations.
