@@ -2537,7 +2537,7 @@ internal fun DailyPlanDashboardV2Content(
                                 } ?: PlanPlacement.MORNING,
                                 initialScheduledAt = editing?.item?.scheduledAt,
                                 onDismiss = { showAdhkarEditor = false; editingAdhkar = null },
-                                onSave = { selections, groupName, sourceSelections, directDhikrIds, schedulePlacement, scheduledAt, recurrence, activeUntil, linkedGroupId ->
+                                onSave = { selections, schedulePlacement, scheduledAt, recurrence, activeUntil, linkedGroupId ->
                                     runCatching {
                                         if (editing != null) {
                                             require(selections.size == 1) { "تعديل الذكر يقبل ذكرًا واحدًا فقط." }
@@ -2562,42 +2562,23 @@ internal fun DailyPlanDashboardV2Content(
                                                 replacement, schedulePlacement, recurrence, activeUntil, updateSchedule = true
                                             )
                                         } else {
-                                            if (linkedGroupId == null) require(!groupName.isNullOrBlank()) { "اسم المجموعة مطلوب." }
                                             val uniqueSelections = selections.distinctBy { it.content.id }
-                                            require(uniqueSelections.isNotEmpty()) { "اختر ذكرًا واحدًا على الأقل." }
-                                            // Daily-plan links point to the same canonical user group; linking never copies or recreates it.
-                                            val createdGroup = linkedGroupId == null
-                                            val groupId = linkedGroupId ?: UUID.randomUUID().toString()
+                                            require(uniqueSelections.isNotEmpty()) { "اختر مجموعة محفوظة من إدارة المجموعات والأذكار." }
+                                            val groupId = requireNotNull(linkedGroupId) {
+                                                "إنشاء المجموعات من الخطة اليومية غير متاح؛ أنشئ المجموعة من إدارة المجموعات والأذكار أولًا."
+                                            }
+                                            val savedGroup = UserDhikrGroupManagementController(
+                                                SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
+                                            ).load().groups.singleOrNull { it.id == groupId }
+                                                ?: error("المجموعة المحفوظة لم تعد موجودة؛ حدّث إدارة المجموعات ثم أعد المحاولة.")
                                             val canonicalMemberIds = uniqueSelections.map { it.content.id }.distinct()
-                                            try {
-                                                val savedGroup = if (createdGroup) {
-                                                    require(directDhikrIds.all { it in canonicalMemberIds }) {
-                                                        "توجد عضوية مباشرة خارج محتويات المجموعة المختارة."
-                                                    }
-                                                    groupController.saveGroup(
-                                                        groupId = null,
-                                                        newGroupId = groupId,
-                                                        name = groupName!!.trim(),
-                                                        description = "",
-                                                        colorHex = "#2F8F78",
-                                                        orderedDhikrIds = canonicalMemberIds,
-                                                        directDhikrIds = directDhikrIds.distinct(),
-                                                        sourceSelections = sourceSelections,
-                                                        nowEpochMillis = System.currentTimeMillis()
-                                                    )
-                                                    groupController.load().groups.singleOrNull { it.id == groupId }
-                                                        ?: error("تم إرسال المجموعة للحفظ لكن تعذرت قراءتها بعد الحفظ.")
-                                                } else {
-                                                    groupController.load().groups.singleOrNull { it.id == groupId }
-                                                        ?: error("المجموعة المحفوظة لم تعد موجودة؛ حدّث القائمة ثم أعد المحاولة.")
-                                                }
-                                                check(savedGroup.dhikrIds.distinct().toSet() == canonicalMemberIds.toSet()) {
-                                                    "محتويات المجموعة المحفوظة لا تطابق الأذكار المختارة."
-                                                }
-                                                val orderedSelections = uniqueSelections.sortedBy { selection ->
-                                                    savedGroup.dhikrIds.indexOf(selection.content.id).let { if (it < 0) Int.MAX_VALUE else it }
-                                                }
-                                                val planLinkId = UUID.randomUUID().toString()
+                                            check(savedGroup.dhikrIds.distinct().toSet() == canonicalMemberIds.toSet()) {
+                                                "محتويات المجموعة المحفوظة غير متاحة بالكامل؛ لم يتم إنشاء رابط ناقص."
+                                            }
+                                            val orderedSelections = uniqueSelections.sortedBy { selection ->
+                                                savedGroup.dhikrIds.indexOf(selection.content.id).let { if (it < 0) Int.MAX_VALUE else it }
+                                            }
+                                            val planLinkId = UUID.randomUUID().toString()
                                             val ruleRecurrence = recurrence?.takeUnless { it is PlanRecurrence.Once }
                                             val drafts = orderedSelections.map { selection ->
                                                 val target = resolveAdhkarTarget(
@@ -2625,11 +2606,6 @@ internal fun DailyPlanDashboardV2Content(
                                                 )
                                             }
                                             adhkarAuthoringRepository.addRules(presentation.date, drafts)
-                                            } catch (failure: Throwable) {
-                                                // Roll back only a group created by this operation; never delete a linked saved group.
-                                                if (createdGroup) runCatching { groupController.delete(groupId) }
-                                                throw failure
-                                            }
                                         }
                                     }.fold(
                                         onSuccess = {
@@ -2637,7 +2613,7 @@ internal fun DailyPlanDashboardV2Content(
                                             editingAdhkar = null
                                             selectedWorkspace = DailyPlanV2Workspace.VIEW
                                             selectedViewAxis = PlanAxis.ADHKAR
-                                            mutationError = if (editing != null) "تم تعديل الذكر." else if (linkedGroupId != null) "تم ربط المجموعة المحفوظة بالخطة دون نسخ محتوياتها." else "تم إنشاء مجموعة $groupName وربطها بالخطة."
+                                            mutationError = if (editing != null) "تم تعديل الذكر." else if (linkedGroupId != null) "تم ربط المجموعة المحفوظة بالخطة دون نسخ محتوياتها." else "تم ربط المجموعة المحفوظة بالخطة دون نسخ محتوياتها."
                                             onQuranRuleChanged()
                                             null
                                         },
