@@ -190,3 +190,5 @@
 - Added a JVM regression test that locks all four package IDs, sizes, archive hashes and complete 6,236-ayah target counts to the reviewed pins.
 - This is a source-metadata correction; actual archive bytes have not yet been downloaded and independently re-hashed in this environment. The remote catalog/tree metadata is the evidence used here.
 - Verification of this correction is pending. No APK, emulator or device test; `main` remains untouched.
+
+- Verification trigger: `[verify]` commit queued after correcting all four Quranpedia archive pins and adding the package-pin regression test; no APK or emulator requested.
