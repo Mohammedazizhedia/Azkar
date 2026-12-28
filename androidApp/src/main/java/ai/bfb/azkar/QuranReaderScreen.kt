@@ -1426,6 +1426,13 @@ internal fun QuranReaderScreen(
                                     }
                                 }
 
+                                TextButton(onClick = {
+                                    pagePresentationStage = 0
+                                    readerChromeVisible = true
+                                }) { Text("طبيعي", color = Color(0xFF123D32), fontSize = 9.sp) }
+                                TextButton(onClick = { pagePresentationStage = 2 }) {
+                                    Text("تركيز", color = Color(0xFF80612D), fontSize = 9.sp)
+                                }
                             }
                         }
                     }
