@@ -132,3 +132,13 @@
 - These source edits are committed on the standalone branch only. They have not yet been built or executed on the standalone branch.
 - The upstream exact-main CI result from the earlier run does not verify these newly synchronized commits. A fresh standalone-branch CI run is still required.
 - No APK/emulator/device test. Viewport geometry and Gate 0 remain open.
+
+
+
+## Pass 16 — Tafsir preference regression coverage (2026-12-28)
+- Expanded the Android instrumentation test from a Baghawi-only round trip to all five supported IDs: ar.muyassar, ar.saddi, ar.ibn-kathir, ar.tabari, ar.baghawi.
+- Added a persisted unknown-ID fallback test to ensure corrupted/obsolete saved values safely resolve to ar.muyassar.
+- The selected-tafsir ID set is consistent across the domain validator, reading-settings repository fallback, and reader UI package/book mappings for all five IDs.
+- Commit: a5139110751e171ce2ede6f57bf7fbf4c80949f0.
+- CI has not run on this branch after the latest test change. The workflow supports manual dispatch and pull requests; ordinary pushes to standalone-quran-app do not trigger its verification job. No PR to main was opened solely to trigger CI.
+- No APK, emulator, or device test. Main remains untouched; Gate 0 remains open.
