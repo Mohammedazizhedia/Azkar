@@ -191,3 +191,14 @@ APK/emulator/device run?:
 - [ ] Apply fix in owning daily-plan source workflow and rerun CI.
 - [ ] Re-run Quran page/catalog validation and device acceptance after Kotlin gate passes.
 - No source patch in Quran workstream; no APK/emulator.
+
+
+## C9 — Main sync and corrected verification (2026-12-28)
+- [x] Merged PR #251 from main into standalone-quran-app only; main remains unchanged by the merge.
+- [x] Verified standalone-quran-app is 84 ahead / 0 behind and differs from main only in the 13 standalone Quran documentation files.
+- [x] Confirmed the final Daily Plan effect key is LaunchedEffect(selectedWorkspace); earlier selectedDate/source?.date notes are superseded.
+- [x] Exact-main run 52311438277 passed Kotlin, unit tests, Android-test compilation and lint.
+- [ ] Finish indirect resource/lifecycle/reference closure and migration tests.
+- [ ] Independently verify all relevant package bytes, hashes, signatures and rights.
+- [ ] Physical-device acceptance for page utilization, page aspect ratio, gestures and landscape.
+- No APK/emulator/device test; Gate 0 remains open.
