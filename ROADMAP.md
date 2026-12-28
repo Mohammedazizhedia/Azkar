@@ -1,3 +1,11 @@
+## 2026-12-28 — V13 full visibility follow-through
+- [x] Preserve all subgroup IDs/titles from imported placements in the reader model.
+- [x] Show each dhikr in every source-defined subgroup without duplicating it in its parent collection.
+- [x] Update landing counts, drawer navigation, filters, subgroup reorder, and subgroup batch selection to use full membership lists.
+- [x] Add regression coverage for complete canonical placement coverage and multi-subgroup records.
+- [ ] Pass exact-main Kotlin/unit/Android-test compilation/lint verification.
+- [ ] User confirms all groups and adhkar are visible on device after explicitly requested APK build.
+
 ## 2026-12-28 — Quran reader readability and difficult-word polish
 - [x] Remove the deliberate 260 ms transition from verified difficult-word highlighting; validate exact word key and source text in one pass before applying styles.
 - [x] Make the difficult-word meaning card content-sized with a 360 dp maximum width, reduced padding, and tighter spacing; preserve wrapping for longer meanings.
