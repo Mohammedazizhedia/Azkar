@@ -2430,6 +2430,13 @@ internal fun DailyPlanDashboardV2Content(
                                                 sourceSelections = sourceSelections,
                                                 nowEpochMillis = System.currentTimeMillis()
                                             )
+                                            val savedGroup = groupController.load().groups.singleOrNull { it.id == groupId }
+                                                ?: error("تم إرسال المجموعة للحفظ لكن تعذرت قراءة المجموعة بعد الحفظ.")
+                                            check(savedGroup.name == groupName.trim() && savedGroup.dhikrIds == canonicalMemberIds &&
+                                                savedGroup.directDhikrIds == directDhikrIds.distinct() &&
+                                                savedGroup.sourceSelections == sourceSelections) {
+                                                "بيانات المجموعة بعد الحفظ لا تطابق الاختيارات؛ لم نغلق شاشة الحفظ."
+                                            }
                                             val ruleRecurrence = recurrence?.takeUnless { it is PlanRecurrence.Once }
                                             val drafts = uniqueSelections.map { selection ->
                                                 val target = resolveAdhkarTarget(
