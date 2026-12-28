@@ -5,77 +5,101 @@
 - [x] Source-level inventory of current Mushaf foundations and major blockers (Pass 2).
 - [x] Verify Penpot-ready Quran Reader board, component board, semantic tokens, Mushaf preview and approved frame asset exist.
 - [x] Compare ready Mushaf projects: Quran.ws QVP, WARATTIL, Mushaf Imad and Quran for Android; record license and adoption decisions.
+- [x] Lock one canonical implementation/two hosts and retain current reader as rollback.
+- [x] Record Azkar existing calendar/time reuse rule and standalone calendar adapter boundary.
+- [x] Define future sync scope and security boundary without implementing cloud sync.
 - [ ] Complete transitive dependency review of every Quran source/helper/resource/test.
 - [ ] Build complete feature parity matrix: complete / partial / hidden / broken / absent.
-- [ ] Verify every QVP/QVL page package and inner asset against the signed release manifest; exact 604-page inventory.
+- [ ] Verify every QVP/QVL page package and inner asset against signed release manifest; exact 604-page inventory.
 - [ ] Validate Quran text/ayah/page/word mapping, including documented segmentation exceptions.
 - [ ] Verify every tafsir/translation/word/tajweed binary archive, hash, exact coverage, source and license.
 - [ ] Complete MP3Quran v4 rights, redirect, timing, download, offline and device audit.
 - [ ] Complete Share Studio visual/functional acceptance and reflections privacy decision.
 - [ ] Fix and prove normal/expanded/focus page viewport utilization on phone/tablet.
 - [ ] Verify page gestures, crash paths, settings persistence, RTL, accessibility and landscape.
-- [ ] Map V2 daily-plan projected Quran items to exact targets, session progress, completion and reminders.
-- [ ] Define data migration and rollback for bookmarks, last position, progress, notes, settings and downloaded packages.
+- [ ] Map V2 daily-plan Quran items to exact targets, session progress, completion and reminders using Azkar's existing calendar/time source.
+- [ ] Define data migration and rollback for bookmarks, last position, sessions, progress, notes, awrad, khatma, settings and downloaded packages.
 - [ ] Record copy/adapt/rebuild decision for each component.
-- **Exit:** current Mushaf P0/P1 completion checks closed; signed-off feature parity, data/licenses, and two-host architecture.
+- **Exit:** current Mushaf P0/P1 checks closed; signed-off feature parity, data/licenses, calendar contract and two-host architecture.
 
-## Gate 1 — Shared Quran implementation and two hosts
-- [ ] Extract platform-neutral Quran domain/validation/search/target logic into a reusable Quran core.
-- [ ] Extract Android Quran data, page stores/installers, study packages, audio and workers into reusable Android modules.
+## Gate 1 — Reusable core and two hosts
+- [ ] Extract platform-neutral Quran domain/validation/search/target logic into reusable Quran core.
+- [ ] Define ports/adapters for calendar/time, storage, notifications, navigation, audio and downloads.
+- [ ] Extract Android Quran data, page stores/installers, study packages, audio and workers into reusable modules.
 - [ ] Split monolithic reader into page surface, text reader, navigation, study, audio, share and settings components.
-- [ ] Add Azkar host integration path and standalone Android host/build task.
+- [ ] Azkar host calendar adapter delegates to the existing Azkar calendar/time system; no parallel calendar.
+- [ ] Standalone host calendar adapter operates without Azkar runtime.
+- [ ] Add Azkar integration path and standalone Android host/build task.
 - [ ] Standalone host has unique app identity, storage namespace, preferences, DB and independent lifecycle.
-- [ ] Azkar host uses existing app identity, navigation/settings and real daily plan.
-- [ ] Standalone host launches and works without Azkar installed or running.
-- [ ] Keep current Mushaf intact as rollback; do not change `main` during development.
-- **Exit:** both host configurations compile and launch independently while using the same Quran implementation.
+- [ ] Both hosts use the same Quran implementation and versioned data contracts.
+- [ ] Keep current Mushaf intact as rollback; do not change `main`.
+- **Exit:** both hosts compile and launch independently using the same canonical Quran modules.
 
 ## Gate 2 — Mushaf parity and reading foundation
 - [ ] Preserve every current Mushaf feature and behavior; fix known defects.
-- [ ] Use verified Quran text and the complete 604-page QVP Mushaf with paired letter layers where licensed.
+- [ ] Verify Quran text and complete 604-page QVP Mushaf with paired letter layers where licensed.
 - [ ] Pages/Text separation and atomic page switching.
 - [ ] Correct normal/expanded/focus viewport behavior on phone/tablet.
 - [ ] Traditional original style default; optional Azkar 3D/ornament style.
 - [ ] Search, surah/juz/hizb/page navigation, last position, bookmarks and progress.
 - **Exit:** feature parity checklist passes; content/page mappings pass integrity tests.
 
-## Gate 3 — Azkar daily plan and user-data continuity
-- [ ] Integrate Quran routines/goals, daily targets, completion and progress with Azkar V2 daily plan.
-- [ ] Ensure daily plan surfaces and Mushaf stay synchronized without duplicate Quran plans.
-- [ ] Migrate bookmarks, reading position, progress, notes and relevant settings safely.
-- [ ] Add rollback path until replacement is stable.
-- **Exit:** daily plan and migration acceptance pass on test data; no loss of current user state.
+## Gate 3 — Azkar calendar, awrad, daily plan and data continuity
+- [ ] Integrate Quran awrad with existing Azkar daily plan; no duplicate Quran plan.
+- [ ] Reuse Azkar's existing calendar/time/date result for all integrated schedules/reminders.
+- [ ] Build awrad center: multiple plans, custom targets, multi-session progress, completion history, reports and controlled catch-up.
+- [ ] Build khatma plans and connect them to actual reading sessions.
+- [ ] Ensure opening a page never marks reading complete; only actual recorded progress counts.
+- [ ] Migrate bookmarks, last position, sessions, progress, notes, awrad, khatma and preferences safely.
+- [ ] Add tested rollback path.
+- **Exit:** Azkar calendar contract, daily plan and migration acceptance pass without data loss or duplicate scheduling.
 
-## Gate 4 — Study and Quran sciences
+## Gate 4 — Quran encyclopedia and study
 - [ ] Ayah selection, notes/reflections, multi-ayah share and preview.
 - [ ] Tafsir framework and verified editions.
-- [ ] Word meanings, roots, difficult words, tajweed overlays.
+- [ ] Word meanings, roots, difficult words and tajweed overlays.
 - [ ] Translation, i'rab/grammar, asbab al-nuzul, similar ayat and approved datasets.
-- **Exit:** each dataset has provenance/license/coverage verification and correct offline behavior.
+- **Exit:** every dataset has provenance/license/coverage verification and correct offline behavior.
 
-## Gate 5 — Recitation and memorization
+## Gate 5 — Recitation, memorization and revision
 - [ ] Reader catalog and riwaya metadata.
 - [ ] Playback, controls, queues/playlists, repeat, ayah and word timing when reliable.
 - [ ] Download, integrity validation, storage controls and offline playback.
 - [ ] Memorization/repetition and khatma workflows.
-- **Exit:** no overlap with Mushaf; playback/offline workflows pass tests.
+- [ ] Hide-page/hide-word/reveal-on-tap, partial masking, randomized and sequence tests.
+- [ ] Audio tasmee' only with documented Arabic recognition limits; no unsupported tajweed accuracy claims.
+- **Exit:** player, memorization and offline workflows pass tests without overlapping Mushaf content.
 
-## Gate 6 — External extensions and interoperability
-- [ ] Integrate only external services/datasets that pass source and license audit.
-- [ ] Versioned standalone share/deep-link/export contracts where useful; no hidden runtime coupling.
-- [ ] Graceful offline behavior and clear online-only labels.
-- **Exit:** external integrations documented and independently removable.
+## Gate 6 — Interoperability and future sync readiness (local only)
+- [ ] Stable IDs and versioned schemas for sessions, awrad, khatma, bookmarks, notes and memorization attempts.
+- [ ] Append-only progress events and deterministic aggregate derivation.
+- [ ] Durable local outbox-ready repository interfaces; no network sync.
+- [ ] Export/import contract and migration tests.
+- [ ] Conflict policy, tombstones, timezone semantics and Azkar/standalone namespace boundaries documented.
+- [ ] No cloud provider/account/network transfer until separately reviewed and approved.
+- **Exit:** local data model is sync-ready, fully offline, and migration/export tests pass.
 
-## Gate 7 — Full quality gate, APK option and replacement approval
+## Gate 7 — Full quality gate and user acceptance
 - [ ] Phone/tablet, portrait/landscape, light/dark, RTL, large-font and accessibility audit.
 - [ ] Quran/data/source integrity; package install/update/remove/recovery tests.
 - [ ] Compile both Azkar host and standalone host; unit tests, lint, dependency/license/security review.
-- [ ] Device acceptance including Huawei MatePad 2023 / HarmonyOS 4.2.
+- [ ] Measure startup, page rendering/navigation, memory, battery and storage.
+- [ ] Device acceptance including Huawei MatePad 2023 / HarmonyOS 4.2 when authorized.
 - [ ] Standalone APK produced only when explicitly requested.
 - [ ] User review and explicit approval of replacement.
-- **Exit:** all P0/P1 defects closed; user accepts candidate; then selectively merge the approved implementation into `main`, keeping rollback until stable.
+- **Exit:** all P0/P1 defects closed; user accepts candidate; then selectively merge approved implementation into `main`, keeping rollback until stable.
+
+## Future Gate 8 — Optional cloud synchronization (not part of current implementation)
+- [ ] Select provider only after privacy, security, cost, data residency and deletion review.
+- [ ] Approve account/device-linking and opt-in UX.
+- [ ] Implement encrypted, idempotent sync for reading position and sessions.
+- [ ] Extend to awrad, khatma, memorization/revision, bookmarks, notes and explicitly approved Azkar progress.
+- [ ] Test concurrent devices, offline conflicts, retries, restore, revocation and deletion.
+- **Exit:** user can pause/revoke sync and resume on another device without losing progress; security/privacy acceptance recorded.
 
 ## Operating rules
-- Develop on `standalone-quran-app`; keep this roadmap, PROJECT_STATE and CHANGELOG current.
+- Develop on `standalone-quran-app`; keep PROJECT_STATE, ROADMAP, CHECKPOINTS and CHANGELOG current.
+- Begin every session from the latest verified checkpoint and re-check GitHub HEAD.
+- Parallel work is allowed only across non-overlapping files/contracts; integrate through reviewed interfaces.
 - No scope outside this closed plan without user approval.
-- No APK builds, emulator sessions or changes to `main` unless explicitly requested/approved.
+- No APK builds, emulator sessions, or changes to `main` unless explicitly requested/approved.
