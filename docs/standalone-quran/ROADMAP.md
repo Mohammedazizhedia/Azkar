@@ -241,3 +241,11 @@
 - [x] Add instrumentation fixtures for restart persistence and corrupted archive rejection.
 - [ ] Run Android instrumentation, Kotlin compilation, unit tests and lint on the standalone branch.
 - [ ] Device-check interruption/resume, cancel/restart, app process death, offline lookup, package switch, remove/reinstall and storage pressure on Huawei MatePad and phone.
+
+
+
+## Standalone branch quality gate
+- [x] Enable push-triggered `[verify]` checks for `standalone-quran-app`.
+- [ ] Complete run #7216: Kotlin/unit tests, Android test compilation, debug/release lint.
+- [ ] Address any CI failures before further runtime changes.
+- APK packaging and emulator execution remain separate explicit gates and were not requested or run.
