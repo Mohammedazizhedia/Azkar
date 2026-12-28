@@ -1,3 +1,9 @@
+## 2026-12-28 — V13 prayer collections consolidated; visibility verification requested
+- Consolidated the runtime presentation of the source collections "أذكار الصلاة", "أدعية الصلاة", and "أذكار وأدعية الصلاة" into one parent collection using the existing stable parent ID `group_021`. The original V13 JSON/source catalog remains unchanged for audit; V12 import behavior is unchanged.
+- The merged prayer collection contains 24 unique canonical adhkar across six curated subgroups: after-prayer adhkar, supplications for refuge and humility, post-prayer protective surahs, opening supplications, bowing/prostration adhkar, and the supplication between prostrations.
+- Runtime V13 totals after consolidation: 439 canonical records, 649 placements, 27 displayed parent groups, and 108 runtime subgroup IDs. The raw source still records 29 groups / 651 memberships; the two duplicate prayer memberships are collapsed only in the runtime view.
+- Added unit and Android asset-import assertions for the merged group and exact prayer subgroup coverage. Exact-main verification is requested; no APK or emulator was requested or started.
+
 ## 2026-12-28 — V13 APK build request after passing verification
 - Exact-main verification passed on `ba979de4e4e60e3e24ee93ccc6db96f2950fa197` (unit tests, Android test compilation, Kotlin compilation, and lint).
 - User requested an APK containing the approved V13 adhkar. Triggering the pinned-signing Debug APK build from main; emulator remains disabled.
