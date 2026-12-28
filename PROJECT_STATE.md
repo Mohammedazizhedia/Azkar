@@ -92,3 +92,11 @@
 - Appearance edits remain staged until «حفظ المظهر»; dismissing without saving does not persist the draft. Reopening the settings dialog reloads committed values.
 - Printed Mushaf pages remain pure white by default. No Quran text/assets, V13, reading progress, or bookmarks changed.
 - Verification pending. No APK or emulator.
+
+ 
+## Mushaf settings follow-up — 2026-12-28
+- Added a single draft-to-saved synchronization path for all appearance controls. Opening settings loads every committed value, including 3D depth; cancel/back/dismiss restores saved values and discards unsaved edits.
+- Corrected the alternate native QVP printed-page card to use the page-card 3D toggle and matching page-card presentation. The text-card toggle is no longer wired to a printed page.
+- QVP dependency remains pinned to `qvp-android-0.11.0.aar` with SHA-256 verification. No unsupported magnify setter, reflection, or synthetic gestures were introduced.
+- Text-card 3D still requires a renderer-specific confirmation before claiming it affects a dedicated text-mode card. Printed-page zoom API remains open; word zoom is not a substitute.
+- No Quran text/assets, V13, progress, bookmarks, APK, or emulator were changed.
