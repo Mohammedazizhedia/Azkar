@@ -42,4 +42,14 @@ class SharedPreferencesQuranReadingSettingsRepositoryTest {
 
         assertEquals(MushafPaperTheme.SOFT_SEPIA, repository.loadReading().paperTheme)
     }
+
+    @Test
+    fun baghawiTafsirChoicePersists() {
+        preferences.edit().clear().commit()
+        val selected = repository.loadReading().copy(selectedTafsirId = "ar.baghawi")
+
+        repository.saveReading(selected)
+
+        assertEquals("ar.baghawi", repository.loadReading().selectedTafsirId)
+    }
 }
