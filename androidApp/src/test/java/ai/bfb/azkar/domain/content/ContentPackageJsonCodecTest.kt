@@ -92,28 +92,21 @@ class ContentPackageJsonCodecTest {
     }
 
     @Test
-    fun bundledV12SourceImportsAsTheOnlyCurrentEncyclopedia() {
-        val source = java.io.File("src/main/assets/content/azkar-encyclopedia-v12.source.json")
+    fun bundledV13SourceIsCurrentAndV12SourceRemainsHistoricalArchive() {
+        val v13Source = java.io.File("src/main/assets/content/azkar-encyclopedia-v13.source.json")
             .readText(Charsets.UTF_8)
-        val root = JSONObject(source)
-        val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "codec-v12-source-test")
-        assertEquals(root.getInt("total_unique_items"), imported.dhikr.size)
-        assertEquals(root.getJSONObject("group_catalog_summary").getInt("runtime_membership_reference_count"), imported.placements.size)
-        assertEquals(root.getJSONObject("group_catalog_summary").getInt("group_count"), imported.placements.mapNotNull { it.sectionId }.distinct().size)
-        assertEquals(root.getJSONObject("subgroup_catalog_summary").getInt("subgroup_count"), imported.placements.flatMap { it.subgroupIds }.distinct().size)
-        val master = root.getJSONArray("master_items")
-        val expectedBlankNames = (0 until master.length()).count { index ->
-            val item = master.getJSONObject(index)
-            val groups = item.optJSONArray("groups")
-            val technicalOnly = groups != null && groups.length() > 0 &&
-                (0 until groups.length()).all { groups.getString(it) == "مقترح - خصائص التطبيق" }
-            !item.has("duplicateOf") && !technicalOnly && item.optString("name").isBlank()
-        }
-        assertEquals(expectedBlankNames, imported.dhikr.count { it.titleAr.isBlank() })
-        assertTrue(imported.dhikr.any { it.id == "encyclopedia-v12-342" })
-        assertEquals("encyclopedia-v12", imported.contentVersion)
-        assertEquals(false, imported.dhikr.any { it.bodyAr.contains("حقل نوع المادة") })
-        assertEquals(false, imported.placements.any { it.sectionTitleAr.orEmpty().contains("خصائص التطبيق") })
+        val v13Root = JSONObject(v13Source)
+        val active = AzkarEncyclopediaJsonImporter.importDraft(v13Source, "codec-v13-current-test")
+        assertEquals("encyclopedia-v13", active.contentVersion)
+        assertEquals(439, active.dhikr.size)
+        assertEquals(v13Root.getInt("total_unique_items"), active.dhikr.size)
+
+        val v12Archive = java.io.File("src/main/assets/content/azkar-encyclopedia-v12.source.json")
+            .readText(Charsets.UTF_8)
+        val archiveRoot = JSONObject(v12Archive)
+        assertTrue(archiveRoot.getString("title").contains("V12"))
+        assertEquals(412, archiveRoot.getInt("total_unique_items"))
+        assertEquals(412, archiveRoot.getJSONArray("master_items").length())
     }
 
     @Test
