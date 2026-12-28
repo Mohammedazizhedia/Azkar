@@ -148,3 +148,11 @@
 - Replaced the single Baghawi-only persistence test with round-trip coverage for all five supported tafsir IDs.
 - Added fallback coverage for unknown persisted IDs.
 - Standalone CI and device verification remain pending; no APK/emulator was run.
+
+
+
+## 2026-12-28 — Tafsir offline lifecycle hardening
+- Quranpedia package availability and commentary lookup now validate the full installed archive after process recreation.
+- Added resumable byte-range downloads for pinned Al-Muyassar and Quranpedia tafsir archives.
+- Added instrumentation tests for package persistence after store recreation and rejection of corrupted installed archives.
+- Verification remains pending; no APK/emulator/device test.
