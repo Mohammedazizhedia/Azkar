@@ -20,3 +20,9 @@
 - Full source-validation and Android compile/test/lint CI passed, including Quranics V5, QVP/QVL, Tajweed/Hafs, Tanzil, signed catalog and Quranpedia archives.
 - Follow-up: download-center readiness now checks QVP and QVL together; exact-head CI pending.
 - Audio redistribution/offline rights remain a separate open gate; no APK, emulator/device test or main merge.
+
+
+## 2026-12-29 — Verify MP3Quran audio downloads against publisher metadata
+- Full-surah download now requires MP3Quran v4 original-file byte count and SHA-256, validates HTTP range totals and verifies final bytes before installation.
+- Added parser tests for trusted URL and required integrity metadata.
+- Exact-head CI/device verification pending; offline redistribution rights remain open.
