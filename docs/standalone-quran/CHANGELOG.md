@@ -43,3 +43,11 @@
 - Recorded that catalog metadata/report hashes are not substitutes for recomputing actual binary bytes or verifying signature/rights.
 - Synced the latest Azkar main into the work branch as a merge parent; current main source changes are retained and the branch delta remains limited to Quran project documentation.
 - No application source code changed, no Gradle build, no APK, no emulator, and no main ref update.
+
+
+## 2026-12-28 — Gate 0 audit pass 4
+- Re-verified branch heads and the 40-ahead/0-behind relationship; refreshed the documented main baseline.
+- Enumerated the full repository tree and traced the direct MainActivity → QuranReaderScreen → QVP surface/store path, Gradle dependency set, Quran daily-plan session identity and reflection persistence.
+- Confirmed the current stage 1/2 viewport requests share QVP MAGNIFY mode; actual viewport utilization remains unproven.
+- Recorded two additional standalone blockers: reflection data is ordinary private SharedPreferences, and app backup is enabled in the manifest.
+- Dependency/call-site closure remains partial; no app source changes, Gradle build, APK, emulator or main update.
