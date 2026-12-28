@@ -101,3 +101,12 @@
 - PR workflow 52314219968 completed successfully but skipped the Kotlin/tests/lint job; use the exact-main run above as the code-verification evidence.
 - No APK, emulator, or physical-device test was run. Mushaf viewport utilization, gestures, rendering and landscape behavior remain unaccepted pending device review.
 - Gate 0 remains open. No Quran extraction or new Quran runtime implementation was made in this pass.
+
+
+
+## Pass 13 — reader preferences and viewport source audit (2026-12-28)
+- Enumerated 38 direct QuranReaderScreen.kt keys in azkar_quran_reader; the exact key inventory is recorded in GATE0_DEPENDENCY_MAP.md Pass 12.
+- Confirmed a second independent settings file, azkar_quran_reading_settings_v1, with JSON keys reading_preferences and wird_schedule; this repository also persists paper theme, landscape, tajweed, difficult-word color, tafsir selection and scheduled-surah rules.
+- Confirmed stage 0 uses QVP default/CONTINUOUS fit; stages 1 and 2 request MAGNIFY plus fillHeight=true. Stage 1 retains its compact control footer; stage 2 removes footer/frame and keeps a focus-exit action.
+- fillHeight expands printed line leading without stretching glyphs; changing it invokes QVP relayout/reset. No explicit host global-scale calculation exists in the inspected path. Actual page-area utilization remains unmeasured and device acceptance is open.
+- No source/build code changed. Gate 0 remains open; no APK/emulator/device test.
