@@ -8191,3 +8191,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 
 - Expanded/focus stages now use QVP fill-height layout to use available page viewport height without stretching glyphs or changing the printed page aspect ratio. Default stage remains unchanged.
 - Visual device acceptance and Android compilation remain pending.
+
+
+## 2026-12-28 — Explicit Quran Pages/Text reader choice
+
+- Added a persisted Pages/Text viewer choice to Quran appearance settings. Pages is the default; Text is an intentional alternative.
+- Pages mode now stays in a page-loading/error state instead of temporarily falling back to ayah cards when the native page is not ready.
+- Kept the current rendered page visible during destination reads and ignored late results for superseded page requests.
+- Android compile and device validation are pending; no APK or emulator run.
