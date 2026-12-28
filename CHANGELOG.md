@@ -4,7 +4,7 @@
 - Routed «إدارة مجموعاتي» directly to Settings → Groups; fixed the batch selector's «إدارة المجموعات» shortcut to open the same section.
 - Added group-name search, tappable group rows for editing, larger edit/delete controls, and raised the user-group storage limit from 100 to 1,000.
 - Editing a group starts with V13 source groups collapsed. No V13 content or memberships changed.
-- Build 44 requested; APK-only workflow, no emulator or tests.
+- Build 45 requested; APK-only workflow, no emulator or tests.
 
 ## 2026-12-28 — Mushaf settings consistency pass
 - Fixed the Quran reading preference validator to accept every tafsir ID already supported by the persistence repository, including Al-Baghawi.

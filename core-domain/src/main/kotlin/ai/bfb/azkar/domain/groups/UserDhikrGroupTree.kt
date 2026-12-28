@@ -12,7 +12,7 @@ data class UserDhikrSourceSelection(
     }
 }
 
-/** One flat user-owned group. Membership references canonical V12/library IDs. */
+/** One flat user-owned group. Membership references canonical V13/library IDs. */
 data class UserDhikrGroup(
     val id: String,
     val name: String,

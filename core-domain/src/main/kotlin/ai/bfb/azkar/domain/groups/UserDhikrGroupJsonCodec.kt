@@ -3,7 +3,7 @@ package ai.bfb.azkar.domain.groups
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Schema v5 stores only flat user groups and V12/library references. */
+/** Schema v5 stores only flat user groups and V13/library references. */
 object UserDhikrGroupJsonCodec {
     const val CURRENT_SCHEMA_VERSION = 5
 

@@ -5104,6 +5104,7 @@ private fun AzkarApp(
                 initialSection = settingsInitialSection,
                 onDismiss = {
                     showSettings = false
+                    settingsInitialSection = "general"
                     if (returnToManagementCenterAfterSettings) {
                         returnToManagementCenterAfterSettings = false
                         showAzkarManagementCenter = true

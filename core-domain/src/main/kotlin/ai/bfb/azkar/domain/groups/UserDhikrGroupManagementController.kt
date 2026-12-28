@@ -1,6 +1,6 @@
 package ai.bfb.azkar.domain.groups
 
-/** Single command facade for the unified V12-backed user group system. */
+/** Single command facade for the unified V13-backed user group system. */
 class UserDhikrGroupManagementController(private val repository: UserDhikrGroupRepository) {
     @Synchronized fun load(): UserDhikrGroupTree =
         UserDhikrGroupTree(UserDhikrGroupTreeValidator.ordered(repository.loadTree().groups))
