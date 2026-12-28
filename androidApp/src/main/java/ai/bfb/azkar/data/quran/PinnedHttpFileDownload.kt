@@ -72,7 +72,7 @@ internal object PinnedHttpFileDownload {
                 val start = match.groupValues[1].toLong()
                 val end = match.groupValues[2].toLong()
                 val total = match.groupValues[3].toLong()
-                require(start == existingBytes && total == expectedBytes && end in start until total) {
+                require(start == existingBytes && total == expectedBytes && end >= start && end < total) {
                     "Partial package response does not match the requested byte range."
                 }
                 val expectedChunk = end - start + 1L
