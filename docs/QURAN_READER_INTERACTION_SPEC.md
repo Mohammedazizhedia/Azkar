@@ -97,3 +97,12 @@ Status: interaction contract / implementation in progress; this document does no
 - Text mode intentionally renders the ayah-card reader and does not automatically switch back to Pages.
 - When Pages mode has no ready page, show a loading/error state rather than an empty or alternate reader surface.
 - Acceptance remains pending: verify saved mode after process restart, rapid page turns, missing/corrupt page, first install, and both modes on phone/tablet in portrait/landscape.
+
+
+## 2026-12-28 — QVP viewport-fit audit
+
+- Audited the app's three presentation stages against the QVP v0.11.0 Android renderer and its layout contract.
+- Confirmed that the current `fillHeight` flag changes printed line leading only; it does not increase the fitted page scale. Stages 1 and 2 therefore share the same page-fit geometry today, with stage 2 additionally hiding the frame/chrome.
+- QVP's printed-page fit intentionally keeps the entire page visible by fitting both viewport width and height (fit scale never exceeds 1), preserving the printed page but leaving letterboxing when the viewport and Mushaf aspect ratios differ.
+- A true full-width focus stage must deliberately support vertical page panning while preserving page-turn gestures, word/ayah taps, long-press selection, ornaments, and page integrity. Do not simulate this with `graphicsLayer` scaling or crop the page without a complete navigation/gesture solution.
+- No runtime change or device-acceptance claim is made by this audit. The fit/scroll design remains open for implementation and phone/tablet portrait/landscape measurement.
