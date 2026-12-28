@@ -122,10 +122,13 @@ class QuranDownloadCenterRepository(private val context: Context) {
         val directory = File(context.filesDir, "quran-ws/madinah-pages-${QuranWsMadinahPackageContract.VERSION}")
         return runCatching {
             val store = QuranWsPageStore(directory)
-            // QVP page images are the required reader payload. QVL letter segmentation is
-            // optional and must not make an otherwise valid Mushaf package appear missing.
-            store.readPageBytes(1).isNotEmpty() &&
-                store.readPageBytes(604).isNotEmpty()
+            // A page is ready only when both its QVP image and required QVL letter layer
+            // are readable. The reader deliberately fails closed rather than silently
+            // dropping letter-level interaction when a QVL layer is absent or corrupt.
+            val firstPage = store.readPageAndLetterLayerBytes(1)
+            val lastPage = store.readPageAndLetterLayerBytes(604)
+            firstPage.first.isNotEmpty() && firstPage.second.isNotEmpty() &&
+                lastPage.first.isNotEmpty() && lastPage.second.isNotEmpty()
         }.getOrDefault(false)
     }
 
