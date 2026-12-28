@@ -941,7 +941,7 @@ internal fun QuranReaderScreen(
         val pageSurfaceCardInset = if (pagePresentationStage == 0) {
             if (nativePageFrameVisible) 2.dp else 1.dp
         } else 0.dp
-        SideEffect { studyPaneAvailable = maxWidth >= 840.dp }
+        SideEffect { studyPaneAvailable = showStudyPane }
         val currentHizbNumber = displayedPage.firstOrNull()?.ayah?.hizbQuarter?.let { (it + 3) / 4 } ?: 0
         Column(
             if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().emeraldSanctuaryBackground(background, accent)
