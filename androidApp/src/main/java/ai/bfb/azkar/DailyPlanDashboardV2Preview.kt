@@ -2537,7 +2537,7 @@ internal fun DailyPlanDashboardV2Content(
                                 } ?: PlanPlacement.MORNING,
                                 initialScheduledAt = editing?.item?.scheduledAt,
                                 onDismiss = { showAdhkarEditor = false; editingAdhkar = null },
-                                onSave = { selections, groupName, sourceSelections, directDhikrIds, schedulePlacement, scheduledAt, recurrence, activeUntil ->
+                                onSave = { selections, groupName, sourceSelections, directDhikrIds, schedulePlacement, scheduledAt, recurrence, activeUntil, linkedGroupId ->
                                     runCatching {
                                         if (editing != null) {
                                             require(selections.size == 1) { "تعديل الذكر يقبل ذكرًا واحدًا فقط." }
@@ -2562,40 +2562,43 @@ internal fun DailyPlanDashboardV2Content(
                                                 replacement, schedulePlacement, recurrence, activeUntil, updateSchedule = true
                                             )
                                         } else {
-                                            require(!groupName.isNullOrBlank()) { "اسم المجموعة مطلوب." }
+                                            if (linkedGroupId == null) require(!groupName.isNullOrBlank()) { "اسم المجموعة مطلوب." }
                                             val uniqueSelections = selections.distinctBy { it.content.id }
                                             require(uniqueSelections.isNotEmpty()) { "اختر ذكرًا واحدًا على الأقل." }
-                                            // Daily-plan groups are canonical user groups too; both
-                                            // entry points persist through the same V13 group controller.
-                                            val groupController = UserDhikrGroupManagementController(
-                                                SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
-                                            )
-                                            val groupId = UUID.randomUUID().toString()
+                                            // Daily-plan links point to the same canonical user group; linking never copies or recreates it.
+                                            val createdGroup = linkedGroupId == null
+                                            val groupId = linkedGroupId ?: UUID.randomUUID().toString()
                                             val canonicalMemberIds = uniqueSelections.map { it.content.id }.distinct()
-                                            require(directDhikrIds.all { it in canonicalMemberIds }) {
-                                                "توجد عضوية مباشرة خارج محتويات المجموعة المختارة."
-                                            }
                                             try {
-                                            groupController.saveGroup(
-                                                groupId = null,
-                                                newGroupId = groupId,
-                                                name = groupName.trim(),
-                                                description = "",
-                                                colorHex = "#2F8F78",
-                                                orderedDhikrIds = canonicalMemberIds,
-                                                directDhikrIds = directDhikrIds.distinct(),
-                                                sourceSelections = sourceSelections,
-                                                nowEpochMillis = System.currentTimeMillis()
-                                            )
-                                            val savedGroup = groupController.load().groups.singleOrNull { it.id == groupId }
-                                                ?: error("تم إرسال المجموعة للحفظ لكن تعذرت قراءة المجموعة بعد الحفظ.")
-                                            check(savedGroup.name == groupName.trim() && savedGroup.dhikrIds == canonicalMemberIds &&
-                                                savedGroup.directDhikrIds == directDhikrIds.distinct() &&
-                                                savedGroup.sourceSelections == sourceSelections) {
-                                                "بيانات المجموعة بعد الحفظ لا تطابق الاختيارات؛ لم نغلق شاشة الحفظ."
-                                            }
+                                                val savedGroup = if (createdGroup) {
+                                                    require(directDhikrIds.all { it in canonicalMemberIds }) {
+                                                        "توجد عضوية مباشرة خارج محتويات المجموعة المختارة."
+                                                    }
+                                                    groupController.saveGroup(
+                                                        groupId = null,
+                                                        newGroupId = groupId,
+                                                        name = groupName!!.trim(),
+                                                        description = "",
+                                                        colorHex = "#2F8F78",
+                                                        orderedDhikrIds = canonicalMemberIds,
+                                                        directDhikrIds = directDhikrIds.distinct(),
+                                                        sourceSelections = sourceSelections,
+                                                        nowEpochMillis = System.currentTimeMillis()
+                                                    )
+                                                    groupController.load().groups.singleOrNull { it.id == groupId }
+                                                        ?: error("تم إرسال المجموعة للحفظ لكن تعذرت قراءتها بعد الحفظ.")
+                                                } else {
+                                                    groupController.load().groups.singleOrNull { it.id == groupId }
+                                                        ?: error("المجموعة المحفوظة لم تعد موجودة؛ حدّث القائمة ثم أعد المحاولة.")
+                                                }
+                                                check(savedGroup.dhikrIds.distinct().toSet() == canonicalMemberIds.toSet()) {
+                                                    "محتويات المجموعة المحفوظة لا تطابق الأذكار المختارة."
+                                                }
+                                                val orderedSelections = uniqueSelections.sortedBy { selection ->
+                                                    savedGroup.dhikrIds.indexOf(selection.content.id).let { if (it < 0) Int.MAX_VALUE else it }
+                                                }
                                             val ruleRecurrence = recurrence?.takeUnless { it is PlanRecurrence.Once }
-                                            val drafts = uniqueSelections.map { selection ->
+                                            val drafts = orderedSelections.map { selection ->
                                                 val target = resolveAdhkarTarget(
                                                     selection.placement.id, groupId,
                                                     selection.placement.repetition.defaultCount ?: 1
@@ -2610,7 +2613,7 @@ internal fun DailyPlanDashboardV2Content(
                                                 ).copy(
                                                     title = selection.content.titleAr,
                                                     scheduledAt = scheduledAt,
-                                                    adhkarGroupName = groupName.trim()
+                                                    adhkarGroupName = savedGroup.name
                                                 )
                                                 DailyPlanRuleDraft(
                                                     ruleId = "adhkar-" + UUID.randomUUID(),
@@ -2622,8 +2625,8 @@ internal fun DailyPlanDashboardV2Content(
                                             }
                                             adhkarAuthoringRepository.addRules(presentation.date, drafts)
                                             } catch (failure: Throwable) {
-                                                // Keep the group tree and plan rules consistent if either write or its read-back fails.
-                                                runCatching { groupController.delete(groupId) }
+                                                // Roll back only a group created by this operation; never delete a linked saved group.
+                                                if (createdGroup) runCatching { groupController.delete(groupId) }
                                                 throw failure
                                             }
                                         }
