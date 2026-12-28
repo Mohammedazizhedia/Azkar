@@ -106,3 +106,13 @@ Status: interaction contract / implementation in progress; this document does no
 - QVP's printed-page fit intentionally keeps the entire page visible by fitting both viewport width and height (fit scale never exceeds 1), preserving the printed page but leaving letterboxing when the viewport and Mushaf aspect ratios differ.
 - A true full-width focus stage must deliberately support vertical page panning while preserving page-turn gestures, word/ayah taps, long-press selection, ornaments, and page integrity. Do not simulate this with `graphicsLayer` scaling or crop the page without a complete navigation/gesture solution.
 - No runtime change or device-acceptance claim is made by this audit. The fit/scroll design remains open for implementation and phone/tablet portrait/landscape measurement.
+
+
+## 2026-12-28 — QVP expanded/focus viewport implementation
+
+- Added a dedicated presentation-stage input to the native QVP surface. Stage 0 keeps the existing continuous reader mode and the user's saved QVP zoom step.
+- Stages 1 and 2 use QVP's native MAGNIFY mode at the first shipped zoom step. This scales the original printed page without reflowing its rows or using an external Compose scale transform.
+- Stage 1 keeps the reader's compact page footer and exposes direct controls to return to normal or enter full focus. Stage 2 removes the footer/frame chrome and retains a small return control.
+- In magnify mode, QVP treats horizontal movement as page panning. A narrow edge-start horizontal swipe is therefore routed to the existing page-turn callback; horizontal movement from the page body remains native pan.
+- The first zoom step is clamped to the steps available on each page. If a page ships no higher step, it safely remains at the printed fit.
+- This is a source implementation only. Compile/CI, gesture regression, viewport measurements, and physical phone/tablet acceptance remain open. Confirm that the first shipped magnification gives a useful scale on all 604 pages before closing this task.
