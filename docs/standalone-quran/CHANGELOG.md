@@ -171,3 +171,10 @@
 - Added a simulated interrupted-stream test proving bytes received before a transient I/O failure remain available for the next retry.
 - CI run #7247 passed on the preceding commit, including JVM unit tests, Android test compilation, Kotlin compilation and debug/release lint. The new two tests still require a fresh CI run.
 - No APK, emulator, device test or merge to `main`.
+
+
+## 2026-12-28 — Quranpedia tafsir package pin correction
+- Found and corrected stale expected archive sizes and SHA-256 values for all four Quranpedia tafsir editions. The old values disagreed with the current `quran-content/tafsir-catalog.json` and published file sizes.
+- Added a JVM regression test for all four package IDs, sizes, hashes and complete ayah counts.
+- The source catalog metadata is now aligned with the worker; actual downloaded archive bytes still require independent SHA-256 verification.
+- CI pending; no APK/emulator/device run and no change to `main`.

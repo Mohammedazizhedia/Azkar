@@ -265,3 +265,10 @@
 - [x] Add JVM regression coverage for valid HTTP 206 append, HTTP 200 range-ignore restart, mismatched Content-Range rejection without modifying the partial file, and retention of bytes received before a transient stream interruption.
 - [ ] Re-run CI against the new failure-path tests; the successful #7247 run predates these two additions.
 - [ ] Continue package-byte/signature/rights evidence and full source/call-site closure. These downloader tests do not certify the remote package archives or their publishers.
+
+
+## Gate 0 — source pin correction
+- [x] Reconcile Quranpedia tafsir worker archive sizes and SHA-256 pins with the source branch catalog and file-size metadata.
+- [x] Add a JVM regression test for all four pinned package specifications.
+- [ ] Verify the updated worker and regression test in CI.
+- [ ] Independently download/re-hash the archive bytes and verify signed catalog/provenance; metadata agreement is not a substitute for byte-level verification.

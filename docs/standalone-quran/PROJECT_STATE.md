@@ -181,3 +181,12 @@
 - No APK, emulator or physical-device test was run. `main` remains untouched.
 
 - Verification trigger: `[verify]` commit requested for the two new downloader failure-path tests at head `0e1f64de7c6eaf24bff9ee17315047cad8e42e26`; no APK or emulator requested.
+
+
+## Pass 21 — Quranpedia tafsir archive pin correction (2026-12-28)
+- Cross-checked all four Quranpedia tafsir download worker pins against the live `quran-content/tafsir-catalog.json` and Git tree file sizes.
+- Found all four archive sizes and SHA-256 values in the worker were stale and did not match the currently published archive catalog. This would reject valid downloads at size/SHA verification.
+- Corrected Baghaوي, Saadi, Tabari and Ibn Kathir pins to the catalog's `archiveSizeBytes` and `archiveSha256` values.
+- Added a JVM regression test that locks all four package IDs, sizes, archive hashes and complete 6,236-ayah target counts to the reviewed pins.
+- This is a source-metadata correction; actual archive bytes have not yet been downloaded and independently re-hashed in this environment. The remote catalog/tree metadata is the evidence used here.
+- Verification of this correction is pending. No APK, emulator or device test; `main` remains untouched.

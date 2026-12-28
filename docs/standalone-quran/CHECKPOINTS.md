@@ -283,3 +283,9 @@ APK/emulator/device run?:
 - [x] Run #7247 passed Kotlin/unit tests, Android test compilation and debug/release lint on its exact head.
 - [ ] Run the expanded downloader tests in CI; they were added after #7247.
 - [ ] Actual 604-page package bytes/signature, tafsir and audio redistribution rights, complete dependency closure, viewport/device acceptance and full user-flow validation remain open.
+
+
+## C1 — tafsir package pin evidence
+- [x] Compared all four Quranpedia worker pins with `quran-content/tafsir-catalog.json` archive size/hash declarations and Git tree file sizes.
+- [x] Corrected stale pins and added a JVM pin-regression test.
+- [ ] CI and byte-level archive verification remain pending.

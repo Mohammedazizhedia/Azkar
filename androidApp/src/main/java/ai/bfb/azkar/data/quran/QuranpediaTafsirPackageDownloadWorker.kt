@@ -80,7 +80,7 @@ class QuranpediaTafsirPackageDownloadWorker(
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    private data class PackageSpec(
+    internal data class PackageSpec(
         val url: String,
         val sizeBytes: Long,
         val sha256: String,
@@ -98,29 +98,30 @@ class QuranpediaTafsirPackageDownloadWorker(
 
         private const val MAX_DOWNLOAD_BYTES = 24L * 1024L * 1024L
         private val TRUSTED_DOWNLOAD_HOSTS = setOf("raw.githubusercontent.com", "githubusercontent.com")
-        private val PACKAGES = mapOf(
+        // Pinned from quran-content/tafsir-catalog.json archiveSizeBytes + archiveSha256.
+        internal val PACKAGES = mapOf(
             TafsirOfflinePackageStore.QURANPEDIA_BAGHAWI_PACKAGE_ID to PackageSpec(
                 "https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/quranpedia-tafsir-al-baghawi.zip",
-                4_432_891L,
-                "55a9107a7d2a767dbe87d0b9fd48f07fa2331f1a99524d00883b102002b21e3d",
+                4_432_901L,
+                "93a44ae788a9124e49190fa6cb056c3c762e37471e2ce1e6dd84da4cba8ee214",
                 6236
             ),
             TafsirOfflinePackageStore.QURANPEDIA_SAADI_PACKAGE_ID to PackageSpec(
                 "https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/quranpedia-tafsir-al-saadi.zip",
-                3_681_082L,
-                "dc82a1986dd064396348488efabb8d319d9004d803139f00a5090f661eac94f4",
+                3_681_092L,
+                "147fdba757c6efaf1c28f5fc5a91e7a3a201b48cef68a80967f023f9e0e4e5da",
                 6236
             ),
             TafsirOfflinePackageStore.QURANPEDIA_TABARI_PACKAGE_ID to PackageSpec(
                 "https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/quranpedia-tafsir-at-tabari.zip",
-                9_724_567L,
-                "92b2fb3aa40516df137b479055b01af8a1939b84ed1f68db45f573ecabfb1aba",
+                9_724_577L,
+                "38e29d2b8c38b23339c005c9c5c65ef7663afd3dc4f94230822463abd55c0971",
                 6236
             ),
             TafsirOfflinePackageStore.QURANPEDIA_IBN_KATHIR_PACKAGE_ID to PackageSpec(
                 "https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/quranpedia-tafsir-ibn-kathir-dar-al-kutub.zip",
-                11_238_796L,
-                "789b6cf15d9857f8b9b8b9e18da60055a3a8a967669186087a0e228562634cd3",
+                11_238_810L,
+                "0f9bce38ecf0f08c127f60d78214caf7313a4c8975db58f58d52f7580015379a",
                 6236
             )
         )
