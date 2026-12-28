@@ -7,7 +7,7 @@
 - Historical V12/older staged packages remain preserved and selectable, but are labeled as historical saved versions rather than being confused with the active V13 reference draft.
 - Independently checked the bundled V13 JSON membership matrix: 452 master rows, 439 canonical IDs after resolving 13 aliases, 29 groups, 651 group memberships, and complete coverage across the 110 subgroups. The source matrix and subgroup catalog matched with no membership mismatches.
 - MainActivity change committed directly to main at `5162ac67df01672364b9cc3fbe3849e2ac642c2e`.
-- Android compilation, unit/instrumentation tests, and on-device display confirmation are still pending. No APK built and no emulator run.
+- Android compilation, unit/instrumentation tests, and on-device display confirmation are still pending. A verification-only run is requested by this [verify] commit; APK packaging and emulator execution remain disabled.
 
 ## 2026-12-27 — Daily Plan adhkar link-only correction and group editor stability
 - Follow-up: Daily Plan now reloads the V13 user-group tree when the settings group revision changes and resolves each link's member IDs from the live saved group, so additions/removals in group settings are reflected when reopening the linked group. The plan's old projected member rows are only a compatibility fallback when no saved group record exists.
