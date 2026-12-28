@@ -2496,7 +2496,7 @@ private fun AzkarApp(
                                                 }
                                             }
                                             if (curtainPreferences.showLabels) {
-                                                Text(sub.subgroupLabel.orEmpty(), fontSize = 13.sp,
+                                                Text(sub.second, fontSize = 13.sp,
                                                     color = if (subgroupSelected) palette.accent else palette.text,
                                                     fontWeight = if (subgroupSelected) FontWeight.SemiBold else FontWeight.Medium,
                                                     maxLines = 2, modifier = Modifier.weight(1f))
@@ -2511,7 +2511,7 @@ private fun AzkarApp(
                                                 .onGloballyPositioned { drawerItemCenters["subgroup_handle:$subgroupId"] = it.positionInRoot().y + it.size.height / 2f }
                                                 .drawerFreeReorderDragHandle(
                                                     itemId = "subgroup:$subgroupId",
-                                                    itemOrder = drawerSubgroups.mapNotNull { it.subgroupId?.let { id -> "subgroup:$id" } },
+                                                    itemOrder = drawerSubgroups.map { "subgroup:${it.first}" },
                                                     itemCenters = drawerItemCenters,
                                                     handleCenterKey = "subgroup_handle:$subgroupId",
                                                     scrollState = drawerScrollState,
