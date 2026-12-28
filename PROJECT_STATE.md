@@ -6543,3 +6543,12 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Still open in phase one: measure and optimize actual QVP viewport fit on phone/tablet in portrait/landscape; no screen-area target is claimed yet.
 
 - Follow-up correction: the optional letter-layer sidecar is now read using the same captured `requestedPage` as the page bytes, preventing a late request from pairing a page with another page's letter layer. Commit: `c3029a9527f4bf64e8b26fc0d6a34f854c15c8f2`.
+
+
+## 2026-12-28 — Quran viewport-fit audit
+
+- Rechecked `QuranReaderScreen.kt` and `QuranWsPageSurface.kt` against QVP v0.11.0 source. The current `fillHeight` option distributes printed line leading over the available height; it does not increase the fitted page scale.
+- QVP's native printed-page fit deliberately fits both viewport width and height, preserving the complete page and its aspect ratio. This explains why unused screen bands remain on mismatched phone/tablet aspect ratios.
+- Existing stage 1 and stage 2 currently share the same QVP fit geometry; stage 2 only removes chrome/frame and requests fill-height leading. Stage 3 removes further distractions but still uses the same fit constraint.
+- Next implementation gate: define a page-width/focus viewport with vertical pan while preserving horizontal page turns, word taps, long-press ayah selection, page ornaments, and all 604 page boundaries. Avoid external scale transforms or cropping as a shortcut.
+- No runtime code behavior changed in this audit; no Android compile, emulator, APK, or device test was run.
