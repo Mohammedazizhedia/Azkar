@@ -18,3 +18,9 @@
 - Pinned CI's read-only content checkout to the audited source commit rather than a moving branch.
 - Tafsir catalog remains a distinct unsigned manifest; its archives are checked independently at outer and inner levels.
 - Latest CI run pending. No APK/emulator/device test or main-branch change.
+
+
+## 2026-12-28 — CI safety defaults
+- Manual workflow dispatch now defaults to no APK; building requires explicit opt-in.
+- Standalone Quran verification always runs the Quran source validation path, including QVP/page and Tanzil checks.
+- A follow-up no-APK verification run is required to exercise the updated source-validation path.
