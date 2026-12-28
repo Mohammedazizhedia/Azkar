@@ -200,3 +200,14 @@
 - [ ] Add automated geometry/contract tests where deterministic; physical device acceptance remains required for touch/gesture/rendering.
 - [ ] Continue binary/signature/rights audit and merged-manifest startup verification.
 - No runtime changes until the layout mechanism is proven; Gate 0 remains open.
+
+
+
+## P0 viewport investigation — QVP 0.11.0 confirmed behavior
+- [x] Verify upstream QVP 0.11.0 source tag and inspect fillHeight, MAGNIFY, fit matrix and layout conformance tests.
+- [x] Confirm fillHeight affects vertical line leading only; it does not widen text or stretch glyphs.
+- [x] Confirm stages 1/2 currently share MAGNIFY + fillHeight; stage 2 mainly removes frame/footer chrome.
+- [ ] Add a deterministic geometry report for representative page numbers including page 1/opening, dense text pages, short pages, page 531 and final page.
+- [ ] Report native content bounds, fitScale, fitX/fitY, contentW/contentH, viewport size and occupied-area ratio for phone/tablet portrait/landscape.
+- [ ] Compare bordered vs borderless dress geometry; ensure no text, ornaments, ayah marks or hit areas are clipped.
+- [ ] Only then implement a distinct stage-1/2 scale policy if measurements prove it necessary; retain page proportions and word/ayah interaction.
