@@ -1,3 +1,8 @@
+## 2026-12-28 — Quran difficult-word response and compact meaning card
+- Removed the intentional 260 ms highlight transition for verified difficult words and streamlined exact word-key/text matching to a single page-word pass.
+- Resized the difficult-word meaning card to its content, bounded long text to 360 dp, and reduced unnecessary margins and spacing.
+- Source-level change only; Android verification and device review remain pending. No APK or emulator.
+
 ## 2026-12-28 — V13 prayer collection consolidation
 - Unified the three prayer collections into one runtime collection, "أذكار وأدعية الصلاة", while preserving V13 source JSON and V12 behavior.
 - Organized its 24 unique adhkar into six subgroups and collapsed two duplicate memberships that previously split the same content across three parent collections.
