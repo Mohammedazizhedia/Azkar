@@ -128,3 +128,9 @@
 - Confirmed the single group-management owner remains Settings → Groups / Adhkar Management; Daily Plan links saved groups and owns schedule settings only.
 - Added annual schedules with multiple selected month/day dates, including leap-day behavior. Existing single-date YEARLY records remain readable.
 - Added domain tests and a persisted JSON round-trip regression test. Exact-main CI pending; no APK or emulator.
+
+
+## 2026-12-28 — Exact-main verification and authorized APK gate
+- The Daily Plan group-management ownership and annual multi-date recurrence implementation are ready for exact-main verification.
+- Run the Kotlin/unit-test, Android-test compilation, Kotlin compilation, and lint gates before packaging the authorized stable-signed Debug APK.
+- Emulator execution remains disabled.
