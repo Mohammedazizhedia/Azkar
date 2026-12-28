@@ -157,3 +157,13 @@
 - [ ] Record exact-main quality run 52310514220 after it completes; queued at last check.
 - [ ] Measure real page-area utilization and verify page aspect ratio, touch targets and gestures on phone and MatePad, portrait and landscape.
 - Gate 0 remains open; no APK/emulator.
+
+
+## Gate 0 — storage and host boundary
+- [x] Enumerate persistent page, ornament, text, tajweed, tafsir, audio, bookmark, reflection, reading-setting and download-center stores.
+- [x] Identify cache-only share output and existing FileProvider path.
+- [x] Record 38 reader preference keys requiring type/default-preserving migration.
+- [x] Record current allowBackup=true and need for standalone-specific privacy/backup policy.
+- [ ] Confirm merged manifest and AndroidX Startup/WorkManager default initialization on a real build.
+- [ ] Complete full resource/lifecycle/reference closure and migration schema tests.
+- [ ] Verify package payloads/signature/rights and physical-device viewport/gesture acceptance.
