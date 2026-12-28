@@ -74,3 +74,12 @@
 - Exact-main CI run 52310514220 is queued. Intermediate verification runs were skipped/cancelled; no passing verification claim.
 - Work branch merge commit f4f49b12ab79f6ed95113d243c56245a5ccdb901; compare 68 ahead / 0 behind, with only 13 standalone Quran documentation paths as the delta.
 - Gate 0 remains open. No build/APK/emulator/device test. Main untouched by this session.
+
+
+## Pass 10 — data and storage ownership
+- Recorded durable Quran data roots: quran-ws/madinah-pages-data-v0.7.0; quran-ws/ornaments-data-v0.7.0; quran-ws/tajweed-v0.3.0; quran/offline-hafs-package.zip; quran/recitations; quran/tafsir; and cache/quran-share (temporary).
+- Reader preference scan found 38 keys under azkar_quran_reader; separate stores exist for bookmarks/search history, reflections, reading settings/wird, and download-center catalog URL. These all require explicit migration contracts.
+- Current manifest has allowBackup=true and a FileProvider exposing cache/quran-share only. Standalone manifest and backup policy must be purpose-built; reflections need deliberate privacy/export treatment.
+- WorkManager 2.10.0 is present; no app-owned WorkerFactory/explicit initialize call was found in the inspected paths. Merged manifest/startup confirmation remains open.
+- Amiri font carries OFL 1.1 notice. Tanzil asset notice says text data is not bundled in this app source at this path; revalidate exact release notice before bundling.
+- Gate 0 remains open; no source/build changes or runtime tests.
