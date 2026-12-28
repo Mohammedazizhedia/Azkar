@@ -234,3 +234,25 @@ No dependency is approved for addition merely to simplify extraction.
 - Preference key enumeration advanced; all 38 direct reader keys and the separate settings JSON store are now recorded.
 - Remaining: call-site closure for every preference read/write, indirect resource/lifecycle closure, migration schema/import-export tests, merged-manifest startup verification, independent package bytes/signature/rights, and phone/tablet device acceptance.
 - No app source/build changes, APK, emulator or device test in this pass.
+
+
+
+## Pass 13 — upstream QVP 0.11.0 layout contract (2026-12-28)
+
+### Exact upstream version reviewed
+- Reviewed quran-ws/quran-engine tag v0.11.0 at commit 3b65c408c4e97c8ad852379669a29c41fb121503. GitHub reports the annotated tag signature as valid. This verifies the upstream tag object, not the downloaded AAR bytes; the app still pins the AAR SHA-256 separately.
+- Reviewed packages/android/qvp/.../QvpPageView.kt, crates/qvp-core/src/layout.rs, crates/qvp-core/src/zoom.rs and upstream layout/zoom conformance tests.
+
+### Confirmed rendering semantics
+- QVP MAGNIFY scales the already-laid-out printed page as a view transform; it does not reflow rows. CONTINUOUS and STEPPED are reflow-oriented zoom policies.
+- fillHeight is not a page-scale multiplier. It computes extra leading between printed lines so the page/grid can fill the available viewport height; it never tightens below printed spacing and does not stretch glyphs or alter horizontal text width.
+- QVP fits a printed page as a whole using fitScale/fitX/fitY. The host QvpPageView layoutSpec does not override maxAspectSlack (QvpLayoutSpec default is 0), so content width is the viewport width; fitScale still shrinks/centres the page when its height is the limiting dimension.
+- The app's stages 1 and 2 both request MAGNIFY and fillHeight=true. Stage 2 additionally removes the page frame and bottom chrome; there is no separate initial zoom multiplier between stages in the inspected host code.
+- Therefore stage 1/2 do not independently widen the printed page. Stage 1 primarily uses available vertical space by opening line leading; stage 2 gets a taller viewport by removing chrome/frame. In landscape, a whole-page fit can remain narrow because page aspect ratio and available height are limiting. This is an evidence-based source finding, not yet a device measurement.
+- QVP's page view exposes its native fit geometry and pan/zoom transform; the host's 3D marker overlay already uses viewScale/viewOx/viewOy. Do not introduce reflection or a second layout engine.
+
+### Implementation decision
+- Do not change the native page's aspect ratio, clip Quran text, or crop printed margins by guesswork.
+- Before changing stages, measure page bounds and compare fitScale/contentW/contentH for representative 604-page layouts across phone/tablet portrait/landscape, with/without ornament dress.
+- Stage contract must explicitly distinguish: whole printed-page fit; expanded bordered presentation; and focus presentation. If focus requires a width-first magnification with vertical pan, it must be a deliberate separate interaction and pass word-hit/ayah-overlay/gesture tests.
+- No app source/build change, AAR download/hash verification, APK, emulator or physical-device test in this pass.
