@@ -130,3 +130,13 @@
 - [ ] Independently obtain package bytes, recompute outer/inner hashes and cryptographically verify catalog signature.
 - [ ] Verify redistribution rights/attribution for each enabled content edition.
 - Gate 0 remains open. No source extraction, APK, emulator, build or main update in this pass.
+
+
+## Latest main sync — viewport correction
+- [x] Inspect the five commits added to main after the previous baseline.
+- [x] Review QVP MAGNIFY/STEPPED correction in QuranWsPageSurface.
+- [x] Merge latest main into standalone-quran-app without conflicts; preserve the work branch as first parent.
+- [x] Verify working branch is 55 ahead / 0 behind and differs from main only in the 13 standalone Quran documentation files.
+- [ ] Await/record main's Kotlin, tests and lint check result.
+- [ ] Verify actual page area, page geometry and gestures on phone/tablet portrait/landscape; source correction alone is insufficient.
+- Gate 0 remains open.
