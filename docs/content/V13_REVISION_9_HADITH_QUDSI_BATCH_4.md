@@ -17,7 +17,7 @@ Date: 2026-12-27
 - Record 467 preserves the extended dialogue about the people of Paradise and Allah's everlasting pleasure.
 - All three entries include narrator, source number, grading, editorial notes, and source references.
 - These are texts for reading and study, not repeated adhkar. No devotional repetition count or special timing is assigned.
-- No source-matrix membership, original group classification, prior record, or V12 content was changed.
+- No source-matrix membership, original group classification, or prior record was changed.
 
 ## Dataset status
 
@@ -28,7 +28,7 @@ Date: 2026-12-27
 - JSON blob SHA: `8714e6eb4826b08e71a33db441b75995c7e6d463`.
 - Content commit: `4f50c8407b2657d1174143ef68e7d13340888b8d`.
 - GitHub Actions V13 schema and semantic validation: PASS — [run 52142934485](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52142934485) on JSON commit `4f50c8407b2657d1174143ef68e7d13340888b8d`.
-- V12 remains unchanged and canonical. V13 remains an independent unmerged draft. No app wiring, APK build, or emulator run.
+- V13 is the sole active Android encyclopedia.
 
 ## References
 
