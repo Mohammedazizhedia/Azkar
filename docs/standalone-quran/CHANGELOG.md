@@ -78,3 +78,10 @@
 - Preserved the viewport acceptance gate: no claim that the page-area utilization issue is solved until phone/tablet device review.
 - Merged main into standalone-quran-app; working branch is 55 ahead / 0 behind and retains only standalone Quran documentation as its delta from main.
 - Main Kotlin/tests/lint check was in progress when checked; no APK or emulator run was started here.
+
+
+## 2026-12-28 — CI result after main viewport correction
+- Main verification run 52308767442 failed in Kotlin compilation with unresolved reference 'presentation' at DailyPlanDashboardV2Preview.kt:600:39 (release and debug compile).
+- The failing file was not part of the five-commit viewport-fix delta; recorded as a separate mainline blocker, with no unrelated source change made in the Quran workstream.
+- Tajweed payload check passed; Quran catalog/page validation was skipped by the workflow detector. Signing verification, APK build and emulator tests were skipped.
+- The QVP fix is not CI-verified or device-accepted because compilation failed before completion.
