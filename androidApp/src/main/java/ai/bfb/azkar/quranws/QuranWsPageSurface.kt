@@ -234,6 +234,18 @@ fun QuranWsPageSurface(
                                         if (kotlin.math.abs(deltaY) >= 72f && kotlin.math.abs(deltaY) > kotlin.math.abs(deltaX) * 1.2f) {
                                             latestOnVerticalSwipe.value?.invoke(if (deltaY < 0f) -1 else 1)
                                         }
+                                        // QVP correctly pans a magnified printed page on horizontal drags.
+                                        // Reserve a narrow edge gesture for page turns so reading navigation
+                                        // remains available without sacrificing horizontal pan in the page body.
+                                        val edgeWidth = 28f * resources.displayMetrics.density
+                                        val startedAtEdge = touchStartX <= edgeWidth || touchStartX >= width - edgeWidth
+                                        if (view.zoomMode == QvpZoomMode.MAGNIFY &&
+                                            startedAtEdge &&
+                                            kotlin.math.abs(deltaX) >= 72f &&
+                                            kotlin.math.abs(deltaX) > kotlin.math.abs(deltaY) * 1.2f
+                                        ) {
+                                            latestOnPageSwipe.value?.invoke(if (deltaX > 0f) 1 else -1)
+                                        }
                                     }
                                     touchHadMultiplePointers = false
                                     view.zoomEnabled = true
