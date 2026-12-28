@@ -40,3 +40,13 @@
 - Extraction must not relocate host calendar/reminders/personal dhikr or copy the app manifest wholesale. Split the monolithic reader before moving it.
 - **Gate 0 remains open:** exhaustive reference closure, local preference migration, binary hash/signature verification, redistribution rights, viewport/crash/gesture acceptance and end-to-end plan progress remain unproven.
 - No app source/build files changed; no Gradle build, APK, emulator or main ref update.
+
+
+## Pass 6 — 2026-12-28
+- Rechecked refs: main=2db77c0e9906ee6a36da2b465989dd106e018dbe; standalone-quran-app=85459199228606313b589d058f811dc2e1673b4f.
+- GitHub compare metadata is inconsistent: ahead=49/behind=1/status=diverged while merge base equals the exact main SHA and the file delta lists only 13 standalone Quran documentation files. No ancestry-sensitive operation is authorized until parent-chain evidence resolves this.
+- Pass 6 traced reader-local preference families and independent Quran persistence stores, worker creation in the two download dialogs, manifest host components/backup setting, and QVP Gradle pin.
+- Migration candidates include azkar_quran_reader, azkar_quran_reading_settings_v1, azkar_quran_reflections, azkar_quran_library and azkar_quran_download_center plus audio/package filesystem state. See Pass 6 in GATE0_DEPENDENCY_MAP.md.
+- Standalone manifest must be purpose-built: current manifest has allowBackup=true and Azkar-only services/receivers/widget/FileProvider declarations.
+- Gate 0 remains open; no application source/build change, build, APK, emulator or device test. Main untouched.
+- Next: resolve branch ancestry discrepancy; complete repository-wide reference/resource/preference/data-directory closure; then binary integrity/signature/rights evidence. Do not start module extraction before Gate 0.
