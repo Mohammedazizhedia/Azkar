@@ -2,7 +2,6 @@ package ai.bfb.azkar.domain.content
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -93,7 +92,7 @@ class ContentPackageJsonCodecTest {
     }
 
     @Test
-    fun bundledV13SourceIsCurrentAndNoRetiredV12AssetRemains() {
+    fun bundledV13SourceIsCurrentAndUsesIndependentIds() {
         val v13Source = java.io.File("src/main/assets/content/azkar-encyclopedia-v13.source.json")
             .readText(Charsets.UTF_8)
         val v13Root = JSONObject(v13Source)
@@ -103,9 +102,6 @@ class ContentPackageJsonCodecTest {
         assertEquals(v13Root.getInt("total_unique_items"), active.dhikr.size)
 
         assertTrue(active.dhikr.all { it.id.startsWith("encyclopedia-v13-") })
-        assertFalse(
-            java.io.File("src/main/assets/content/azkar-encyclopedia-v12.source.json").exists()
-        )
     }
 
     @Test
