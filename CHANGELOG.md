@@ -67,3 +67,6 @@
 - Mushaf: the tablet study split is shown only when a verified text package exists and the pane is actually active; otherwise the page uses the full viewport and study details fall back to a dialog.
 - Mushaf: Back now unwinds selection, focus, and presentation stages before leaving the reader; explicit exit controls restore the normal reader.
 - No encyclopedia V13 content, taxonomy, or memberships were changed. No APK or emulator run was requested or started.
+
+- Follow-up: dialog dismissal now restores all draft controls from committed settings, and opening the dialog synchronizes every field including 3D depth.
+- Corrected the alternate native QVP page-surface branch to use the page-card 3D preference; the text-card preference is no longer incorrectly applied to a printed Mushaf page.
