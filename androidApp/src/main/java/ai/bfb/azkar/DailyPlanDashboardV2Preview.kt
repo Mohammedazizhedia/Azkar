@@ -919,6 +919,34 @@ internal fun DailyPlanDashboardV2Content(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold
                         )
+                        val allAdhkarCumulativeTotal =
+                            dailyDhikrTotals.values.sumOf { it.toLong() } +
+                                dailyDhikrContextTotals.values.sumOf { it.toLong() }
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            color = androidx.compose.ui.graphics.lerp(palette.surface, palette.accent, 0.10f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = 0.38f)),
+                            tonalElevation = 0.dp,
+                            shadowElevation = 3.dp
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("إجمالي تكرارات الأذكار", color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                    Text("مجموع كل الأذكار في هذا اليوم", color = palette.muted, fontSize = 10.sp)
+                                }
+                                Text(
+                                    allAdhkarCumulativeTotal.toString(),
+                                    color = palette.accent,
+                                    fontSize = 23.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                            }
+                        }
                         presentation.legacyFallbackReason?.let { reason ->
                             Text(
                                 "تنبيه: بيانات الخطة القديمة محفوظة ولم تُعرض بعد في V2 لعدم اكتمال التحقق من ترحيلها. $reason",
