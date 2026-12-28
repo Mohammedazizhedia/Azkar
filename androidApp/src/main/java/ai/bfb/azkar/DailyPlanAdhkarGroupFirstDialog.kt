@@ -1,6 +1,8 @@
 package ai.bfb.azkar
 import android.app.TimePickerDialog
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -24,6 +26,7 @@ import ai.bfb.azkar.domain.groups.UserDhikrSourceSelection
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.MonthDay
 import java.util.Locale
 
 internal data class DailyPlanGroupMembership(
@@ -97,7 +100,7 @@ internal fun personalDhikrPlacement(item: Dhikr, position: Int): DhikrPlacement 
 
 private enum class CleanAdhkarRepeat { ONCE, DAILY, WEEKLY, MONTHLY, YEARLY }
 
-/** New, isolated group-first authoring flow. No legacy group-link or composite-group controls. */
+/** Daily Plan links a group owned by the unified manager; schedule settings remain plan-owned. */
 @Composable
 internal fun DailyPlanAdhkarRuleEditorDialog(
     activeDate: LocalDate, sourcePackage: ContentPackage?,
@@ -123,7 +126,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         is PlanRecurrence.Once -> CleanAdhkarRepeat.ONCE
         is PlanRecurrence.Weekly -> CleanAdhkarRepeat.WEEKLY
         is PlanRecurrence.Monthly, is PlanRecurrence.MonthlyDays -> CleanAdhkarRepeat.MONTHLY
-        is PlanRecurrence.Yearly -> CleanAdhkarRepeat.YEARLY
+        is PlanRecurrence.Yearly, is PlanRecurrence.YearlyDays -> CleanAdhkarRepeat.YEARLY
         PlanRecurrence.Daily -> CleanAdhkarRepeat.DAILY
         else -> if (initialRoutine) CleanAdhkarRepeat.DAILY else CleanAdhkarRepeat.ONCE
     }) }
@@ -134,8 +137,12 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     var monthDays by remember(selectionSession, initialRecurrence, activeDate) {
         mutableStateOf((initialRecurrence as? PlanRecurrence.MonthlyDays)?.daysOfMonth?.sorted()?.joinToString("، ") ?: activeDate.dayOfMonth.toString())
     }
-    var yearlyDate by remember(selectionSession, initialRecurrence, activeDate) {
-        mutableStateOf((initialRecurrence as? PlanRecurrence.Yearly)?.let { runCatching { LocalDate.of(2000, it.month, it.dayOfMonth) }.getOrNull() } ?: activeDate)
+    var yearlyDates by remember(selectionSession, initialRecurrence, activeDate) {
+        mutableStateOf(when (val recurrence = initialRecurrence) {
+            is PlanRecurrence.YearlyDays -> recurrence.days
+            is PlanRecurrence.Yearly -> setOf(MonthDay.of(recurrence.month, recurrence.dayOfMonth))
+            else -> setOf(MonthDay.from(activeDate))
+        })
     }
     var error by remember(selectionSession) { mutableStateOf<String?>(null) }
     val selected = remember(selectionSession, initialSelection) { mutableStateMapOf<String, Boolean>().apply { initialSelection.forEach { put(it.placement.id, true) } } }
@@ -160,7 +167,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         CleanAdhkarRepeat.DAILY -> PlanRecurrence.Daily
         CleanAdhkarRepeat.WEEKLY -> days.takeIf { it.isNotEmpty() }?.let { PlanRecurrence.Weekly(activeDate, it) }
         CleanAdhkarRepeat.MONTHLY -> if (validMonthlyDays) PlanRecurrence.MonthlyDays(activeDate, parsedMonthDays) else null
-        CleanAdhkarRepeat.YEARLY -> PlanRecurrence.Yearly(activeDate, yearlyDate.monthValue, yearlyDate.dayOfMonth)
+        CleanAdhkarRepeat.YEARLY -> yearlyDates.takeIf { it.isNotEmpty() }?.let { PlanRecurrence.YearlyDays(activeDate, it) }
     }
     fun pickTime() {
         val initial = runCatching { LocalTime.parse(time) }.getOrDefault(LocalTime.of(7, 30))
@@ -257,15 +264,32 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         if (!validMonthlyDays) Text("اختر يومًا واحدًا على الأقل من 1 إلى 31.", color = MaterialTheme.colorScheme.error)
                     }
                     if (repeat == CleanAdhkarRepeat.YEARLY) {
+                        Text("اختر تاريخًا واحدًا أو أكثر، وسيتكرر كل تاريخ سنويًا.")
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("موعد التكرار السنوي: %02d/%02d".format(Locale.US, yearlyDate.dayOfMonth, yearlyDate.monthValue))
                             TextButton(onClick = {
                                 android.app.DatePickerDialog(
                                     context,
-                                    { _, year, month, day -> yearlyDate = LocalDate.of(year, month + 1, day) },
-                                    yearlyDate.year, yearlyDate.monthValue - 1, yearlyDate.dayOfMonth
+                                    { _, year, month, day -> yearlyDates = yearlyDates + MonthDay.of(month + 1, day) },
+                                    activeDate.year, activeDate.monthValue - 1, activeDate.dayOfMonth
                                 ).show()
-                            }) { Text("اختيار اليوم والشهر") }
+                            }) { Text("إضافة تاريخ سنوي") }
+                            Text("${yearlyDates.size} تاريخ محدد", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (yearlyDates.isEmpty()) {
+                            Text("اختر تاريخًا سنويًا واحدًا على الأقل.", color = MaterialTheme.colorScheme.error)
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                yearlyDates.sortedWith(compareBy<MonthDay>({ it.monthValue }, { it.dayOfMonth })).forEach { day ->
+                                    FilterChip(
+                                        selected = true,
+                                        onClick = { yearlyDates = yearlyDates - day },
+                                        label = { Text("%02d/%02d ×".format(Locale.US, day.dayOfMonth, day.monthValue)) }
+                                    )
+                                }
+                            }
                         }
                         Text("29 فبراير يتكرر في السنوات الكبيسة فقط.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -286,7 +310,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         chosen.map { it.dhikrId }.toSet() == linkedGroup.dhikrIds.toSet()
                 } else {
                     initialSelection.isNotEmpty() && chosen.size == 1
-                }) && recurrence != null && validUntil,
+                }) && recurrence != null && validUntil && (repeat != CleanAdhkarRepeat.YEARLY || yearlyDates.isNotEmpty()),
                 onClick = {
                     val selections = chosen.mapNotNull { p -> canonical[p.dhikrId]?.let { content ->
                         val old = initialSelection.firstOrNull { it.placement.id == p.id }
