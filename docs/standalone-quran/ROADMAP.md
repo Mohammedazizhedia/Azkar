@@ -107,3 +107,14 @@
 - Parallel work is allowed only across non-overlapping files/contracts; integrate through reviewed interfaces.
 - No scope outside this closed plan without user approval.
 - No APK builds, emulator sessions, or changes to `main` unless explicitly requested/approved.
+
+
+## Latest execution update — Gate 0 / C2
+- Source boundary review advanced; see `GATE0_DEPENDENCY_MAP.md` Pass 5 and `CHECKPOINTS.md` C2.
+- Gate 0 is **not closed**. Do not start Gate 1 module extraction yet.
+- Next bounded actions:
+  1. Complete exhaustive source reference/resource/preference/worker registration closure.
+  2. Obtain binary package payloads in a verifiable environment and recompute outer/inner hashes plus catalog signature.
+  3. Resolve content rights and attribution per edition.
+  4. Define the full reader preference/data migration inventory and safe standalone manifest.
+  5. Then perform focused viewport/crash/gesture and daily-plan progress verification before Gate 1.
