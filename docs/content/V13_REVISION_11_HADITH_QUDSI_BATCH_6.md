@@ -28,8 +28,8 @@ Status: `draft-not-merged`
 - Hadith Qudsi group `group_029`: 22 records (450–471).
 - Runtime group placements: 649.
 - Source-matrix memberships: unchanged.
-- V12: unchanged; remains the only active Android dataset.
+- V13 remains the sole active application source.
 
 ## Validation gate
 
-V13 schema/semantic validation passed for exact revision-11 JSON commit `e67e068afd455d9317a7988a6610b46f673b77d8` ([run 52146333177](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52146333177)). No app integration, V12 merge, APK build, or emulator testing is part of this batch.
+- No APK build or emulator run was performed.
