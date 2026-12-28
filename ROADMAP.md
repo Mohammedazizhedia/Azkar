@@ -1,3 +1,11 @@
+## 2026-12-28 — Quran reader readability and difficult-word polish
+- [x] Remove the deliberate 260 ms transition from verified difficult-word highlighting; validate exact word key and source text in one pass before applying styles.
+- [x] Make the difficult-word meaning card content-sized with a 360 dp maximum width, reduced padding, and tighter spacing; preserve wrapping for longer meanings.
+- [ ] Verify highlighting appears immediately on page open and page turns on phone and tablet; profile remaining latency if any.
+- [ ] Verify the meaning card on short and long Arabic definitions, portrait/landscape, and light/dark themes.
+- [ ] Complete the broader reader scope: fix actual page-area utilization in existing Normal/Expand/Focus stages, and improve Arabic font size, weight, clarity, and contrast without altering Mushaf layout.
+- No APK or emulator until explicitly requested.
+
 ## 2026-12-28 — V13 prayer group and visibility correction
 - [x] Consolidate "أذكار الصلاة" and "أدعية الصلاة" into "أذكار وأدعية الصلاة" in the V13 runtime presentation.
 - [x] Arrange the 24 unique prayer adhkar into six subgroups without deleting source records or changing their texts/counts/references.
