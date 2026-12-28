@@ -512,13 +512,14 @@ object AzkarEncyclopediaJsonImporter {
                             continue
                         }
                         projectedMemberships += rawTitle to sourceId
+                        val runtimeGroupTitle = canonicalGroupTitle(rawTitle)
                         if (!activeSubgroup.isNullOrBlank() &&
-                            (rawTitle to sourceId) !in subgroupByGroupAndSourceId
+                            (runtimeGroupTitle to sourceId) !in subgroupByGroupAndSourceId
                         ) {
                             // V12 subgroup_catalog owns stable subgroup IDs. The
                             // legacy sheet projection is only a fallback when no
                             // canonical subgroup reference exists for this item.
-                            subgroupByGroupAndSourceId[rawTitle to sourceId] = mutableListOf(
+                            subgroupByGroupAndSourceId[runtimeGroupTitle to sourceId] = mutableListOf(
                                 SubgroupDefinition(
                                     "subgroup-${java.lang.Integer.toUnsignedString(activeSubgroup.hashCode(), 16)}",
                                     activeSubgroup!!
