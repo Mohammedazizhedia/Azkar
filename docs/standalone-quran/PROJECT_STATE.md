@@ -161,3 +161,11 @@
 - At checkpoint update, CI passed checkout, JDK, Gradle setup, Android SDK setup, launcher asset checks, branch change detection, and Tajweed payload/fingerprint validation. Kotlin/tests/lint job was still running; no result claimed yet.
 - Main remains untouched. Branch comparison at this checkpoint: 126 commits ahead / 18 behind. Do not merge or sync wholesale; resolve divergence selectively.
 - No APK, emulator, or device test.
+
+## Pass 19 — verification recovery and download-range regression tests (2026-12-28)
+- The first standalone verification run #7216 failed in the Android instrumentation test source because the test called `availableAyahCount()` on `TafsirPackageManifest`, which does not expose that API. Corrected the assertion to use the store's public `coverageCount()` path.
+- Follow-up run #7237 / `52325872364` passed the Kotlin/unit-test/Android-test-compilation/lint job on commit `25ec396acf47f488d6072c658b510bf7c0f8582b`. This confirms compilation of the instrumentation fixtures; emulator instrumentation execution was skipped and is not claimed.
+- Added a transport seam to `PinnedHttpFileDownload` and JVM unit tests for validated HTTP 206 append behavior and safe restart when a server ignores Range with HTTP 200.
+- Latest test commit: `da8ddc0dc06075704ba1df92ed308c53cd44c432`. Verification run #7242 / `52337272590` is queued for this exact head; its result is pending.
+- No APK or emulator was run. `main` remains untouched; standalone branch remains isolated. Gate 0 remains open.
+
