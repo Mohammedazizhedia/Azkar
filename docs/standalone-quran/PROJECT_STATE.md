@@ -58,3 +58,10 @@
 - Working branch merge commit: 8a648966ace4404f2aa6724f37aee34af2d63224; compare after merge: 55 ahead / 0 behind; only docs/standalone-quran/* differ from main.
 - Main's Kotlin/tests/lint verification check was in progress at inspection; signing check was skipped. No APK or emulator run was started here. The viewport fix remains unaccepted on physical devices.
 - Main untouched by this session. Gate 0 remains open; no extraction/build/APK/emulator.
+
+
+## Pass 8 — CI finding
+- Main verification run 52308767442 failed at Kotlin compilation: DailyPlanDashboardV2Preview.kt:600:39 has unresolved reference 'presentation' (release compile task; debug compile reports the same error).
+- This file was not part of the five-commit main delta that introduced the QVP magnify correction. Track it as a separate mainline build blocker; no unrelated source edit was made in the Quran workstream.
+- Tajweed payload check passed. Quran catalog/page archive checks were skipped by the workflow source-change detector. APK, emulator and signing-key checks were skipped; no APK was created.
+- The QVP fix remains source-reviewed only, not CI-verified or device-accepted.
