@@ -141,3 +141,13 @@ APK/emulator/device run?:
 - [ ] Independently verify binary payloads, signature and edition rights.
 - [ ] Runtime viewport/crash/gesture/device and daily-plan progress acceptance remains open.
 - Evidence boundary: GitHub source-text and tree review only. No build or runtime test. No app source changed; main untouched.
+
+
+## C4 — Latest main synchronization and viewport fix (2026-12-28)
+- [x] Inspected all five commits added to main after the prior baseline.
+- [x] Reviewed QVP host fix: MAGNIFY mode bypasses zoomToStep to avoid switching into STEPPED/reflow.
+- [x] Merged latest main into standalone-quran-app with a two-parent commit; no source conflict.
+- [x] Verified work branch is 55 ahead / 0 behind and only 13 standalone Quran documentation paths differ from main.
+- [ ] Record the pending Kotlin/tests/lint verification result.
+- [ ] Device-verify page utilization, page geometry, pan/zoom and gestures; do not infer acceptance from source change.
+- Gate 0 remains open. No APK, emulator or device test was initiated.
