@@ -70,3 +70,4 @@
 
 - Follow-up: dialog dismissal now restores all draft controls from committed settings, and opening the dialog synchronizes every field including 3D depth.
 - Corrected the alternate native QVP page-surface branch to use the page-card 3D preference; the text-card preference is no longer incorrectly applied to a printed Mushaf page.
+- Exact-main verification for this follow-up is running; APK and emulator remain intentionally disabled.
