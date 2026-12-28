@@ -5,3 +5,11 @@
 - Passed the forced Quran.ws Hafs QVP `data-v0.7.0` page package verification, Quran.ws Tajweed v0.3.0 payload/Hafs fingerprint verification, Tanzil offline source package build/validation/upload, signed catalog and all four Quranpedia tafsir archive checks, JVM unit tests, Android test-source compilation, Kotlin debug/release compilation and debug/release lint.
 - This closes the CI gate for the currently pinned source set only. It does not close all Gate 0 sources: QVL letter-layer audit, Quranics V5 word-meanings package integrity/coverage/license and 99% download behavior, audio source rights/availability, and full source/resource/preference/worker/lifecycle closure remain open.
 - No APK was built; emulator and instrumentation execution were skipped; no device testing; `main` remains untouched.
+
+ 
+## Pass 30 — Quranics download recovery and strict QVL attachment (2026-12-28)
+- Refactored the Quranics V5 worker to use the shared SHA-pinned resumable HTTP downloader. Transient I/O failures now preserve partial bytes for validated HTTP Range continuation; completed downloads still require the exact 889,638-byte size and pinned SHA-256 before install.
+- Updated the word-meaning card so verification and package installation display indeterminate activity instead of a misleading fixed 99% bar.
+- Added `scripts/verify-quranics-word-package.py` and wired it into the pinned read-only Quran source CI. It checks the original ZIP bytes and source report, package inventory, embedded manifest and hashes, exact canonical Hafs word spans/indices, CC BY 4.0 attribution, and exclusion of GPL morphology fields.
+- QVP CI #7298 reported 604 QVL letter layers and validated their per-file hashes, QVL1 magic, header version and embedded page identity. Runtime review found two silent fallbacks: the reader swallowed QVL read failures and the Compose surface swallowed `attachLetters` failures. Both now fail closed rather than rendering a page without its required letter layer.
+- New code and package-validator CI are pending exact-head verification. No APK, emulator or device test; `main` remains untouched.
