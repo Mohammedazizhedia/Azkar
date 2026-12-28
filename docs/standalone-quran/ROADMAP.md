@@ -9,3 +9,12 @@
 - [ ] Close publisher/edition redistribution and attribution rights before enabling distribution.
 - [ ] Continue full source/resource/preference/worker/lifecycle closure and phone/MatePad geometry acceptance.
 - No APK, emulator, device test or merge to `main`.
+
+
+## Gate 0 — inner archive validation automation (2026-12-28)
+- [x] Add read-only Python validator for the four original Quranpedia ZIPs, including outer/inner hashes, 114 surah files, ayah keys/counts, 6,236-ayah coverage and aggregate content hash.
+- [x] Add read-only checkout of pinned `quran-content` branch to CI and run the validator before Android checks.
+- [ ] Pass CI on the exact validator/workflow commit; do not treat the earlier #7255 run as verification of this new check.
+- [ ] Verify signed catalog and edition redistribution/attribution rights.
+- [ ] Continue remaining content package/source closure and phone/MatePad acceptance.
+- No APK, emulator or merge to `main`.
