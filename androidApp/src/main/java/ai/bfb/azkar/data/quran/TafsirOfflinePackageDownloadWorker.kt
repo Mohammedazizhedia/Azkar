@@ -19,59 +19,22 @@ class TafsirOfflinePackageDownloadWorker(
 
     override suspend fun doWork(): Result {
         val target = File(applicationContext.cacheDir, "tafsir-al-muyassar-v1.0.1.zip.part")
-        target.delete()
         return try {
-            val connection = (URL(PACKAGE_URL).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 20_000
-                readTimeout = 60_000
-                instanceFollowRedirects = true
-                setRequestProperty("Accept", "application/zip, application/octet-stream")
-            }
-            try {
-                connection.connect()
-                check(connection.url.protocol == "https" && connection.url.host in TRUSTED_DOWNLOAD_HOSTS) {
-                    "Tafsir package redirected to an untrusted host."
+            PinnedHttpFileDownload.download(
+                url = PACKAGE_URL,
+                target = target,
+                expectedBytes = EXPECTED_SIZE_BYTES,
+                maxBytes = MAX_DOWNLOAD_BYTES,
+                connectTimeoutMs = 20_000,
+                readTimeoutMs = 60_000,
+                trustedHosts = TRUSTED_DOWNLOAD_HOSTS,
+                isStopped = { isStopped },
+                onProgress = { received ->
+                    setProgress(workDataOf(
+                        KEY_PROGRESS to ((received * 100 / EXPECTED_SIZE_BYTES).toInt()).coerceIn(0, 99)
+                    ))
                 }
-                val status = connection.responseCode
-                if (status in 500..599 || status == 429) return Result.retry()
-                if (status != HttpURLConnection.HTTP_OK) return Result.failure(
-                    workDataOf(KEY_ERROR to "تعذر الوصول إلى التفسير الميسر (HTTP $status).")
-                )
-                if (connection.contentLengthLong != EXPECTED_SIZE_BYTES) return Result.failure(
-                    workDataOf(KEY_ERROR to "حجم حزمة التفسير لا يطابق النسخة الموثقة.")
-                )
-                var received = 0L
-                connection.inputStream.use { input ->
-                    FileOutputStream(target).use { output ->
-                        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                        while (true) {
-                            if (isStopped) {
-                                target.delete()
-                                return Result.retry()
-                            }
-                            val count = input.read(buffer)
-                            if (count < 0) break
-                            received += count
-                            if (received > EXPECTED_SIZE_BYTES || received > MAX_DOWNLOAD_BYTES) {
-                                target.delete()
-                                return Result.failure(workDataOf(KEY_ERROR to "حجم حزمة التفسير أكبر من الحد المسموح."))
-                            }
-                            output.write(buffer, 0, count)
-                            setProgress(workDataOf(
-                                KEY_PROGRESS to ((received * 100 / EXPECTED_SIZE_BYTES).toInt()).coerceIn(0, 99)
-                            ))
-                        }
-                    }
-                }
-            } finally {
-                connection.disconnect()
-            }
-
-            if (target.length() != EXPECTED_SIZE_BYTES) {
-                target.delete()
-                return Result.retry()
-            }
+            )
             if (!sha256(target).equals(EXPECTED_SHA256, ignoreCase = true)) {
                 target.delete()
                 return Result.failure(workDataOf(KEY_ERROR to "فشل التحقق من بصمة التفسير الميسر."))
@@ -88,7 +51,7 @@ class TafsirOfflinePackageDownloadWorker(
                 KEY_INSTALLED_VERSION to EXPECTED_SOURCE_VERSION
             ))
         } catch (error: IOException) {
-            target.delete()
+            // Keep the verified-prefix candidate; the next WorkManager retry requests a byte range.
             Result.retry()
         } catch (error: Exception) {
             target.delete()
