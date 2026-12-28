@@ -767,15 +767,20 @@ private fun AzkarApp(
                         storageError = failure.message ?: "تعذر تثبيت ملف الأذكار المعتمد."
                     }.getOrNull()
             } else null
-            // A failed source refresh must never turn a previously installed library
-            // into an empty reader. Keep the last readable package visible and expose
-            // the V13 loading error separately for diagnosis.
-            val activePackage = installedPackage ?: runCatching { repository.current() }
+            // V13 is the only runtime encyclopedia. A legacy V12 current snapshot is
+            // retained on disk for recovery, but must never be shown as active content.
+            val storedPackage = installedPackage ?: runCatching { repository.current() }
                 .onFailure { failure ->
                     if (storageError.isNullOrBlank()) {
                         storageError = failure.message ?: "تعذر قراءة حزمة الأذكار المحلية."
                     }
                 }.getOrNull()
+            val activePackage = storedPackage?.takeIf {
+                it.contentVersion == "encyclopedia-v13"
+            }
+            if (activePackage == null && storageError.isNullOrBlank()) {
+                storageError = "تعذر تحميل موسوعة V13 المعتمدة. تم الاحتفاظ بالنسخة المحلية القديمة في الأرشيف دون عرضها أو استخدامها."
+            }
             Triple(listOfNotNull(activePackage), storageError, sourceGroupIcons)
         }
         contentPackages = loadResult.first
@@ -6870,6 +6875,10 @@ private data class ContentMatrixGroupOption(
 )
 
 @Composable
+private fun ContentPackage.isLegacyV12Archive(): Boolean =
+    contentVersion.equals("encyclopedia-v12", ignoreCase = true) ||
+        contentVersion.equals("encyclopedia-v12-draft", ignoreCase = true)
+
 private fun ContentManagementScreen(
     palette: Palette,
     activeTargets: Map<String, Int>,
@@ -6881,32 +6890,39 @@ private fun ContentManagementScreen(
     val screenPrefs = remember(context) { context.getSharedPreferences("azkar_content_ui", Context.MODE_PRIVATE) }
     var storageError by remember { mutableStateOf<String?>(null) }
     var current by remember {
-        mutableStateOf(runCatching { repository.current() }.getOrElse {
+        mutableStateOf(runCatching {
+            repository.current()?.takeUnless { it.isLegacyV12Archive() }?.also { /* V13 or a non-legacy local package */ }
+                ?: repository.current()?.let {
+                    storageError = "نسخة V12 محفوظة داخليًا فقط؛ لن تُعرض كإصدار نشط."
+                    null
+                }
+        }.getOrElse {
             storageError = it.message ?: "تعذرت قراءة الإصدار المعتمد."
             null
         })
     }
     var staged by remember(repository) {
         mutableStateOf(runCatching {
-            repository.stagedRevisions().lastOrNull {
+            val revisions = repository.stagedRevisions().filterNot { it.isLegacyV12Archive() }
+            revisions.lastOrNull {
                 it.contentVersion == "encyclopedia-v13" || it.contentVersion == "encyclopedia-v13-draft"
             } ?: screenPrefs.getString("staged_batch_id", null)?.let { batchId ->
                     val revision = screenPrefs.getInt("staged_revision", -1)
-                    if (revision > 0) repository.staged(batchId, revision) else null
-                } ?: repository.stagedRevisions().lastOrNull()
+                    if (revision > 0) repository.staged(batchId, revision)?.takeUnless { it.isLegacyV12Archive() } else null
+                } ?: revisions.lastOrNull()
         }.getOrElse {
             storageError = it.message ?: "تعذرت قراءة المسودة المحفوظة."
             null
         })
     }
     var stagedRevisions by remember(repository) {
-        mutableStateOf(runCatching { repository.stagedRevisions() }.getOrElse {
+        mutableStateOf(runCatching { repository.stagedRevisions().filterNot { it.isLegacyV12Archive() } }.getOrElse {
             storageError = it.message ?: "تعذرت قراءة سجل المسودات."
             emptyList()
         })
     }
     var approvedRevisions by remember(repository) {
-        mutableStateOf(runCatching { repository.approvedRevisions() }.getOrElse {
+        mutableStateOf(runCatching { repository.approvedRevisions().filterNot { it.isLegacyV12Archive() } }.getOrElse {
             storageError = it.message ?: "تعذرت قراءة سجل الإصدارات المعتمدة."
             emptyList()
         })
@@ -6943,9 +6959,9 @@ private fun ContentManagementScreen(
 
     fun refreshRevisionHistory() {
         runCatching {
-            val refreshedCurrent = repository.current()
-            val refreshedStaged = repository.stagedRevisions()
-            val refreshedApproved = repository.approvedRevisions()
+            val refreshedCurrent = repository.current()?.takeUnless { it.isLegacyV12Archive() }
+            val refreshedStaged = repository.stagedRevisions().filterNot { it.isLegacyV12Archive() }
+            val refreshedApproved = repository.approvedRevisions().filterNot { it.isLegacyV12Archive() }
             Triple(refreshedCurrent, refreshedStaged, refreshedApproved)
         }.onSuccess { refreshed ->
             current = refreshed.first
@@ -6970,14 +6986,17 @@ private fun ContentManagementScreen(
             } else {
                 ContentPackageJsonCodec.decode(rawJson)
             }
+            require(!decoded.isLegacyV12Archive()) {
+                "V12 محفوظة كأرشيف تاريخي داخلي ولا يمكن استيرادها أو تفعيلها. استخدم مصدر V13 المعتمد."
+            }
             require(decoded.batch.status == BatchStatus.DRAFT) {
                 "يجب استيراد الحزمة بحالة draft حتى تبدأ دورة المراجعة من البداية."
             }
             repository.stage(decoded)
             Triple(
                 repository.staged(decoded.batch.id, decoded.batch.revision),
-                repository.stagedRevisions(),
-                repository.approvedRevisions()
+                repository.stagedRevisions().filterNot { it.isLegacyV12Archive() },
+                repository.approvedRevisions().filterNot { it.isLegacyV12Archive() }
             )
         }
         staged = result.first
