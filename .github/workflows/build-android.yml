@@ -110,7 +110,7 @@ jobs:
               changed=true
             else
               changed_files="$(git diff --name-only "$diff_base" "$GITHUB_SHA")"
-              if grep -Eq '^(quran-content/|scripts/(build-quran-offline-package|verify-quran-ws-page-package|test_create_quran_catalog|test_build_quran_offline_package)\.py$|androidApp/src/main/assets/quran/|androidApp/src/main/java/ai/fb/azkar/data/quranws/|androidApp/src/main/java/ai/fb/azkar/quranws/(QuranWsHafsTextSource|QuranWsPageStore)\.kt$|androidApp/src/(test|androidTest)/java/ai/fb/azkar/quranws/)' <<< "$changed_files"; then
+              if grep -Eq '^(quran-content/|scripts/(build-quran-offline-package|verify-quran-ws-page-package|verify-quranics-word-package|test_create_quran_catalog|test_build_quran_offline_package)\.py$|androidApp/src/main/assets/quran/|androidApp/src/main/java/ai/fb/azkar/data/quranws/|androidApp/src/main/java/ai/fb/azkar/quranws/(QuranWsHafsTextSource|QuranWsPageStore)\.kt$|androidApp/src/(test|androidTest)/java/ai/fb/azkar/quranws/)' <<< "$changed_files"; then
                 changed=true
               else
                 changed=false
@@ -130,6 +130,9 @@ jobs:
 
       - name: Verify signed catalog and existing Quranpedia tafsir archives
         run: python3 scripts/verify-quranpedia-tafsir-archives.py quran-content-source
+
+      - name: Verify Quranics V5 word-meaning package and canonical Hafs alignment
+        run: python3 scripts/verify-quranics-word-package.py quran-content-source
 
       - name: Test Quran catalog builder and Ed25519 signing
         if: steps.quran_source_changes.outputs.changed == 'true'
