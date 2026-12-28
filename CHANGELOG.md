@@ -1,3 +1,11 @@
+## 2026-12-28 — Restore saved-group linking from Daily Plan
+- Added a saved-group picker to the Daily Plan adhkar editor. It links to the exact existing user-group ID and keeps the group's saved canonical membership; it does not duplicate or recreate the group.
+- Rejects a link if any saved member is unavailable in the active V13/personal library instead of silently linking a partial group.
+- Preserves group ID, progress context, and saved member order in the plan. Each link instance has unique plan-item IDs; failed plan saves delete only a group created by that same operation.
+- Made canonical V5 group storage readable/writable when an old V1 projection has changed. Unverified legacy copies remain preserved and cannot lock current group operations. Successful V1 migration still archives the exact source snapshot.
+- Added Android regression coverage for canonical V5 operation with changed legacy snapshots; not yet run.
+- Build 46 was not accepted as resolving the user's group-management problem. No APK, emulator, or test run. V13 data unchanged.
+
 ## 2026-12-28 — Build 46 delivered
 - Built and verified Azkar 13.0.0 Build 46 from main after the Daily Plan collapsed-summary and group-management repairs.
 - The existing stable Debug signing certificate was verified; APK package, versionCode 46, versionName 13.0.0-debug, and signature all passed.
