@@ -135,24 +135,8 @@ class AzkarEncyclopediaJsonImporterTest {
     }
 
     @Test
-    fun knownNormalizedTextPairsRemainSeparateUntilContextualReview() {
-        val root = JSONObject(originalSourceFile().readText(Charsets.UTF_8))
-        val master = root.getJSONArray("master_items")
-        val ids = (0 until master.length()).map { master.getJSONObject(it).getInt("id") }.toSet()
-        val reviewPairs = listOf(191 to 411, 198 to 342, 210 to 280, 409 to 281, 410 to 282, 225 to 305)
-        reviewPairs.forEach { (left, right) ->
-            assertTrue("review candidate $left must remain preserved", left in ids)
-            assertTrue("review candidate $right must remain preserved", right in ids)
-        }
-        val pending342 = (0 until master.length()).map { master.getJSONObject(it) }.single { it.getInt("id") == 342 }
-        assertFalse("198/342 must remain separate until Ahmad numbering is reconciled", pending342.has("duplicateOf"))
-        assertEquals("pending", pending342.getJSONObject("quality_review").getString("status"))
-        assertTrue(pending342.getJSONObject("quality_review").getString("note").contains("20428"))
-    }
-
-    @Test
     fun importedQualityRecordsUseOpenCountsAndPreserveExplicitIjtihadiTargets() {
-        val source = originalSourceFile().readText(Charsets.UTF_8)
+        val source = approvedV13SourceFile().readText(Charsets.UTF_8)
         val imported = AzkarEncyclopediaJsonImporter.importDraft(source, "v13-quality-counts-test")
         fun repetition(sourceId: Int) = imported.placements.first { it.sourceItemId == sourceId }.repetition
         val hundred = repetition(191)
@@ -175,13 +159,13 @@ class AzkarEncyclopediaJsonImporterTest {
         }
         assertEquals("«اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ».",
             imported.dhikr.single { it.id == "encyclopedia-v13-198" }.bodyAr)
-        assertTrue(imported.dhikr.any { it.id == "encyclopedia-v13-342" })
-        assertEquals(3, imported.placements.single { it.sourceItemId == 342 }.repetition.defaultCount)
+        assertFalse(imported.dhikr.any { it.id == "encyclopedia-v13-342" })
+        assertTrue(imported.dhikr.any { it.id == "encyclopedia-v13-198" })
     }
 
     @Test
     fun reviewedCountCorrectionsKeepSourceVariantsAndDoNotPromoteUnsupportedCounts() {
-        val root = JSONObject(originalSourceFile().readText(Charsets.UTF_8))
+        val root = JSONObject(approvedV13SourceFile().readText(Charsets.UTF_8))
         val master = root.getJSONArray("master_items")
         fun item(id: Int) = (0 until master.length()).map { master.getJSONObject(it) }.single { it.getInt("id") == id }
 
@@ -218,11 +202,9 @@ class AzkarEncyclopediaJsonImporterTest {
         val blankNamed = item(342)
         assertEquals("", blankNamed.getString("name"))
         assertTrue(blankNamed.getString("text").startsWith("اللَّهُمَّ عَافِنِي فِي بَدَنِي"))
-        assertTrue(blankNamed.getJSONObject("quality_review").getString("note").contains("20428"))
-        assertTrue(blankNamed.getJSONObject("quality_review").getString("note").contains("20430"))
-        assertEquals("pending", blankNamed.getJSONObject("quality_review").getString("status"))
-        assertTrue(blankNamed.getJSONObject("quality_review").getString("note").contains("الاسم الفارغ"))
-        assertFalse(blankNamed.has("duplicateOf"))
+        assertEquals(198, blankNamed.getInt("duplicateOf"))
+        assertEquals("resolved", blankNamed.getJSONObject("quality_review").getString("status"))
+        assertEquals(198, blankNamed.getJSONObject("quality_review").getInt("canonical_id"))
     }
 
     @Test
@@ -275,7 +257,7 @@ class AzkarEncyclopediaJsonImporterTest {
 
     @Test
     fun importerRejectsDeclaredTotalThatDoesNotMatchActualItems() {
-        val invalidRoot = JSONObject(originalSourceFile().readText(Charsets.UTF_8))
+        val invalidRoot = JSONObject(approvedV13SourceFile().readText(Charsets.UTF_8))
         invalidRoot.put("total_unique_items", invalidRoot.getInt("total_unique_items") - 1)
         val invalid = invalidRoot.toString()
         assertThrows(IllegalArgumentException::class.java) {
