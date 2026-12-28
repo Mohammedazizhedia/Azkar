@@ -52,6 +52,11 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals(24, prayer.map { it.dhikrId }.distinct().size)
         assertFalse(imported.placements.any { it.sectionId in setOf("group_018", "group_022") })
         assertTrue(imported.placements.none { it.sectionTitleAr.orEmpty().contains("خصائص التطبيق") })
+        assertEquals(imported.dhikr.map { it.id }.toSet(), imported.placements.map { it.dhikrId }.toSet())
+        assertTrue(imported.placements.all { it.subgroupIds.size == it.subgroupTitlesAr.size })
+        val multiSubgroupPlacement = imported.placements.single { it.sectionId == "group_001" && it.sourceItemId == 17 }
+        assertEquals(3, multiSubgroupPlacement.subgroupIds.size)
+        assertEquals(3, multiSubgroupPlacement.subgroupTitlesAr.size)
     }
 
     @Test
