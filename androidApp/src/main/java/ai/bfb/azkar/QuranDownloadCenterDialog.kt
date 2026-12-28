@@ -745,11 +745,14 @@ private fun QuranicsWordMeaningsInstallCard(
     val isWaiting = state == WorkInfo.State.ENQUEUED || state == WorkInfo.State.BLOCKED
     val progress = workInfo?.progress?.getInt(QuranicsWordMeaningPackageDownloadWorker.KEY_PROGRESS, -1) ?: -1
     val stage = workInfo?.progress?.getString(QuranicsWordMeaningPackageDownloadWorker.KEY_STAGE)
+    val isFinalizing = stage == QuranicsWordMeaningPackageDownloadWorker.STAGE_VERIFYING ||
+        stage == QuranicsWordMeaningPackageDownloadWorker.STAGE_INSTALLING
     val progressLabel = when (stage) {
+        QuranicsWordMeaningPackageDownloadWorker.STAGE_DOWNLOADING -> if (progress >= 0) "تنزيل الحزمة: $progress٪" else "جارٍ تنزيل الحزمة…"
         QuranicsWordMeaningPackageDownloadWorker.STAGE_VERIFYING -> "اكتمل التنزيل؛ جارٍ التحقق من سلامة الحزمة…"
         QuranicsWordMeaningPackageDownloadWorker.STAGE_INSTALLING -> "تم التحقق؛ جارٍ تثبيت المعاني داخل المصحف…"
         QuranicsWordMeaningPackageDownloadWorker.STAGE_COMPLETE -> "اكتمل التنزيل والتثبيت."
-        else -> if (progress >= 0) "تنزيل الحزمة: $progress٪" else "جارٍ تنزيل الحزمة…"
+        else -> if (isWaiting) "بانتظار استكمال التنزيل…" else if (progress >= 0) "تنزيل الحزمة: $progress٪" else "جارٍ تنزيل الحزمة…"
     }
     val error = if (state == WorkInfo.State.FAILED) {
         workInfo?.outputData?.getString(QuranicsWordMeaningPackageDownloadWorker.KEY_ERROR)
@@ -777,11 +780,18 @@ private fun QuranicsWordMeaningsInstallCard(
                 TextButton(onClick = { workManager.cancelUniqueWork(QuranicsWordMeaningPackageDownloadWorker.UNIQUE_WORK_NAME) }) {
                     Text("إلغاء التنزيل", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
                 }
-                LinearProgressIndicator(
-                    progress = { if (progress >= 0) progress / 100f else 0f },
-                    modifier = Modifier.fillMaxWidth(),
-                    color = accent
-                )
+                if (isFinalizing || isWaiting || progress < 0) {
+                    LinearProgressIndicator(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = accent
+                    )
+                } else {
+                    LinearProgressIndicator(
+                        progress = { (progress / 100f).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth(),
+                        color = accent
+                    )
+                }
                 Text(progressLabel, color = muted, fontSize = 11.sp)
             }
             if (isInstalled) {
