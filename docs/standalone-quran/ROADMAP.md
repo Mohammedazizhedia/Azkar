@@ -10,11 +10,13 @@
 - [x] Define future sync scope and security boundary without implementing cloud sync.
 - [x] Focused Gradle/module/dependency baseline audit; document current two-module graph and QVP dependency pin.
 - [x] Trace key Azkar date/time/calendar/daily-plan integration points; document the required host adapter contract.
+- [x] Inspect content branch catalogs/reports and record package IDs, versions, reported hashes, coverage and known alignment exceptions.
 - [ ] Complete transitive dependency and call-site review of every Quran source/helper/resource/test/worker.
 - [ ] Build complete feature parity matrix: complete / partial / hidden / broken / absent.
 - [ ] Verify every QVP/QVL page package and inner asset against signed release manifest; exact 604-page inventory.
 - [ ] Validate Quran text/ayah/page/word mapping, including documented segmentation exceptions.
-- [ ] Verify every tafsir/translation/word/tajweed binary archive, hash, exact coverage, source and license.
+- [ ] Recompute package hashes from actual binary bytes and verify the signed catalog cryptographically.
+- [ ] Verify every tafsir/translation/word/tajweed package's edition, source, coverage, rights and offline behavior.
 - [ ] Complete MP3Quran v4 rights, redirect, timing, download, offline and device audit.
 - [ ] Complete Share Studio visual/functional acceptance and reflections privacy decision.
 - [ ] Fix and prove normal/expanded/focus page viewport utilization on phone/tablet.
@@ -97,7 +99,7 @@
 - [ ] Implement encrypted, idempotent sync for reading position and sessions.
 - [ ] Extend to awrad, khatma, memorization/revision, bookmarks, notes and explicitly approved Azkar progress.
 - [ ] Test concurrent devices, offline conflicts, retries, restore, revocation and deletion.
-- **Exit:** user can pause/revoke sync and resume on another device without losing progress; security/privacy acceptance recorded.
+- **Exit:** user can pause/revoke sync and resume on another device without losing progress.
 
 ## Operating rules
 - Develop on `standalone-quran-app`; keep PROJECT_STATE, ROADMAP, CHECKPOINTS and CHANGELOG current.
