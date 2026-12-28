@@ -8230,3 +8230,5 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 
 - Guarded deferred QVP zoom application against stale page/mode requests.
 - Tightened expanded-stage footer widths for narrow screens.
+
+- Verification request: run Kotlin/unit tests, Android test-source compilation and lint only; no APK or emulator.
