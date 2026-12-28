@@ -7,7 +7,7 @@ on:
         description: "Build an update-compatible Debug APK using the pinned signing key"
         required: false
         type: boolean
-        default: true
+        default: false
       run_emulator:
         description: "Run Android instrumentation tests on an emulator"
         required: false
@@ -85,7 +85,7 @@ jobs:
         shell: bash
         env:
           PUSH_BEFORE_SHA: ${{ github.event.before || '' }}
-          FORCE_QURAN_SOURCE_VALIDATION: ${{ github.event_name == 'workflow_dispatch' }}
+          FORCE_QURAN_SOURCE_VALIDATION: ${{ github.event_name == 'workflow_dispatch' || github.ref_name == 'standalone-quran-app' }}
         run: |
           set -euo pipefail
           if [[ "$FORCE_QURAN_SOURCE_VALIDATION" == "true" ]]; then
