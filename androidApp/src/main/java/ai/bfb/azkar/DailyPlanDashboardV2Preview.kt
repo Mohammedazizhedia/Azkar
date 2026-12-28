@@ -597,6 +597,10 @@ internal fun DailyPlanDashboardV2Content(
     val adhkarOptionsById = remember(adhkarOptions) { adhkarOptions.associateBy { it.id } }
     val adhkarOptionsByCanonicalId = remember(adhkarOptions) { adhkarOptions.associateBy { it.canonicalDhikrId } }
     val expandedPlanAdhkarGroups = remember { mutableStateMapOf<String, Boolean>() }
+    LaunchedEffect(selectedWorkspace, presentation.date) {
+        // Every entry into the View workspace starts with all adhkar groups collapsed.
+        if (selectedWorkspace == DailyPlanV2Workspace.VIEW) expandedPlanAdhkarGroups.clear()
+    }
     val adhkarRuleDragCenters = remember { mutableStateMapOf<String, Float>() }
     val quranDragCenters = remember { mutableStateMapOf<String, Float>() }
     val prayerGoalDragCenters = remember { mutableStateMapOf<String, Float>() }
@@ -1332,19 +1336,9 @@ internal fun DailyPlanDashboardV2Content(
                                                                         Surface(
                                                                             color = palette.background.copy(alpha = 0.72f),
                                                                             shape = RoundedCornerShape(12.dp),
-                                                                            modifier = Modifier.fillMaxWidth().clickable {
-                                                                                if (!canonicalId.isNullOrBlank()) {
-                                                                                    onOpenAdhkar(
-                                                                                        listOf(canonicalId),
-                                                                                        mapOf(canonicalId to projected.item.target.coerceAtLeast(1)),
-                                                                                        presentation.date,
-                                                                                        projected.item.adhkarGroupName ?: "مجموعة أذكار",
-                                                                                        planGroupId,
-                                                                                        progressContextId ?: planGroupId,
-                                                                                        listOf(projected.item.id)
-                                                                                    )
-                                                                                }
-                                                                            }
+                                                                            // Individual members are previews, not separate navigation targets.
+                                                                            // The single group action below opens the complete deduplicated group.
+                                                                            modifier = Modifier.fillMaxWidth()
                                                                         ) {
                                                                             Column(
                                                                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
@@ -1368,11 +1362,71 @@ internal fun DailyPlanDashboardV2Content(
                                                                                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                                                                     )
                                                                                 }
-                                                                                Text(
-                                                                                    "الهدف ${projected.item.target.coerceAtLeast(1)}",
-                                                                                    color = palette.muted,
-                                                                                    fontSize = 10.sp
-                                                                                )
+                                                                                val target = projected.item.target.coerceAtLeast(1)
+                                                                                val dhikrId = canonicalId
+                                                                                val progressContext = projected.item.adhkarProgressContextId
+                                                                                    ?.takeIf { it.isNotBlank() }
+                                                                                val achieved = if (progressContext != null && !dhikrId.isNullOrBlank()) {
+                                                                                    dailyDhikrContextCounts[
+                                                                                        DailyPlanDhikrProgress.contextKey(dhikrId, progressContext)
+                                                                                    ] ?: 0
+                                                                                } else if (!dhikrId.isNullOrBlank()) {
+                                                                                    dailyDhikrCounts[dhikrId] ?: 0
+                                                                                } else 0
+                                                                                Row(
+                                                                                    modifier = Modifier.fillMaxWidth(),
+                                                                                    verticalAlignment = Alignment.CenterVertically,
+                                                                                    horizontalArrangement = Arrangement.SpaceBetween
+                                                                                ) {
+                                                                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                                                                        TextButton(
+                                                                                            enabled = achieved > 0 && !dhikrId.isNullOrBlank(),
+                                                                                            onClick = {
+                                                                                                runCatching {
+                                                                                                    dhikrProgressStore.apply(
+                                                                                                        presentation.date,
+                                                                                                        requireNotNull(dhikrId),
+                                                                                                        UUID.randomUUID().toString(),
+                                                                                                        DailyPlanDhikrProgressStore.Action.DECREMENT,
+                                                                                                        contextId = progressContext
+                                                                                                    )
+                                                                                                    refreshProgress(presentation.date)
+                                                                                                }.onFailure {
+                                                                                                    mutationError = it.message ?: "تعذر تقليل تكرارات الذكر."
+                                                                                                }
+                                                                                            },
+                                                                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                                                                                        ) {
+                                                                                            Text("−", color = palette.accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                                                                        }
+                                                                                        TextButton(
+                                                                                            enabled = !dhikrId.isNullOrBlank() && achieved < target,
+                                                                                            onClick = {
+                                                                                                runCatching {
+                                                                                                    dhikrProgressStore.apply(
+                                                                                                        presentation.date,
+                                                                                                        requireNotNull(dhikrId),
+                                                                                                        UUID.randomUUID().toString(),
+                                                                                                        DailyPlanDhikrProgressStore.Action.INCREMENT,
+                                                                                                        contextId = progressContext
+                                                                                                    )
+                                                                                                    refreshProgress(presentation.date)
+                                                                                                }.onFailure {
+                                                                                                    mutationError = it.message ?: "تعذر زيادة تكرارات الذكر."
+                                                                                                }
+                                                                                            },
+                                                                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                                                                                        ) {
+                                                                                            Text("+", color = palette.accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                                                                        }
+                                                                                    }
+                                                                                    Text(
+                                                                                        "الهدف $target • المنجز $achieved",
+                                                                                        color = if (achieved >= target) Color(0xFF45A889) else palette.muted,
+                                                                                        fontSize = 10.sp,
+                                                                                        fontWeight = FontWeight.SemiBold
+                                                                                    )
+                                                                                }
                                                                             }
                                                                         }
                                                                     }
@@ -1411,7 +1465,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                     },
                                                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                                                                 ) {
-                                                                    Text("فتح كاملة", fontSize = 10.sp, color = sectionAccent)
+                                                                    Text("فتح المجموعة", fontSize = 10.sp, color = sectionAccent)
                                                                 }
                                                             }
                                                         }

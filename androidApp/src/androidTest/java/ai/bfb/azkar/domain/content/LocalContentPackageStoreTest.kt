@@ -313,7 +313,7 @@ class LocalContentPackageStoreTest {
         val legacyApproved = approve(draft(batchId = "legacy-approved"))
         val authoritative = draft(batchId = "azkar-encyclopedia-v11-source")
 
-        // V12 becomes active while the old approved source and every user batch survive.
+        // V13 becomes active while unrelated user-authored batches remain available.
         assertEquals(authoritative, store.installAuthoritativeDraft(authoritative))
         assertEquals(authoritative, store.readCurrent())
         assertEquals(legacyDraft, store.readStaged("legacy-draft", 1))
@@ -330,6 +330,45 @@ class LocalContentPackageStoreTest {
             store.listStaged().map { it.batch.id }.toSet()
         )
         assertTrue(store.listApproved().contains(legacyApproved))
+    }
+
+    @Test
+    fun firstV13BaselineInstallClearsPriorEncyclopediaSnapshotsButKeepsV11Drafts() {
+        val retiredDraft = draft(batchId = "old-encyclopedia-draft")
+            .copy(contentVersion = "encyclopedia-v13")
+        store.stage(retiredDraft)
+        val retiredApproved = approve(
+            draft(batchId = "old-encyclopedia-approved").copy(contentVersion = "encyclopedia-v13")
+        )
+        val v11Draft = draft(batchId = "v11-reference-draft")
+            .copy(contentVersion = "encyclopedia-v11")
+        store.stage(v11Draft)
+
+        val authoritative = draft(batchId = "azkar-encyclopedia-v13-source")
+            .copy(contentVersion = "encyclopedia-v13")
+        store.installAuthoritativeDraft(authoritative)
+
+        assertEquals(authoritative, store.readCurrent())
+        assertNull(store.readStaged(retiredDraft.batch.id, 1))
+        assertTrue(store.listApproved().none { it.batch.id == retiredApproved.batch.id })
+        assertEquals(v11Draft, store.readStaged(v11Draft.batch.id, 1))
+    }
+
+    @Test
+    fun userSelectedV13UpdateSurvivesSubsequentBundledSourceInstall() {
+        val bundled = draft(batchId = "bundled-v13")
+            .copy(contentVersion = "encyclopedia-v13")
+        store.installAuthoritativeDraft(bundled)
+
+        val userUpdate = approve(
+            draft(batchId = "user-v13-update", text = "تحديث اختاره المستخدم")
+                .copy(contentVersion = "encyclopedia-v13")
+        )
+        val afterRestartInstall = store.installAuthoritativeDraft(bundled)
+
+        assertEquals(userUpdate, afterRestartInstall)
+        assertEquals(userUpdate, store.readCurrent())
+        assertEquals(bundled, store.readStaged(bundled.batch.id, bundled.batch.revision))
     }
 
     @Test

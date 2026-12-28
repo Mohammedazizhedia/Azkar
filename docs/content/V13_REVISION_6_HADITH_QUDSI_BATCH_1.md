@@ -30,7 +30,7 @@ Seven hadiths were added as canonical records 450–456 to the dedicated «ال�
 - Master records: 433; unique canonical records: 422; Hadith Qudsi section: 7 entries.
 - GitHub Actions V13 validation: PASS — [run 52128705162](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52128705162).
 - Commit: `ba0374a7ca64992d9156810801cc6da1546dab1e`.
-- V12 remains the app's canonical source and is unchanged. V13 is not merged into the app. No APK build was requested or started.
+- V13 is the sole active Android encyclopedia.
 
 ## References
 

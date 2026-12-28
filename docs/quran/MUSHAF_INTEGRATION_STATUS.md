@@ -195,3 +195,29 @@ No app source, Quran corpus, user data, version/build, or APK was changed in thi
 - Android Verification workflow run `50293353061` was observed as pending at the time of this note. Do not mark CI green until the run completes on the exact head.
 - Still required: inspect workflow result, fix any compile/test failures, TalkBack/accessibility review, physical phone and Huawei MatePad checks in portrait/landscape. No APK or device acceptance is claimed.
 - No Quran corpus, source text, source page assets, package ID, signing configuration, version/build, or user data was changed.
+
+
+## Current main release candidate — 2026-12-28
+
+This section supersedes earlier implementation snapshots in this document.
+
+### Native page display
+- The persisted reader choice is Pages by default, with Text as an explicit alternative.
+- Presentation stage 0 is the default Normal Hafs page fit.
+- Stage 1 is Expand: QVP native magnification, reduced reader chrome, and expanded line leading.
+- Stage 2 is Focus: keeps the native magnification and removes the page frame and remaining visual distractions.
+- Quran text, glyph geometry, and page aspect ratio are not reflowed or stretched.
+- On page turns, the last complete page remains visible until the destination page bytes and sidecar are ready; failed reads do not blank the reader.
+- CI passed on the current V13/Mushaf code: workflow run https://github.com/Mohammedazizhedia/Azkar/actions/runs/52277090700.
+
+### Signed offline page package
+- Stable catalog: https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/catalog.json
+- The catalog signature was verified with the Ed25519 public key pinned in Android.
+- The catalog lists the standalone Hafs Quran text package and the official 604-page Madinah package, pinned to Quran.ws `data-v0.7.0`.
+- The Madinah archive is approximately 51.8 MB and is downloaded once through the in-app Download Center; after installation, native page reading is offline.
+
+### Build 41 review package
+- Version 13.0.0, build 41, application ID `ai.bfb.azkar.debug`.
+- Signed Debug APK package/version/signature verification passed: https://github.com/Mohammedazizhedia/Azkar/actions/runs/52278536291.
+- APK SHA-256: `a62e4c5ab461cf2a1f0ed9fa1d57915fa2b292cda44a4655459894af1776a066`.
+- No emulator was run. Physical acceptance is pending: measure actual page-area utilization and test page turns, gestures, word interactions, ornaments, and portrait/landscape on phone and tablet.

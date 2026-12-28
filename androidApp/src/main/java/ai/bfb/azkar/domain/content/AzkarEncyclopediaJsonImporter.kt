@@ -192,11 +192,9 @@ object AzkarEncyclopediaJsonImporter {
         val sheets = root.getJSONArray("sheets")
         val bySheet = root.optJSONObject("by_sheet") ?: JSONObject()
         val technicalGroup = "مقترح - خصائص التطبيق"
-        // V13 descends losslessly from V12. Keep the V12 lineage prefix for existing records
-        // so counters, favorites, notes, and sessions remain attached to their stable IDs.
-        val isV12Lineage = sourceTitle.contains("V12", ignoreCase = true) ||
-            sourceTitle.contains("V13", ignoreCase = true)
-        val sourceIdPrefix = if (isV12Lineage) "encyclopedia-v12" else "encyclopedia-v11"
+        // V13 owns its own clean ID namespace. V11 remains importable only as a draft source.
+        val isV13Source = sourceTitle.contains("V13", ignoreCase = true)
+        val sourceIdPrefix = if (isV13Source) "encyclopedia-v13" else "encyclopedia-v11"
         // V11 contains Surah Al-Mulk twice: ID 69 is the unclassified canonical row,
         // while ID 196 is its sleep-section projection (with the opening basmala omitted).
         // Keep both source rows untouched, but route the surah exclusively through the Mushaf.
@@ -212,7 +210,7 @@ object AzkarEncyclopediaJsonImporter {
                 .replace("﴾", "")
                 .removePrefix("بسماللهالرحمنالرحيم")
 
-        val isV11Source = !isV12Lineage
+        val isV11Source = !isV13Source
         val alMulkSourceRecords = (0 until master.length())
             .map { master.getJSONObject(it) }
             .filter { isV11Source && it.optInt("id", -1) == 69 }
@@ -258,7 +256,7 @@ object AzkarEncyclopediaJsonImporter {
         // The three legacy prayer collections are one user-facing collection.
         // Preserve the source matrix for audit, but normalize runtime memberships.
         val prayerCollectionTitle = "أذكار وأدعية الصلاة"
-        val mergePrayerCollections = sourceTitle.contains("V13", ignoreCase = true)
+        val mergePrayerCollections = isV13Source
         fun canonicalGroupTitle(value: String): String = if (mergePrayerCollections) {
             when (cleanGroupTitle(value)) {
                 "أذكار الصلاة", "أدعية الصلاة" -> prayerCollectionTitle
@@ -319,7 +317,7 @@ object AzkarEncyclopediaJsonImporter {
                     else EditorialStatus.USER_SUBMITTED_UNVERIFIED
             }
             val stableId = "${sourceIdPrefix}-${sourceId.toString().padStart(3, '0')}"
-            // A blank source name is intentional in V12/V13; preserve it exactly.
+            // A blank source name is intentional in source data; preserve it exactly.
             val titleAr = item.optString("name", "").trim()
             canonicalBySourceId[sourceId] = DhikrContent(
                 id = stableId, titleAr = titleAr, bodyAr = body, virtueAr = benefit,
@@ -516,7 +514,7 @@ object AzkarEncyclopediaJsonImporter {
                         if (!activeSubgroup.isNullOrBlank() &&
                             (runtimeGroupTitle to sourceId) !in subgroupByGroupAndSourceId
                         ) {
-                            // V12 subgroup_catalog owns stable subgroup IDs. The
+                            // subgroup_catalog owns stable subgroup IDs. The
                             // legacy sheet projection is only a fallback when no
                             // canonical subgroup reference exists for this item.
                             subgroupByGroupAndSourceId[runtimeGroupTitle to sourceId] = mutableListOf(
@@ -634,8 +632,7 @@ object AzkarEncyclopediaJsonImporter {
         return ContentPackage(
             schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION,
             contentVersion = when {
-                sourceTitle.contains("V13", ignoreCase = true) -> "encyclopedia-v13"
-                sourceTitle.contains("V12", ignoreCase = true) -> "encyclopedia-v12"
+                isV13Source -> "encyclopedia-v13"
                 sourceTitle.contains("V11", ignoreCase = true) -> "encyclopedia-v11"
                 else -> "encyclopedia-matrix-draft"
             },

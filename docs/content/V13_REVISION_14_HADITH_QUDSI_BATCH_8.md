@@ -23,7 +23,7 @@ Group: `group_029` — الأحاديث القدسية
 - A V13-wide text search found no existing record for this narration.
 - Record 474 is a Hadith Qudsi for reading/study only; no devotional repetition count or timing is assigned.
 - V13 revision 13 reconciled two duplicate additions from revision 12 without deleting either source record: 472 aliases canonical 457; 473 aliases canonical 459. Only duplicate runtime placements were removed.
-- V13 remains an independent, unmerged draft. V12 remains unchanged and is still the active Android content source.
+- V13 is the sole active Android encyclopedia.
 - No APK or emulator was run.
 
 ## Totals after revision 14

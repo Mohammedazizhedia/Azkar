@@ -19,7 +19,7 @@ Date: 2026-12-27
 - Record 463 preserves the Bukhari wording «غلبت غضبي» and notes the Muslim wording «تغلب غضبي» and other transmitted wording «سبقت غضبي».
 - Record 464 uses the explicit Abu Dawud wording attributed to Allah and separately identifies the shorter Muslim wording as a parallel variant.
 - These are texts for reading and study, not repeated adhkar. No devotional repetition count or special timing is assigned.
-- No source-matrix membership or pre-existing record was changed. V12 remains untouched and canonical; V13 remains an independent draft.
+- No source-matrix membership, original group classification, or prior record was changed.
 
 ## Dataset status
 
@@ -29,7 +29,7 @@ Date: 2026-12-27
 - Master records: 441; unique canonical records: 430.
 - V13 JSON blob SHA: `cc09fc49f1edfbefb865b6a75880785cebebe60d`.
 - GitHub Actions V13 schema and semantic validation: PASS — [run 52139641282](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52139641282) on corrected JSON commit `bb8db7815d2fc5775adc5d2b6c68976792ab68a3`.
-- No V12 merge, Android runtime wiring, APK build, or emulator run.
+- No APK build or emulator run was performed.
 
 ## References
 

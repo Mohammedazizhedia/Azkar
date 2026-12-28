@@ -92,7 +92,7 @@ class ContentPackageJsonCodecTest {
     }
 
     @Test
-    fun bundledV13SourceIsCurrentAndV12SourceRemainsHistoricalArchive() {
+    fun bundledV13SourceIsCurrentAndUsesIndependentIds() {
         val v13Source = java.io.File("src/main/assets/content/azkar-encyclopedia-v13.source.json")
             .readText(Charsets.UTF_8)
         val v13Root = JSONObject(v13Source)
@@ -101,12 +101,7 @@ class ContentPackageJsonCodecTest {
         assertEquals(439, active.dhikr.size)
         assertEquals(v13Root.getInt("total_unique_items"), active.dhikr.size)
 
-        val v12Archive = java.io.File("src/main/assets/content/azkar-encyclopedia-v12.source.json")
-            .readText(Charsets.UTF_8)
-        val archiveRoot = JSONObject(v12Archive)
-        assertTrue(archiveRoot.getString("title").contains("V12"))
-        assertEquals(412, archiveRoot.getInt("total_unique_items"))
-        assertEquals(422, archiveRoot.getJSONArray("master_items").length())
+        assertTrue(active.dhikr.all { it.id.startsWith("encyclopedia-v13-") })
     }
 
     @Test

@@ -31,6 +31,35 @@ class LocalContentPackageStore(context: Context) {
     fun listApproved(): List<ContentPackage> = listPackages(approvedDirectory)
 
     /**
+     * V13 clean-baseline reset: remove prior encyclopedia package snapshots once.
+     * V11 drafts may remain available for reference; all other app data is stored
+     * outside this package directory and is deliberately untouched.
+     */
+    private fun resetPreviousEncyclopediaBaselineOnce() {
+        val marker = File(root, "v13-clean-baseline-v1.done")
+        if (marker.isFile) return
+
+        fun clearRetired(directory: File) {
+            directory.listFiles { file -> file.isFile && file.name.endsWith(".json") }
+                .orEmpty()
+                .forEach { file ->
+                    val stored = readIfExists(AtomicFile(file))
+                    if (stored?.contentVersion != "encyclopedia-v11") {
+                        AtomicFile(file).delete()
+                    }
+                }
+        }
+
+        clearRetired(stagedDirectory)
+        clearRetired(approvedDirectory)
+        val current = readCurrent()
+        if (current != null && current.contentVersion != "encyclopedia-v11") {
+            currentFile.delete()
+        }
+        marker.writeText("V13 clean baseline initialized", Charsets.UTF_8)
+    }
+
+    /**
      * Installs the repository-designated source package without deleting user content.
      * On first migration, existing current/staged/approved packages are preserved.
      * The authoritative package is staged as a collision-free immutable revision;
@@ -40,6 +69,9 @@ class LocalContentPackageStore(context: Context) {
     fun installAuthoritativeDraft(packageToInstall: ContentPackage): ContentPackage {
         require(packageToInstall.batch.status == BatchStatus.DRAFT) {
             "The authoritative source must be imported as DRAFT"
+        }
+        if (packageToInstall.contentVersion == "encyclopedia-v13") {
+            resetPreviousEncyclopediaBaselineOnce()
         }
         val marker = File(root, "authoritative-source-batch.txt")
         val previousBatchId = marker.takeIf { it.isFile }?.readText(Charsets.UTF_8)
@@ -91,6 +123,16 @@ class LocalContentPackageStore(context: Context) {
                     }
                 )
             ).also(::stage)
+        }
+
+        if (
+            packageToInstall.contentVersion == "encyclopedia-v13" &&
+            current != null &&
+            (current.batch.id != previousBatchId || current.batch.status == BatchStatus.APPROVED)
+        ) {
+            // A user-selected V13 revision must survive process restarts. The bundled
+            // source is still staged above, but it cannot silently replace that revision.
+            return current
         }
 
         if (current != null) {

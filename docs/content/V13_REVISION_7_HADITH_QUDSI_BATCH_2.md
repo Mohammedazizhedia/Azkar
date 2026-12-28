@@ -24,7 +24,7 @@ Date: 2026-12-27
 - Master records: 436; unique canonical records: 425.
 - GitHub Actions V13 validation: PASS — [run 52128894185](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52128894185).
 - Android verification/build workflows were skipped; no APK was built.
-- V12 remains unchanged and canonical. V13 remains independent and unmerged.
+- V13 is the sole active Android encyclopedia.
 
 ## References
 
