@@ -24,3 +24,10 @@
 - Manual workflow dispatch now defaults to no APK; building requires explicit opt-in.
 - Standalone Quran verification always runs the Quran source validation path, including QVP/page and Tanzil checks.
 - A follow-up no-APK verification run is required to exercise the updated source-validation path.
+
+
+## 2026-12-28 — CI run #7288 passed
+- Signed catalog and four original Quranpedia tafsir archives validated; Quran.ws Tajweed payload/Hafs fingerprint validated.
+- JVM/unit tests, Android test compilation, Kotlin debug/release compilation and debug/release lint passed.
+- This run predates the current forced QVP/Tanzil source-validation workflow revision, so a follow-up `[verify]` run is required for those gates.
+- No APK, emulator/device run or main-branch change.
