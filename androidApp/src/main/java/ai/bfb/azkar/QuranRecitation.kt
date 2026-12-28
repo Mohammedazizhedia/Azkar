@@ -12,6 +12,12 @@ import java.net.URL
 import java.net.URLEncoder
 import java.util.Locale
 
+internal data class QuranSurahAudioFile(
+    val url: String,
+    val bytes: Long,
+    val sha256: String
+)
+
 internal data class QuranRecitationOption(
     val code: String,
     val reciterName: String,
@@ -85,7 +91,7 @@ internal object QuranRecitationCatalog {
         return parseSurahAudioUrl(root)
     }
 
-    internal fun parseSurahAudioUrl(root: JSONObject): String {
+    internal fun parseSurahAudioFile(root: JSONObject): QuranSurahAudioFile {
         val data = root.optJSONObject("data") ?: error("استجابة ملف السورة غير صحيحة.")
         val files = data.optJSONObject("files") ?: error("لم يُرجع المصدر ملفات صوتية لهذه السورة.")
         val original = files.optJSONObject("original") ?: error("ملف التلاوة الأصلي غير متاح.")
@@ -94,8 +100,14 @@ internal object QuranRecitationCatalog {
         require(audio.protocol == "https" && (audio.host.equals("mp3quran.net", true) || audio.host.endsWith(".mp3quran.net", true))) {
             "رابط ملف التلاوة غير موثوق."
         }
-        return raw
+        val bytes = original.optLong("bytes", -1L)
+        val sha256 = original.optString("sha256")
+        require(bytes in 1..100L * 1024L * 1024L) { "حجم ملف التلاوة المنشور غير صالح." }
+        require(Regex("^[a-fA-F0-9]{64}$").matches(sha256)) { "بصمة ملف التلاوة المنشورة غير صالحة." }
+        return QuranSurahAudioFile(raw, bytes, sha256.lowercase(Locale.ROOT))
     }
+
+    internal fun parseSurahAudioUrl(root: JSONObject): String = parseSurahAudioFile(root).url
 
     fun ayahStartMillis(surahNumber: Int, recitationCode: String, ayahNumber: Int): Int {
         require(surahNumber in 1..114 && ayahNumber > 0)
