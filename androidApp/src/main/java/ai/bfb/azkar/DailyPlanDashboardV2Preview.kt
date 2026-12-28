@@ -1377,12 +1377,25 @@ internal fun DailyPlanDashboardV2Content(
                                                                                 } else if (!dhikrId.isNullOrBlank()) {
                                                                                     dailyDhikrCounts[dhikrId] ?: 0
                                                                                 } else 0
+                                                                                val cumulative = if (progressContext != null && !dhikrId.isNullOrBlank()) {
+                                                                                    dailyDhikrContextTotals[DailyPlanDhikrProgress.contextKey(dhikrId, progressContext)] ?: 0
+                                                                                } else if (!dhikrId.isNullOrBlank()) dailyDhikrTotals[dhikrId] ?: 0 else 0
                                                                                 Row(
                                                                                     modifier = Modifier.fillMaxWidth(),
                                                                                     verticalAlignment = Alignment.CenterVertically,
                                                                                     horizontalArrangement = Arrangement.SpaceBetween
                                                                                 ) {
                                                                                     Row(verticalAlignment = Alignment.CenterVertically) {
+                                                                                        if (target >= 100 && achieved < target && !dhikrId.isNullOrBlank()) {
+                                                                                            TextButton(onClick = {
+                                                                                                runCatching {
+                                                                                                    dhikrProgressStore.apply(presentation.date, requireNotNull(dhikrId), UUID.randomUUID().toString(), DailyPlanDhikrProgressStore.Action.SET, requestedCount = target, contextId = progressContext)
+                                                                                                    refreshProgress(presentation.date)
+                                                                                                }.onFailure { mutationError = it.message ?: "تعذر إكمال هدف الذكر." }
+                                                                                            }, contentPadding = PaddingValues(horizontal = 7.dp, vertical = 0.dp)) {
+                                                                                                Text("إكمال الهدف", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                                                                            }
+                                                                                        }
                                                                                         TextButton(
                                                                                             enabled = achieved > 0 && !dhikrId.isNullOrBlank(),
                                                                                             onClick = {
@@ -1425,7 +1438,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                                         }
                                                                                     }
                                                                                     Text(
-                                                                                        "الهدف $target • المنجز $achieved",
+                                                                                        "الهدف $target • المنجز $achieved • التراكمي $cumulative",
                                                                                         color = if (achieved >= target) Color(0xFF45A889) else palette.muted,
                                                                                         fontSize = 10.sp,
                                                                                         fontWeight = FontWeight.SemiBold
