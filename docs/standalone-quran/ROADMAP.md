@@ -18,3 +18,10 @@
 - [ ] Verify signed catalog and edition redistribution/attribution rights.
 - [ ] Continue remaining content package/source closure and phone/MatePad acceptance.
 - No APK, emulator or merge to `main`.
+
+
+## Gate 0 — signed catalog and source pin
+- [x] Pin the read-only Quran content checkout to exact commit `2b672955af9187e818331e2c0f3962a601bfc3b8`.
+- [x] Add sidecar SHA-256 and Ed25519 signature verification against the public key pinned in Android Gradle configuration.
+- [ ] Pass CI on the exact signature-verification change.
+- [ ] Continue QVP/QVL, Tanzil, word-meaning and audio package evidence plus legal/attribution and device gates.
