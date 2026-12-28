@@ -8,3 +8,11 @@
 - [x] JVM tests, Android test compilation, Kotlin debug/release compilation and debug/release lint passed.
 - [ ] QVL letter-layer, Quranics V5 word meanings and audio source audits remain open, along with full storage/lifecycle/device acceptance.
 - No APK, emulator, device test or main-branch change.
+
+ 
+## C22 — Quranics V5 and QVL source evidence passed (2026-12-28)
+- [x] CI #7318 passed signed catalog, four Quranpedia tafsir archives, independent Quranics V5 package validation, QVP/QVL, Tajweed/Hafs, Tanzil, unit tests, Android test compilation, Kotlin debug/release and lint.
+- [x] Quranics coverage/hash/word-span/license checks passed for 6,236 ayahs and 17,769 gloss records.
+- [x] QVL 604-file inventory and header/hash checks passed; runtime read/attach failures fail closed.
+- [ ] Follow-up exact-head CI for QVL-required installed-readiness check.
+- [ ] QVL device rendering/touch acceptance and audio recording rights remain open; no APK/device run and `main` untouched.
