@@ -33,7 +33,7 @@ class AzkarEncyclopediaJsonImporterTest {
     }
 
     @Test
-    fun approvedV13SourceImportsAllCanonicalRecordsAndAllTwentyNineGroups() {
+    fun approvedV13SourceImportsAllCanonicalRecordsAndMergedPrayerGroups() {
         val sourceText = approvedV13SourceFile().readText(Charsets.UTF_8)
         val root = JSONObject(sourceText)
         assertTrue(AzkarEncyclopediaJsonImporter.isSourceFormat(sourceText))
@@ -42,9 +42,15 @@ class AzkarEncyclopediaJsonImporterTest {
         assertEquals(452, root.getInt("total_master_records"))
         assertEquals(29, root.getJSONArray("group_catalog").length())
         assertEquals(439, imported.dhikr.size)
-        assertEquals(651, imported.placements.size)
+        assertEquals(649, imported.placements.size)
         assertEquals("encyclopedia-v13", imported.contentVersion)
-        assertEquals(29, imported.placements.mapNotNull { it.sectionId }.distinct().size)
+        assertEquals(27, imported.placements.mapNotNull { it.sectionId }.distinct().size)
+        val prayer = imported.placements.filter { it.sectionId == "group_021" }
+        assertEquals(24, prayer.size)
+        assertEquals(setOf("أذكار وأدعية الصلاة"), prayer.mapNotNull { it.sectionTitleAr }.toSet())
+        assertEquals(6, prayer.flatMap { it.subgroupIds }.distinct().size)
+        assertEquals(24, prayer.map { it.dhikrId }.distinct().size)
+        assertFalse(imported.placements.any { it.sectionId in setOf("group_018", "group_022") })
         assertTrue(imported.placements.none { it.sectionTitleAr.orEmpty().contains("خصائص التطبيق") })
     }
 
@@ -123,10 +129,10 @@ class AzkarEncyclopediaJsonImporterTest {
             root.toString(), "v13-source-alias-provenance-test"
         )
         assertEquals(439, imported.dhikr.size)
-        assertEquals(651, imported.placements.size)
+        assertEquals(649, imported.placements.size)
         assertFalse(imported.dhikr.any { it.id == "encyclopedia-v12-342" })
         assertTrue(imported.dhikr.any { it.id == "encyclopedia-v12-198" })
-        assertEquals(651, imported.placements.map { it.id }.distinct().size)
+        assertEquals(649, imported.placements.map { it.id }.distinct().size)
     }
 
     @Test
