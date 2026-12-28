@@ -1,3 +1,10 @@
+## 2026-12-28 — V13 importer missing-count compatibility fix
+- Diagnosed the verification failure: 26 V13 source records (including Hadith Qudsi entries) legitimately omit `default_count`; the importer previously threw `JSONObject["default_count"] not found`, causing the V13 install path to fail and leaving the old local draft visible.
+- Updated the matrix importer to retain these records with the established default repetition count of 1 while keeping sourceTextAr null and recording that the source did not specify a count. No source text, count evidence, or records were fabricated or deleted.
+- Added a regression test covering every V13 master record without an explicit default_count.
+- Commits: importer fix `7ad698e49490adb063bf3df9fb5811dd7b97b76a`; regression test `185a7837d06974754f630a73de7b1c1fc1988d83`.
+- Exact-main verification must pass before APK packaging. User explicitly requested an APK with V13 adhkar; emulator remains disabled.
+
 ## 2026-12-28 — V13 APK packaging request
 - User requested an installable APK for manual testing of the already-approved V13 baseline (13.0.0, BUILD_NUMBER 40); no new content is in scope.
 - The previous exact-main verification run 52155067707 passed, but it predates the latest 2026-12-28 source correction. This `[build]` commit requests fresh verification plus the pinned-signing Debug APK from the resulting exact main commit. Emulator remains disabled.
