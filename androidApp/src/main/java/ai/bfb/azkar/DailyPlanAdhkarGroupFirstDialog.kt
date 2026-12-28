@@ -200,10 +200,12 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     } else if (linking) {
                         Text("محتويات المجموعة محفوظة في الإدارة الموحدة ولا يمكن تعديلها من الخطة اليومية.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 220.dp)) {
-                            items(chosen, key = { it.content.id }) { selection ->
-                                Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                                    Text(selection.content.titleAr, style = MaterialTheme.typography.bodyMedium)
-                                    Text(selection.content.bodyAr, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                            items(chosen, key = { it.dhikrId }) { placement ->
+                                canonical[placement.dhikrId]?.let { content ->
+                                    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                                        Text(content.titleAr, style = MaterialTheme.typography.bodyMedium)
+                                        Text(content.bodyAr, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                                    }
                                 }
                             }
                         }
@@ -270,7 +272,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     OutlinedTextField(value = untilText, onValueChange = { untilText = it }, label = { Text("تاريخ نهاية التكرار YYYY-MM-DD (اختياري)") }, singleLine = true)
                     if (!validUntil) Text("تاريخ النهاية غير صالح.", color = MaterialTheme.colorScheme.error)
                     if (!linking && chosen.isEmpty()) Text("اختر ذكرًا واحدًا على الأقل.", color = MaterialTheme.colorScheme.error)
-                    if (linkedGroup != null && chosen.map { it.content.id }.toSet() != linkedGroup.dhikrIds.toSet()) {
+                    if (linkedGroup != null && chosen.map { it.dhikrId }.toSet() != linkedGroup.dhikrIds.toSet()) {
                         Text("بعض محتويات المجموعة غير متاحة ضمن مصدر V13 الحالي؛ لم يتم إنشاء رابط ناقص.", color = MaterialTheme.colorScheme.error)
                     }
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -281,7 +283,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
             TextButton(
                 enabled = (if (linking) {
                     linkedGroup != null && chosen.isNotEmpty() &&
-                        chosen.map { it.content.id }.toSet() == linkedGroup.dhikrIds.toSet()
+                        chosen.map { it.dhikrId }.toSet() == linkedGroup.dhikrIds.toSet()
                 } else {
                     initialSelection.isNotEmpty() && chosen.size == 1
                 }) && recurrence != null && validUntil,
