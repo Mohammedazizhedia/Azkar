@@ -214,3 +214,14 @@ APK/emulator/device run?:
 - [ ] Verify QVP layout geometry and page-area utilization on phone/tablet, portrait/landscape.
 - [ ] Complete package byte/signature/license and merged-manifest checks.
 - No runtime code/build/APK/emulator/device test; Gate 0 remains open.
+
+
+
+## C11 — Upstream QVP 0.11.0 viewport semantics (2026-12-28)
+- [x] Inspected exact v0.11.0 source tag and Android QvpPageView/layout/zoom implementation.
+- [x] Confirmed fillHeight expands vertical line leading only; no glyph stretch or horizontal text-width increase.
+- [x] Confirmed stages 1/2 currently share MAGNIFY + fillHeight; stage 2 removes more chrome/frame but has no separate initial scale.
+- [ ] Generate page geometry measurements for representative pages and all phone/tablet orientations.
+- [ ] Verify ornament/border bounds, page aspect ratio, touch and overlay alignment.
+- [ ] Decide whether stage 1 or focus needs a distinct width-first scale/pan contract.
+- No app source/build/APK/emulator/device test; Gate 0 remains open.
