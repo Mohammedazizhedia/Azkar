@@ -636,6 +636,27 @@ internal fun QuranReaderScreen(
     var frameDraftThickness by remember { mutableFloatStateOf(ornamentalFrameThickness) }
     var frameDraftDensity by remember { mutableFloatStateOf(ornamentalFrameDensity) }
     var frameDraftOpacity by remember { mutableFloatStateOf(ornamentalFrameOpacity) }
+    // Keep every dialog draft synchronized with the last committed preference values.
+    val syncFrameDraftsFromSaved = {
+        frameDraftEnabled = ornamentalFrameEnabled
+        frameDraftQvpOrnamentsEnabled = qvpOrnamentsEnabled
+        frameDraftQvpOrnamentStyle = qvpOrnamentStyle
+        frameDraftQvpAyahMarksEnabled = qvpAyahMarksEnabled
+        frameDraftQvpSurahHeaderEnabled = qvpSurahHeaderEnabled
+        frameDraftQvpPageFrameEnabled = qvpPageFrameEnabled
+        frameDraft3dCardsEnabled = quran3dCardsEnabled
+        frameDraft3dDepth = quran3dDepth
+        frameDraftPageCard3dEnabled = quranPageCard3dEnabled
+        frameDraftTextCard3dEnabled = quranTextCard3dEnabled
+        frameDraftSurahCard3dEnabled = quranSurahCard3dEnabled
+        frameDraftSurahHeaderFrameEnabled = surahHeaderFrameEnabled
+        frameDraftMediaPlayerEnabled = quranMediaPlayerEnabled
+        frameDraftStyle = ornamentalFrameStyle
+        frameDraftColor = ornamentalFrameColor
+        frameDraftThickness = ornamentalFrameThickness
+        frameDraftDensity = ornamentalFrameDensity
+        frameDraftOpacity = ornamentalFrameOpacity
+    }
     val selectedWordHighlightColor = difficultWordColors[highlightColorIndex.coerceIn(difficultWordColors.indices)].value
     val nativeWordHighlightColorRgba =
         ((selectedWordHighlightColor.red * 255).toInt() shl 24) or
@@ -2231,23 +2252,7 @@ internal fun QuranReaderScreen(
                                 .putFloat("reader_line_spacing", readerLineSpacing)
                                 .apply()
                             showReaderAppearance = false
-                            frameDraftEnabled = ornamentalFrameEnabled
-                            frameDraftQvpOrnamentsEnabled = qvpOrnamentsEnabled
-                            frameDraftQvpOrnamentStyle = qvpOrnamentStyle
-                            frameDraftQvpAyahMarksEnabled = qvpAyahMarksEnabled
-                            frameDraftQvpSurahHeaderEnabled = qvpSurahHeaderEnabled
-                            frameDraftQvpPageFrameEnabled = qvpPageFrameEnabled
-                            frameDraft3dCardsEnabled = quran3dCardsEnabled
-                            frameDraftPageCard3dEnabled = quranPageCard3dEnabled
-                            frameDraftTextCard3dEnabled = quranTextCard3dEnabled
-                            frameDraftSurahCard3dEnabled = quranSurahCard3dEnabled
-                            frameDraftSurahHeaderFrameEnabled = surahHeaderFrameEnabled
-                            frameDraftMediaPlayerEnabled = quranMediaPlayerEnabled
-                            frameDraftStyle = ornamentalFrameStyle
-                            frameDraftColor = ornamentalFrameColor
-                            frameDraftThickness = ornamentalFrameThickness
-                            frameDraftDensity = ornamentalFrameDensity
-                            frameDraftOpacity = ornamentalFrameOpacity
+                            syncFrameDraftsFromSaved()
                             showOrnamentalFrameSettings = true
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -3130,7 +3135,10 @@ internal fun QuranReaderScreen(
     }
     if (showOrnamentalFrameSettings) {
         AlertDialog(
-            onDismissRequest = { showOrnamentalFrameSettings = false },
+            onDismissRequest = {
+                syncFrameDraftsFromSaved()
+                showOrnamentalFrameSettings = false
+            },
             title = {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("هوية صفحة المصحف", color = text, fontWeight = FontWeight.Bold)
@@ -3449,7 +3457,10 @@ internal fun QuranReaderScreen(
                         frameDraftDensity = 0.85f
                         frameDraftOpacity = 0.68f
                     }) { Text("استعادة الافتراضي") }
-                    TextButton(onClick = { showOrnamentalFrameSettings = false }) { Text("إلغاء") }
+                    TextButton(onClick = {
+                        syncFrameDraftsFromSaved()
+                        showOrnamentalFrameSettings = false
+                    }) { Text("إلغاء") }
                 }
             },
             containerColor = surface
