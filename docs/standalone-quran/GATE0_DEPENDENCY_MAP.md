@@ -2,7 +2,7 @@
 
 ## Audited baseline
 - Branch: `standalone-quran-app`
-- HEAD at audit start: `7a4e3f67ba1efff08df28717aeaa6540058ebce2`
+- HEAD at this audit update: `09e3769b3f35d7524d9afb29b07ace5bc669a9de`
 - Existing Gradle modules: `:core-domain`, `:androidApp` only.
 - AGP 8.7.3; Kotlin 2.0.21; JDK 17; compileSdk 35; minSdk 26.
 - This is a source/configuration audit, not a Gradle build or device acceptance.
@@ -65,3 +65,16 @@ No dependency is approved for addition merely to simplify extraction.
 - Close viewport and current reader P0 issues with regression evidence.
 - Approve data migration for bookmarks, last position, sessions, notes, settings, awrad and downloaded package metadata.
 - Then implement the target modules in small commits with compile/test gates.
+
+
+## Pass 4 — source inventory and direct integration trace (2026-12-28)
+- Re-verified refs: `main=2db77c0e9906ee6a36da2b465989dd106e018dbe`; work branch `09e3769b3f35d7524d9afb29b07ace5bc669a9de`; compare is 40 ahead / 0 behind. The branch delta remains documentation-only.
+- Enumerated the complete repository tree (674 files; tree response not truncated) and identified 141 Quran-named paths, including app source, core-domain contracts, tests, assets, workers, workflows, content docs and build scripts.
+- Reconfirmed Gradle graph from `settings.gradle.kts`: only `:core-domain` and `:androidApp`; no standalone host or extracted Quran Android/UI modules.
+- Confirmed `:core-domain` is JVM Kotlin/JDK 17 with `org.json`; `:androidApp` directly depends on `:core-domain`, Compose, WorkManager, Bouncy Castle, Commons Compress, `ws.quran:quran-text:0.1.0`, and the custom SHA-pinned QVP 0.11.0 AAR.
+- Direct runtime path: `MainActivity` owns the V2 Quran session context, opens `QuranReaderScreen`, initializes `QuranWsPageStore` and tafsir storage; `QuranReaderScreen` constructs the SharedPreferences reflection repository and hosts `QuranWsPageSurface`.
+- QVP adapter maps stages 1/2 to the same `MAGNIFY` zoom mode and requests `fillHeight`; this confirms the current three-stage UI is not yet evidence of three distinct, correctly sized viewport policies. A geometry/device acceptance pass remains required.
+- Page installer contract claims signed catalog validation, outer archive digest, per-file VERSION.json digests and complete 604-page inventory; code-level guards exist. This does not independently prove current downloaded archive bytes or upstream release rights.
+- Quran reflection data is stored in ordinary `Context.MODE_PRIVATE` SharedPreferences. Android manifest currently has `allowBackup=true`; privacy, backup/export and migration policy must be resolved before a standalone host.
+- `QuranPlanSessionContext` uses date, projection ID, source item ID and page range; it validates visited pages. This is a session identity contract, not proof that real reading progress is recorded or that end-to-end completion is correct.
+- **Still open:** imports/call sites for every Quran helper/resource/worker/test; all app-navigation and lifecycle paths; binary archive download/re-hash and catalog signature verification; per-edition redistribution rights; viewport measurement and device crash/gesture acceptance. No source code, APK, emulator or main ref changed in this pass.
