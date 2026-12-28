@@ -138,6 +138,8 @@ fun QuranWsPageSurface(
     var appliedZoomStep by remember(page) { mutableIntStateOf(Int.MIN_VALUE) }
     val requestedZoomMode = if (presentationStage > 0) QvpZoomMode.MAGNIFY else QvpZoomMode.CONTINUOUS
     val requestedZoomStep = if (presentationStage > 0) 1 else zoomStep
+    val latestRequestedZoomMode = rememberUpdatedState(requestedZoomMode)
+    val latestRequestedZoomStep = rememberUpdatedState(requestedZoomStep)
     val latestOnWordTap = rememberUpdatedState(onWordTap)
     val latestOnWordLongPress = rememberUpdatedState(onWordLongPress)
     val latestHighlightWordColor = rememberUpdatedState(highlightWordColorRgba)
@@ -277,8 +279,12 @@ fun QuranWsPageSurface(
                         // QVP may receive its page before AndroidView is attached.
                         view.post {
                             view.requestLayout()
-                            if (view.zoomSteps.isNotEmpty()) {
-                                val targetStep = requestedZoomStep.coerceIn(0, view.zoomSteps.lastIndex)
+                            if (view.page === page &&
+                                view.zoomMode == latestRequestedZoomMode.value &&
+                                requestedZoomStep == latestRequestedZoomStep.value &&
+                                view.zoomSteps.isNotEmpty()
+                            ) {
+                                val targetStep = latestRequestedZoomStep.value.coerceIn(0, view.zoomSteps.lastIndex)
                                 view.zoomToStep(targetStep)
                                 appliedZoomStep = targetStep
                             }
@@ -325,8 +331,12 @@ fun QuranWsPageSurface(
                     view.requestLayout()
                     if (appliedZoomStep != requestedZoomStep) {
                         view.post {
-                            if (view.zoomSteps.isNotEmpty()) {
-                                val targetStep = requestedZoomStep.coerceIn(0, view.zoomSteps.lastIndex)
+                            if (view.page === page &&
+                                view.zoomMode == latestRequestedZoomMode.value &&
+                                requestedZoomStep == latestRequestedZoomStep.value &&
+                                view.zoomSteps.isNotEmpty()
+                            ) {
+                                val targetStep = latestRequestedZoomStep.value.coerceIn(0, view.zoomSteps.lastIndex)
                                 view.zoomToStep(targetStep)
                                 appliedZoomStep = targetStep
                             }
