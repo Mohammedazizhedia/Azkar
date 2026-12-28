@@ -1264,9 +1264,9 @@ internal fun QuranReaderScreen(
                     paperColorArgb = paperColorArgb,
                     modifier = Modifier.fillMaxSize(),
                     zoomStep = quranWordZoomStep,
-                    // QVP fillHeight only opens the printed line leading to use available height.
-                    // It does not enlarge the page's fitted scale or make stages 1 and 2
-                    // geometrically distinct; true viewport expansion is tracked separately.
+                    presentationStage = pagePresentationStage,
+                    // QVP magnify enlarges the original printed page without reflowing its rows.
+                    // Focus stage keeps that scale while removing the remaining reader chrome.
                     fillHeight = pagePresentationStage > 0,
                     onWordTap = if (nativePageTransitioning) null else resolveNativeWordTap,
                     onWordLongPress = if (nativePageTransitioning) null else resolveNativeWordLongPress,
@@ -1429,6 +1429,14 @@ internal fun QuranReaderScreen(
                             }
                         }
                     }
+                    }
+                }
+                if (pagePresentationStage == 2) {
+                    TextButton(
+                        onClick = { pagePresentationStage = 1 },
+                        modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)
+                    ) {
+                        Text("رجوع", color = Color(0xFF123D32), fontSize = 11.sp)
                     }
                 }
             }
