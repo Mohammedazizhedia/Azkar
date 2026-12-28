@@ -90,3 +90,14 @@
 - No source patch was made in the Quran workstream. Keep the daily-plan compile correction separate.
 - Tajweed payload check passed; QVP page package/catalog/Tanzil validation were skipped. Kotlin/tests/lint failed; signing/APK/emulator jobs skipped.
 - Viewport change remains unverified by CI and device. Gate 0 open.
+
+
+## Pass 12 — main synchronization and corrected verification (2026-12-28)
+- Rechecked refs: main remains 3dc0301b3badce9b459c78f888d023b7578fa263; standalone-quran-app is c64f470ec11e51e1acecbe68d98070e26dd4dd85.
+- Merged PR #251 (main -> standalone-quran-app) into the work branch only. The six main commits are now in the work branch; main was not modified by this merge.
+- Branch comparison is now 84 commits ahead / 0 behind; merge base equals current main. The only branch-specific paths relative to main remain the 13 docs/standalone-quran files.
+- The corrected Daily Plan effect now keys on selectedWorkspace only. The earlier selectedDate/source?.date diagnosis is superseded by the final mainline correction.
+- Exact-main workflow 52311438277 passed Kotlin compilation, unit tests, Android-test compilation, and lint. QVP/Tanzil source-validation steps were skipped because the run did not detect those source changes; the separate Tajweed payload check passed.
+- PR workflow 52314219968 completed successfully but skipped the Kotlin/tests/lint job; use the exact-main run above as the code-verification evidence.
+- No APK, emulator, or physical-device test was run. Mushaf viewport utilization, gestures, rendering and landscape behavior remain unaccepted pending device review.
+- Gate 0 remains open. No Quran extraction or new Quran runtime implementation was made in this pass.
