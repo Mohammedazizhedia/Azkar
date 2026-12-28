@@ -767,8 +767,7 @@ private fun AzkarApp(
                         storageError = failure.message ?: "تعذر تثبيت ملف الأذكار المعتمد."
                     }.getOrNull()
             } else null
-            // V13 is the only runtime encyclopedia. A legacy V12 current snapshot is
-            // retained on disk for recovery, but must never be shown as active content.
+            // V13 is the only runtime encyclopedia; previous adhkar packages are not fallback sources.
             val storedPackage = installedPackage ?: runCatching { repository.current() }
                 .onFailure { failure ->
                     if (storageError.isNullOrBlank()) {
@@ -6874,9 +6873,6 @@ private data class ContentMatrixGroupOption(
     val collection: DhikrCollection
 )
 
-private fun ContentPackage.isLegacyV12Archive(): Boolean =
-    contentVersion.startsWith("encyclopedia-v12", ignoreCase = true)
-
 @Composable
 private fun ContentManagementScreen(
     palette: Palette,
@@ -6891,15 +6887,10 @@ private fun ContentManagementScreen(
     var current by remember {
         mutableStateOf(runCatching {
             val stored = repository.current()
-            if (stored == null || stored.contentVersion == "encyclopedia-v13") {
-                stored
-            } else {
-                storageError = if (stored.isLegacyV12Archive()) {
-                    "نسخة V12 محفوظة داخليًا فقط؛ لن تُعرض كإصدار نشط."
-                } else {
-                    "الإصدار النشط ليس V13؛ تم منع عرضه حتى لا تختلط الموسوعة المعتمدة."
+            stored?.takeIf { it.contentVersion == "encyclopedia-v13" }.also {
+                if (stored != null && it == null) {
+                    storageError = "الحزمة المحلية ليست V13؛ لن تُعرض كمحتوى نشط."
                 }
-                null
             }
         }.getOrElse {
             storageError = it.message ?: "تعذرت قراءة الإصدار المعتمد."
@@ -6908,12 +6899,12 @@ private fun ContentManagementScreen(
     }
     var staged by remember(repository) {
         mutableStateOf(runCatching {
-            val revisions = repository.stagedRevisions().filterNot { it.isLegacyV12Archive() }
+            val revisions = repository.stagedRevisions().filter { it.contentVersion == "encyclopedia-v13" || it.contentVersion == "encyclopedia-v11" }
             revisions.lastOrNull {
                 it.contentVersion == "encyclopedia-v13" || it.contentVersion == "encyclopedia-v13-draft"
             } ?: screenPrefs.getString("staged_batch_id", null)?.let { batchId ->
                     val revision = screenPrefs.getInt("staged_revision", -1)
-                    if (revision > 0) repository.staged(batchId, revision)?.takeUnless { it.isLegacyV12Archive() } else null
+                    if (revision > 0) repository.staged(batchId, revision)?.takeIf { it.contentVersion == "encyclopedia-v13" || it.contentVersion == "encyclopedia-v11" } else null
                 } ?: revisions.lastOrNull()
         }.getOrElse {
             storageError = it.message ?: "تعذرت قراءة المسودة المحفوظة."
@@ -6921,7 +6912,7 @@ private fun ContentManagementScreen(
         })
     }
     var stagedRevisions by remember(repository) {
-        mutableStateOf(runCatching { repository.stagedRevisions().filterNot { it.isLegacyV12Archive() } }.getOrElse {
+        mutableStateOf(runCatching { repository.stagedRevisions().filter { it.contentVersion == "encyclopedia-v13" || it.contentVersion == "encyclopedia-v11" } }.getOrElse {
             storageError = it.message ?: "تعذرت قراءة سجل المسودات."
             emptyList()
         })
@@ -6966,7 +6957,7 @@ private fun ContentManagementScreen(
         runCatching {
             val storedCurrent = repository.current()
             val refreshedCurrent = storedCurrent?.takeIf { it.contentVersion == "encyclopedia-v13" }
-            val refreshedStaged = repository.stagedRevisions().filterNot { it.isLegacyV12Archive() }
+            val refreshedStaged = repository.stagedRevisions().filter { it.contentVersion == "encyclopedia-v13" || it.contentVersion == "encyclopedia-v11" }
             val refreshedApproved = repository.approvedRevisions().filter { it.contentVersion == "encyclopedia-v13" }
             Triple(refreshedCurrent, refreshedStaged, refreshedApproved)
         }.onSuccess { refreshed ->
@@ -6992,8 +6983,8 @@ private fun ContentManagementScreen(
             } else {
                 ContentPackageJsonCodec.decode(rawJson)
             }
-            require(!decoded.isLegacyV12Archive()) {
-                "V12 محفوظة كأرشيف تاريخي داخلي ولا يمكن استيرادها أو تفعيلها. استخدم مصدر V13 المعتمد."
+            require(decoded.contentVersion == "encyclopedia-v13" || decoded.contentVersion == "encyclopedia-v11") {
+                "مصدر الموسوعة غير مدعوم. استورد تحديثًا بصيغة V13 أو مسودة V11."
             }
             require(decoded.batch.status == BatchStatus.DRAFT) {
                 "يجب استيراد الحزمة بحالة draft حتى تبدأ دورة المراجعة من البداية."
@@ -7001,8 +6992,8 @@ private fun ContentManagementScreen(
             repository.stage(decoded)
             Triple(
                 repository.staged(decoded.batch.id, decoded.batch.revision),
-                repository.stagedRevisions().filterNot { it.isLegacyV12Archive() },
-                repository.approvedRevisions().filterNot { it.isLegacyV12Archive() }
+                repository.stagedRevisions().filter { it.contentVersion == "encyclopedia-v13" || it.contentVersion == "encyclopedia-v11" },
+                repository.approvedRevisions().filter { it.contentVersion == "encyclopedia-v13" }
             )
         }
         staged = result.first
