@@ -1239,7 +1239,7 @@ internal fun DailyPlanDashboardV2Content(
                                     ) {
                                         // Collection-style group header: title, item count and
                                         // completion summary, matching the ordinary adhkar group hierarchy.
-                                        val adhkarGroupNames = remember(section.items) {
+                                        val adhkarGroupNames = remember(section.items, userDhikrGroupName, userDhikrGroupMemberIds) {
                                             section.items
                                                 .filter { it.item.axis == PlanAxis.ADHKAR && !it.item.adhkarGroupId.isNullOrBlank() }
                                                 .groupBy { it.item.adhkarGroupId!! }
@@ -1294,6 +1294,7 @@ internal fun DailyPlanDashboardV2Content(
                                                     val groupItems = if (savedUserGroupMemberIds == null) {
                                                         persistedGroupItems
                                                     } else {
+                                                        val managedGroupId = requireNotNull(planGroupId)
                                                         val persistedByCanonicalId = persistedGroupItems
                                                             .mapNotNull { item -> item.item.canonicalContentId?.let { it to item } }
                                                             .toMap()
@@ -1306,10 +1307,10 @@ internal fun DailyPlanDashboardV2Content(
                                                                     ?: v11PrimaryPlacementByDhikrId[canonicalId]
                                                                     ?: personalDhikrPlacement(dhikr, 1)
                                                                 val target = resolveAdhkarTarget(
-                                                                    placement.id, planGroupId,
+                                                                    placement.id, managedGroupId,
                                                                     placement.repetition.defaultCount ?: 1
                                                                 ).coerceAtLeast(1)
-                                                                val currentGroupName = planGroupId?.let(userDhikrGroupName)
+                                                                val currentGroupName = userDhikrGroupName(managedGroupId)
                                                                     ?: base.item.adhkarGroupName ?: "مجموعة أذكار"
                                                                 val dynamicItem = PlanItem(
                                                                     id = "managed-group-member:$planGroupId:$canonicalId",
@@ -1319,8 +1320,8 @@ internal fun DailyPlanDashboardV2Content(
                                                                     target = target,
                                                                     scheduledAt = base.item.scheduledAt,
                                                                     sourcePlacementId = placement.id,
-                                                                    adhkarGroupId = planGroupId,
-                                                                    adhkarProgressContextId = progressContextId ?: planGroupId,
+                                                                    adhkarGroupId = managedGroupId,
+                                                                    adhkarProgressContextId = progressContextId ?: managedGroupId,
                                                                     adhkarGroupName = currentGroupName
                                                                 )
                                                                 base.copy(
@@ -1330,11 +1331,8 @@ internal fun DailyPlanDashboardV2Content(
                                                             }
                                                         }
                                                     }
-                                                    val groupMemberIdsForCard = if (savedUserGroupMemberIds != null) {
-                                                        groupItems.mapNotNull { it.item.canonicalContentId }.distinct()
-                                                    } else {
-                                                        groupItems.mapNotNull { it.item.canonicalContentId }.distinct()
-                                                    }
+                                                    val groupMemberIdsForCard = groupItems
+                                                        .mapNotNull { it.item.canonicalContentId }.distinct()
                                                     val savedTargetsByDhikrId = groupItems.mapNotNull { projected ->
                                                         projected.item.canonicalContentId?.let { it to projected.item.target.coerceAtLeast(1) }
                                                     }.toMap()
