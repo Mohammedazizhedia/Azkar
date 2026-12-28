@@ -86,3 +86,14 @@
 - [x] Bind text-card 3D to the text-reader surface; keep both native printed-page surfaces bound to the page-card 3D preference.
 - [ ] Verify on device after a user-requested APK; no APK/emulator in this milestone.
 - [ ] QVP 0.11.0 exposes no confirmed public programmatic magnify setter in the current integration; keep actual printed-page zoom separate from word zoom and do not use reflection or synthetic gestures.
+
+## Milestone 9 — Daily Plan adhkar counters, group reset, and stable order
+- [x] Separate active progress from cumulative totals in group completion summaries.
+- [x] Display cumulative totals for each group and each adhkar in the expanded group reader.
+- [x] Add one-tap completion only for targets of 100+; update the ledger by the achieved-count delta.
+- [x] Add confirmed reset for the selected group context while preserving cumulative totals and other groups.
+- [x] Derive member ordering and sequence numbers from full group membership, independent of visibility filtering.
+- [x] Omit long dhikr titles from the compact header without truncating the dhikr text.
+- [ ] Pass exact-main unit tests, Android-test compilation, Kotlin compilation, and lint.
+- [ ] User verifies counters, group reset isolation, hide/show ordering, and cumulative values on device.
+- APK and emulator remain disabled unless explicitly requested.
