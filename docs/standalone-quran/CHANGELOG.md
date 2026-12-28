@@ -14,3 +14,9 @@
 - Added an independent CI validator for the pinned Quranics V5 ZIP, source report, embedded Quran hashes, exact word offsets/indices, source/license attribution and exclusion of GPL morphology fields.
 - QVP source verification confirms all 604 QVL layers and their per-file digests/header identities. Reader loading and QVP attachment now fail closed if a required layer is unavailable or rejected.
 - Exact-head CI is pending. No APK, emulator/device run or main-branch change.
+
+ 
+## 2026-12-28 — Quranics and QVL source gate passed (#7318)
+- Full source-validation and Android compile/test/lint CI passed, including Quranics V5, QVP/QVL, Tajweed/Hafs, Tanzil, signed catalog and Quranpedia archives.
+- Follow-up: download-center readiness now checks QVP and QVL together; exact-head CI pending.
+- Audio redistribution/offline rights remain a separate open gate; no APK, emulator/device test or main merge.
