@@ -920,8 +920,7 @@ internal fun DailyPlanDashboardV2Content(
                             fontWeight = FontWeight.SemiBold
                         )
                         val allAdhkarCumulativeTotal =
-                            dailyDhikrTotals.values.sumOf { it.toLong() } +
-                                dailyDhikrContextTotals.values.sumOf { it.toLong() }
+                            dailyPlanAllAdhkarCumulativeTotal(dailyDhikrTotals, dailyDhikrContextTotals)
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
@@ -2980,3 +2979,8 @@ private fun DailyPlanVerticalDragHandle(
         )
     }
 }
+
+internal fun dailyPlanAllAdhkarCumulativeTotal(
+    unscopedTotals: Map<String, Int>,
+    contextualTotals: Map<String, Int>
+): Long = unscopedTotals.values.sumOf { it.toLong() } + contextualTotals.values.sumOf { it.toLong() }
