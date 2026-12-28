@@ -83,3 +83,12 @@
 - The latest CI failure exposed a Daily Plan `LaunchedEffect` key referencing `presentation.date` before `presentation` exists in scope. It has been corrected to key only on `selectedWorkspace`; exact-main verification is pending.
 - No Quran content, V13 data, APK, or emulator state was changed.
 
+
+ 
+## Mushaf settings consistency — 2026-12-28
+- Tafsir preference validation now matches the repository's supported IDs and accepts Al-Baghawi.
+- Android regression test added for Al-Baghawi save/load persistence.
+- «استعادة الافتراضي» now restores all appearance controls, including native QVP ornaments, style, ayah marks, surah header, page frame, 3D cards/depth, fallback frame style/color/thickness/density/opacity, and media-player visibility.
+- Appearance edits remain staged until «حفظ المظهر»; dismissing without saving does not persist the draft. Reopening the settings dialog reloads committed values.
+- Printed Mushaf pages remain pure white by default. No Quran text/assets, V13, reading progress, or bookmarks changed.
+- Verification pending. No APK or emulator.
