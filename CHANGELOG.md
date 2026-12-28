@@ -73,3 +73,4 @@
 - Exact-main verification for this follow-up is running; APK and emulator remain intentionally disabled.
 
 - Completed renderer separation: the text-card 3D preference now decorates the text-reader surface, while both native printed-page surfaces use the page-card 3D preference.
+- Exact-main verification for all settings fixes is queued; no APK/emulator.
