@@ -8215,3 +8215,11 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Non-V13 user imports may remain saved as drafts for later processing, but cannot replace the active V13 package.
 - Keep the V13 content version label `encyclopedia-v13`. Its stable record IDs intentionally retain the `encyclopedia-v12-` lineage prefix to preserve counters, favorites, notes, and sessions; this is ID compatibility, not V12 content.
 - Runtime fallback and content-management selection/activation guards were updated on `main`. Verification is pending; no APK or emulator run was requested or started.
+
+
+## 2026-12-28 — Quran reader viewport
+
+- Added QVP-native MAGNIFY presentation for expanded/focus stages while retaining the saved zoom setting in normal mode.
+- Added compact stage controls and a return control in full focus.
+- Added edge-swipe page-turn routing while preserving horizontal pan within a magnified page.
+- Source-only update; compile/CI and device acceptance remain pending. No APK or emulator run.
