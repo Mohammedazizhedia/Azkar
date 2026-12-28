@@ -3430,7 +3430,12 @@ internal fun QuranReaderScreen(
             dismissButton = {
                 Row {
                     TextButton(onClick = {
-                        frameDraftEnabled = true
+                        frameDraftEnabled = false
+                        frameDraftQvpOrnamentsEnabled = false
+                        frameDraftQvpOrnamentStyle = "mushaf-hafs-madinah-kabir"
+                        frameDraftQvpAyahMarksEnabled = true
+                        frameDraftQvpSurahHeaderEnabled = false
+                        frameDraftQvpPageFrameEnabled = true
                         frameDraft3dCardsEnabled = true
                         frameDraft3dDepth = 1.0f
                         frameDraftPageCard3dEnabled = true
