@@ -117,6 +117,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
             ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository(context.applicationContext).loadTree().groups
         }.getOrDefault(emptyList())
     }
+    val linkedGroup = linkedGroupId?.let { id -> savedUserGroups.singleOrNull { it.id == id } }
     val creating = initialSelection.isEmpty() && linkedGroupId == null
     var groupName by remember(selectionSession) { mutableStateOf("") }
     var nameAccepted by remember(selectionSession, initialSelection) { mutableStateOf(!creating) }
@@ -268,7 +269,6 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     OutlinedTextField(value = untilText, onValueChange = { untilText = it }, label = { Text("تاريخ نهاية التكرار YYYY-MM-DD (اختياري)") }, singleLine = true)
                     if (!validUntil) Text("تاريخ النهاية غير صالح.", color = MaterialTheme.colorScheme.error)
                     if (creating && chosen.isEmpty()) Text("اختر ذكرًا واحدًا على الأقل.", color = MaterialTheme.colorScheme.error)
-                    val linkedGroup = linkedGroupId?.let { id -> savedUserGroups.singleOrNull { it.id == id } }
                     if (linkedGroup != null && chosen.map { it.content.id }.toSet() != linkedGroup.dhikrIds.toSet()) {
                         Text("بعض محتويات المجموعة غير متاحة ضمن مصدر V13 الحالي؛ لم يتم إنشاء رابط ناقص.", color = MaterialTheme.colorScheme.error)
                     }
