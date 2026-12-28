@@ -5,15 +5,12 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import java.io.File
-import java.io.FileOutputStream
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import java.security.MessageDigest
 
 /**
- * Downloads the pre-aligned Quranics Arabic-gloss package, verifies its pinned size/hash,
- * then atomically installs it through the same validator used by the signed Quran package flow.
+ * Resumably downloads the pre-aligned Quranics Arabic-gloss package, verifies its pinned
+ * size/hash, then atomically installs it through the primary Quran package validator.
  */
 class QuranicsWordMeaningPackageDownloadWorker(
     appContext: Context,
@@ -22,58 +19,25 @@ class QuranicsWordMeaningPackageDownloadWorker(
 
     override suspend fun doWork(): Result {
         val target = File(applicationContext.cacheDir, "quranics-hafs-word-meanings-v5.zip.part")
-        target.delete()
         return try {
-            val connection = (URL(PACKAGE_URL).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 20_000
-                readTimeout = 60_000
-                instanceFollowRedirects = true
-                setRequestProperty("Accept", "application/zip, application/octet-stream")
-            }
-            try {
-                connection.connect()
-                val finalUrl = connection.url
-                check(finalUrl.protocol == "https" && finalUrl.host in TRUSTED_DOWNLOAD_HOSTS) {
-                    "Quranics package redirected to an untrusted host."
+            PinnedHttpFileDownload.download(
+                url = PACKAGE_URL,
+                target = target,
+                expectedBytes = EXPECTED_SIZE_BYTES,
+                maxBytes = MAX_DOWNLOAD_BYTES,
+                connectTimeoutMs = 20_000,
+                readTimeoutMs = 60_000,
+                trustedHosts = TRUSTED_DOWNLOAD_HOSTS,
+                isStopped = { isStopped },
+                onProgress = { received ->
+                    setProgress(workDataOf(
+                        KEY_STAGE to STAGE_DOWNLOADING,
+                        KEY_PROGRESS to ((received * 100 / EXPECTED_SIZE_BYTES).toInt()).coerceIn(0, 99),
+                        KEY_PROGRESS_BYTES to received,
+                        KEY_PROGRESS_TOTAL to EXPECTED_SIZE_BYTES
+                    ))
                 }
-                val status = connection.responseCode
-                if (status in 500..599 || status == 429) return Result.retry()
-                if (status != HttpURLConnection.HTTP_OK) return Result.failure(
-                    workDataOf(KEY_ERROR to "تعذر الوصول إلى حزمة معاني الكلمات (HTTP $status).")
-                )
-                val declaredSize = connection.contentLengthLong
-                if (declaredSize != EXPECTED_SIZE_BYTES) return Result.failure(
-                    workDataOf(KEY_ERROR to "حجم حزمة معاني الكلمات لا يطابق النسخة الموثقة.")
-                )
-                var received = 0L
-                connection.inputStream.use { input ->
-                    FileOutputStream(target).use { output ->
-                        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                        while (true) {
-                            if (isStopped) {
-                                target.delete()
-                                return Result.retry()
-                            }
-                            val count = input.read(buffer)
-                            if (count < 0) break
-                            received += count
-                            if (received > EXPECTED_SIZE_BYTES || received > MAX_DOWNLOAD_BYTES) {
-                                target.delete()
-                                return Result.failure(workDataOf(KEY_ERROR to "حجم الحزمة أكبر من الحد المسموح."))
-                            }
-                            output.write(buffer, 0, count)
-                            setProgress(workDataOf(
-                                KEY_PROGRESS to ((received * 100 / EXPECTED_SIZE_BYTES).toInt()).coerceIn(0, 99),
-                                KEY_PROGRESS_BYTES to received,
-                                KEY_PROGRESS_TOTAL to EXPECTED_SIZE_BYTES
-                            ))
-                        }
-                    }
-                }
-            } finally {
-                connection.disconnect()
-            }
+            )
 
             setProgress(workDataOf(
                 KEY_STAGE to STAGE_VERIFYING,
@@ -81,12 +45,7 @@ class QuranicsWordMeaningPackageDownloadWorker(
                 KEY_PROGRESS_BYTES to EXPECTED_SIZE_BYTES,
                 KEY_PROGRESS_TOTAL to EXPECTED_SIZE_BYTES
             ))
-            if (target.length() != EXPECTED_SIZE_BYTES) {
-                target.delete()
-                return Result.retry()
-            }
-            val actualSha = sha256(target)
-            if (!actualSha.equals(EXPECTED_SHA256, ignoreCase = true)) {
+            if (!sha256(target).equals(EXPECTED_SHA256, ignoreCase = true)) {
                 target.delete()
                 return Result.failure(workDataOf(KEY_ERROR to "فشل التحقق من بصمة حزمة المعاني."))
             }
@@ -126,7 +85,7 @@ class QuranicsWordMeaningPackageDownloadWorker(
                 KEY_INSTALLED_VERSION to EXPECTED_SOURCE_VERSION
             ))
         } catch (error: IOException) {
-            target.delete()
+            // Keep the validated partial bytes so WorkManager's retry can resume via HTTP Range.
             Result.retry()
         } catch (error: Exception) {
             target.delete()
@@ -151,6 +110,7 @@ class QuranicsWordMeaningPackageDownloadWorker(
         const val UNIQUE_WORK_NAME = "quranics-word-meanings-v5"
         const val KEY_PROGRESS = "download_progress"
         const val KEY_STAGE = "download_stage"
+        const val STAGE_DOWNLOADING = "downloading"
         const val STAGE_VERIFYING = "verifying"
         const val STAGE_INSTALLING = "installing"
         const val STAGE_COMPLETE = "complete"
