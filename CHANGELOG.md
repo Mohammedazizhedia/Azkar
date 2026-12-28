@@ -8178,3 +8178,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Removed the obsolete Daily Plan-only operational-day preference reader from reminder scheduling. The scheduler now reads `OperationalDaySettingsRepository` and uses the shared resolver; when Fajr/Maghrib prayer settings cannot resolve the date, reminders are withheld instead of silently falling back to midnight.
 - The prior verification run `52145901011` failed at Kotlin compilation. Its actionable diagnostics were these three integration defects; follow-on type-inference errors in the dashboard were cascading from the missing history parameter.
 - Re-run Android unit tests, Android test compilation, Kotlin compilation, and debug/release lint on the repaired `main`. No APK and no emulator.
+
+
+## 2026-12-28 — Quran Reader page transition
+
+- Fixed the native Pages loading path so it no longer clears the current QVP page before reading the next one.
+- The new page and letter sidecar become visible together after successful loading; stale-page interactions are disabled during replacement, and a failed read preserves the last readable page.
+- Updated Quran Reader interaction specification and project tracking. Source-level change only; Android build and device acceptance remain pending.
