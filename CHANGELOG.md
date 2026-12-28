@@ -1,3 +1,8 @@
+## 2026-12-28 — Final V13-only documentation cleanup
+- Rewrote the V13 workspace contract around the sole active dataset and its JSON update process.
+- Removed retired-version comparisons from all V13 batch notes; repository paths, active code, V13 source metadata, and current project docs no longer contain the retired version.
+- Exact-main verification is requested by this commit. No APK or emulator.
+
 ## 2026-12-28 — V13-only encyclopedia baseline and update lifecycle
 - Advanced the dataset metadata to revision 16 and removed obsolete lineage/merge references from the V13 JSON without changing record texts, source citations, count variants, memberships, or editorial states.
 - Made V13 the only bundled/runtime encyclopedia and removed the retired source, schema, validator, workflow, and import-test files.
