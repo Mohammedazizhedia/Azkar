@@ -157,3 +157,11 @@
 - Saved-group creation/edit/delete/reorder remains in the same destination and continues to store canonical IDs/references, not copied adhkar payloads.
 - No V13 source records, memberships, or taxonomy were changed. No plan progress or historical records were intentionally rewritten.
 - Exact-main compile/tests/lint verification is pending. No APK or emulator has been run for this patch.
+
+
+## Daily Plan uses managed groups only — 2026-12-28
+- Removed group creation and membership editing from the Daily Plan adhkar editor. New adhkar and groups must first be created/edited/deleted in the single Settings → Groups management destination.
+- Daily Plan now selects an existing saved group, previews its exact canonical members read-only, and links those members by the existing group ID. It rejects missing or partial membership; it never creates, copies, or deletes a group.
+- Editing an existing single plan item remains a plan-level schedule/content reference edit; it does not mutate the source adhkar or saved group.
+- The personal library manager owns personal-record create/edit/reorder/trash. The group manager owns group create/edit/delete/reorder. The Daily Plan is a consumer/linker only.
+- Exact-main verification pending. V13 source and memberships, existing daily-plan progress, and closed-day archives were not changed.

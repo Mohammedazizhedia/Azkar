@@ -116,3 +116,9 @@
 - Added a delete action for personal adhkar that moves records into the existing 30-day trash, keeps the record available for restoration, and hides trashed IDs from the active library and group-member picker.
 - Kept group creation, editing, deletion, and ordering in the same Settings → Groups destination. Canonical group IDs and V13 source memberships remain unchanged.
 - V13 content and daily-plan progress/history were not modified. Exact-main verification pending; no APK/emulator.
+
+## 2026-12-28 — Daily Plan links managed groups only
+- Removed the ability to create a new adhkar group from the Daily Plan editor.
+- Daily Plan now requires an existing saved group from the unified manager, previews its canonical membership read-only, and creates plan links by that exact group ID.
+- Partial or unavailable group membership is rejected. Daily Plan no longer creates, edits, or deletes group definitions.
+- Exact-main verification pending; no APK or emulator.

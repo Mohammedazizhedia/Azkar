@@ -131,6 +131,9 @@
 - [x] Add soft-delete to the existing 30-day trash with restore compatibility.
 - [x] Hide trashed personal records from the active personal library and group-member picker.
 - [x] Keep saved-group create/edit/delete/reorder in the same Settings → Groups destination.
+- [x] Make Daily Plan select and link existing saved groups only; remove group creation and membership editing from the plan editor.
+- [x] Preview the exact canonical group membership read-only and reject missing/partial membership.
 - [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
 - [ ] Review create/edit/trash/restore and saved-group linking on phone and MatePad.
 - [ ] Build the authorized Debug APK only after verification passes; no emulator.
+- [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint for the saved-group-only Daily Plan editor.
