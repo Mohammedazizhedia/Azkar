@@ -2,6 +2,7 @@ package ai.bfb.azkar.domain.dailyplan
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.MonthDay
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
@@ -103,6 +104,24 @@ sealed interface PlanRecurrence {
 
         override fun occursOn(date: LocalDate): Boolean {
             if (date < anchorDate || date.monthValue != month || date.dayOfMonth != dayOfMonth) return false
+            val elapsedYears = date.year - anchorDate.year
+            return elapsedYears >= 0 && elapsedYears % intervalYears == 0
+        }
+    }
+
+    /** Repeats on any of several selected month/day pairs every N years. */
+    data class YearlyDays(
+        val anchorDate: LocalDate,
+        val days: Set<MonthDay>,
+        val intervalYears: Int = 1
+    ) : PlanRecurrence {
+        init {
+            require(days.isNotEmpty()) { "اختر تاريخًا سنويًا واحدًا على الأقل." }
+            require(intervalYears >= 1)
+        }
+
+        override fun occursOn(date: LocalDate): Boolean {
+            if (date < anchorDate || MonthDay.from(date) !in days) return false
             val elapsedYears = date.year - anchorDate.year
             return elapsedYears >= 0 && elapsedYears % intervalYears == 0
         }
