@@ -1,0 +1,104 @@
+# Quran Project — Checkpoints and Handoff Criteria
+
+This file is the operational handoff ledger. Update it with every meaningful milestone. A checkpoint is accepted only when its evidence is recorded.
+
+## Checkpoint C0 — Baseline and scope lock
+- [x] Existing work branch identified: `standalone-quran-app`.
+- [x] Current work is isolated from `main`.
+- [x] One implementation / two hosts direction recorded.
+- [x] Existing Azkar calendar/time reuse requirement recorded.
+- [x] Future synchronization separated from current delivery and scoped.
+- [ ] Re-verify current branch HEAD and main baseline at the start of implementation.
+- **Transition to C1:** branch/source inventory and docs agree; no untracked user changes are overwritten.
+
+## Checkpoint C1 — Gate 0 evidence closure
+- [ ] Complete transitive dependency and module coupling map.
+- [ ] Complete feature parity matrix (working / partial / hidden / broken / missing).
+- [ ] Verify exact 604-page QVP and QVL packages against manifests and checksums.
+- [ ] Validate canonical text, ayah/page/word alignment and documented exceptions.
+- [ ] Audit tafsir, translation, word, tajweed and Quran-science packages: edition, source, coverage, hash, license and offline behavior.
+- [ ] Audit audio source rights, redirects, timing reliability, downloads and offline behavior.
+- [ ] Close current reader P0 defects: viewport utilization, crash paths, gestures, settings and landscape.
+- [ ] Validate Share Studio and reflection privacy/storage.
+- [ ] Verify Azkar V2 daily plan mapping and existing calendar/time contracts.
+- [ ] Define migration/rollback for all existing Quran user data.
+- **Evidence:** source paths, test names/results, manifests, rights matrix, reproducible defects and signed decisions.
+- **Transition to C2:** no unresolved P0; all P1 have an approved mitigation; feature/data/license baseline approved.
+
+## Checkpoint C2 — Reusable core boundaries
+- [ ] Define host-neutral Quran domain contracts and stable IDs.
+- [ ] Define ports/adapters for calendar/time, notifications, storage, navigation, audio and downloads.
+- [ ] Ensure Azkar calendar adapter delegates to the existing Azkar calendar/time system.
+- [ ] Ensure standalone calendar adapter works without Azkar classes or runtime.
+- [ ] Define data ownership and database boundaries for both hosts.
+- [ ] Define future sync-ready event/schema contracts without implementing network sync.
+- **Evidence:** architecture decision records, dependency graph, module API tests.
+- **Transition to C3:** dependency direction enforced by build/module boundaries; no host leakage into Quran core.
+
+## Checkpoint C3 — Extract shared implementation
+- [ ] Extract Quran domain and reusable data contracts.
+- [ ] Extract Android renderer/data stores/package installers/study/audio/share services.
+- [ ] Split monolithic reader into focused UI components.
+- [ ] Keep QVP as renderer unless measured evidence justifies a documented replacement.
+- [ ] Add Azkar and standalone hosts without duplicating business logic.
+- **Evidence:** module graph, compile/test results for each module, no duplicated feature implementation.
+- **Transition to C4:** both hosts compile independently against the same canonical Quran modules.
+
+## Checkpoint C4 — Two-host runtime and data continuity
+- [ ] Azkar host uses current app navigation/settings/storage and Azkar calendar.
+- [ ] Standalone host installs/launches without Azkar and owns separate identity/storage.
+- [ ] Reading plans/awrad use the correct host calendar adapter.
+- [ ] Migrate bookmarks, last position, sessions, notes, plans and preferences.
+- [ ] Validate rollback and repeatable migrations on copies of test data.
+- **Evidence:** host integration tests, migration fixtures, data diff, rollback test.
+- **Transition to C5:** no data loss; no duplicate Azkar calendar; standalone has no Azkar runtime dependency.
+
+## Checkpoint C5 — Product feature acceptance
+- [ ] Mushaf feature parity and display modes.
+- [ ] Quran encyclopedia and verified study packages.
+- [ ] Recitation catalog/player/download/offline.
+- [ ] Awrad center, khatma, calendar-aware scheduling and completion reports.
+- [ ] Memorization, revision, hide/reveal and tasmee' workflows.
+- **Evidence:** feature-level tests, dataset rights/coverage matrix, UX acceptance.
+- **Transition to C6:** all required user flows pass and no P0/P1 regression remains.
+
+## Checkpoint C6 — Quality and device acceptance
+- [ ] Phone/tablet portrait/landscape, RTL, light/dark, accessibility and large-font checks.
+- [ ] Startup, render/navigation performance, memory, battery and storage measurements.
+- [ ] Offline/recovery/download integrity and security/dependency/license checks.
+- [ ] Both host CI builds and test suites pass.
+- [ ] Huawei MatePad 2023 / HarmonyOS 4.2 acceptance when explicitly authorized.
+- **Evidence:** CI run links, test reports, measurements and device acceptance record.
+- **Transition to C7:** all P0/P1 closed and user can review a stable candidate.
+
+## Checkpoint C7 — User review and controlled replacement
+- [ ] Candidate reviewed by user.
+- [ ] Explicit approval to replace current Mushaf.
+- [ ] Merge plan and rollback plan reviewed.
+- [ ] Only approved changes selectively merged to `main`.
+- [ ] Existing reader retained as rollback until stability window passes.
+- **Evidence:** approval reference, merge SHA, release notes and rollback verification.
+
+## Checkpoint S — Future synchronization (separate roadmap)
+- [ ] S0 stable IDs/schema/event model and migration.
+- [ ] S1 local durable event/outbox interfaces, no network.
+- [ ] S2 user-controlled export/import and conflict preview.
+- [ ] S3 provider/security/privacy decision and explicit approval.
+- [ ] S4 opt-in reading-position/session sync.
+- [ ] S5 awrad/khatma/memorization/notes and approved Azkar progress sync.
+- [ ] S6 offline conflict, restore, revoke, delete and security acceptance.
+
+## Session handoff template
+```text
+Date:
+Branch:
+Verified HEAD:
+Current gate/checkpoint:
+Completed task IDs:
+Changed paths:
+Tests/checks and results:
+Open blockers/risks:
+Next single action:
+Main untouched?:
+APK/emulator/device run?:
+```
