@@ -6512,3 +6512,13 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - The latest completed Android verification on `287869a4c68808231cab7cdb161041c5d5472754` passed the full configured unit-test, Android-test compilation, Kotlin compilation, and debug/release lint step. The later V13-only commits do not alter that tested Android/V12 source.
 - Trigger a pinned-certificate, update-compatible Debug APK build from current `main`. Emulator execution remains disabled. V12 remains the only app runtime content; V13 remains a separate unmerged draft.
 - Release is not complete until the workflow succeeds, the APK artifact is present, and its package/version/signature checks pass.
+
+
+## 2026-12-28 — Quran Reader phase-one update
+
+- Updated `androidApp/src/main/java/ai/bfb/azkar/QuranReaderScreen.kt` so native Pages mode retains the last complete page while the next QVP page and optional letter layer load.
+- The destination page bytes, letter sidecar, and rendered page identity are committed together after a successful read. A failed read no longer clears the current page or marks the installed page inventory unavailable.
+- Page-specific taps, long-presses, highlights, selection and swipe actions are disabled during the short interval where the retained page differs from the requested page; the header/footer identify the page actually rendered.
+- Source change committed to `main`: `18633f009ae42be84b01dc05fc73dc3168f264d0`.
+- Not yet verified by Android compilation or on Huawei/phone hardware. No APK or emulator run was performed.
+- Phase-one remaining: actual viewport/fit measurement and optimization, plus explicit persisted Pages/Text mode and initial-load suppression of Text Reader fallback.
