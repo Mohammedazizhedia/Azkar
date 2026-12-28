@@ -131,6 +131,9 @@ class TafsirOfflinePackageStore(context: Context) {
             return load(packageId)?.commentaryFor(surahNumber, ayahNumber)
         }
         if (packageId !in QURANPEDIA_PACKAGES) return null
+        // Revalidate the complete pinned archive once per process before exposing any
+        // commentary. This also covers process restarts and files changed outside this store.
+        if (installedManifest(packageId) == null) return null
         val cacheKey = "$packageId:$surahNumber"
         val cached = synchronized(surahCache) { surahCache[cacheKey] }
         if (cached != null) return cached[ayahNumber]
@@ -154,15 +157,18 @@ class TafsirOfflinePackageStore(context: Context) {
     fun coverageCount(packageId: String): Int {
         if (packageId == AL_MUYASSAR_PACKAGE_ID) return load(packageId)?.availableAyahCount() ?: 0
         if (packageId !in QURANPEDIA_PACKAGES) return 0
-        val file = packageFile(packageId)
-        if (!file.isFile || file.length() !in 1..MAX_ARCHIVE_BYTES.toLong()) return 0
-        return runCatching {
-            ZipFile(file).use { zip ->
-                val entry = zip.getEntry(MANIFEST_FILE) ?: return@use 0
-                val json = JSONObject(readBounded(zip.getInputStream(entry), MAX_METADATA_BYTES).toString(Charsets.UTF_8))
-                json.getInt("availableAyahCount")
-            }
-        }.getOrDefault(0)
+        // Do not trust the manifest's displayed count on its own. installedManifest()
+        // verifies every surah byte count, checksum, ayah key and aggregate digest.
+        return installedManifest(packageId)?.let { manifest ->
+            runCatching {
+                val file = packageFile(packageId)
+                ZipFile(file).use { zip ->
+                    val entry = zip.getEntry(MANIFEST_FILE) ?: return@use 0
+                    val json = JSONObject(readBounded(zip.getInputStream(entry), MAX_METADATA_BYTES).toString(Charsets.UTF_8))
+                    json.getInt("availableAyahCount")
+                }
+            }.getOrDefault(0)
+        } ?: 0
     }
 
     fun isInstalled(packageId: String): Boolean = coverageCount(packageId) > 0
