@@ -80,3 +80,10 @@ Status: interaction contract / implementation in progress; this document does no
 - While the visible page number differs from the requested page, disable page-specific word/ayah actions and page-turn gestures so stale-page hit targets cannot act on destination-page metadata.
 - On destination read failure, preserve the last readable page and expose the error state rather than blanking the reader.
 - Remaining in phase one: measured viewport/fit optimization on phone/tablet and a deterministic Pages/Text mode selection with no initial-load fallback flash. No device-level acceptance is claimed.
+
+
+## 2026-12-28 — Expanded page-height fit
+
+- Presentation stages 1 and 2 now request QVP `fillHeight` so printed line leading can use otherwise-unused viewport height while glyph geometry and the printed page aspect ratio remain unchanged.
+- Stage 0 retains the original printed leading and fit. Stage 2 continues to remove the frame/chrome as already specified.
+- This is a source-level layout change; actual viewport measurements and visual acceptance on phone/tablet portrait/landscape remain pending. Do not claim the screen-area target is met until device captures are reviewed.
