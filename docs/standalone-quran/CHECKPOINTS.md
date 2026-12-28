@@ -129,3 +129,15 @@ APK/emulator/device run?:
 - [ ] Binary package digest/signature/license gates remain open.
 - [ ] Viewport, crash/gesture and end-to-end daily-plan/device acceptance remain open.
 - **Evidence boundary:** source-text review only; no Gradle build or runtime/device execution.
+
+
+## C3 — Preference, worker and manifest boundary (2026-12-28, partial)
+- [x] Re-verified main and work-branch refs.
+- [x] Enumerated reader-local preference key families and separate Quran SharedPreferences stores.
+- [x] Traced download-center and recitation-dialog WorkManager launch points to worker families.
+- [x] Inspected manifest host components/backup setting and QVP Gradle dependency pin.
+- [ ] Resolve inconsistent compare ancestry counters before any branch synchronization.
+- [ ] Complete preference/file-directory/resource/worker initialization and full reference closure.
+- [ ] Independently verify binary payloads, signature and edition rights.
+- [ ] Runtime viewport/crash/gesture/device and daily-plan progress acceptance remains open.
+- Evidence boundary: GitHub source-text and tree review only. No build or runtime test. No app source changed; main untouched.
