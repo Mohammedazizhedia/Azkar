@@ -10974,3 +10974,13 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Measure all three stages on phone/tablet in portrait/landscape; only then close the viewport-fit task.
 - [ ] Continue the separate readability pass: font size, weight, Arabic clarity, and contrast, without changing Quran text or printed page ordering.
 
+
+
+## 2026-12-28 — V13 runtime policy
+- [x] Make V13 the only encyclopedia package eligible for runtime display.
+- [x] Prevent silent fallback to a legacy V12 current package when V13 loading fails.
+- [x] Exclude V12 from staged selection and approved-version rollback history without deleting its archive.
+- [x] Restrict activation and approval actions to `encyclopedia-v13`.
+- [x] Preserve V13 stable record IDs and all user-linked progress data.
+- [ ] Run Kotlin/unit-test/compile/lint verification (no APK, no emulator).
+- [ ] Confirm workflow results and resolve any regressions before closing this task.
