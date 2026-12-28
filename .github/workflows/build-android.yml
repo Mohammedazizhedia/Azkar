@@ -47,12 +47,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ${{ github.repository }}
-          ref: quran-content
+          ref: 2b672955af9187e818331e2c0f3962a601bfc3b8
           path: quran-content-source
           persist-credentials: false
-
-      - name: Verify existing Quranpedia tafsir archive bytes and inner manifests
-        run: python3 scripts/verify-quranpedia-tafsir-archives.py quran-content-source
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -124,14 +121,15 @@ jobs:
           echo "Quran source validation required: $changed"
 
       - name: Set up Python for Quran package validation
-        if: steps.quran_source_changes.outputs.changed == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install Quran catalog publisher test dependency
-        if: steps.quran_source_changes.outputs.changed == 'true'
         run: python -m pip install --disable-pip-version-check cryptography==44.0.3
+
+      - name: Verify signed catalog and existing Quranpedia tafsir archives
+        run: python3 scripts/verify-quranpedia-tafsir-archives.py quran-content-source
 
       - name: Test Quran catalog builder and Ed25519 signing
         if: steps.quran_source_changes.outputs.changed == 'true'
