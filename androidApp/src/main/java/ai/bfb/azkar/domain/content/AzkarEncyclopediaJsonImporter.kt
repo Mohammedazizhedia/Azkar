@@ -632,7 +632,7 @@ object AzkarEncyclopediaJsonImporter {
     }
 
     private fun parseMatrixRepetition(sourceItem: JSONObject, path: String): RepetitionDefinition {
-        val sourceText = nonBlank(sourceItem.get("default_count"), "$path.default_count")
+        val sourceText = sourceItem.optString("default_count", "").trim()
         val settings = sourceItem.optJSONObject("count_settings")
         val defaultSettings = settings?.optJSONObject("default")
         val ijtihadiSettings = settings?.optJSONObject("ijtihadi")
@@ -643,7 +643,20 @@ object AzkarEncyclopediaJsonImporter {
         val sourceIjtihadiText = sourceItem.optString("source_ijtihadi_text_ar", "")
             .trim().takeIf { it.isNotBlank() }
             ?: sourceItem.optString("custom_count", "").trim().takeIf { it.isNotBlank() }
-        val parsed = parseRepetition(sourceText, explicitIjtihadi, sourceIjtihadiText)
+        // V13 includes authentic adhkar whose source does not specify a repetition count.
+        // Keep that absence explicit and use the app's established default of one; do not
+        // fabricate source wording or discard the record.
+        val parsed = if (sourceText.isNotBlank()) {
+            parseRepetition(sourceText, explicitIjtihadi, sourceIjtihadiText)
+        } else {
+            RepetitionDefinition(
+                defaultCount = 1,
+                selectionPolicy = CountSelectionPolicy.FIXED,
+                noteAr = "لم يحدد المصدر عدد التكرار؛ القيمة الافتراضية مرة واحدة.",
+                ijtihadiCount = explicitIjtihadi,
+                sourceIjtihadiTextAr = sourceIjtihadiText
+            )
+        }
         fun components(owner: JSONObject?): List<RepetitionComponent> {
             val array = owner?.optJSONArray("components") ?: return emptyList()
             return buildList {
