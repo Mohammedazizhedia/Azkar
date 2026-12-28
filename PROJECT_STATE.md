@@ -7,11 +7,11 @@
 
 ## Adhkar encyclopedia — V13 only
 - Sole bundled source: `androidApp/src/main/assets/content/azkar-encyclopedia-v13.source.json`.
-- Dataset revision: 15.
+- Dataset revision: 16.
 - Source totals: 452 master records, 439 canonical unique adhkar, 29 parent groups, 110 subgroups, 651 source membership references.
 - Runtime import totals: 439 canonical records, 649 placements, 27 parent groups, 108 subgroup IDs.
 - Prayer runtime collection: 24 unique adhkar across 6 subgroups.
-- The source JSON and its record text, source evidence, repetition metadata, group memberships, subgroup memberships, aliases, and editorial states remain unchanged.
+- The source JSON retains all 452 master records, 439 canonical records, record text, source evidence, repetition metadata, group memberships, subgroup memberships, aliases, and editorial states. Revision 16 only cleans obsolete version-lineage labels and update metadata.
 - Runtime IDs now use the independent `encyclopedia-v13-###` namespace. No previous-version ID migration is required or planned.
 - The app does not fall back to an older encyclopedia package. On the first V13 clean-baseline initialization, old encyclopedia package snapshots are cleared once; V11 draft packages may remain. Other app preferences, Quran data, prayer data, and unrelated application storage are not touched.
 - V11 remains an optional historical draft input only. It is not an active or bundled runtime source.
@@ -21,7 +21,7 @@
 - Source JSON is parsed into a DRAFT, validated, and staged locally.
 - The user can review record-level editorial status, inspect the content diff, and approve a revision through the existing workflow.
 - A user-selected V13 revision remains active after app restarts; the bundled seed cannot silently overwrite it.
-- Future updates use the same dataset identity and schema with an incremented revision. Keep canonical source IDs and the many-to-many group/subgroup matrix consistent; do not change record text or editorial evidence unless the new JSON explicitly contains the reviewed change.
+- Future updates use the same dataset identity and schema with an incremented revision; current revision is 16. Keep canonical source IDs and the many-to-many group/subgroup matrix consistent; do not change record text or editorial evidence unless the new JSON explicitly contains the reviewed change.
 - This in-app import path updates content without requiring a new APK. Updating the bundled seed in GitHub remains the fallback for source-controlled releases.
 
 ## Daily Plan — current implementation
