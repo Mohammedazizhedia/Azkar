@@ -10996,3 +10996,7 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [ ] Validate zoom-step availability and actual page scale across the full 604-page Mushaf.
 - [ ] Verify taps, long-press selection, tajweed/highlight overlays, ornaments, page transitions, and edge-swipe navigation on phone/tablet portrait/landscape.
 - [ ] Adjust the magnification level only from measured viewport evidence; keep the original page aspect ratio and never crop Quran text.
+
+
+- [x] Guard deferred QVP zoom applications against stale page/stage updates.
+- [x] Reduce expanded-stage footer widths for narrow phone layouts.
