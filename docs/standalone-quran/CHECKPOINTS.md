@@ -151,3 +151,13 @@ APK/emulator/device run?:
 - [ ] Record the pending Kotlin/tests/lint verification result.
 - [ ] Device-verify page utilization, page geometry, pan/zoom and gestures; do not infer acceptance from source change.
 - Gate 0 remains open. No APK, emulator or device test was initiated.
+
+
+## C5 — CI result recorded (2026-12-28)
+- [x] Retrieved full workflow job logs for main verification run 52308767442.
+- [x] Identified exact compiler blocker: DailyPlanDashboardV2Preview.kt:600:39 unresolved reference 'presentation' (debug/release Kotlin compile).
+- [x] Confirmed failing source file is outside the QVP viewport correction change set; keep as a separate mainline blocker.
+- [x] Confirmed Tajweed payload check passed; APK, emulator and signing-key jobs were skipped.
+- [ ] Correct the unrelated daily-plan compile blocker in its own scoped work.
+- [ ] Re-run no-APK verification and then device-verify QVP magnification/viewport.
+- QVP fix remains source-reviewed only; no device acceptance.
