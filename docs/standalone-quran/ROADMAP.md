@@ -25,3 +25,9 @@
 - [x] Add sidecar SHA-256 and Ed25519 signature verification against the public key pinned in Android Gradle configuration.
 - [ ] Pass CI on the exact signature-verification change.
 - [ ] Continue QVP/QVL, Tanzil, word-meaning and audio package evidence plus legal/attribution and device gates.
+
+
+## CI safety and source validation
+- [x] Make manual APK build opt-in by default (default false).
+- [x] Force Quran source validation for `standalone-quran-app` verification runs, including page/text package checks.
+- [ ] Verify the forced QVP/Tanzil source-validation path on a new no-APK run.
