@@ -87,3 +87,13 @@ Status: interaction contract / implementation in progress; this document does no
 - Presentation stages 1 and 2 now request QVP `fillHeight` so printed line leading can use otherwise-unused viewport height while glyph geometry and the printed page aspect ratio remain unchanged.
 - Stage 0 retains the original printed leading and fit. Stage 2 continues to remove the frame/chrome as already specified.
 - This is a source-level layout change; actual viewport measurements and visual acceptance on phone/tablet portrait/landscape remain pending. Do not claim the screen-area target is met until device captures are reviewed.
+
+
+## 2026-12-28 — Explicit Pages/Text reader modes
+
+- The reader exposes a persisted viewer choice in Quran appearance settings: **Pages** (original Madinah/QVP page images) or **Text** (ayah cards). Pages is the default for existing and new installs unless a saved valid choice says otherwise.
+- The selected mode is stable across page turns and app restarts. Loading a Pages destination must never render the Text reader as a temporary fallback.
+- Pages mode retains the last rendered page while the next page is read. The page bytes, optional letter sidecar, and rendered page number are published together; a late result from a superseded page request is ignored.
+- Text mode intentionally renders the ayah-card reader and does not automatically switch back to Pages.
+- When Pages mode has no ready page, show a loading/error state rather than an empty or alternate reader surface.
+- Acceptance remains pending: verify saved mode after process restart, rapid page turns, missing/corrupt page, first install, and both modes on phone/tablet in portrait/landscape.
