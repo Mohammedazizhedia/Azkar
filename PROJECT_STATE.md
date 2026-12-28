@@ -66,9 +66,9 @@
 - Keep work on `main`; update this state, roadmap, and changelog with each meaningful milestone.
 
 ## Latest usability patch — 2026-12-28
-- Daily Plan implementation commit: `2e6cf9017ab49dff550a809d1a0f35eaff914ce0`.
+- Daily Plan implementation commits: `2e6cf9017ab49dff550a809d1a0f35eaff914ce0` and `5b545fdf06f2f2cfe22c30f425529cc299033677`.
   - View workspace entry clears the expanded-group state.
-  - Individual adhkar rows are previews only; the group-level `فتح المجموعة` action opens the complete canonical membership.
+  - All adhkar previews render inside one parent group card, with no separate member cards or links; the group-level `فتح المجموعة` action opens the complete canonical membership.
 - Mushaf implementation commit: `4a3462c3bbb4f907958d8ea8eea18f61a93c60ce`.
   - Tablet study split requires an installed verified text package; without it, the native page retains the full viewport.
   - Back unwinds selection/focus/presentation states before exiting the reader; explicit focus-exit controls are visible.
