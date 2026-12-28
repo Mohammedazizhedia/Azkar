@@ -141,3 +141,10 @@
 - Corrected appearance «استعادة الافتراضي» to reset all QVP ornament, style, ayah mark, surah header and page frame settings alongside fallback/3D/player controls.
 - PR #252 was closed unmerged because of overlapping documentation changes; these code/test changes were applied selectively to the standalone branch. Main was not modified.
 - Standalone CI and device verification remain pending.
+
+
+
+## 2026-12-28 — Tafsir preference regression coverage
+- Replaced the single Baghawi-only persistence test with round-trip coverage for all five supported tafsir IDs.
+- Added fallback coverage for unknown persisted IDs.
+- Standalone CI and device verification remain pending; no APK/emulator was run.
