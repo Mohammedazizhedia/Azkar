@@ -60,3 +60,13 @@
 - Established explicit ownership rules: Azkar calendar/daily-plan/reminders and personal-dhikr export remain host adapters; Quran domain/UI/data are shared modules; standalone host supplies its own calendar/time adapter.
 - Confirmed a 3,800+ line reader screen and multiple local preference keys make direct file relocation unsafe.
 - Binary archive bytes/signature and rights remain unverified; no Gradle build, APK, emulator, source-code changes or main ref update.
+
+
+## 2026-12-28 — Gate 0 audit pass 6
+- Enumerated reader-local preference key families for page position, text scale/spacing, audio selection, word/ayah colors, frame/ornament/3D presentation and share customization.
+- Identified separate Quran preference stores for reading settings/wird, reflections, bookmarks/library and download-center state; filesystem-backed audio and content packages remain in migration scope.
+- Traced WorkManager launch points in the Quran download center and recitation library dialogs through page/text/meaning/tafsir/audio worker families.
+- Inspected manifest: backup is enabled and Azkar-specific services, receivers, widget and FileProvider are declared; standalone host requires a separate manifest.
+- Reconfirmed QVP 0.11.0 SHA pin and Quran text dependency; no Quran module/standalone host exists yet.
+- GitHub compare metadata showed an unresolved ancestry inconsistency; no merge/rebase/ref update performed.
+- Gate 0 remains open. No application source/build changes, build, APK, emulator or device test.
