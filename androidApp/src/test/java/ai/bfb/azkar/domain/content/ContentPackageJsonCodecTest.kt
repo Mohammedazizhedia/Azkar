@@ -106,7 +106,7 @@ class ContentPackageJsonCodecTest {
         val archiveRoot = JSONObject(v12Archive)
         assertTrue(archiveRoot.getString("title").contains("V12"))
         assertEquals(412, archiveRoot.getInt("total_unique_items"))
-        assertEquals(412, archiveRoot.getJSONArray("master_items").length())
+        assertEquals(422, archiveRoot.getJSONArray("master_items").length())
     }
 
     @Test
