@@ -77,7 +77,7 @@
 - Verification status: pending exact-main CI. No APK was built and no emulator was run.
 
 ## Mushaf viewport refinement — 2026-12-28
-- Applied comparison-driven layout-only changes on `main`: removed redundant nested insets around the native page, reduced the reader header from 42dp to 36dp, and compacted the unified footer from 42dp to 34dp with tighter outer spacing.
+- Applied comparison-driven layout-only changes on `main`: removed redundant nested insets around the native page, reduced the reader header from 42dp to 40dp, and compacted the unified footer from 42dp to 38dp with tighter outer spacing.
 - Preserved the page 531 Quran content, QVP native page renderer, green Surah header/ornament identity, and Juz/Hizb/page/Surah information.
 - These changes increase the measured page viewport but are not yet device-accepted; page aspect-ratio fit and remaining width utilization must still be checked on phone/tablet in portrait and landscape.
 - The latest CI failure exposed a Daily Plan `LaunchedEffect` key referencing `presentation.date` before `presentation` exists in scope. It has been corrected to use the existing `selectedDate`; exact-main verification is pending.
