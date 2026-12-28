@@ -8199,3 +8199,10 @@ Build 12 verification trigger: exact-head Kotlin/unit tests, Android test compil
 - Pages mode now stays in a page-loading/error state instead of temporarily falling back to ayah cards when the native page is not ready.
 - Kept the current rendered page visible during destination reads and ignored late results for superseded page requests.
 - Android compile and device validation are pending; no APK or emulator run.
+
+
+## 2026-12-28 — Quran viewport-fit audit correction
+
+- Audited QVP v0.11.0 fit behavior: `fillHeight` changes line leading only; it does not scale the printed page up. The prior “Expanded Mushaf viewport” note must not be read as proof that screen utilization improved.
+- Corrected the reader source comment and recorded the actual implementation gate: width expansion with safe vertical pan and preserved page-turn/ayah gestures.
+- No runtime behavior changed in this audit. No Android compile, APK, emulator, or device acceptance was performed.
