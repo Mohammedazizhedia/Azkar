@@ -6522,3 +6522,11 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Source change committed to `main`: `18633f009ae42be84b01dc05fc73dc3168f264d0`.
 - Not yet verified by Android compilation or on Huawei/phone hardware. No APK or emulator run was performed.
 - Phase-one remaining: actual viewport/fit measurement and optimization, plus explicit persisted Pages/Text mode and initial-load suppression of Text Reader fallback.
+
+
+## 2026-12-28 — Quran Reader expanded-stage fit
+
+- Added a `fillHeight` option to `QuranWsPageSurface` and enabled it only for presentation stages 1 and 2. QVP opens line leading to occupy available viewport height; it does not stretch glyphs or change the printed page aspect ratio.
+- Default stage 0 remains unchanged. Existing user word zoom setting remains independent and is passed through unchanged.
+- Commits: `c0865cc0949a987595921b595d9fe5126ad0d6e3` (surface) and `b916a99ae341ea82245abaeb1b65e65a370f6069` (reader wiring).
+- Device-level visual fit is not yet measured; compile/CI and Huawei/phone acceptance remain pending. No APK or emulator run.
