@@ -5027,6 +5027,17 @@ private fun AzkarApp(
                             false
                         }
                 },
+                onMovePersonalDhikrToTrash = { id ->
+                    runCatching {
+                        trashRepository.moveToTrash(id, System.currentTimeMillis())
+                        trashEntries = trashRepository.loadAll()
+                        hiddenDhikrIds = trashRepository.hiddenIds()
+                        true
+                    }.getOrElse { failure ->
+                        android.widget.Toast.makeText(context, failure.message ?: "تعذر نقل الذكر إلى السلة.", android.widget.Toast.LENGTH_LONG).show()
+                        false
+                    }
+                },
                 onReorderPersonalDhikr = { orderedVisibleIds ->
                     val movingIds = orderedVisibleIds.toSet()
                     val byId = personalDhikrLibrary.records.associateBy { it.id }
@@ -6223,6 +6234,7 @@ private fun SettingsDialog(
     personalDhikrRecords: List<PersonalDhikrRecord>,
     personalDhikrStorageError: String?,
     onSavePersonalDhikr: (PersonalDhikrRecord) -> Boolean,
+    onMovePersonalDhikrToTrash: (String) -> Boolean,
     onReorderPersonalDhikr: (List<String>) -> Unit,
     onResetAdhkarSubgroup: (String, String) -> Unit,
     userDhikrGroups: List<ai.bfb.azkar.domain.groups.UserDhikrGroup>,
@@ -6788,6 +6800,8 @@ private fun SettingsDialog(
                             storageError = personalDhikrStorageError,
                             onSaveRecord = onSavePersonalDhikr,
                             onReorderRecords = onReorderPersonalDhikr,
+                            hiddenIds = hiddenDhikrIds,
+                            onMoveToTrash = onMovePersonalDhikrToTrash,
                             modifier = Modifier.fillMaxWidth()
                         )
                         HorizontalDivider(color = palette.accent.copy(alpha = .16f))
@@ -6805,8 +6819,7 @@ private fun SettingsDialog(
                             },
                             sourceGroups = sourceGroups,
                             onTreeChanged = onUserGroupTreeChanged,
-                            onAddPersonalDhikr = onSavePersonalDhikr,
-                            modifier = Modifier.fillMaxWidth()
+                                        modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }

@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -42,6 +43,8 @@ fun PersonalDhikrLibraryPanel(
     storageError: String?,
     onSaveRecord: (PersonalDhikrRecord) -> Boolean,
     onReorderRecords: (List<String>) -> Unit = {},
+    hiddenIds: Set<String> = emptySet(),
+    onMoveToTrash: (String) -> Boolean = { false },
     modifier: Modifier = Modifier
 ) {
     var editing by remember { mutableStateOf<PersonalDhikrRecord?>(null) }
@@ -55,6 +58,7 @@ fun PersonalDhikrLibraryPanel(
     var sourceKind by remember { mutableStateOf(PersonalDhikrSourceKind.MANUAL) }
     var validationError by remember { mutableStateOf<String?>(null) }
     var librarySearch by remember { mutableStateOf("") }
+    var pendingTrash by remember { mutableStateOf<PersonalDhikrRecord?>(null) }
 
     fun clearEditor() {
         editing = null; title = ""; text = ""; count = "1"; notes = ""
@@ -135,17 +139,18 @@ fun PersonalDhikrLibraryPanel(
                 label = { Text("ابحث في أذكاري") }
             )
         }
-        val visibleRecords = remember(records, librarySearch) {
+        val visibleRecords = remember(records, librarySearch, hiddenIds) {
+            val activeRecords = records.filterNot { it.id in hiddenIds }
             val query = librarySearch.trim()
-            if (query.isBlank()) records else records.filter { record ->
+            if (query.isBlank()) activeRecords else activeRecords.filter { record ->
                 record.title.orEmpty().contains(query, ignoreCase = true) ||
                     record.text.contains(query, ignoreCase = true) ||
                     record.sourceLabel.orEmpty().contains(query, ignoreCase = true) ||
                     record.sourceLocator.orEmpty().contains(query, ignoreCase = true)
             }
         }
-        if (records.isEmpty()) {
-            Text("مكتبتك فارغة حاليًا. أضف ذكرًا هنا أو صدّر آيات من المصحف.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+        if (visibleRecords.isEmpty() && librarySearch.isBlank()) {
+            Text("لا توجد أذكار نشطة في مكتبتك حاليًا. أضف ذكرًا هنا أو صدّر آيات من المصحف.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         } else if (visibleRecords.isEmpty()) {
             Text("لا توجد أذكار تطابق البحث.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         } else {
@@ -182,6 +187,7 @@ fun PersonalDhikrLibraryPanel(
                                     authentication = record.authenticationNote.orEmpty(); sourceKind = record.sourceKind
                                     validationError = null
                                 }) { Text("تعديل") }
+                                TextButton(onClick = { pendingTrash = record }) { Text("حذف") }
                             }
                             Text(record.text, fontSize = 12.sp, maxLines = 3, color = MaterialTheme.colorScheme.onSurface)
                             record.benefitOrNotes?.takeIf { it.isNotBlank() }?.let {
@@ -203,5 +209,25 @@ fun PersonalDhikrLibraryPanel(
                 }
             }
         }
+        pendingTrash?.let { record ->
+            AlertDialog(
+                onDismissRequest = { pendingTrash = null },
+                title = { Text("نقل الذكر إلى سلة المحذوفات؟") },
+                text = { Text("سيختفي الذكر من المكتبة والمجموعات النشطة، ويمكن استعادته من سلة المحذوفات خلال 30 يومًا.") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val moved = runCatching { onMoveToTrash(record.id) }.getOrDefault(false)
+                        if (moved) {
+                            if (editing?.id == record.id) clearEditor()
+                            pendingTrash = null
+                        } else {
+                            validationError = "تعذر نقل الذكر إلى سلة المحذوفات."
+                        }
+                    }) { Text("نقل إلى السلة") }
+                },
+                dismissButton = { TextButton(onClick = { pendingTrash = null }) { Text("إلغاء") } }
+            )
+        }
+
     }
 }
