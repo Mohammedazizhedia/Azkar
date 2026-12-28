@@ -11,6 +11,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.MonthDay
 import java.time.LocalTime
 
 /** Versioned persistence for V2 rule definitions. Daily progress is owned by the V2 date-scoped progress stores. */
@@ -256,6 +257,16 @@ class DailyPlanRuleStore(
                 put("dayOfMonth", value.dayOfMonth)
                 put("intervalYears", value.intervalYears)
             }
+            is PlanRecurrence.YearlyDays -> {
+                put("type", "YEARLY_DAYS")
+                put("anchorDate", value.anchorDate.toString())
+                put("days", JSONArray().apply {
+                    value.days.sortedWith(compareBy<MonthDay>({ it.monthValue }, { it.dayOfMonth })).forEach { day ->
+                        put(JSONObject().put("month", day.monthValue).put("dayOfMonth", day.dayOfMonth))
+                    }
+                })
+                put("intervalYears", value.intervalYears)
+            }
         }
     }
 
@@ -290,6 +301,17 @@ class DailyPlanRuleStore(
                 dayOfMonth = json.getInt("dayOfMonth"),
                 intervalYears = json.getInt("intervalYears")
             )
+            "YEARLY_DAYS" -> {
+                val days = json.getJSONArray("days")
+                PlanRecurrence.YearlyDays(
+                    anchorDate = LocalDate.parse(json.getString("anchorDate")),
+                    days = (0 until days.length()).map { index ->
+                        val day = days.getJSONObject(index)
+                        MonthDay.of(day.getInt("month"), day.getInt("dayOfMonth"))
+                    }.toSet(),
+                    intervalYears = json.getInt("intervalYears")
+                )
+            }
             else -> error("Unknown daily-plan recurrence type")
         }
 
