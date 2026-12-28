@@ -6,3 +6,11 @@
 - JVM/unit tests, Android test-source compilation, Kotlin debug/release compilation and debug/release lint passed.
 - Remaining source closure includes QVL, Quranics V5 word meanings and audio rights/reliability; full storage/lifecycle and device acceptance remain open.
 - No APK/emulator/device run; `main` untouched.
+
+ 
+## 2026-12-28 — Quranics download recovery and QVL fail-closed behavior
+- Quranics V5 now uses the shared resumable, HTTPS-host-allowlisted, size-pinned downloader; partial bytes survive transient I/O failures and are resumed only through validated HTTP Range responses.
+- Verification and installation now show active indeterminate progress rather than appearing stuck at 99%.
+- Added an independent CI validator for the pinned Quranics V5 ZIP, source report, embedded Quran hashes, exact word offsets/indices, source/license attribution and exclusion of GPL morphology fields.
+- QVP source verification confirms all 604 QVL layers and their per-file digests/header identities. Reader loading and QVP attachment now fail closed if a required layer is unavailable or rejected.
+- Exact-head CI is pending. No APK, emulator/device run or main-branch change.
