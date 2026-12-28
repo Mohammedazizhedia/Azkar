@@ -1333,11 +1333,8 @@ internal fun DailyPlanDashboardV2Content(
                                                                     groupItems.forEach { projected ->
                                                                         val canonicalId = projected.item.canonicalContentId
                                                                         val dhikr = canonicalId?.let { adhkarOptionsByCanonicalId[it] }
-                                                                        Surface(
-                                                                            color = palette.background.copy(alpha = 0.72f),
-                                                                            shape = RoundedCornerShape(12.dp),
-                                                                            // Individual members are previews, not separate navigation targets.
-                                                                            // The single group action below opens the complete deduplicated group.
+                                                                        Column(
+                                                                            // Keep all member previews inside the one parent group card.
                                                                             modifier = Modifier.fillMaxWidth()
                                                                         ) {
                                                                             Column(
