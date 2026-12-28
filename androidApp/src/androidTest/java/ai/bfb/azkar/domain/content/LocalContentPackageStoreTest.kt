@@ -313,7 +313,7 @@ class LocalContentPackageStoreTest {
         val legacyApproved = approve(draft(batchId = "legacy-approved"))
         val authoritative = draft(batchId = "azkar-encyclopedia-v11-source")
 
-        // V12 becomes active while the old approved source and every user batch survive.
+        // V13 becomes active while unrelated user-authored batches remain available.
         assertEquals(authoritative, store.installAuthoritativeDraft(authoritative))
         assertEquals(authoritative, store.readCurrent())
         assertEquals(legacyDraft, store.readStaged("legacy-draft", 1))
