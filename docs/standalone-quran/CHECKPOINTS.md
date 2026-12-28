@@ -161,3 +161,13 @@ APK/emulator/device run?:
 - [ ] Correct the unrelated daily-plan compile blocker in its own scoped work.
 - [ ] Re-run no-APK verification and then device-verify QVP magnification/viewport.
 - QVP fix remains source-reviewed only; no device acceptance.
+
+
+## C6 — Comparison-based viewport and touch-safe sizing (2026-12-28)
+- [x] Synced latest main viewport refinements into standalone Quran branch.
+- [x] Recorded final source dimensions for this pass: top bar 40dp, footer 38dp, page/surah picker controls 34dp.
+- [x] Integrated Daily Plan selectedDate effect-key correction.
+- [x] Verified work branch 68 ahead / 0 behind; only 13 standalone Quran docs differ from main.
+- [ ] Record exact-main CI run 52310514220 after completion (queued at last check).
+- [ ] Physical-device acceptance for page utilization, aspect ratio, touch targets, gestures and landscape.
+- No APK/emulator/device test; Gate 0 remains open.
