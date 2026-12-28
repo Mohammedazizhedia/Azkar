@@ -111,3 +111,16 @@
 - [x] Keep V13 source groups collapsed when editing a saved group.
 - [x] Verify Build 46 package ID/version/signature and deliver the artifact (run 52340297029; artifact 18068233945).
 - [ ] User reviews edit, delete, create, and group-link behavior on device.
+
+
+## Milestone 11 — Restore canonical saved-group links and storage availability
+- [x] Add saved-group selection to Daily Plan adhkar authoring.
+- [x] Link by the existing canonical group ID without duplicating group contents or overwriting membership.
+- [x] Verify the complete saved membership is available from V13/personal records before linking.
+- [x] Preserve group ID, progress context, canonical member order, and unique plan-item identity.
+- [x] Roll back only newly created groups when the plan save fails; never delete a pre-existing linked group.
+- [x] Keep V5 canonical groups readable/writable when stale legacy snapshots fail integrity verification; preserve unverified legacy data.
+- [x] Add Android regression coverage for V5 behavior with changed legacy snapshots (test added, not run).
+- [ ] Run exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
+- [ ] Diagnose and device-confirm the user's remaining create/edit/delete behavior with the actual persisted group store; Build 46 was not accepted as resolving it.
+- APK and emulator remain disabled until explicitly requested.
