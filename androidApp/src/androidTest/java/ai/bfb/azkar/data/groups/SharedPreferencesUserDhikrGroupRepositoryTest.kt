@@ -104,6 +104,31 @@ class SharedPreferencesUserDhikrGroupRepositoryTest {
         assertEquals(null, legacyPreferences.getString("custom_dhikr_groups_v2", null))
     }
 
+    @Test fun canonicalV5RemainsUsableWhenLegacyProjectionHasChanged() {
+        val now = System.currentTimeMillis()
+        val canonical = UserDhikrGroupTree(listOf(
+            UserDhikrGroup("current", "المجموعة الحالية", listOf("v13-d1"), now, now, position = 0)
+        ))
+        preferences.edit()
+            .putString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V5, UserDhikrGroupJsonCodec.encode(canonical))
+            .commit()
+        val oldV2 = """{"schemaVersion":3,"groups":[]}"""
+        legacyPreferences.edit()
+            .putString("custom_dhikr_groups_v1", "[]")
+            .putString("custom_dhikr_groups_v2", oldV2)
+            .putString("custom_dhikr_groups_v1_projection_sha256", "changed-after-migration")
+            .commit()
+
+        assertEquals(canonical, repository.loadTree())
+
+        val edited = canonical.copy(groups = canonical.groups.map { it.copy(name = "تعديل المجموعة") })
+        repository.saveTree(edited)
+        assertEquals(edited, repository.loadTree())
+        // The active V5 store stays writable; unverified legacy material is preserved, not deleted.
+        assertEquals("[]", legacyPreferences.getString("custom_dhikr_groups_v1", null))
+        assertEquals(oldV2, legacyPreferences.getString("custom_dhikr_groups_v2", null))
+    }
+
     @Test fun corruptCanonicalDataFailsClosedWithoutRecreatingLegacyStorage() {
         preferences.edit().putString(SharedPreferencesUserDhikrGroupRepository.KEY_GROUPS_V5, "{broken").commit()
         assertThrows(org.json.JSONException::class.java) { repository.loadTree() }
