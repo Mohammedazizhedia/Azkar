@@ -10945,3 +10945,13 @@ Current execution point: Group-context foundation is merged into `main`; the lat
 - [x] Preserve no-count/no-timing policy; update group, subgroup coverage, totals, and change ledger.
 - [x] Pass V13 schema/semantic validation for exact JSON commit `0c7d36c815b6cc3221113c280395a44eca5baa62` ([run 52150856455](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52150856455)).
 - [ ] Keep V12 unchanged; no merge, Android runtime wiring, APK, or emulator without explicit approval.
+
+
+## Quran Reader — 2026-12-28 phase-one progress
+
+- [x] Retain the last readable native page during destination-page disk loading.
+- [x] Atomically publish page bytes, letter sidecar, and rendered page identity after successful load.
+- [x] Prevent stale-page interactions while the destination page is pending; preserve the previous page on read failure.
+- [ ] Measure and optimize QVP viewport fit on phone/tablet in portrait/landscape without cropping or distorting the printed page.
+- [ ] Add an explicit persisted Pages/Text viewer choice; Pages must never flash Text Reader during initial or subsequent page loading.
+- [ ] Run source/CI verification and obtain physical-device acceptance. No APK or emulator run unless explicitly requested.
