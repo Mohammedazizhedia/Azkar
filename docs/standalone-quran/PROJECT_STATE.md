@@ -83,3 +83,10 @@
 - WorkManager 2.10.0 is present; no app-owned WorkerFactory/explicit initialize call was found in the inspected paths. Merged manifest/startup confirmation remains open.
 - Amiri font carries OFL 1.1 notice. Tanzil asset notice says text data is not bundled in this app source at this path; revalidate exact release notice before bundling.
 - Gate 0 remains open; no source/build changes or runtime tests.
+
+
+## Pass 11 — compile gate diagnosis
+- Exact-main run 52310514220 failed: DailyPlanDashboardV2Preview.kt:600:39 unresolved reference selectedDate in DailyPlanDashboardV2Content. The parent Screen owns selectedDate; the child receives source?.date. Correct scope-safe effect key: LaunchedEffect(selectedWorkspace, source?.date).
+- No source patch was made in the Quran workstream. Keep the daily-plan compile correction separate.
+- Tajweed payload check passed; QVP page package/catalog/Tanzil validation were skipped. Kotlin/tests/lint failed; signing/APK/emulator jobs skipped.
+- Viewport change remains unverified by CI and device. Gate 0 open.
