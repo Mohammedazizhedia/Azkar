@@ -1,3 +1,10 @@
+## 2026-12-28 — V13 management-center visibility
+- [x] Fix preferred draft lookup to match the importer's actual `encyclopedia-v13` version string.
+- [x] Keep old 412/288 draft packages preserved while labeling them as historical saved versions.
+- [x] Reconcile V13 source matrix: 439 canonical records, 651 placements, 29 groups, and 110 subgroups with no catalog membership mismatches.
+- [ ] Run exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
+- [ ] Confirm on device that the management center opens V13 (439 records) and the adhkar reader renders its 651 group placements. Build APK only when explicitly requested.
+
 ## 2026-12-27 — Daily Plan adhkar link-only and group editor stability
 - [x] Resolve group-link membership from the current saved V13 group tree when the settings revision changes; retain a compatibility fallback for legacy plan groups without a saved group record.
 
