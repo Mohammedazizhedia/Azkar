@@ -6891,11 +6891,17 @@ private fun ContentManagementScreen(
     var storageError by remember { mutableStateOf<String?>(null) }
     var current by remember {
         mutableStateOf(runCatching {
-            repository.current()?.takeUnless { it.isLegacyV12Archive() }?.also { /* V13 or a non-legacy local package */ }
-                ?: repository.current()?.let {
-                    storageError = "نسخة V12 محفوظة داخليًا فقط؛ لن تُعرض كإصدار نشط."
-                    null
+            val stored = repository.current()
+            if (stored == null || stored.contentVersion == "encyclopedia-v13") {
+                stored
+            } else {
+                storageError = if (stored.isLegacyV12Archive()) {
+                    "نسخة V12 محفوظة داخليًا فقط؛ لن تُعرض كإصدار نشط."
+                } else {
+                    "الإصدار النشط ليس V13؛ تم منع عرضه حتى لا تختلط الموسوعة المعتمدة."
                 }
+                null
+            }
         }.getOrElse {
             storageError = it.message ?: "تعذرت قراءة الإصدار المعتمد."
             null
@@ -6959,9 +6965,10 @@ private fun ContentManagementScreen(
 
     fun refreshRevisionHistory() {
         runCatching {
-            val refreshedCurrent = repository.current()?.takeUnless { it.isLegacyV12Archive() }
+            val storedCurrent = repository.current()
+            val refreshedCurrent = storedCurrent?.takeIf { it.contentVersion == "encyclopedia-v13" }
             val refreshedStaged = repository.stagedRevisions().filterNot { it.isLegacyV12Archive() }
-            val refreshedApproved = repository.approvedRevisions().filterNot { it.isLegacyV12Archive() }
+            val refreshedApproved = repository.approvedRevisions().filter { it.contentVersion == "encyclopedia-v13" }
             Triple(refreshedCurrent, refreshedStaged, refreshedApproved)
         }.onSuccess { refreshed ->
             current = refreshed.first
@@ -7212,6 +7219,9 @@ private fun ContentManagementScreen(
                             Button(
                                 onClick = {
                                     runCatching {
+                                        require(staged!!.contentVersion == "encyclopedia-v13") {
+                                            "لا يمكن تفعيل أي نسخة غير V13؛ تظل النسخ الأخرى محفوظة كمسودات فقط."
+                                        }
                                         current = repository.activateDraftForPersonalUse(staged!!.batch.id, staged!!.batch.revision)
                                         onContentChanged()
                                         infoMessage = "تم تطبيق النسخة على هذا الجهاز كمسودة. النصوص ما زالت غير مراجعة، ويمكنك متابعة المراجعة أو الرجوع لنسخة معتمدة."
@@ -7220,6 +7230,7 @@ private fun ContentManagementScreen(
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
+                            , enabled = staged!!.contentVersion == "encyclopedia-v13"
                             ) { Text("تطبيق هذه النسخة على الجهاز (مسودة)") }
                             Text(
                                 "سيظهر المحتوى فورًا على جهازك مع بقاء حالته غير معتمدة؛ هذا لا يعني التحقق من صحة النصوص أو التخريج.",
@@ -7268,6 +7279,9 @@ private fun ContentManagementScreen(
                                             enabled = unverifiedCount == 0,
                                             onClick = {
                                                 runCatching {
+                                                    require(staged!!.contentVersion == "encyclopedia-v13") {
+                                                        "اعتماد وتفعيل الموسوعة متاحان لـ V13 فقط."
+                                                    }
                                                     current = repository.approve(
                                                         staged!!.batch.id,
                                                         staged!!.batch.revision,
@@ -8022,6 +8036,9 @@ private fun ContentManagementScreen(
                         // Saving the matrix is an explicit user request to apply the new
                         // membership/order to this device. Keep the revision DRAFT; never
                         // imply that its religious text has been reviewed or approved.
+                        require(revised.contentVersion == "encyclopedia-v13") {
+                            "تطبيق مصفوفة المجموعات على الإصدار النشط متاح لـ V13 فقط."
+                        }
                         val applied = withContext(Dispatchers.IO) {
                             repository.activateDraftForPersonalUse(revised.batch.id, revised.batch.revision)
                         }
