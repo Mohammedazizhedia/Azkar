@@ -355,6 +355,23 @@ class LocalContentPackageStoreTest {
     }
 
     @Test
+    fun userSelectedV13UpdateSurvivesSubsequentBundledSourceInstall() {
+        val bundled = draft(batchId = "bundled-v13")
+            .copy(contentVersion = "encyclopedia-v13")
+        store.installAuthoritativeDraft(bundled)
+
+        val userUpdate = approve(
+            draft(batchId = "user-v13-update", text = "تحديث اختاره المستخدم")
+                .copy(contentVersion = "encyclopedia-v13")
+        )
+        val afterRestartInstall = store.installAuthoritativeDraft(bundled)
+
+        assertEquals(userUpdate, afterRestartInstall)
+        assertEquals(userUpdate, store.readCurrent())
+        assertEquals(bundled, store.readStaged(bundled.batch.id, bundled.batch.revision))
+    }
+
+    @Test
     fun firstAuthoritativeInstallUsesNewRevisionWhenBatchIdAlreadyExists() {
         val existing = draft(batchId = "azkar-encyclopedia-v11-source")
         store.stage(existing)
