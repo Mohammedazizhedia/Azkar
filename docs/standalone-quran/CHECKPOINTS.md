@@ -23,3 +23,9 @@
 - [x] Pinned source checkout to exact content commit `2b672955af9187e818331e2c0f3962a601bfc3b8`.
 - [x] Kept tafsir catalog clearly separate: its package manifests/content are validated, but it is not claimed to be covered by `catalog.json.sig`.
 - [ ] CI verification of this latest change pending.
+
+
+## C20 — CI #7288 passed; forced QVP/Tanzil verification queued (2026-12-28)
+- [x] CI #7288 / `52356461140`: signed catalog + four Quranpedia archives; Quran.ws Tajweed payload/Hafs fingerprint; JVM/unit tests; Android test compilation; Kotlin debug/release compilation; debug/release lint.
+- [ ] Current standalone workflow forces QVP page-package and Tanzil offline-package validation; this `[verify]` commit triggers that full source path without APK or emulator.
+- Instrumentation execution, APK generation, device testing and merge to `main` remain off.
