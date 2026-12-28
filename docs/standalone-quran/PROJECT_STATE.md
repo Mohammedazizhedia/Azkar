@@ -110,3 +110,12 @@
 - Confirmed stage 0 uses QVP default/CONTINUOUS fit; stages 1 and 2 request MAGNIFY plus fillHeight=true. Stage 1 retains its compact control footer; stage 2 removes footer/frame and keeps a focus-exit action.
 - fillHeight expands printed line leading without stretching glyphs; changing it invokes QVP relayout/reset. No explicit host global-scale calculation exists in the inspected path. Actual page-area utilization remains unmeasured and device acceptance is open.
 - No source/build code changed. Gate 0 remains open; no APK/emulator/device test.
+
+
+
+## Pass 14 — upstream QVP layout semantics (2026-12-28)
+- Reviewed upstream QVP 0.11.0 source at commit 3b65c408c4e97c8ad852379669a29c41fb121503; the annotated Git tag is reported validly signed by GitHub. AAR bytes are not independently re-hashed in this pass.
+- Confirmed fillHeight only opens vertical leading between printed lines; it does not enlarge horizontal text width or stretch glyphs. Printed-page fit uses the native fit matrix and preserves aspect ratio.
+- Current host stages 1 and 2 share MAGNIFY + fillHeight. Stage 2 removes frame/footer chrome, but no distinct width-first initial magnification exists. Landscape can remain height-limited and visually narrow.
+- This is the next P0 viewport investigation, not a confirmed visual defect measurement. Need geometry measurements and device acceptance before altering layout.
+- No runtime code/build change; Gate 0 remains open.
