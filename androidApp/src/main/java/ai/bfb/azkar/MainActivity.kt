@@ -7234,7 +7234,8 @@ private fun ContentManagementScreen(
                                         .map { it.id }.toSet()
                                     showRecordReview = true
                                 },
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth(),
+                                enabled = staged!!.contentVersion == "encyclopedia-v13"
                             ) { Text("فتح مراجعة السجلات (" + staged!!.dhikr.size + ")", color = palette.text) }
                             Spacer(Modifier.height(8.dp))
                             when (staged!!.batch.status) {
@@ -7249,7 +7250,8 @@ private fun ContentManagementScreen(
                                         }.onFailure { errorMessage = it.message ?: "تعذر إرسال المسودة للمراجعة." }
                                     },
                                     modifier = Modifier.fillMaxWidth(),
-                                    colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
+                                    colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background),
+                                    enabled = staged!!.contentVersion == "encyclopedia-v13"
                                 ) { Text("إرسال للمراجعة") }
                                 BatchStatus.REVIEW -> {
                                     OutlinedButton(
