@@ -100,3 +100,5 @@
 - QVP dependency remains pinned to `qvp-android-0.11.0.aar` with SHA-256 verification. No unsupported magnify setter, reflection, or synthetic gestures were introduced.
 - Text-card 3D still requires a renderer-specific confirmation before claiming it affects a dedicated text-mode card. Printed-page zoom API remains open; word zoom is not a substitute.
 - No Quran text/assets, V13, progress, bookmarks, APK, or emulator were changed.
+
+- Completed renderer-specific 3D binding: text-card 3D applies to the text-reading surface; page-card 3D applies to both native printed-page rendering branches. The two preferences are no longer cross-wired.
