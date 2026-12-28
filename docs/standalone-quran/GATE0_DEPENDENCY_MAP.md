@@ -213,3 +213,24 @@ No dependency is approved for addition merely to simplify extraction.
 - The child receives source: DailyPlanDashboardSource?, whose sealed interface explicitly exposes val date: LocalDate. The safe scope-correct effect key is therefore source?.date (alongside selectedWorkspace), not selectedDate or presentation.date. This is a source-level diagnosis only; no code patch was made in this Quran workstream.
 - The failure occurs before Kotlin/test/lint completion. Tajweed payload verification passed; QVP page package, catalog signing and Tanzil packaging steps were skipped by workflow conditions. Signing, APK and emulator jobs were skipped.
 - Keep this daily-plan compile correction separate from Quran feature implementation. Once corrected on the owning source branch, rerun exact-head Kotlin/tests/lint; then device-verify the viewport change.
+
+
+
+## Pass 12 — reader preference and viewport-stage closure (2026-12-28)
+
+### Reader persistence inventory
+- Direct QuranReaderScreen.kt access uses SharedPreferences file azkar_quran_reader and 38 literal keys:
+  ayah_marker_color, ayah_selection_color, difficult_word_color, last_read_page, ornamental_frame_color, ornamental_frame_density, ornamental_frame_enabled, ornamental_frame_opacity, ornamental_frame_style, ornamental_frame_thickness, quran_3d_cards_enabled, quran_3d_depth, quran_media_player_enabled, quran_page_card_3d_enabled, quran_reader_content_mode, quran_recitation_code, quran_surah_card_3d_enabled, quran_surah_header_frame_enabled, quran_text_card_3d_enabled, quran_word_zoom_step, qvp_ayah_marks_enabled, qvp_ornament_style, qvp_ornaments_enabled, qvp_page_frame_enabled, qvp_surah_header_enabled, reader_font_scale, reader_line_spacing, share_as_image, share_background_index, share_font_scale, share_frame_thickness, share_include_meanings, share_include_quran_text, share_include_sources, share_include_tafsir, share_include_translation, share_ornament_enabled, share_template.
+- Separate SharedPreferencesQuranReadingSettingsRepository uses azkar_quran_reading_settings_v1 with JSON keys reading_preferences and wird_schedule. Its model includes paper theme, landscape, tajweed/difficult-word settings, selected tafsir, surah banner, wird completion behavior, recurrence and scheduled surah rules.
+- These are not interchangeable stores. Migration must preserve types/defaults and JSON schema, and keep reading progress, bookmarks, reflections, schedules and downloaded package metadata in their own migration domains.
+
+### Native viewport path
+- Stages 0/1/2 are present. Stage 0 uses QVP CONTINUOUS/default fit. Stages 1 and 2 request QVP MAGNIFY and fillHeight=true; stage-1 bottom controls remain visible, while stage 2 removes footer/frame and overlays an exit-focus action.
+- fillHeight is documented as increasing printed line leading to use viewport height without stretching glyphs. The host does not set a measured global scale; actual width/height utilization is governed by QVP layout and must be measured on devices.
+- Toggling fillHeight calls relayout() and resetView(). QVP MAGNIFY intentionally avoids zoomToStep because that switches to STEPPED/reflow. Marker overlay positions read QVP viewScale/viewOx/viewOy.
+- No physical viewport measurement, page aspect-ratio result, or gesture acceptance is available. Do not claim the 60–70% utilization issue is solved from these source paths.
+
+### Gate 0 status
+- Preference key enumeration advanced; all 38 direct reader keys and the separate settings JSON store are now recorded.
+- Remaining: call-site closure for every preference read/write, indirect resource/lifecycle closure, migration schema/import-export tests, merged-manifest startup verification, independent package bytes/signature/rights, and phone/tablet device acceptance.
+- No app source/build changes, APK, emulator or device test in this pass.
