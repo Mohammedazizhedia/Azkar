@@ -13,7 +13,7 @@ import java.net.URL
  * the caller's pinned SHA-256 check before it can be installed.
  */
 internal object PinnedHttpFileDownload {
-    fun download(
+    suspend fun download(
         url: String,
         target: File,
         expectedBytes: Long,
@@ -22,7 +22,7 @@ internal object PinnedHttpFileDownload {
         readTimeoutMs: Int,
         trustedHosts: Set<String>,
         isStopped: () -> Boolean,
-        onProgress: (Long) -> Unit
+        onProgress: suspend (Long) -> Unit
     ) {
         require(expectedBytes in 1..maxBytes) { "Invalid pinned download size." }
         var existingBytes = target.takeIf { it.isFile }?.length() ?: 0L
