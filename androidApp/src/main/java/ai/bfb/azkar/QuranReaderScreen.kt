@@ -1304,11 +1304,11 @@ internal fun QuranReaderScreen(
                         Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
                 Card(
                     modifier = Modifier.fillMaxSize().padding(pageSurfaceCardInset)
-                        .quran3dLayer(effective3dDepth, textCard3dEnabled && pagePresentationStage < 2),
-                    shape = if (textCard3dEnabled && pagePresentationStage < 2) RoundedCornerShape(18.dp) else RoundedCornerShape(0.dp),
-                    colors = CardDefaults.cardColors(containerColor = if (textCard3dEnabled && pagePresentationStage < 2) Color.White else Color.Transparent),
-                    border = if (textCard3dEnabled && pagePresentationStage < 2) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
-                    elevation = CardDefaults.cardElevation(defaultElevation = if (textCard3dEnabled && pagePresentationStage < 2) (9f * effective3dDepth).dp else 0.dp)
+                        .quran3dLayer(effective3dDepth, pageCard3dEnabled && pagePresentationStage < 2),
+                    shape = if (pageCard3dEnabled && pagePresentationStage < 2) RoundedCornerShape(22.dp) else RoundedCornerShape(0.dp),
+                    colors = CardDefaults.cardColors(containerColor = if (pageCard3dEnabled && pagePresentationStage < 2) Color(0xFFFFFEFA) else Color.Transparent),
+                    border = if (pageCard3dEnabled && pagePresentationStage < 2) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
+                    elevation = CardDefaults.cardElevation(defaultElevation = if (pageCard3dEnabled && pagePresentationStage < 2) (10f * effective3dDepth).dp else 0.dp)
                 ) {
                 QuranWsPageSurface(
                     pageBytes = madinahPageBytes!!,
