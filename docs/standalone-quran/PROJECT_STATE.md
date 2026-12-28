@@ -152,3 +152,12 @@
 - Added Android instrumentation coverage for a complete 6,236-ayah Quranpedia fixture surviving store recreation and for a corrupted installed archive being rejected after reopening the store.
 - Existing coverage audit: the Ibn Kathir package builder explicitly expects eight missing Dar al-Kutub ayahs and supplements only those exact keys from the separately identified Quranpedia book 136, preserving fallback provenance; no synthetic or guessed commentary is created. The current package gate requires 6,236 verified records.
 - CI/build/device execution remains pending. No APK, emulator, or device test. Main remains untouched; Gate 0 remains open.
+
+
+
+## Pass 18 — CI verification enabled (2026-12-28)
+- Added `standalone-quran-app` to the Android verification workflow's push branch allowlist. A commit marked `[verify]` now runs Kotlin/unit tests, Android test compilation, and debug/release lint on this work branch; this path does not build an APK or run an emulator.
+- Triggered verification run #7216 / run ID `52321149571` for source head `18cc0adb838a0126cbdfc6e8e7a7615eec915919`.
+- At checkpoint update, CI passed checkout, JDK, Gradle setup, Android SDK setup, launcher asset checks, branch change detection, and Tajweed payload/fingerprint validation. Kotlin/tests/lint job was still running; no result claimed yet.
+- Main remains untouched. Branch comparison at this checkpoint: 126 commits ahead / 18 behind. Do not merge or sync wholesale; resolve divergence selectively.
+- No APK, emulator, or device test.
