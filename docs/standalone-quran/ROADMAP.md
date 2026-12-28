@@ -140,3 +140,10 @@
 - [ ] Await/record main's Kotlin, tests and lint check result.
 - [ ] Verify actual page area, page geometry and gestures on phone/tablet portrait/landscape; source correction alone is insufficient.
 - Gate 0 remains open.
+
+
+## CI follow-up — separate mainline blocker
+- [x] Inspect the completed main verification run and obtain the compiler diagnostic.
+- [ ] Resolve DailyPlanDashboardV2Preview.kt:600:39 unresolved reference 'presentation' as a separately scoped Azkar daily-plan fix; keep it out of Quran extraction changes unless explicitly assigned.
+- [ ] Re-run the no-APK verification gate after that blocker is corrected.
+- [ ] Confirm QVP magnify behavior independently; current CI run did not complete Kotlin compilation.
