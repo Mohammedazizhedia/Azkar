@@ -21,10 +21,15 @@ class QuranRecitationCatalogTest {
     }
 
     @Test fun resolvesOnlyTrustedV4SurahAudioUrls() {
-        val response = JSONObject("""{"data":{"surah":1,"files":{"original":{"url":"https://cdn.mp3quran.net/audio/reader/r1/001.mp3"}}}}""")
-        assertEquals("https://cdn.mp3quran.net/audio/reader/r1/001.mp3", QuranRecitationCatalog.parseSurahAudioUrl(response))
-        val untrusted = JSONObject("""{"data":{"files":{"original":{"url":"https://evil.example/audio.mp3"}}}}""")
-        assertThrows(IllegalArgumentException::class.java) { QuranRecitationCatalog.parseSurahAudioUrl(untrusted) }
+        val response = JSONObject("""{"data":{"surah":1,"files":{"original":{"url":"https://cdn.mp3quran.net/audio/reader/r1/001.mp3","bytes":935074,"sha256":"10c3b4d95cfe2ad4dabdcc1bf65c7f4e1bb76af3d15fa5555aafa1808722afd3"}}}}""")
+        val audio = QuranRecitationCatalog.parseSurahAudioFile(response)
+        assertEquals("https://cdn.mp3quran.net/audio/reader/r1/001.mp3", audio.url)
+        assertEquals(935074L, audio.bytes)
+        assertEquals("10c3b4d95cfe2ad4dabdcc1bf65c7f4e1bb76af3d15fa5555aafa1808722afd3", audio.sha256)
+        val untrusted = JSONObject("""{"data":{"files":{"original":{"url":"https://evil.example/audio.mp3","bytes":935074,"sha256":"10c3b4d95cfe2ad4dabdcc1bf65c7f4e1bb76af3d15fa5555aafa1808722afd3"}}}}""")
+        assertThrows(IllegalArgumentException::class.java) { QuranRecitationCatalog.parseSurahAudioFile(untrusted) }
+        val missingIntegrity = JSONObject("""{"data":{"files":{"original":{"url":"https://cdn.mp3quran.net/audio/reader/r1/001.mp3"}}}}""")
+        assertThrows(IllegalArgumentException::class.java) { QuranRecitationCatalog.parseSurahAudioFile(missingIntegrity) }
     }
 
     @Test fun parsesV4AyahTimingArraysWithoutGuessing() {
