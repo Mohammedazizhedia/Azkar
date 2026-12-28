@@ -119,3 +119,16 @@
 - Current host stages 1 and 2 share MAGNIFY + fillHeight. Stage 2 removes frame/footer chrome, but no distinct width-first initial magnification exists. Landscape can remain height-limited and visually narrow.
 - This is the next P0 viewport investigation, not a confirmed visual defect measurement. Need geometry measurements and device acceptance before altering layout.
 - No runtime code/build change; Gate 0 remains open.
+
+
+
+## Pass 15 — latest main settings fixes applied selectively (2026-12-28)
+- main advanced after the prior checkpoint by six commits (tafsir preference validation, Al-Baghawi persistence test, complete appearance reset, and documentation).
+- A PR attempting to merge main wholesale into standalone-quran-app was non-mergeable due to overlapping documentation changes. PR #252 was closed unmerged; no changes were merged into main.
+- Applied the three runtime/test changes selectively on standalone-quran-app:
+  1. selectedTafsirId validator now accepts ar.baghawi, matching the supported tafsir repository.
+  2. Added baghawiTafsirChoicePersists() Android regression test.
+  3. «استعادة الافتراضي» resets QVP ornaments/style/ayah marks/surah header/page frame as well as the existing fallback-frame/3D/player options.
+- These source edits are committed on the standalone branch only. They have not yet been built or executed on the standalone branch.
+- The upstream exact-main CI result from the earlier run does not verify these newly synchronized commits. A fresh standalone-branch CI run is still required.
+- No APK/emulator/device test. Viewport geometry and Gate 0 remain open.
