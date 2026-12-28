@@ -2402,7 +2402,7 @@ internal fun QuranReaderScreen(
                     elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
                 ) {
                     Column(
-                        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                        Modifier.wrapContentWidth().padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Surface(
@@ -2410,7 +2410,7 @@ internal fun QuranReaderScreen(
                             color = Color(0xFFD8BD7A).copy(alpha = if (isDarkAppearance) .18f else .25f),
                             border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD8BD7A).copy(alpha = .7f))
                         ) {
-                            Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)) {
+                            Column(Modifier.wrapContentWidth().padding(horizontal = 10.dp, vertical = 8.dp)) {
                                 Text("الكلمة", color = Color(0xFFD8BD7A), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                 Text(
                                     meaning.exactWord,
