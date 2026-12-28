@@ -333,6 +333,28 @@ class LocalContentPackageStoreTest {
     }
 
     @Test
+    fun firstV13BaselineInstallClearsPriorEncyclopediaSnapshotsButKeepsV11Drafts() {
+        val retiredDraft = draft(batchId = "old-encyclopedia-draft")
+            .copy(contentVersion = "encyclopedia-v13")
+        store.stage(retiredDraft)
+        val retiredApproved = approve(
+            draft(batchId = "old-encyclopedia-approved").copy(contentVersion = "encyclopedia-v13")
+        )
+        val v11Draft = draft(batchId = "v11-reference-draft")
+            .copy(contentVersion = "encyclopedia-v11")
+        store.stage(v11Draft)
+
+        val authoritative = draft(batchId = "azkar-encyclopedia-v13-source")
+            .copy(contentVersion = "encyclopedia-v13")
+        store.installAuthoritativeDraft(authoritative)
+
+        assertEquals(authoritative, store.readCurrent())
+        assertNull(store.readStaged(retiredDraft.batch.id, 1))
+        assertTrue(store.listApproved().none { it.batch.id == retiredApproved.batch.id })
+        assertEquals(v11Draft, store.readStaged(v11Draft.batch.id, 1))
+    }
+
+    @Test
     fun firstAuthoritativeInstallUsesNewRevisionWhenBatchIdAlreadyExists() {
         val existing = draft(batchId = "azkar-encyclopedia-v11-source")
         store.stage(existing)
