@@ -222,3 +222,12 @@
 - [ ] Verify appearance reset defaults against initial state and persistence behavior.
 - [ ] Device-check settings persistence and page 531 appearance.
 - [ ] Continue viewport geometry report and Gate 0 closure.
+
+
+
+## Tafsir preference persistence gate
+- [x] Verify all five supported tafsir IDs are consistent across domain validation, repository fallback, reader package mapping and UI labels.
+- [x] Add round-trip persistence coverage for all five IDs.
+- [x] Add safe fallback coverage for an unsupported persisted tafsir ID.
+- [ ] Run Android instrumentation test and Kotlin/lint verification on the standalone branch.
+- [ ] Device-check tafsir selection, app restart, offline package lookup and edition switching.
