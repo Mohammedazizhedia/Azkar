@@ -102,3 +102,12 @@
 - No Quran text/assets, V13, progress, bookmarks, APK, or emulator were changed.
 
 - Completed renderer-specific 3D binding: text-card 3D applies to the text-reading surface; page-card 3D applies to both native printed-page rendering branches. The two preferences are no longer cross-wired.
+
+## Daily Plan adhkar progress and ordering pass — 2026-12-28
+- Corrected group completion summaries to use active date/context counts rather than cumulative totals; cumulative totals are displayed separately at group and individual-dhikr level.
+- Passed date/context cumulative totals into the expanded group reader cards.
+- Added one-tap target completion for adhkar targets of 100 or more; the action writes the exact target through the existing progress ledger and updates cumulative totals by the delta.
+- Added group-scoped active-counter reset with confirmation. It preserves cumulative totals and leaves other group contexts untouched.
+- Group membership order and sequence numbering now derive from the complete section membership list, not the currently filtered presentation list, so hiding/filtering an item does not renumber or reorder its siblings.
+- Long dhikr titles are omitted from the compact card header; the complete dhikr body remains unchanged.
+- Added unit coverage for the large-target threshold and compact header title policy. Exact-main CI and device acceptance remain pending. No APK/emulator; V13 content untouched.
