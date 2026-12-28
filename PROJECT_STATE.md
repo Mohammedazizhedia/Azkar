@@ -6530,3 +6530,14 @@ Verification trigger: exact-main [verify] for the Adhkar appointments center fir
 - Default stage 0 remains unchanged. Existing user word zoom setting remains independent and is passed through unchanged.
 - Commits: `c0865cc0949a987595921b595d9fe5126ad0d6e3` (surface) and `b916a99ae341ea82245abaeb1b65e65a370f6069` (reader wiring).
 - Device-level visual fit is not yet measured; compile/CI and Huawei/phone acceptance remain pending. No APK or emulator run.
+
+
+## 2026-12-28 — Quran Reader Pages/Text separation
+
+- Added persisted `quran_reader_content_mode` with `pages` as the default and an explicit Pages/Text choice in Quran appearance settings.
+- Pages mode no longer falls through to ayah-card Text Reader during initial page loading. It keeps the loading/error surface until a native page is ready; Text mode is selected intentionally and remains selected.
+- The side study pane is available only in Pages mode when a native page is already present.
+- Captured the requested page number for each disk read and ignore late success/failure results if the user has already selected a different page.
+- Source commit: `a5b5881900dc5914b85e3b3c4cd95ad43ecfff1c`.
+- Android compilation and physical-device acceptance have not been run. No APK or emulator was produced.
+- Still open in phase one: measure and optimize actual QVP viewport fit on phone/tablet in portrait/landscape; no screen-area target is claimed yet.
