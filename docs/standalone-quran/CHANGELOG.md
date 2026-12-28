@@ -11,3 +11,10 @@
 - Added a read-only validator that checks original Quranpedia ZIP archives from the pinned content branch: outer and inner hashes, manifest identity, all 114 surah files, ayah keys/counts, full coverage and aggregate content digest.
 - Wired the validator into the Android verification workflow using a read-only checkout of `quran-content`; no source package is rebuilt or replaced.
 - CI verification of this new gate is pending. No APK/emulator/device test; main untouched.
+
+
+## 2026-12-28 — Signed catalog and source revision pin
+- Added automated SHA-256 and Ed25519 signature verification for the signed Quran text/Madinah catalog, using the exact public key already pinned in the Android app.
+- Pinned CI's read-only content checkout to the audited source commit rather than a moving branch.
+- Tafsir catalog remains a distinct unsigned manifest; its archives are checked independently at outer and inner levels.
+- Latest CI run pending. No APK/emulator/device test or main-branch change.
