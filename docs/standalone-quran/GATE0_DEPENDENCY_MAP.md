@@ -78,3 +78,44 @@ No dependency is approved for addition merely to simplify extraction.
 - Quran reflection data is stored in ordinary `Context.MODE_PRIVATE` SharedPreferences. Android manifest currently has `allowBackup=true`; privacy, backup/export and migration policy must be resolved before a standalone host.
 - `QuranPlanSessionContext` uses date, projection ID, source item ID and page range; it validates visited pages. This is a session identity contract, not proof that real reading progress is recorded or that end-to-end completion is correct.
 - **Still open:** imports/call sites for every Quran helper/resource/worker/test; all app-navigation and lifecycle paths; binary archive download/re-hash and catalog signature verification; per-edition redistribution rights; viewport measurement and device crash/gesture acceptance. No source code, APK, emulator or main ref changed in this pass.
+
+
+## Pass 5 — Quran source import and integration boundary review (2026-12-28)
+### Inventory reviewed
+- Re-enumerated the branch tree at audit start: 674 tracked files, 141 Quran-named paths, 81 Kotlin/Kotlin-DSL paths.
+- Reviewed Kotlin source/import declarations across reader UI, QVP adapter/text source, page store/installer/downloader, catalog/signature/download pipeline, recitation/player/library, tafsir/word-meaning packages, reflection/settings persistence, Quran search/bookmark domain, Quran wird domain, V2 plan editor/session contracts and selected tests.
+- Reviewed non-Kotlin Quran resources: workflows, scripts, fonts/license notice, Mushaf frame/share paths, package/metadata/license docs and content fixtures. These are part of the extraction closure and cannot be omitted when moving modules.
+
+### Confirmed runtime and ownership boundaries
+| Area | Current owner | Extraction direction |
+|---|---|---|
+| Reader screen, page/text UI, settings panels, gestures | `:androidApp` Compose UI | Move to `:quran-ui` after splitting screen into feature surfaces |
+| QVP view, QVP layers, text source | `:androidApp` adapter | Reusable `:quran-data-android` / renderer adapter; pin artifact and resources |
+| Page archive store/installer/download | `:androidApp` data | Reusable Android data module; keep signed catalog and atomic installer contract |
+| Tafsir/word-meaning packages | `:core-domain` contracts + app stores/workers | Domain contracts to `:quran-domain`; Android storage/workers to `:quran-data-android` |
+| Recitation catalog/player/library | app UI/player/store/workers | Separate reusable audio domain, Android player and download adapters |
+| Search/bookmarks/share/reflections | app/domain/store/renderer | Domain payloads to `:quran-domain`; persistence and bitmap/share bridge to data/UI |
+| Quran daily-plan editor/projection/session | Azkar `:core-domain` + app repository | Keep Azkar schedule/calendar/reminder adapters in host; define neutral Quran target/session contracts in shared domain |
+| Calendar/date/time/reminders | Azkar calendar + daily-plan infrastructure | Azkar host adapter only; standalone host owns independent adapter as already specified |
+
+### Direct call-site trace
+- `MainActivity` owns reader destination state, V2 plan launch, session identity, return-to-plan flow, page-progress callback, settings injection, package-backed export to personal dhikr and navigation/back/immersive behavior.
+- `MainActivity` constructs reading-settings persistence and calendar preferences, resolves Quran plan targets through the verified offline package, creates `QuranPlanSessionContext`, and forwards page visits to `DailyPlanDateProgressStore.recordProjectedQuranPage`.
+- `QuranReaderScreen` constructs the QVP page store, ornament repository, tajweed scheme store, offline text package repository, bookmark/library store, recitation player/library, tafsir store and reflection repository. It also owns reader-local SharedPreferences keys for view mode, zoom, audio selection, 3D frame settings and share customization.
+- `QuranWsPageSurface` directly depends on Android View/Canvas/ScaleGestureDetector and QVP classes; it is not pure Compose/domain code.
+- `QuranDownloadCenterDialog` wires WorkManager requests to page/text/word-meaning/tafsir/tajweed download workers and stores. `QuranRecitationLibraryDialog` wires recitation downloads and playback.
+- `QuranWsPageStore` delegates package validation/locking to `QuranWsMadinahPagesInstaller`; page downloader validates signed catalog entry then archive hash before installation.
+- Quran daily-plan session context validates projection/source identity and page range, but end-to-end progress semantics still require test evidence.
+
+### Newly explicit blockers / constraints
+1. `QuranReaderScreen.kt` is a 3,800+ line orchestration surface; moving it intact would reproduce host coupling. Split by responsibility before extraction.
+2. `MainActivity.kt` is the host composition root; do not move it or Azkar personal-dhikr export/calendar/daily-plan navigation into shared Quran modules.
+3. Reader has additional local preference keys not covered by `SharedPreferencesQuranReadingSettingsRepository`; migration inventory must include them all.
+4. Current app manifest has broad app-level permissions/services and `allowBackup=true`; standalone manifest must be purpose-built, not copied wholesale.
+5. Android UI tests, core JVM tests, app resources, font license, build workflows, package scripts and provenance docs are part of the dependency closure.
+6. This pass did not download package archives or run cryptographic verification. GitHub connector returned catalog/reports and source text but did not provide a verified local binary payload for independent digest/signature recomputation. Keep all binary integrity/rights gates open.
+
+### Completion status
+- Direct runtime entry points and major dependency classes are mapped.
+- **Not complete:** exhaustive reference/call-site closure for all 141 Quran-named paths, every preference key, resource lookup, worker registration, navigation path and test fixture. Gate 0 remains open.
+- No application source code, build files, APK, emulator or `main` ref changed.
