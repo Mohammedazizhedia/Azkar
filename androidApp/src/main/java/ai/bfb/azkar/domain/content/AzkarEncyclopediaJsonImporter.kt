@@ -255,6 +255,14 @@ object AzkarEncyclopediaJsonImporter {
         fun displayGroupTitle(value: String): String =
             if (isProposedGroup(value)) "مقترح — ${cleanGroupTitle(value)}" else cleanGroupTitle(value)
 
+        // The three legacy prayer collections are one user-facing collection.
+        // Preserve the source matrix for audit, but normalize runtime memberships.
+        val prayerCollectionTitle = "أذكار وأدعية الصلاة"
+        fun canonicalGroupTitle(value: String): String = when (cleanGroupTitle(value)) {
+            "أذكار الصلاة", "أدعية الصلاة" -> prayerCollectionTitle
+            else -> cleanGroupTitle(value)
+        }
+
         val matrixGroupIdByName = linkedMapOf<String, String>()
         val matrixGroupNameById = linkedMapOf<String, String>()
         root.optJSONArray("group_catalog")?.let { catalog ->
@@ -414,9 +422,12 @@ object AzkarEncyclopediaJsonImporter {
                     }
                     coveredItemIds += subgroupItemIds
                     for (sourceItemId in subgroupItemIds) {
-                        val key = groupName to sourceItemId
-                        subgroupByGroupAndSourceId.getOrPut(key) { mutableListOf() }
-                            .add(SubgroupDefinition(subgroupId, subgroupName))
+                        val runtimeGroupName = canonicalGroupTitle(groupName)
+                        if (runtimeGroupName != prayerCollectionTitle) {
+                            val key = runtimeGroupName to sourceItemId
+                            subgroupByGroupAndSourceId.getOrPut(key) { mutableListOf() }
+                                .add(SubgroupDefinition(subgroupId, subgroupName))
+                        }
                     }
                 }
                 val unassigned = group.optJSONArray("unassigned_item_ids") ?: org.json.JSONArray()
@@ -433,6 +444,30 @@ object AzkarEncyclopediaJsonImporter {
                 }
             }
         }
+        // Replace the legacy prayer subgroup headings with one coherent hierarchy.
+        // Every prayer item is assigned exactly once; shared records 212 and 214
+        // therefore remain visible without duplicate entries in the merged collection.
+        subgroupByGroupAndSourceId.keys.removeAll { it.first == prayerCollectionTitle }
+        val prayerSubgroups = listOf(
+            Triple("prayer_after_prayer", "أذكار ما بعد الصلاة", listOf(207, 208, 209, 280, 281, 282, 191, 212, 213, 216, 323, 355, 404)),
+            Triple("prayer_supplication", "أدعية الاستعاذة والتضرع في الصلاة", listOf(211, 214, 215)),
+            Triple("prayer_protection", "المعوذات المقروءة بعد الصلاة", listOf(177, 179, 181)),
+            Triple("prayer_opening", "أدعية الاستفتاح", listOf(311, 315)),
+            Triple("prayer_bowing_prostration", "أذكار الركوع والسجود", listOf(312, 313)),
+            Triple("prayer_between_prostrations", "الدعاء بين السجدتين", listOf(314))
+        )
+        prayerSubgroups.forEach { (id, title, sourceIds) ->
+            sourceIds.forEach { sourceId ->
+                subgroupByGroupAndSourceId.getOrPut(prayerCollectionTitle to sourceId) { mutableListOf() }
+                    .add(SubgroupDefinition(id, title))
+            }
+        }
+        val expectedPrayerIds = setOf(177, 179, 181, 191, 207, 208, 209, 211, 212, 213, 214, 215, 216, 280, 281, 282, 311, 312, 313, 314, 315, 323, 355, 404)
+        require(prayerSubgroups.flatMap { it.third }.toSet() == expectedPrayerIds &&
+            prayerSubgroups.sumOf { it.third.size } == expectedPrayerIds.size) {
+            "Runtime prayer subgroups must cover every merged prayer item exactly once."
+        }
+
         // by_sheet rows identify content by text only. Never guess a subgroup when
         // identical source text belongs to multiple canonical IDs.
         val sourceIdsByBody = canonicalBySourceId.entries
@@ -502,9 +537,10 @@ object AzkarEncyclopediaJsonImporter {
         } else {
             "تمت مطابقة إسقاط by_sheet مع مصفوفة الانتماءات."
         }
+        val runtimeSourceGroups = sourceGroupById.values.flatten().map(::canonicalGroupTitle).distinct()
         val orderedGroups = buildList {
-            sheetTitles.forEach { title -> if (sourceGroupById.values.any { title in it }) add(title) }
-            sourceGroupById.values.flatten().distinct().forEach { title -> if (title !in this) add(title) }
+            sheetTitles.map(::canonicalGroupTitle).forEach { title -> if (title in runtimeSourceGroups && title !in this) add(title) }
+            runtimeSourceGroups.forEach { title -> if (title !in this) add(title) }
         }.distinct()
         val positions = mutableMapOf<String, Int>()
         val placements = mutableListOf<DhikrPlacement>()
@@ -524,7 +560,7 @@ object AzkarEncyclopediaJsonImporter {
             )
             val repetition = parseMatrixRepetition(sourceItem, "$.master_items[$sourceId]")
             val aliasSourceIds = sourceIdsByCanonicalId[sourceId].orEmpty()
-            val groups = mergedGroupsByCanonicalId[sourceId].orEmpty()
+            val groups = mergedGroupsByCanonicalId[sourceId].orEmpty().map(::canonicalGroupTitle).distinct()
             groups.forEach { rawGroup ->
                 val groupId = sectionId(rawGroup)
                 val nextPosition = (positions[groupId] ?: 0) + 1
@@ -572,7 +608,8 @@ object AzkarEncyclopediaJsonImporter {
             }
             val knownSourceIds = canonicalBySourceId.keys
             subgroupByGroupAndSourceId.forEach { (membership, subgroupEntries) ->
-                require(membership.second in knownSourceIds && membership.first in sourceGroupById[membership.second].orEmpty()) {
+                require(membership.second in knownSourceIds &&
+                    sourceGroupById[membership.second].orEmpty().any { canonicalGroupTitle(it) == membership.first }) {
                     "المجموعة الفرعية تشير إلى ذكر أو مجموعة غير موجودة: ${membership.first} / ${membership.second}"
                 }
                 require(subgroupEntries.map { it.id }.distinct().size == subgroupEntries.size) {
