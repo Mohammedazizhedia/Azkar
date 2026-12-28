@@ -23,7 +23,7 @@ data class QuranReadingPreferences(
 ) {
     init {
         require(difficultWordColorIndex in 0..5)
-        require(selectedTafsirId in setOf("ar.muyassar", "ar.saddi", "ar.ibn-kathir", "ar.tabari"))
+        require(selectedTafsirId in setOf("ar.muyassar", "ar.saddi", "ar.ibn-kathir", "ar.tabari", "ar.baghawi"))
     }
 }
 
