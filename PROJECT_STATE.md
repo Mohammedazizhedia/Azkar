@@ -283,3 +283,6 @@
 - The undo stack remains session-scoped for Daily Plan and ordinary-group scoped otherwise. Counter history and visibility rollback continue through the existing undo handler.
 - Source commit: `7ef070b0006cd7a2a9699c8f70d5296a65890e56`.
 - Compilation, tests, lint, and device verification remain pending; no APK/emulator.
+
+- Follow-up review found and fixed two Kotlin compile blockers in Daily Plan rendering: an out-of-scope refresh token reference and an expansion key used before declaration. Legacy direct adhkar are now de-duplicated within each placement/context group (not globally across contexts) and start collapsed with an explicit expand/collapse control.
+- Earlier verification run failed on those compile errors; latest exact-main verification is required. Group-manager runtime crash remains unconfirmed without a device stack trace.
