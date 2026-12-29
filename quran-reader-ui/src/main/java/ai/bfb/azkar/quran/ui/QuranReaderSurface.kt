@@ -37,9 +37,9 @@ import androidx.compose.ui.unit.sp
 
 data class QuranReaderSurfacePage(
     val pageNumber: Int,
-    val surahName: String,
-    val juzNumber: Int,
-    val hizbNumber: Int,
+    val surahName: String = "مصحف المدينة",
+    val juzNumber: Int? = null,
+    val hizbNumber: Int? = null,
     val pageBytes: ByteArray,
     val letterLayerBytes: ByteArray?,
     val tajweedSchemeBytes: ByteArray? = null,
@@ -50,7 +50,6 @@ data class QuranReaderSurfacePage(
 ) {
     init {
         require(pageNumber in 1..604 && surahName.isNotBlank())
-        require(juzNumber in 1..30 && hizbNumber in 1..60)
         require(pageBytes.isNotEmpty())
     }
 }
@@ -107,7 +106,7 @@ fun QuranReaderSurface(
                 TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A), fontSize = 11.sp) }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(page.surahName, color = Color(0xFFF5F0E4), fontSize = 14.sp)
-                    Text("الجزء ${page.juzNumber} • الحزب ${page.hizbNumber}", color = Color(0xFFB7B7A9), fontSize = 9.sp)
+                    Text(if (page.juzNumber != null && page.hizbNumber != null) "الجزء ${page.juzNumber} • الحزب ${page.hizbNumber}" else "رواية حفص • مصحف المدينة", color = Color(0xFFB7B7A9), fontSize = 9.sp)
                 }
                 TextButton(onClick = onOpenSearch) { Text("بحث", color = Color(0xFFC6A66A), fontSize = 10.sp) }
                 TextButton(onClick = { settingsOpen = true }) { Text("إعدادات", color = Color(0xFFC6A66A), fontSize = 10.sp) }
