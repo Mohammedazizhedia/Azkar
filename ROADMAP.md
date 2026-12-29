@@ -1,3 +1,13 @@
+## Unified editable theme palettes — 2026-12-29
+- [x] One persisted customization map keyed by the 12 selectable presets; no parallel HEX color store.
+- [x] Independent light/dark palette overrides for background, card surface, accent, primary/secondary text, deep emerald, and mid emerald.
+- [x] Apply customized palette centrally to the app and Home dashboard.
+- [x] Add HEX validation, save, live preview, and restore-original controls in Appearance Studio.
+- [x] Add SharedPreferences persistence and selected-palette resolver tests.
+- [ ] [verify] Run exact-main unit tests, Android test compilation, Kotlin compilation, and lint.
+- [ ] Review all card types, icon roles, and action-button foregrounds across phone/tablet after the next user APK test.
+- [ ] Build APK only after explicit request.
+
 ## Unified theme source and readable Home cards — 2026-12-29
 - [x] Keep the 12 preset identities and light/dark pairs in the single `AzkarVisualTokens.paletteFor` registry.
 - [x] Keep Home bound to the same persisted theme ID and app appearance mode; Home-specific controls remain layout/material/typography controls rather than a second color palette.
