@@ -304,3 +304,9 @@
 ## Pass 71 — final verification checkpoint
 - Source tree now includes the calendar safety fix, visible package-center loading/retry states, truthful capability labels, Tasmee comparison-state visibility, and dashboard section quick-jump navigation.
 - Kotlin compile and test fixes from Pass 67 are included. This checkpoint is the final push before CI; do not advance the branch until its run finishes.
+
+
+## Pass 75 — exact-head CI and focus Back correction (2026-12-29)
+- Exact-head verification run `52532921866` passed on commit `f1a6f4d98092ac975246673f94b2d6367bb9dba4`: unit tests, Android test compilation, Kotlin Debug/Release compilation, lint, and Quran source/package validation all succeeded. APK and emulator jobs were skipped.
+- Static reader review found the Focus floating Back button bypassed the staged Back handler and exited the reader immediately. Updated it to use the same staged handler as Normal/Expand, so Focus → Expand → Normal → exit is consistent.
+- Fix commit: `0ffb3299218e16b1467ea6f5f16f510b22605c70`. Exact-head verification is pending. No APK/emulator/device test.
