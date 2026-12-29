@@ -247,7 +247,9 @@ private fun planKindLabel(kind: QuranPlanKind): String = when (kind) {
 
 private fun calendarStateLabel(state: QuranDailyState): String = when (state) {
     QuranDailyState.PLANNED -> "مجدول"
+    QuranDailyState.PARTIAL -> "منجز جزئيًا"
     QuranDailyState.COMPLETED -> "مكتمل"
     QuranDailyState.MISSED -> "فائت"
     QuranDailyState.RESCHEDULED -> "أعيدت جدولته"
+    QuranDailyState.REST -> "يوم راحة"
 }
