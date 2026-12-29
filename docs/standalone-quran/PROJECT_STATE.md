@@ -185,3 +185,8 @@
 ## Pass 57 — picker API compatibility (2026-12-29)
 - Added the required Material 3 experimental API opt-in for native DatePicker and TimePicker usage.
 - Source commit: `2a55877c7a8af78abb1133cf631cf184263fbcb8`.
+
+
+## Pass 58 — reschedule calendar control (2026-12-29)
+- Replaced the plan-detail manual date text entry with a native calendar picker and kept the picker layered above its confirmation dialog.
+- Source commits: `a138edf812fca40106758f880e7ab190bb4a97bf`, `1efd4b00a4b6cec1cd08aefb2ed1e5c6ebfbd581`.

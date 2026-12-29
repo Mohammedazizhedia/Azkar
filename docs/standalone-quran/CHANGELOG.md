@@ -127,3 +127,8 @@
 
 ## 2026-12-29 — Pass 57
 - Added required Material 3 opt-in for native plan date/time pickers. Commit: `2a55877`.
+
+
+## 2026-12-29 — Pass 58
+- Daily-entry rescheduling now uses a native calendar picker.
+- Commits: `a138edf`, `1efd4b0`; no APK/emulator; CI pending.

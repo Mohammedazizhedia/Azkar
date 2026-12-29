@@ -188,3 +188,9 @@
 ## Pass 57 — picker API compatibility
 - [x] Add Material 3 experimental API opt-in for the native date/time picker components.
 - [ ] Verify native picker APIs and all Pass 51–56 work in exact-HEAD no-APK CI.
+
+
+## Pass 58 — reschedule UX
+- [x] Use a native date picker for daily-entry rescheduling instead of manual ISO date entry.
+- [x] Ensure the picker is rendered above the reschedule confirmation dialog.
+- [ ] Exact-HEAD no-APK CI for Passes 51–58.
