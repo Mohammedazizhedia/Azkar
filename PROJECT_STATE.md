@@ -115,3 +115,10 @@
 - Focus no longer enables QVP `fillHeight`; all stages preserve the printed page layout and allow QVP to fit the actual viewport rather than changing line spacing. Stage 2 also removes outer page padding.
 - Implementation is on `standalone-quran-app` only. Exact-head Kotlin/tests/lint verification is pending. No APK or emulator.
 - Focus controls now use a staged Back action: Focus → Expand → Normal → exit reader. Focus also suppresses nonessential status chrome to preserve the full page viewport.
+
+
+## Standalone Quran — API 26 lint compatibility repair (2026-12-29)
+- Exact-head workflow `52529477188` reached Kotlin compilation and tests, but lint failed on `LocalDate.ofInstant`, which requires API 34 while the app minimum is API 26.
+- Replaced it with `Instant.atZone(...).toLocalDate()` and removed the now-unused `LocalDate` import; this keeps the date label behavior while using the older supported API surface.
+- Fix commit: `5174d4fa5821d30e3ce6cf1441c786f230553db3`.
+- Exact-head verification is pending. No APK or emulator.
