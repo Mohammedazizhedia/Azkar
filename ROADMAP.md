@@ -213,3 +213,13 @@
 - [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
 - [ ] Verify text fit, system-bar restoration, tap-to-reveal chrome, Back exit, and rotation on phone and Huawei MatePad in portrait and landscape.
 - No APK or emulator unless explicitly requested.
+
+
+## Milestone 18 — Adhkar staged zoom navigation
+- [x] Make Normal → Cover → Focus a single staged two-finger zoom-out flow.
+- [x] Make Focus → Cover → Normal the reverse two-finger zoom-in flow.
+- [x] Limit each gesture to one stage transition; prevent accidental stage skipping.
+- [x] Remove tap-to-toggle behavior from empty reading-list space.
+- [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
+- [ ] Verify pinch thresholds, single-finger scrolling, counter taps, and all stage transitions on phone and Huawei MatePad in portrait and landscape.
+- No APK or emulator unless explicitly requested.
