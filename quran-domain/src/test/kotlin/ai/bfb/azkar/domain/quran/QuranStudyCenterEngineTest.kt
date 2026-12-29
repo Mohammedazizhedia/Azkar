@@ -84,4 +84,45 @@ class QuranStudyCenterEngineTest {
         assertEquals((20..24).toSet(), QuranStudyCenterEngine.completedOrdinals(20, 24, listOf(event), planId = "wird-a"))
     }
 
+    @Test fun resolvesTargetsAgainstCanonicalAyahOrder() {
+        val corpus = canonicalFixture()
+        assertEquals(56..110, QuranStudyCenterEngine.resolveTargetOrdinals(
+            QuranTargetRange(QuranTargetUnit.SURAH, 2), corpus
+        ))
+        assertEquals(1..6_236, QuranStudyCenterEngine.resolveTargetOrdinals(
+            QuranTargetRange(QuranTargetUnit.AYAH, 1, 6_236), corpus
+        ))
+    }
+
+    @Test fun sequentialAllocationCoversTargetOnceWithoutOverlap() {
+        val dates = listOf(
+            LocalDate.parse("2026-12-29"),
+            LocalDate.parse("2026-12-30"),
+            LocalDate.parse("2026-12-31")
+        )
+        val allocations = QuranStudyCenterEngine.allocateSequentialRanges(1..10, dates)
+        assertEquals(listOf(1..4, 5..7, 8..10), allocations.values.toList())
+        assertEquals((1..10).toList(), allocations.values.flatMap { it.toList() })
+    }
+
+    private fun canonicalFixture(): List<QuranAyah> = buildList {
+        var ordinal = 1
+        for (surah in 1..114) {
+            val count = if (surah == 114) 21 else 55
+            for (ayah in 1..count) {
+                add(
+                    QuranAyah(
+                        surahNumber = surah,
+                        ayahNumber = ayah,
+                        text = "آية",
+                        pageNumber = ((ordinal - 1) * 604 / 6_236) + 1,
+                        juzNumber = ((ordinal - 1) * 30 / 6_236) + 1,
+                        hizbQuarter = ((ordinal - 1) * 240 / 6_236) + 1
+                    )
+                )
+                ordinal++
+            }
+        }
+    }
+
 }
