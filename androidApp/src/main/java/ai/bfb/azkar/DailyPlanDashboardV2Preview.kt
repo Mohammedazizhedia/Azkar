@@ -1603,7 +1603,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                                     }
                                                                                     Text(
                                                                                         "الهدف $target • المنجز $achieved • التراكمي $cumulative",
-                                                                                        color = if (achieved >= target) Color(0xFF45A889) else palette.muted,
+                                                                                        color = if (achieved >= target) palette.success else palette.muted,
                                                                                         fontSize = 10.sp,
                                                                                         fontWeight = FontWeight.SemiBold
                                                                                     )
