@@ -137,6 +137,9 @@ class QuranStandaloneActivity : ComponentActivity() {
                     if (granted && startTasmeeRecording()) isRecording = true
                     else Toast.makeText(this, "يلزم السماح بالميكروفون لبدء التسميع.", Toast.LENGTH_SHORT).show()
                 }
+                val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                    if (!granted) Toast.makeText(this, "يمكن تفعيل إشعارات الأوراد من إعدادات التطبيق.", Toast.LENGTH_LONG).show()
+                }
 
                 suspend fun loadReaderPage(pageNumber: Int) {
                     readerLoading = true
@@ -239,6 +242,9 @@ class QuranStandaloneActivity : ComponentActivity() {
 
                 suspend fun schedulePlanReminder(plan: QuranStudyPlan) {
                     if (!plan.schedule.reminderEnabled) return
+                    if (Build.VERSION.SDK_INT >= 33 &&
+                        ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                    ) notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     val today = host.calendarTime.operationalDate(System.currentTimeMillis())
                     val from = if (today.isBefore(plan.schedule.startDate)) plan.schedule.startDate else today
                     val through = plan.schedule.endDate ?: from.plusYears(10)
