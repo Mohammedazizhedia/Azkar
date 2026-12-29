@@ -153,3 +153,5 @@ Next implementation slice: durable host-scoped center storage and event-ledger i
 
 - :quran-data now owns the Quran.ws Madinah package contract, atomic archive installer, verified QVP/QVL page store and source-verified Hafs text adapter. Host WorkManager orchestration remains outside the shared module until a host-injected worker trust provider is in place.
 - :quran-reader-ui now owns the QVP page surface/QTD1 renderer and reusable tafsir, translation and audio controls. The main reader shell remains large and still directly depends on Azkar stores, settings and navigation.
+
+- Added QuranReaderSurface as a host-neutral Compose reader shell around the extracted QVP page renderer. It accepts only host-supplied page/letter-layer bytes and exposes callbacks for search, page picker, bookmarks, tafsir, audio and downloads. No Quran text or sample page is fabricated in the UI module.
