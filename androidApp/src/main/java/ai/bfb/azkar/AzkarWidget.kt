@@ -450,7 +450,7 @@ class AzkarWidget : GlanceAppWidget() {
                 } else {
                     GlanceModifier.fillMaxSize()
                         .background(ColorProvider(palette.background.copy(alpha = backgroundAlpha)))
-                        .padding(if (config?.layout == DashboardWidgetLayout.COMPACT) 9.dp else 13.dp)
+                        .padding(outerWidgetPadding)
                 },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalAlignment = Alignment.CenterHorizontally
