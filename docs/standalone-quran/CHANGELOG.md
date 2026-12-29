@@ -51,3 +51,9 @@
 - Added a reusable Madinah-pages integration contract and moved Azkar-specific QVP/QVL validation, WorkManager scheduling and page-store readiness into a host adapter.
 - Download-center repository no longer directly imports Quran.ws worker/store classes; persisted identifiers and storage behavior are preserved.
 - Verification deferred until the coding batch is complete; no APK, emulator/device run or main merge.
+
+
+## 2026-12-29 — Close Quran data-boundary coding batch
+- Completed trust-provider, recitation parser/model, pinned HTTP helper/policy, and QVP/QVL host-integration code slices.
+- Added focused unit coverage for the extracted recitation parser. Earlier Actions events without `[verify]` were skipped and are not treated as validation.
+- Exact-head grouped no-APK verification is the next gate; no APK or emulator/device run.
