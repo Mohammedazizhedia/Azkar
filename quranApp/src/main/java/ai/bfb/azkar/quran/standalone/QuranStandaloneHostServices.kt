@@ -19,6 +19,10 @@ import ai.bfb.azkar.domain.quran.QuranCalendarTimeHost
 import ai.bfb.azkar.domain.quran.QuranRecurrence
 import ai.bfb.azkar.domain.quran.QuranScheduleRule
 import ai.bfb.azkar.domain.quran.QuranStudyPlan
+import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.data.quranws.QuranWsMadinahPackageContract
+import ai.bfb.azkar.data.quranws.QuranWsPageStore
+import java.io.File
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -33,6 +37,14 @@ class QuranStandaloneHostServices(context: Context) {
         storageNamespace = "standalone"
     )
     val calendarTime: QuranCalendarTimeHost = StandaloneQuranCalendarTimeHost(context.applicationContext)
+    val offlineQuranPackageRepository = QuranOfflinePackageRepository(
+        context.applicationContext,
+        File(context.filesDir, "quran")
+    )
+    fun pageStore(): QuranWsPageStore = QuranWsPageStore(
+        File(context.filesDir, "quran-ws/madinah-pages-" + QuranWsMadinahPackageContract.VERSION)
+    )
+    val readerSettingsStore = QuranStandaloneReaderSettingsStore(context.applicationContext)
 }
 
 /** One unique work chain per plan. Each firing schedules only the next occurrence. */
@@ -189,49 +201,5 @@ class StandaloneQuranReminderWorker(
         const val KEY_WEEKDAYS = "weekdays"
         const val KEY_TIME = "preferred_time"
         const val KEY_ONE_OFF = "one_off"
-    }
-}
-
-/** Standalone-only reader preferences; never reads or mutates Azkar settings. */
-class QuranStandaloneReaderPreferences(context: Context) {
-    private val preferences = context.getSharedPreferences("quran_reader_standalone_v1", Context.MODE_PRIVATE)
-
-    fun lastPage(): Int = preferences.getInt(KEY_LAST_PAGE, 1).coerceIn(1, 604)
-
-    fun saveLastPage(page: Int) {
-        require(page in 1..604)
-        check(preferences.edit().putInt(KEY_LAST_PAGE, page).commit()) { "تعذر حفظ موضع القراءة." }
-    }
-
-    fun loadAppearance(): QuranReaderAppearance = QuranReaderAppearance(
-        presentationStage = preferences.getInt("presentation_stage", 0).coerceIn(0, 2),
-        zoomStep = preferences.getInt("zoom_step", 0).coerceIn(0, 4),
-        tajweedEnabled = preferences.getBoolean("tajweed_enabled", false),
-        marker3dEnabled = preferences.getBoolean("marker_3d_enabled", true),
-        marker3dDepth = preferences.getFloat("marker_3d_depth", 1f).coerceIn(0.5f, 1.8f),
-        surahFramesEnabled = preferences.getBoolean("surah_frames_enabled", true),
-        surahHeader3dEnabled = preferences.getBoolean("surah_header_3d_enabled", true),
-        ornamentsEnabled = preferences.getBoolean("ornaments_enabled", true),
-        paperColorArgb = preferences.getInt("paper_color_argb", -1),
-        ornamentStyle = preferences.getString("ornament_style", "mushaf-hafs-madinah-kabir").orEmpty()
-    )
-
-    fun saveAppearance(value: QuranReaderAppearance) {
-        check(preferences.edit()
-            .putInt("presentation_stage", value.presentationStage)
-            .putInt("zoom_step", value.zoomStep)
-            .putBoolean("tajweed_enabled", value.tajweedEnabled)
-            .putBoolean("marker_3d_enabled", value.marker3dEnabled)
-            .putFloat("marker_3d_depth", value.marker3dDepth)
-            .putBoolean("surah_frames_enabled", value.surahFramesEnabled)
-            .putBoolean("surah_header_3d_enabled", value.surahHeader3dEnabled)
-            .putBoolean("ornaments_enabled", value.ornamentsEnabled)
-            .putInt("paper_color_argb", value.paperColorArgb)
-            .putString("ornament_style", value.ornamentStyle)
-            .commit()) { "تعذر حفظ إعدادات عرض المصحف." }
-    }
-
-    private companion object {
-        const val KEY_LAST_PAGE = "last_page"
     }
 }
