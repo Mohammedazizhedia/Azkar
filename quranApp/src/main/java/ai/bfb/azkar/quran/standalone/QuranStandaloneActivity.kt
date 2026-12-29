@@ -38,6 +38,8 @@ import ai.bfb.azkar.domain.quran.QuranPlanStatus
 import ai.bfb.azkar.domain.quran.QuranProgressSnapshot
 import ai.bfb.azkar.domain.quran.QuranStudyCenterEngine
 import ai.bfb.azkar.domain.quran.QuranStudyPlan
+import ai.bfb.azkar.domain.quran.QuranTopic
+import ai.bfb.azkar.domain.quran.QuranTopicAyahLink
 import ai.bfb.azkar.domain.quran.QuranTasmeeAttempt
 import ai.bfb.azkar.domain.quran.TextComparisonStatus
 import ai.bfb.azkar.domain.quran.QuranTargetUnit
@@ -56,6 +58,9 @@ import ai.bfb.azkar.quran.ui.QuranTasmeeCardState
 import ai.bfb.azkar.quran.ui.QuranTasmeeRecordDialog
 import ai.bfb.azkar.quran.ui.QuranTasmeeCenterScreen
 import ai.bfb.azkar.quran.ui.QuranTopicsCenterScreen
+import ai.bfb.azkar.quran.ui.QuranTopicEditorDialog
+import ai.bfb.azkar.quran.ui.QuranTopicAyahDialog
+import ai.bfb.azkar.quran.ui.QuranTopicDetailDialog
 import ai.bfb.azkar.quran.ui.QuranTopicCardState
 import ai.bfb.azkar.quran.ui.QuranWirdCenterScreen
 import ai.bfb.azkar.quranws.QuranWsHafsTextSource
@@ -78,7 +83,12 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var plans by remember { mutableStateOf<List<QuranStudyPlan>>(emptyList()) }
                 var mastery by remember { mutableStateOf<List<QuranHifzMastery>>(emptyList()) }
                 var attempts by remember { mutableStateOf<List<ai.bfb.azkar.domain.quran.QuranTasmeeAttempt>>(emptyList()) }
-                var topics by remember { mutableStateOf<List<ai.bfb.azkar.domain.quran.QuranTopic>>(emptyList()) }
+                var topics by remember { mutableStateOf<List<QuranTopic>>(emptyList()) }
+                var topicLinkCounts by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
+                var selectedTopic by remember { mutableStateOf<QuranTopic?>(null) }
+                var selectedTopicLinks by remember { mutableStateOf<List<QuranTopicAyahLink>>(emptyList()) }
+                var showTopicEditor by remember { mutableStateOf(false) }
+                var showTopicAyahEditor by remember { mutableStateOf(false) }
                 var selectedCenter by remember { mutableStateOf<QuranCenterDestination?>(null) }
                 var editorKind by remember { mutableStateOf<QuranPlanKind?>(null) }
                 var selectedPlan by remember { mutableStateOf<QuranStudyPlan?>(null) }
@@ -98,6 +108,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                     mastery = host.studyRepository.mastery()
                     attempts = host.studyRepository.tasmeeAttempts()
                     topics = host.studyRepository.topics()
+                    topicLinkCounts = topics.associate { it.id to host.studyRepository.topicLinks(it.id).size }
                     if (activeHifzSession == null) {
                         val resumable = plans.filter {
                             (it.kind == QuranPlanKind.HIFZ || it.kind == QuranPlanKind.MURAJAAH) &&
@@ -146,6 +157,9 @@ class QuranStandaloneActivity : ComponentActivity() {
                 LaunchedEffect(host) { refreshCenterData() }
                 BackHandler(enabled = editorKind != null) { editorKind = null }
                 BackHandler(enabled = selectedPlan != null) { selectedPlan = null }
+                BackHandler(enabled = showTopicEditor) { showTopicEditor = false }
+                BackHandler(enabled = showTopicAyahEditor) { showTopicAyahEditor = false }
+                BackHandler(enabled = selectedTopic != null) { selectedTopic = null }
                 BackHandler(enabled = showTasmeeRecorder) { showTasmeeRecorder = false }
                 BackHandler(enabled = isRecording) { }
                 BackHandler(enabled = showHifzEntry) { showHifzEntry = false }
@@ -295,10 +309,16 @@ class QuranStandaloneActivity : ComponentActivity() {
                         QuranCenterDestination.TOPICS -> {
                             QuranTopicsCenterScreen(
                                 topics = topics.map { topic ->
-                                    QuranTopicCardState(topic.id, topic.title, topic.description, 0, topic.edition)
+                                    QuranTopicCardState(topic.id, topic.title, topic.description, topicLinkCounts[topic.id] ?: 0, topic.edition)
                                 },
-                                onOpenTopic = { id -> selectedPlan = null },
-                                modifier = Modifier.fillMaxSize()
+                                onOpenTopic = { id ->
+                                    scope.launch {
+                                        selectedTopic = topics.firstOrNull { it.id == id }
+                                        selectedTopicLinks = host.studyRepository.topicLinks(id)
+                                    }
+                                },
+                                modifier = Modifier.fillMaxSize(),
+                                onCreateTopic = { selectedTopic = null; showTopicEditor = true }
                             )
                         }
                         else -> QuranCenterOverviewScreen(
@@ -426,6 +446,50 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 }
                             }) { Text("إيقاف وحفظ") }
                         }
+                    )
+                }
+
+                if (showTopicEditor) {
+                    QuranTopicEditorDialog(
+                        existing = selectedTopic,
+                        onDismiss = { showTopicEditor = false },
+                        onSave = { topic ->
+                            scope.launch {
+                                host.studyRepository.saveTopic(topic)
+                                showTopicEditor = false
+                                selectedTopic = topic
+                                refreshCenterData()
+                                selectedTopicLinks = host.studyRepository.topicLinks(topic.id)
+                            }
+                        }
+                    )
+                }
+
+                if (showTopicAyahEditor) {
+                    QuranTopicAyahDialog(
+                        surahAyahCount = QuranWsHafsTextSource::surahAyahCount,
+                        onDismiss = { showTopicAyahEditor = false },
+                        onSave = { reference, relation ->
+                            val topic = selectedTopic
+                            if (topic != null) scope.launch {
+                                val updated = selectedTopicLinks.filterNot { it.reference == reference } +
+                                    QuranTopicAyahLink(topic.id, reference, relation)
+                                host.studyRepository.replaceTopicLinks(topic.id, updated)
+                                selectedTopicLinks = updated
+                                showTopicAyahEditor = false
+                                refreshCenterData()
+                            }
+                        }
+                    )
+                }
+
+                selectedTopic?.let { topic ->
+                    QuranTopicDetailDialog(
+                        topic = topic,
+                        links = selectedTopicLinks,
+                        onDismiss = { selectedTopic = null },
+                        onAddAyah = { showTopicAyahEditor = true },
+                        onEdit = { showTopicEditor = true }
                     )
                 }
 
