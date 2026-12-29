@@ -73,7 +73,7 @@ internal fun AdhkarReadingCard(
     val goldRelief = matteGold3D(palette.accent, darkGoldRelief)
     // Give the actual Arabic body its own theme-derived color instead of leaving all card content monochrome.
     val readingContentColor = ensureContrast(
-        if (useCustomAdhkarTextColor) palette.adhkarText else palette.accent,
+        palette.text,
         listOf(palette.background, palette.surface), minimum = 4.5
     )
 
