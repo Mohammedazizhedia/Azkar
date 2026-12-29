@@ -60,6 +60,7 @@ fun QuranStandaloneTafsirScreen(onBack: () -> Unit, onOpenDownloads: () -> Unit)
         loading = true
         editions = withContext(Dispatchers.IO) {
             listOf(
+                TafsirOfflinePackageStore.AL_MUYASSAR_PACKAGE_ID to "التفسير الميسر",
                 TafsirOfflinePackageStore.QURANPEDIA_BAGHAWI_PACKAGE_ID to "تفسير البغوي",
                 TafsirOfflinePackageStore.QURANPEDIA_SAADI_PACKAGE_ID to "تفسير السعدي",
                 TafsirOfflinePackageStore.QURANPEDIA_TABARI_PACKAGE_ID to "تفسير الطبري",
