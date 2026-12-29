@@ -7,7 +7,7 @@
 - [x] Add guarded removal of legacy group items from open plan rules only; preserve V13 and closed archives.
 - [x] De-duplicate V13 source/subgroup list keys in the unified group editor.
 - [x] Normalize duplicate persisted group positions without dropping group data; add a regression test.
-- [ ] Run exact-main unit tests, Kotlin compilation, Android-test compilation, and lint (no emulator/APK).
+- [ ] Run exact-main unit tests, Kotlin compilation, Android-test compilation, and lint (no emulator/APK); verification is queued by this documentation commit.
 - [ ] User acceptance: open manager without crash, delete old groups, scroll to last group, verify all V13 groups/adhkar and collapsed state.
 
 ## Milestone 1 — V13-only baseline
