@@ -4,6 +4,9 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -149,9 +152,11 @@ internal fun UserDhikrGroupManagementPanel(
     fun orderedDirectIds(): List<String> =
         memberOrder.filter { it in memberSelection } + (memberSelection - memberOrder.toSet()).toList()
 
-    val resolvedMemberIds = remember(sourceSelections, memberSelection, memberOrder, sourceGroups) {
-        runCatching { resolveSelectedSourceIds(sourceSelections, orderedDirectIds()) }.getOrDefault(emptyList())
+    val memberResolution = remember(sourceSelections, memberSelection, memberOrder, uniqueSourceGroups) {
+        runCatching { resolveSelectedSourceIds(sourceSelections, orderedDirectIds()) }
     }
+    val resolvedMemberIds = memberResolution.getOrDefault(emptyList())
+    val memberResolutionError = memberResolution.exceptionOrNull()?.message
     val finalMemberOrder = (
         effectiveMemberOrder.filter { it in resolvedMemberIds } +
             resolvedMemberIds.filterNot { it in effectiveMemberOrder }
@@ -228,7 +233,7 @@ internal fun UserDhikrGroupManagementPanel(
             Text("المعروض ${visibleGroups.size} من ${tree.groups.size}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
         }
         if (error != null) {
-            Text("تعذر تحميل المجموعات أو حفظها. لم يتم تجاوز الخطأ أو استبدال البيانات.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+            Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
             OutlinedButton(onClick = { refresh() }, modifier = Modifier.fillMaxWidth()) { Text("إعادة المحاولة") }
         } else if (tree.groups.isEmpty()) {
             Text("لا توجد مجموعات بعد. أنشئ مجموعة من مصادر V13 أو من المكتبة الموحدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
@@ -350,23 +355,32 @@ internal fun UserDhikrGroupManagementPanel(
                     }
                 }
                 Text("المكتبة الموحدة — إضافة مباشرة", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                memberResolutionError?.let { Text("تعذر ربط الاختيارات: $it", color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
                 Text("اختر الأذكار الموجودة في المكتبة الموحدة. إنشاء الذكر وتعديله وحذفه يتم من إدارة الأذكار نفسها.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 Text("لون المجموعة", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                 Text("اختر لونًا واضحًا؛ الإطار يوضح اللون المحدد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     groupColorOptions.forEach { hex ->
                         val swatch = Color(android.graphics.Color.parseColor(hex))
                         val selectedColor = groupColor.equals(hex, ignoreCase = true)
                         Box(
-                            modifier = Modifier.size(34.dp)
-                                .background(swatch, CircleShape)
+                            modifier = Modifier.size(40.dp)
+                                .clip(CircleShape)
+                                .background(swatch)
                                 .border(
                                     width = if (selectedColor) 3.dp else 1.dp,
                                     color = if (selectedColor) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
                                     shape = CircleShape
                                 )
-                                .clickable { groupColor = hex }
-                        )
+                                .clickable { groupColor = hex },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (selectedColor) Text("✓", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        }
                     }
                 }
                 AdhkarGroupMemberPicker(
