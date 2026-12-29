@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.weight
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogContract
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogItem
 import ai.bfb.azkar.data.quranws.QuranWsMadinahPackageContract
+import ai.bfb.azkar.data.quranws.QuranWsPageStore
 import ai.bfb.azkar.domain.quran.QuranAyahReference
 import ai.bfb.azkar.domain.quran.QuranHifzMastery
 import ai.bfb.azkar.domain.quran.QuranMaskMode
@@ -55,6 +56,9 @@ import ai.bfb.azkar.quran.ui.QuranContentCardState
 import ai.bfb.azkar.quran.ui.QuranHifzCenterScreen
 import ai.bfb.azkar.quran.ui.QuranHifzEntryDialog
 import ai.bfb.azkar.quran.ui.QuranHifzPracticeScreen
+import ai.bfb.azkar.quran.ui.QuranReaderAppearance
+import ai.bfb.azkar.quran.ui.QuranReaderSurface
+import ai.bfb.azkar.quran.ui.QuranReaderSurfacePage
 import ai.bfb.azkar.quran.ui.QuranPlanCardState
 import ai.bfb.azkar.quran.ui.QuranPlanEditorDialog
 import ai.bfb.azkar.quran.ui.QuranReviewCardState
@@ -81,6 +85,7 @@ class QuranStandaloneActivity : ComponentActivity() {
             QuranAppTheme {
                 val host = remember { QuranStandaloneHostServices(applicationContext) }
                 val downloadRepository = remember { QuranStandaloneDownloadRepository(applicationContext) }
+                val readerSettingsStore = remember { QuranStandaloneReaderSettingsStore(applicationContext) }
                 val scope = rememberCoroutineScope()
                 var plans by remember { mutableStateOf<List<QuranStudyPlan>>(emptyList()) }
                 var mastery by remember { mutableStateOf<List<QuranHifzMastery>>(emptyList()) }
@@ -88,6 +93,13 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var downloadCatalog by remember { mutableStateOf<List<QuranDownloadCatalogItem>>(emptyList()) }
                 var installedPackages by remember { mutableStateOf<Map<String, Boolean>>(emptyMap()) }
                 var downloadCatalogError by remember { mutableStateOf<String?>(null) }
+                var readerAppearance by remember { mutableStateOf(readerSettingsStore.load()) }
+                var readerPageNumber by remember { mutableStateOf(1) }
+                var readerPage by remember { mutableStateOf<QuranReaderSurfacePage?>(null) }
+                var readerLoading by remember { mutableStateOf(false) }
+                var readerError by remember { mutableStateOf<String?>(null) }
+                var showPagePicker by remember { mutableStateOf(false) }
+                var pagePickerText by remember { mutableStateOf("1") }
                 var topics by remember { mutableStateOf<List<QuranTopic>>(emptyList()) }
                 var topicLinkCounts by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
                 var selectedTopic by remember { mutableStateOf<QuranTopic?>(null) }
@@ -110,6 +122,31 @@ class QuranStandaloneActivity : ComponentActivity() {
                 val audioPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
                     if (granted && startTasmeeRecording()) isRecording = true
                     else Toast.makeText(this, "يلزم السماح بالميكروفون لبدء التسميع.", Toast.LENGTH_SHORT).show()
+                }
+
+                suspend fun loadReaderPage(pageNumber: Int) {
+                    readerLoading = true
+                    readerPage = null
+                    readerError = null
+                    try {
+                        val packageItem = downloadCatalog.firstOrNull {
+                            it.category == QuranWsMadinahPackageContract.CATEGORY &&
+                                installedPackages[it.packageId] == true
+                        } ?: error("نزّل حزمة صفحات مصحف المدينة من مركز التنزيل أولًا.")
+                        val directory = File(filesDir, "quran-ws/madinah-pages-${packageItem.version}")
+                        val payload = withContext(Dispatchers.IO) {
+                            QuranWsPageStore(directory).readPageAndLetterLayerBytes(pageNumber)
+                        }
+                        readerPage = QuranReaderSurfacePage(
+                            pageNumber = pageNumber,
+                            pageBytes = payload.first,
+                            letterLayerBytes = payload.second
+                        )
+                    } catch (error: Exception) {
+                        readerError = error.message ?: "تعذر تحميل صفحة المصحف."
+                    } finally {
+                        readerLoading = false
+                    }
                 }
 
                 suspend fun refreshDownloadCatalog() {
@@ -178,6 +215,9 @@ class QuranStandaloneActivity : ComponentActivity() {
                 }
 
                 LaunchedEffect(host) { refreshCenterData(); refreshDownloadCatalog() }
+                LaunchedEffect(selectedCenter, readerPageNumber, downloadCatalog, installedPackages) {
+                    if (selectedCenter == QuranCenterDestination.MUSHAF && downloadCatalog.isNotEmpty()) loadReaderPage(readerPageNumber)
+                }
                 BackHandler(enabled = editorKind != null) { editorKind = null }
                 BackHandler(enabled = selectedPlan != null) { selectedPlan = null }
                 BackHandler(enabled = showTopicEditor) { showTopicEditor = false }
@@ -187,6 +227,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                 BackHandler(enabled = isRecording) { }
                 BackHandler(enabled = showHifzEntry) { showHifzEntry = false }
                 BackHandler(enabled = activeHifzSession != null) { activeHifzSession = null; activeHifzReference = null }
+                BackHandler(enabled = showPagePicker) { showPagePicker = false }
                 BackHandler(enabled = showCalendar) { showCalendar = false }
                 BackHandler(enabled = editorKind == null && selectedPlan == null && activeHifzSession == null && !showHifzEntry && !showCalendar && selectedCenter != null) {
                     selectedCenter = null
@@ -201,6 +242,63 @@ class QuranStandaloneActivity : ComponentActivity() {
                     )
                 } else {
                     when (center) {
+                        QuranCenterDestination.MUSHAF -> {
+                            val page = readerPage
+                            if (page != null) {
+                                QuranReaderSurface(
+                                    page = page,
+                                    appearance = readerAppearance,
+                                    onAppearanceChange = { updated ->
+                                        readerAppearance = updated
+                                        readerSettingsStore.save(updated)
+                                    },
+                                    onBack = { selectedCenter = null },
+                                    onPageSwipe = { delta -> readerPageNumber = (readerPageNumber + delta).coerceIn(1, 604) },
+                                    onOpenPagePicker = { pagePickerText = readerPageNumber.toString(); showPagePicker = true },
+                                    onOpenSearch = { readerError = "سيُربط البحث النصي بفهرس المصحف في مركز البحث." },
+                                    onOpenBookmarkLibrary = { selectedCenter = QuranCenterDestination.PERSONAL_LIBRARY },
+                                    onOpenTafsir = { selectedCenter = QuranCenterDestination.TAFSIR },
+                                    onOpenRecitations = { selectedCenter = QuranCenterDestination.RECITATIONS },
+                                    onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS },
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else if (readerLoading) {
+                                Column(Modifier.fillMaxSize()) {
+                                    TextButton(onClick = { selectedCenter = null }) { Text("‹ رجوع") }
+                                    Text("جارٍ تحميل صفحة المصحف…")
+                                }
+                            } else {
+                                val pagePackages = downloadCatalog.filter { it.category == QuranWsMadinahPackageContract.CATEGORY }
+                                QuranContentCenterScreen(
+                                    title = "صفحات مصحف المدينة",
+                                    packages = pagePackages.map { item ->
+                                        val installed = installedPackages[item.packageId] == true
+                                        QuranContentCardState(
+                                            id = item.packageId,
+                                            title = item.title,
+                                            sourceEdition = "${item.sourceName} • ${item.edition.ifBlank { item.version }} • ${item.licenseName}",
+                                            coverageLabel = item.description,
+                                            sizeLabel = "%.1f MB".format(item.sizeBytes / (1024.0 * 1024.0)),
+                                            statusLabel = if (installed) "مثبتة • الإصدار ${item.version}" else "تحتاج تنزيلًا وتحققًا",
+                                            canDownload = !installed,
+                                            canRemove = false
+                                        )
+                                    },
+                                    onDownload = { id ->
+                                        pagePackages.firstOrNull { it.packageId == id }?.let { item ->
+                                            scope.launch(Dispatchers.IO) {
+                                                runCatching { downloadRepository.enqueue(item) }
+                                                    .onFailure { readerError = it.message }
+                                                refreshDownloadCatalog()
+                                            }
+                                        }
+                                    },
+                                    onRemove = {},
+                                    modifier = Modifier.fillMaxSize(),
+                                    errorMessage = readerError
+                                )
+                            }
+                        }
                         QuranCenterDestination.WIRD, QuranCenterDestination.KHATMAH -> {
                             val kind = if (center == QuranCenterDestination.KHATMAH) QuranPlanKind.KHATMAH else QuranPlanKind.WIRD
                             val visiblePlans = plans.filter {
@@ -567,6 +665,31 @@ class QuranStandaloneActivity : ComponentActivity() {
                         onDismiss = { selectedTopic = null },
                         onAddAyah = { showTopicAyahEditor = true },
                         onEdit = { showTopicEditor = true }
+                    )
+                }
+
+                if (showPagePicker) {
+                    AlertDialog(
+                        onDismissRequest = { showPagePicker = false },
+                        title = { Text("الانتقال إلى صفحة") },
+                        text = {
+                            androidx.compose.material3.OutlinedTextField(
+                                value = pagePickerText,
+                                onValueChange = { pagePickerText = it.filter(Char::isDigit).take(3) },
+                                label = { Text("رقم الصفحة من 1 إلى 604") },
+                                singleLine = true
+                            )
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                val requested = pagePickerText.toIntOrNull()
+                                if (requested in 1..604) {
+                                    readerPageNumber = requested!!
+                                    showPagePicker = false
+                                } else readerError = "رقم الصفحة يجب أن يكون بين 1 و604."
+                            }) { Text("انتقال") }
+                        },
+                        dismissButton = { TextButton(onClick = { showPagePicker = false }) { Text("إلغاء") } }
                     )
                 }
 
