@@ -484,3 +484,16 @@
 - [ ] User device confirmation; no APK/emulator unless explicitly requested.
 
 <!-- [verify] Restore Daily Plan 100+ target completion action and validate rule repository imports; no APK or emulator -->
+
+
+## Widget Factory visual editor — 2026-12-29
+- [x] Add canvas editor surface to existing Widget Studio.
+- [x] Add component palette for prayer, date/calendar, adhkar/counter, Quran, qibla, weather placeholder, text and layout components.
+- [x] Support smart-grid/freeform selection and blank canvas.
+- [x] Support direct selection and dragging with normalized geometry.
+- [x] Add component inspector: visibility, duplicate/delete, font size, opacity, width/height.
+- [x] Add independent Arabic/Latin font-family and motion preferences per widget.
+- [ ] Render all factory components with real app data in Jetpack Glance.
+- [ ] Implement native multi-instance export/pinning and validate many simultaneous widgets.
+- [ ] Complete per-element colors, themes, adaptive default sizes and launcher resize handling.
+- [ ] Pass exact-main tests, Android compilation and lint. No APK unless explicitly requested.

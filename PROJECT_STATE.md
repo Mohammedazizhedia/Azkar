@@ -469,3 +469,13 @@
 - Also fixed missing RoutineTemplateRule and ScheduledPlanRule imports discovered by exact-main CI.
 - Source commits: 50ac73fd47fa9c5b9a81e37b3457efa7ace9a78a, 8f31ea8d62a61e87d9faccec87c085fbe2032134, 364a5e007f9ffc16066220725d32a548875fd9bd.
 - Exact-main verification pending. No APK or emulator.
+
+
+## Widget Factory visual editor — 2026-12-29
+- Added the first visual canvas surface inside the existing Widget Studio; it supports selecting and dragging visible elements using normalized coordinates.
+- Added the component palette for clock, weekday, Gregorian/Hijri date, monthly calendar, prayer times, next prayer/countdown, static/rotating adhkar, linked dhikr counter, Quran verse/progress, qibla, weather placeholder, free text, divider, and spacer.
+- Added smart-grid/freeform mode selection and a blank-canvas action. Components are stored in the selected AppWidget instance configuration.
+- Added per-element inspector controls for visibility, duplication/removal, font size, opacity, width and height; added per-widget Arabic/Latin font-family and motion preferences.
+- This is the editor/configuration layer only. Arbitrary component data adapters and live Jetpack Glance rendering are not yet complete; do not describe these elements as already rendered on the launcher.
+- Multiple installed widget instances continue to use their independent AppWidget IDs and per-instance configuration. The factory editor edits the currently selected instance.
+- Next: verify this UI on exact main, then implement real component rendering/data adapters and adaptive launcher size behavior. No APK or emulator.
