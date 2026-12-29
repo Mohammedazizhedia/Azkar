@@ -132,3 +132,9 @@
 ## 2026-12-29 — Pass 58
 - Daily-entry rescheduling now uses a native calendar picker.
 - Commits: `a138edf`, `1efd4b0`; no APK/emulator; CI pending.
+
+
+## 2026-12-29 — Pass 59
+- Improved standalone center discoverability: phone dashboard now uses full-width rows; larger layouts use two or three columns with adaptive card proportions.
+- Search result count now reports visible centers against the total 15 destinations.
+- No APK/emulator; exact-head CI pending.

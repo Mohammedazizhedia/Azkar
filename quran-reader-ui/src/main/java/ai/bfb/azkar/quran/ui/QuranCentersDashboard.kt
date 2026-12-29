@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -97,10 +98,23 @@ fun QuranCentersDashboard(
         if (matches.isEmpty()) null else section.first to matches
     }
     Surface(modifier = modifier.fillMaxSize(), color = Ink) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
-        ) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            // One-column cards on phones prevent titles/subtitles from being clipped;
+            // wider layouts progressively use two and three columns.
+            val columns = when {
+                maxWidth < 520.dp -> 1
+                maxWidth >= 1000.dp -> 3
+                else -> 2
+            }
+            val cardAspectRatio = when (columns) {
+                1 -> 2.65f
+                3 -> 1.75f
+                else -> 1.55f
+            }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp)
+            ) {
             item {
                 Column(Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 4.dp)) {
                     Text(title, color = Gold, fontSize = 25.sp, fontWeight = FontWeight.Bold)
@@ -108,8 +122,10 @@ fun QuranCentersDashboard(
                     statusSummary?.takeIf { it.isNotBlank() }?.let {
                         Text(it, color = Gold, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
                     }
-                    Text("كل المراكز • ${centerSections.sumOf { it.second.size }}", color = Muted, fontSize = 10.sp,
-                        modifier = Modifier.padding(top = 8.dp))
+                    Text(
+                        "المراكز المعروضة • ${visibleSections.sumOf { it.second.size }} من ${centerSections.sumOf { it.second.size }}",
+                        color = Muted, fontSize = 10.sp, modifier = Modifier.padding(top = 8.dp)
+                    )
                     OutlinedTextField(
                         value = centerQuery,
                         onValueChange = { centerQuery = it },
@@ -144,13 +160,18 @@ fun QuranCentersDashboard(
             items(visibleSections) { section ->
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(section.first, color = Gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                    val rows = section.second.chunked(2)
+                    val rows = section.second.chunked(columns)
                     rows.forEach { rowItems ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
                             rowItems.forEach { item ->
-                                CenterCard(item, Modifier.weight(1f)) { onOpenCenter(item.destination) }
+                                CenterCard(item, Modifier.weight(1f), cardAspectRatio) {
+                                    onOpenCenter(item.destination)
+                                }
                             }
-                            if (rowItems.size == 1) Spacer(Modifier.weight(1f))
+                            repeat(columns - rowItems.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                 }
@@ -167,13 +188,19 @@ fun QuranCentersDashboard(
                 )
             }
         }
+        }
     }
 }
 
 @Composable
-private fun CenterCard(item: CenterItem, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun CenterCard(
+    item: CenterItem,
+    modifier: Modifier = Modifier,
+    aspectRatio: Float = 1.28f,
+    onClick: () -> Unit
+) {
     Card(
-        modifier = modifier.fillMaxWidth().aspectRatio(1.28f).clickable(onClick = onClick),
+        modifier = modifier.fillMaxWidth().aspectRatio(aspectRatio).clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = Panel),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)

@@ -194,3 +194,11 @@
 - [x] Use a native date picker for daily-entry rescheduling instead of manual ISO date entry.
 - [x] Ensure the picker is rendered above the reschedule confirmation dialog.
 - [ ] Exact-HEAD no-APK CI for Passes 51–58.
+
+
+## Pass 59 — dashboard visibility and responsive center discovery
+- [x] Audit all 15 standalone destinations against dashboard entries and Activity routes.
+- [x] Use one full-width center card per row on compact phones; use two columns on medium layouts and three on wide tablet layouts.
+- [x] Adapt card proportions to reduce clipped center titles/descriptions and report filtered visible-center count.
+- [ ] Exact-head no-APK CI for Passes 51–59.
+- [ ] Finish licensed translation package installer, recording-specific offline redistribution clearance, approved private Tasmee comparison, and physical phone/tablet accessibility/lifecycle acceptance.

@@ -190,3 +190,11 @@
 ## Pass 58 — reschedule calendar control (2026-12-29)
 - Replaced the plan-detail manual date text entry with a native calendar picker and kept the picker layered above its confirmation dialog.
 - Source commits: `a138edf812fca40106758f880e7ab190bb4a97bf`, `1efd4b00a4b6cec1cd08aefb2ed1e5c6ebfbd581`.
+
+
+## Pass 59 — adaptive center visibility
+- Audited the standalone dashboard against all 15 registered destinations; every destination has a dashboard entry and Activity route.
+- Fixed the dashboard layout that forced two narrow cards per row on phones: compact screens now use one full-width card per row, medium screens two columns, and wide tablets three columns. Card height adapts per layout so center titles and descriptions remain readable.
+- The visible-center count now reflects the active search filter rather than always showing the total catalog count.
+- This is a visibility/layout correction only; it does not mark translation installation, offline audio redistribution, automatic Tasmee comparison, or device acceptance as complete.
+- Source commit pending exact-head no-APK CI. No APK or emulator.
