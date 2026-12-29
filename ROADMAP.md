@@ -107,3 +107,4 @@
 - [ ] Pass exact-head Kotlin, unit tests, Android test compilation, and lint.
 - [ ] User validates page size/aspect and touch mapping on phone and MatePad in portrait/landscape.
 - APK and emulator remain disabled unless explicitly requested.
+- [x] Make the visible Back action unwind Focus → Expand → Normal before leaving the reader; suppress status chrome in Focus.
