@@ -312,3 +312,10 @@
 - Fix commit: `0ffb3299218e16b1467ea6f5f16f510b22605c70`. Exact-head verification is pending. No APK/emulator/device test.
 
 - Follow-up: added a reader-scoped system BackHandler while presentation stage is expanded/focus, so Android system Back now unwinds stages before the host's generic center-exit handler. Commit `c32a85ba865df02176fad698564d35a1e6267a3e`; exact-head verification pending.
+
+
+## Pass 64 — staged BackHandler dependency repair (2026-12-29)
+- Exact-head CI `52540227224` exposed a missing module dependency: `BackHandler` requires `androidx.activity:activity-compose` in `:quran-reader-ui`, even though the host app already declared it.
+- Added the matching pinned `1.10.0` dependency to the reusable reader UI module (commit `9465716d1e87f8ae6d99ece6af793d3457f6bdf0`).
+- Recorded the failure and repair in `CURRENT_MUSHAF_COMPLETION_AUDIT.md`. New-head CI has not yet run; do not mark the BackHandler fix verified.
+- Viewport audit confirms stages 1 and 2 still request the same QVP MAGNIFY mode and `fillHeight = false`; stage 1's width-first expansion remains an open P0 item pending measured implementation. No APK, emulator or device test.
