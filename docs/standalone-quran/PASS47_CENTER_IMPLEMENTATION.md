@@ -50,3 +50,10 @@ The next grouped exact-HEAD workflow is expected to run quran-domain tests, qura
 
 - Exact-HEAD verification requested after the persistent store and UI foundation were added.
 - No APK build and no emulator/device workflow requested.
+
+## Native Mushaf renderer extraction
+
+- Moved the existing QVP Compose page surface and QTD1 Tajweed scheme adapter into :quran-reader-ui.
+- Archived both original source files before removing the active Android host copies.
+- Kept the exact pinned QVP 0.11.0 artifact SHA-256. The shared UI module compiles against the artifact, while the host supplies the runtime dependency to avoid embedding a local AAR inside a library AAR.
+- The large QuranReaderScreen host shell, data repositories, navigation and reader settings still require staged extraction and host adapters.
