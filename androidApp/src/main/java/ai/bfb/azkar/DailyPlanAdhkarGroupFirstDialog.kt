@@ -325,7 +325,6 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         TimePickerDialog(context, { _, h, m -> time = "%02d:%02d".format(Locale.US, h, m) }, initial.hour, initial.minute, false).show()
     }
     val validUntil = untilText.isBlank() || (until != null && until >= activeDate)
-    val validSchedule = time.isNotBlank() && recurrence != null && validUntil
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (creating && !nameAccepted) "اسم مجموعة الأذكار" else if (creating) "اختيار محتويات المجموعة" else if (linking) "ربط مجموعة محفوظة بالخطة" else "تعديل أذكار الخطة") },
@@ -445,7 +444,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             },
                             selectedIds = selected.filterValues { it }.keys,
                             onSelectionChange = { next ->
-                                val selectedPlacement = next.lastOrNull()
+                                val current = selected.filterValues { it }.keys
+                                val selectedPlacement = (next - current).firstOrNull() ?: next.firstOrNull()
                                 placements.forEach { placement -> selected[placement.id] = placement.id == selectedPlacement }
                             },
                             maxHeight = 320,
