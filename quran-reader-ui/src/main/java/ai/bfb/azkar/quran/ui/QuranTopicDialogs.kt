@@ -61,7 +61,7 @@ fun QuranTopicEditorDialog(existing: QuranTopic? = null, onDismiss: () -> Unit, 
 }
 
 @Composable
-fun QuranTopicAyahDialog(surahAyahCount: (Int) -> Int, onDismiss: () -> Unit, onSave: (QuranAyahReference) -> Unit) {
+fun QuranTopicAyahDialog(surahAyahCount: (Int) -> Int, onDismiss: () -> Unit, onSave: (QuranAyahReference, String) -> Unit) {
     var surah by remember { mutableStateOf("1") }
     var ayah by remember { mutableStateOf("1") }
     var relation by remember { mutableStateOf("") }
@@ -84,7 +84,7 @@ fun QuranTopicAyahDialog(surahAyahCount: (Int) -> Int, onDismiss: () -> Unit, on
                     val a = ayah.toInt()
                     require(a in 1..surahAyahCount(s)) { "رقم الآية غير موجود في السورة." }
                     QuranAyahReference(s, a)
-                }.onSuccess(onSave).onFailure { error = it.message ?: "راجع الموضع." }
+                }.onSuccess { onSave(it, relation.trim()) }.onFailure { error = it.message ?: "راجع الموضع." }
             }) { Text("إضافة") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
