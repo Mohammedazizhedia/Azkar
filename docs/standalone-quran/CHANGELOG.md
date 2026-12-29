@@ -241,3 +241,5 @@
 - Exact-head verification trigger for Pass 75 staged Back correction; run Kotlin/tests/lint and Quran package checks only. No APK or emulator.
 
 - Added a reader-scoped Android system BackHandler for Expand/Focus, preventing the Activity's generic center-exit handler from bypassing stage unwinding. Commit `c32a85ba865df02176fad698564d35a1e6267a3e`; exact-head CI pending.
+
+- Exact-head verification trigger for visible and system Back stage-unwinding fixes; Kotlin/tests/lint and Quran package validation only. No APK/emulator.
