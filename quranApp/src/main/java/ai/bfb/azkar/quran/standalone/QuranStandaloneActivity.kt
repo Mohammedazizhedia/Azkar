@@ -670,6 +670,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     val work = downloadWorkInfos[item.packageId]
                                     val state = work?.state
                                     val installed = installedPackages[item.packageId] == true
+                                    val supportedInstaller = item.category in setOf(QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT, QuranWsMadinahPackageContract.CATEGORY, "tafsir", QuranDownloadCatalogContract.CATEGORY_TAJWEED_WORD_MEANINGS)
                                     val downloading = state == WorkInfo.State.ENQUEUED || state == WorkInfo.State.RUNNING || state == WorkInfo.State.BLOCKED
                                     val progressValue = work?.progress?.getInt("download_progress", -1)?.takeIf { it >= 0 }
                                     add(QuranStandaloneDownloadEntry(
@@ -680,6 +681,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         sizeLabel = "%.1f MB".format(item.sizeBytes / (1024.0 * 1024.0)),
                                         status = when {
                                             installed -> "مثبتة • ${item.version}"
+                                            !supportedInstaller -> "المصدر ظاهر، لكن لا يوجد مثبت معتمد لهذا النوع بعد"
                                             downloading -> "جارٍ التنزيل ${progressValue ?: 0}%"
                                             state == WorkInfo.State.FAILED -> "فشل التنزيل — يمكن إعادة المحاولة"
                                             state == WorkInfo.State.CANCELLED -> "أُلغي التنزيل"
@@ -688,6 +690,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         progress = progressValue?.div(100f),
                                         installed = installed,
                                         downloading = downloading,
+                                        canDownload = supportedInstaller && !installed && !downloading,
                                         canRemove = item.category == QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT || item.category == "tafsir",
                                         pinned = false
                                     ))
@@ -714,6 +717,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         progress = progressValue?.div(100f),
                                         installed = installed,
                                         downloading = downloading,
+                                        canDownload = !installed && !downloading,
                                         canRemove = item.category == "tafsir",
                                         pinned = true
                                     ))
