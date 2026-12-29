@@ -5305,6 +5305,7 @@ private fun AppearanceSheet(
     fontScale: Float,
     quranFontScale: Float,
     onDismiss: () -> Unit,
+    onFont: (Float) -> Unit,
     onQuranFont: (Float) -> Unit,
     onFontFamily: (FontFamilyChoice) -> Unit,
     onAdhkarFontFamily: (FontFamilyChoice) -> Unit,
