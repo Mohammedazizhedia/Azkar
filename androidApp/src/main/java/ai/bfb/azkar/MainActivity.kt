@@ -6079,7 +6079,7 @@ private fun AppearanceSheet(
                                     .clickable { onCustomAccent(hex) },
                                 contentAlignment = Alignment.Center
                             ) {
-                                if (hex.equals(customAccentHex, true)) Icon(Icons.Default.Check, contentDescription = "اللون المحدد", tint = Color.White, modifier = Modifier.size(17.dp))
+                                if (hex.equals(customAccentHex, true)) Icon(Icons.Default.Check, contentDescription = "اللون المحدد", tint = bestOnColor(swatch), modifier = Modifier.size(17.dp))
                             }
                         }
                         if (savedAccentColors.isEmpty()) {
