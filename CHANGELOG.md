@@ -1,3 +1,8 @@
+## 2026-12-29 — Place quick completion beside the Daily Plan counter
+- The “إتمام” action for adhkar targets of 100+ now appears beside the achieved/target counter within the card.
+- Preserved the existing threshold, hidden-after-completion behavior, and direct set-to-target progress action.
+- Exact-main verification pending; no APK or emulator.
+
 ## 2026-12-29 — Restore V13 tree-based Daily Plan group creation
 - Restored create-from-V13-tree and saved-group linking; groups are saved through the unified group manager before plan rules are written.
 - Daily Plan picker shows all V13 groups/subgroups and their adhkar, collapsed by default with nested expansion and whole-group/subgroup/item selection.
