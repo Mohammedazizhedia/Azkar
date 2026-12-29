@@ -20,6 +20,7 @@ import ai.bfb.azkar.quran.ui.QuranCenterOverviewScreen
 import ai.bfb.azkar.quran.ui.QuranCentersDashboard
 import ai.bfb.azkar.quran.ui.QuranPlanEditorDialog
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 
 private data class StandaloneCenterSummary(
     val plans: Int = 0,
@@ -54,22 +55,30 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var plans by remember { mutableStateOf<List<QuranStudyPlan>>(emptyList()) }
                 var selectedCenter by remember { mutableStateOf<QuranCenterDestination?>(null) }
                 var editorKind by remember { mutableStateOf<QuranPlanKind?>(null) }
+                var loadError by remember { mutableStateOf<String?>(null) }
 
                 suspend fun refreshCenterData() {
-                    plans = host.studyRepository.plans()
-                    val mastery = host.studyRepository.mastery()
-                    val attempts = host.studyRepository.tasmeeAttempts()
-                    val topics = host.studyRepository.topics()
-                    summary = StandaloneCenterSummary(
-                        plans = plans.size,
-                        activePlans = plans.count { it.status == QuranPlanStatus.ACTIVE },
-                        masteredAyahs = mastery.size,
-                        dueReviews = mastery.count {
-                            it.nextReviewAtEpochMillis?.let { due -> due <= System.currentTimeMillis() } == true
-                        },
-                        tasmeeAttempts = attempts.size,
-                        topics = topics.size
-                    )
+                    try {
+                        plans = host.studyRepository.plans()
+                        val mastery = host.studyRepository.mastery()
+                        val attempts = host.studyRepository.tasmeeAttempts()
+                        val topics = host.studyRepository.topics()
+                        summary = StandaloneCenterSummary(
+                            plans = plans.size,
+                            activePlans = plans.count { it.status == QuranPlanStatus.ACTIVE },
+                            masteredAyahs = mastery.size,
+                            dueReviews = mastery.count {
+                                it.nextReviewAtEpochMillis?.let { due -> due <= System.currentTimeMillis() } == true
+                            },
+                            tasmeeAttempts = attempts.size,
+                            topics = topics.size
+                        )
+                        loadError = null
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (failure: Exception) {
+                        loadError = failure.message ?: "تعذر تحميل بيانات مراكز القرآن."
+                    }
                 }
 
                 LaunchedEffect(host) { refreshCenterData() }
