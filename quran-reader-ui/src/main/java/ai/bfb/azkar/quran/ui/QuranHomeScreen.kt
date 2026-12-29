@@ -163,6 +163,7 @@ fun QuranHomeScreen(
 fun QuranCenterOverviewScreen(
     center: QuranCenter,
     onBack: () -> Unit,
+    statusSummary: String? = null,
     modifier: Modifier = Modifier
 ) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -174,6 +175,9 @@ fun QuranCenterOverviewScreen(
                 Text(center.title, fontSize = 26.sp, fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary)
                 Text(center.subtitle, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                statusSummary?.takeIf { it.isNotBlank() }?.let {
+                    Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(top = 8.dp))
+                }
                 Spacer(Modifier.height(18.dp))
                 Text("نطاق المركز", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Spacer(Modifier.height(8.dp))
