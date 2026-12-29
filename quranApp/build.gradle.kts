@@ -10,6 +10,7 @@ val appBuildNumber = rootProject.file("BUILD_NUMBER").readText().trim().toInt()
 android {
     namespace = "ai.bfb.azkar.quran.standalone"
     compileSdk = 35
+    buildFeatures { compose = true }
     defaultConfig {
         applicationId = "ai.bfb.azkar.quran.standalone"
         minSdk = 26
