@@ -337,12 +337,77 @@ class DailyPlanV2ClosureCoordinator(
     }
 }
 
+data class AchievementUnitsTotal(
+    val completedUnits: Long,
+    val targetUnits: Long
+) {
+    init { require(completedUnits >= 0 && targetUnits >= completedUnits) }
+}
+
 /** V2 Achievement reads immutable V2 archives and the current open V2 projection only. */
 class DailyPlanV2AchievementRepository(
     private val closureStore: DailyPlanClosureStore,
     private val closureCoordinator: DailyPlanV2ClosureCoordinator,
     private val archiveStore: DailyPlanV2ClosureArchiveStore
 ) {
+    /** Adhkar achieved/target units for one selected plan date. */
+    fun adhkarTotalsForDate(
+        date: LocalDate,
+        operationalToday: LocalDate,
+        timezoneId: String
+    ): AchievementUnitsTotal {
+        archiveStore.load(date)?.let { return adhkarTotals(it) }
+        closureStore.load(date)?.let { legacy ->
+            val score = legacy.axisScores.singleOrNull { it.axis == PlanAxis.ADHKAR }
+            return AchievementUnitsTotal(
+                score?.completedUnits?.toLong() ?: 0L,
+                score?.targetUnits?.toLong() ?: 0L
+            )
+        }
+        if (date == operationalToday && !closureStore.isClosed(date)) {
+            return adhkarTotals(closureCoordinator.preview(date, timezoneId))
+        }
+        return AchievementUnitsTotal(0L, 0L)
+    }
+
+    /** Lifetime totals sum immutable closed dates plus the current live operational day once. */
+    fun allTimeAdhkarTotals(
+        operationalToday: LocalDate,
+        timezoneId: String
+    ): AchievementUnitsTotal {
+        var completed = 0L
+        var target = 0L
+        closureStore.allArchivedDates(operationalToday).forEach { date ->
+            val totals = archiveStore.load(date)?.let(::adhkarTotals) ?: closureStore.load(date)?.let { legacy ->
+                val score = legacy.axisScores.singleOrNull { it.axis == PlanAxis.ADHKAR }
+                AchievementUnitsTotal(
+                    score?.completedUnits?.toLong() ?: 0L,
+                    score?.targetUnits?.toLong() ?: 0L
+                )
+            } ?: AchievementUnitsTotal(0L, 0L)
+            completed = Math.addExact(completed, totals.completedUnits)
+            target = Math.addExact(target, totals.targetUnits)
+        }
+        if (!closureStore.isClosed(operationalToday)) {
+            val live = adhkarTotals(closureCoordinator.preview(operationalToday, timezoneId))
+            completed = Math.addExact(completed, live.completedUnits)
+            target = Math.addExact(target, live.targetUnits)
+        }
+        return AchievementUnitsTotal(completed, target)
+    }
+
+    private fun adhkarTotals(snapshot: DailyPlanV2ClosureSnapshot): AchievementUnitsTotal {
+        val scores = JSONArray(snapshot.axisScoresJson)
+        val score = (0 until scores.length())
+            .map { scores.getJSONObject(it) }
+            .singleOrNull { it.getString("axis") == PlanAxis.ADHKAR.name }
+            ?: return AchievementUnitsTotal(0L, 0L)
+        val completed = score.getLong("completedUnits")
+        val target = score.getLong("targetUnits")
+        require(completed >= 0 && target >= completed) { "Invalid archived Adhkar achievement totals." }
+        return AchievementUnitsTotal(completed, target)
+    }
+
     fun aggregate(
         period: AchievementPeriod,
         asOfDate: LocalDate,
