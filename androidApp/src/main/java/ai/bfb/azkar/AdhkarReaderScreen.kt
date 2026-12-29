@@ -9,6 +9,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -86,5 +91,27 @@ private fun ReaderMetric(
     ) {
         Text(value, color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         Text(label, color = muted, fontSize = 10.sp, maxLines = 1)
+    }
+}
+
+
+@Composable
+internal fun AdhkarGroupHeaderActions(
+    hiddenCount: Int,
+    accentColor: Color,
+    onRestore: () -> Unit,
+    onReset: () -> Unit
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
+        IconButton(onClick = onRestore, enabled = hiddenCount > 0, modifier = Modifier.padding(0.dp)) {
+            Icon(
+                Icons.Default.Visibility,
+                contentDescription = if (hiddenCount > 0) "استعادة المخفي ($hiddenCount)" else "استعادة المخفي",
+                tint = accentColor
+            )
+        }
+        IconButton(onClick = onReset, modifier = Modifier.padding(0.dp)) {
+            Icon(Icons.Default.Refresh, contentDescription = "تصفير العدادات", tint = accentColor)
+        }
     }
 }
