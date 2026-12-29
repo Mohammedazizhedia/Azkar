@@ -462,3 +462,14 @@
 - [ ] Complete per-element appearance controls and adaptive default sizing.
 - [ ] Validate native launcher export, resize behavior, process recreation, and phone/tablet layouts.
 - [ ] Run exact-main unit tests, Android compilation, and lint. No APK unless explicitly requested.
+
+
+## Daily Plan adhkar editor hardening — 2026-12-29
+- [x] Audit mandatory/optional fields: group name only for new groups, display time required, end date optional/clearable, placement and recurrence selected explicitly.
+- [x] Verify create-group save → canonical membership check → plan-rule write; rollback newly created group on failure.
+- [x] Fix routine ↔ one-time recurrence edits by migrating the edited item to the correct rule collection.
+- [x] Add instrumentation tests for both recurrence transitions and align controller fixture/validation wording with V13.
+- [ ] Pass exact-main unit tests, Android test compilation, Kotlin compilation and lint.
+- [ ] Device confirmation remains with user; no APK/emulator unless explicitly requested.
+
+<!-- [verify] Daily Plan adhkar required/optional fields, save/edit transitions, V13 group management tests; no APK -->
