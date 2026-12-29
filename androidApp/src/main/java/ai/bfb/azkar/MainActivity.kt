@@ -3671,7 +3671,7 @@ private fun AzkarApp(
                     homeBackgroundFit = appSettings.homeAppearance.backgroundFit,
                     homeBackgroundPositionX = appSettings.homeAppearance.backgroundPositionX,
                     homeBackgroundPositionY = appSettings.homeAppearance.backgroundPositionY,
-                    homeOverlayHex = appSettings.homeAppearance.overlayHex,
+                    homeOverlayHex = "#080909",
                     homeOverlayOpacity = appSettings.homeAppearance.overlayOpacity,
                     homeThemeMode = HomeThemeMode.FOLLOW_GLOBAL,
                     homeTextHex = "",
@@ -5885,7 +5885,7 @@ private fun AppearanceSheet(
                         HomeCardStyle.OUTLINED -> .18f
                         HomeCardStyle.SOLID, HomeCardStyle.ELEVATED -> 1f
                     }
-                    val previewOverlay = runCatching { Color(android.graphics.Color.parseColor(homeAppearance.overlayHex)) }.getOrDefault(Color(0xFF07131B))
+                    val previewOverlay = Color(0xFF080909)
                     val previewSolidBackground = homeAppearance.backgroundHex.takeIf { it.isNotBlank() }
                         ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.background
                     val previewBase = if (previewImage != null) previewOverlay.copy(alpha = homeAppearance.overlayOpacity) else previewSolidBackground
@@ -8949,7 +8949,7 @@ private fun HomeDashboardScreen(
             loadHomeBackgroundImage(context.applicationContext, homeBackgroundImageUri)
         }
     }
-    val imageOverlayColor = runCatching { Color(android.graphics.Color.parseColor(homeOverlayHex)) }.getOrDefault(Color(0xFF07131B))
+    val imageOverlayColor = Color(0xFF080909)
     val imageContentScale = when (homeBackgroundFit) {
         HomeBackgroundFit.CROP -> ContentScale.Crop
         HomeBackgroundFit.FIT -> ContentScale.Fit
