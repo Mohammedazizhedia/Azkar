@@ -148,55 +148,6 @@ internal object AzkarVisualTokens {
         val gold: Color
     )
 
-    val aLight = Colors(
-        background = Color(0xFFEEF3F8),
-        surface = Color(0xFFFFFFFF),
-        surface2 = Color(0xFFF3F6FA),
-        line = Color(0xFFDCE4EE),
-        text = Color(0xFF0E1A2B),
-        muted = Color(0xFF64748B),
-        primary = Color(0xFF0E9F8E),
-        secondary = Color(0xFF2F7BF0),
-        gold = Color(0xFFB7892F)
-    )
-
-    val aDark = Colors(
-        background = Color(0xFF060B14),
-        surface = Color(0xFF0E1626),
-        surface2 = Color(0xFF131D31),
-        line = Color(0xFF1E2B44),
-        text = Color(0xFFE8EEF8),
-        muted = Color(0xFF8A9AB5),
-        primary = Color(0xFF2DD4BF),
-        secondary = Color(0xFF4C9AFF),
-        gold = Color(0xFFE6C175)
-    )
-
-    // Canonical Deep Obsidian Matte tokens. Legacy palettes remain available only for saved/user-selected theme compatibility.
-    val light = Colors(
-        background = Color(0xFFF4F0E7),
-        surface = Color(0xFFFFFCF6),
-        surface2 = Color(0xFFECE7DC),
-        line = Color(0xFFD8CCB6),
-        text = Color(0xFF29251F),
-        muted = Color(0xFF71695D),
-        primary = Color(0xFF302B23),
-        secondary = Color(0xFF1C1914),
-        gold = Color(0xFFB18A45)
-    )
-
-    val dark = Colors(
-        background = Color(0xFF090B0E),
-        surface = Color(0xFF15191D),
-        surface2 = Color(0xFF1D2329),
-        line = Color(0xFF353C42),
-        text = Color(0xFFF2EEE5),
-        muted = Color(0xFFA8A195),
-        primary = Color(0xFF222A30),
-        secondary = Color(0xFF12171B),
-        gold = Color(0xFFC5A15C)
-    )
-
     /** The sole resolver for saved theme IDs and appearance mode. */
     fun paletteFor(themeId: ThemeId, isDark: Boolean): Palette =
         (if (isDark) darkPalettes else palettes)
