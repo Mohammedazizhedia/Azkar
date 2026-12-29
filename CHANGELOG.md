@@ -66,3 +66,9 @@
 - Dashboard search now matches section headings in addition to center titles/descriptions; section rows use stable keys.
 - Removed a duplicate Material3 TextButton import from the standalone downloads screen.
 - Exact-head CI is pending a dedicated `[verify]` commit. No APK or emulator.
+
+
+## 2026-12-29 — [fix] Quran reader Kotlin compilation
+- Fixed the exact CI-reported compile error in `QuranReaderSurface.kt` by removing the invalid direct import of the Compose `weight` scope extension; existing calls remain within their Row/Column scopes.
+- Root failure was confirmed in both Debug and Release variants in workflow run `52517240356`; other Quran package/source verification steps in that run passed.
+- Fix commit: `d9bab3a268f0581435e6d09c056dd3c4fe3d9acf`. Exact-head verification is pending. No APK or emulator.
