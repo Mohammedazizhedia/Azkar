@@ -322,3 +322,13 @@
 <!-- [verify] unified palette cleanup validation -->
 
 <!-- [verify] latest unified appearance settings tests -->
+
+
+## Unified appearance completion — 2026-12-29
+- [x] Remove legacy custom HEX appearance fields from AccessibilitySettings and HomeAppearanceSettings.
+- [x] Remove per-card custom accent/surface color overrides and the independent Home theme mode.
+- [x] Remove AppSettings.themeId; all app screens resolve through one canonical palette and global light/dark mode.
+- [x] Clear legacy appearance preference keys without deleting unrelated typography, layout, image, or accessibility preferences.
+- [x] Add contrast-safe multitone Arabic typography inside adhkar cards (body text + accent emphasis + muted metadata/reference roles).
+- [ ] Complete repository-wide Compose color-literal audit across all screens, dialogs, cards, previews and widgets.
+- [ ] Pass Kotlin compilation, unit tests, Android test compilation and lint.
