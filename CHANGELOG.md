@@ -301,3 +301,8 @@
 - Restored the missing font-scale callback in AppearanceSheet.
 
 - Widgets now inherit the app-wide light/dark palette; their independent theme selector has been removed. Quran navigation cards now use canonical app colors while Mushaf paper and Tajweed/selection colors remain semantic.
+
+
+## 2026-12-29 — In-card semantic text palette
+- Reconnected the existing `adhkarText` token to the established multi-tone Arabic reading surface shared by ordinary and Daily Plan cards.
+- Enforced contrast-safe foreground colors for body text, divine-name emphasis, basmala, reference labels and muted leading text.
