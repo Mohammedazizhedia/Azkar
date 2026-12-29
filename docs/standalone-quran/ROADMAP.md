@@ -34,3 +34,12 @@
 - [ ] Pass exact-head no-APK CI for the moved verifier and module tests.
 - [ ] Replace the application BuildConfig key read with an injected Quran data trust configuration.
 - [ ] Move strict catalog parsing and the resumable HTTP helper only after their host contracts are tested.
+
+
+## Catalog boundary extraction
+- [x] Move catalog parser and catalog item model into `:quran-data`.
+- [x] Replace parser dependencies on app-owned repository constants with a module-owned contract.
+- [x] Archive old active sources and add parser validation tests.
+- [ ] Pass exact-head no-APK CI for parser/model and signature verifier extraction.
+- [ ] Inject the pinned public-key trust configuration into download workers/repositories.
+- [ ] Extract host-neutral HTTP and catalog fetch seams before moving WorkManager orchestration.
