@@ -58,3 +58,10 @@
 - Updated `QuranDownloadCenterRepository` to accept the provider (with the existing Azkar provider as its default), and updated `QuranPackageDownloadWorker` to use that same provider.
 - Removed the public key from `androidApp/build.gradle.kts` BuildConfig generation. No key rotation, signature behavior, WorkManager input, stored preference, package ID or file path changes.
 - Coding slice complete; grouped verification is deferred until the next coherent extraction slice. No APK/emulator/device test; `main` untouched.
+
+
+## Pass 42 — extract recitation catalogue contracts (2026-12-29)
+- Added host-neutral `QuranRecitationCatalogParser` and the `QuranRecitationOption` / `QuranSurahAudioFile` models to `:quran-data`.
+- Moved strict MP3Quran v4 parsing rules for reciter coverage, stable codes, trusted HTTPS audio URLs, published file size/SHA-256 and ayah timings behind the data module boundary.
+- Kept the Azkar network/cache adapter and media player in the host; its existing internal API delegates to the extracted parser, and typealiases preserve current worker/UI references.
+- No preference keys, cache format, worker names, storage paths, download behavior or playback behavior intentionally changed. Verification remains grouped until this coding batch is complete; no APK/emulator/device test; `main` untouched.
