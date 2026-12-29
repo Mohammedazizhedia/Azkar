@@ -1,3 +1,8 @@
+## Single application-wide adhkar group operations — 2026-12-29
+- All manual group recovery and counter resets now share the same placement resolver and mutation path across general groups, subgroups, user-created groups, the reader toolbar, and the existing Settings subgroup reset.
+- Automatic restoration/re-entry behavior remains governed by the existing restoration preference model; no duplicate settings or parallel storage were added.
+- Exact-main verification is now requested with this commit. No APK or emulator.
+
 ## Unified group recovery and counter reset — 2026-12-29
 - One application-wide scope resolver now identifies the exact placements for general groups, subgroups, and user-created groups.
 - Each group header exposes the same two actions: restore hidden/completed-dismissed adhkar within that group, and confirmed counter reset within that group.

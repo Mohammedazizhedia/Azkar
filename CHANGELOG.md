@@ -1,3 +1,8 @@
+## 2026-12-29 — Single application-wide adhkar group operations
+- Unified manual restore-hidden and counter-reset behavior across general groups, subgroups, user-created groups, the reader toolbar, and the existing Settings subgroup reset.
+- Kept automatic restoration settings as the sole policy source and retained subgroup-reset cleanup behavior.
+- Exact-main verification pending. No APK or emulator.
+
 ## 2026-12-29 — Unified group recovery and counter reset
 - Added the same two group-scoped actions to general, subgroup, and user-created group headers.
 - Centralized placement resolution and counter reset so landing headers and the reader toolbar use one operation path.

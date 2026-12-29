@@ -1691,12 +1691,37 @@ private fun AzkarApp(
             }
         }
     }
-    fun resetCollectionCounters(collectionId: String, subgroupId: String? = null) {
+    fun resetCollectionCounters(
+        collectionId: String,
+        subgroupId: String? = null,
+        restoreHiddenItems: Boolean = false,
+        clearQueuedSubgroupReset: Boolean = false
+    ) {
         val ids = placementIdsForCollection(collectionId, subgroupId)
         if (ids.isEmpty()) return
+        val affectedVisibility = if (restoreHiddenItems) (hiddenCompletedIds + dismissedCompletedIds).intersect(ids) else emptySet()
+        val restoredHidden = hiddenCompletedIds - affectedVisibility
+        val restoredDismissed = dismissedCompletedIds - affectedVisibility
+        val pending = if (clearQueuedSubgroupReset && subgroupId != null) {
+            prefs.getStringSet(completedListResetPendingPreferenceKey, emptySet()).orEmpty()
+                .filterNot { it == completedListResetKey(collectionId, subgroupId) }.toSet()
+        } else null
         runCatching {
             counterProgressRepository.saveAll(ids.associateWith { 0 })
+            if (restoreHiddenItems || pending != null) {
+                val editor = prefs.edit()
+                if (restoreHiddenItems) editor.putStringSet(hiddenPreferenceKey, restoredHidden).putStringSet(dismissedPreferenceKey, restoredDismissed)
+                if (pending != null) editor.putStringSet(completedListResetPendingPreferenceKey, pending)
+                check(editor.commit()) { "تعذر حفظ إعادة ضبط المجموعة" }
+            }
+            if (affectedVisibility.isNotEmpty()) {
+                persistVisibilityOperation(DhikrVisibilityOperationKind.RESTORE, affectedVisibility.toList(), collectionId)
+            }
             progress = progress + ids.associateWith { 0 }
+            if (restoreHiddenItems) {
+                hiddenCompletedIds = restoredHidden
+                dismissedCompletedIds = restoredDismissed
+            }
             completionUndoStack = emptyList()
             refreshLinkedWidgets()
             android.widget.Toast.makeText(context, "تم تصفير عدادات المجموعة مع الحفاظ على الأهداف والمحتوى", android.widget.Toast.LENGTH_SHORT).show()
@@ -1769,47 +1794,12 @@ private fun AzkarApp(
     }
 
     fun resetAdhkarSubgroupProgress(categoryId: String, subgroupId: String) {
-        val members = allAdhkar.filter {
-            it.categoryId == categoryId && it.belongsToSubgroup(subgroupId) && it.id !in hiddenDhikrIds
-        }
-        if (members.isEmpty()) return
-        val ids = members.map { it.id }.toSet()
-        val restoredHidden = hiddenCompletedIds - ids
-        val restoredDismissed = dismissedCompletedIds - ids
-        val pending = prefs.getStringSet(completedListResetPendingPreferenceKey, emptySet()).orEmpty()
-            // A manual subgroup reset must not cancel a parent collection reset already queued.
-            .filterNot { it == completedListResetKey(categoryId, subgroupId) }
-            .toSet()
-        runCatching {
-            counterProgressRepository.saveAll(ids.associateWith { 0 })
-            check(
-                prefs.edit()
-                    .putStringSet(hiddenPreferenceKey, restoredHidden)
-                    .putStringSet(dismissedPreferenceKey, restoredDismissed)
-                    .putStringSet(completedListResetPendingPreferenceKey, pending)
-                    .commit()
-            ) { "تعذر حفظ تصفير المجموعة الفرعية" }
-            val affectedVisibility = (hiddenCompletedIds + dismissedCompletedIds).intersect(ids)
-            if (affectedVisibility.isNotEmpty()) {
-                persistVisibilityOperation(
-                    DhikrVisibilityOperationKind.RESTORE,
-                    affectedVisibility.toList(),
-                    categoryId
-                )
-            }
-            progress = progress + ids.associateWith { 0 }
-            hiddenCompletedIds = restoredHidden
-            dismissedCompletedIds = restoredDismissed
-            completionUndoStack = emptyList()
-            refreshLinkedWidgets()
-            android.widget.Toast.makeText(context, "تم تصفير المجموعة الفرعية دون تغيير أهدافها", android.widget.Toast.LENGTH_SHORT).show()
-        }.onFailure { failure ->
-            android.widget.Toast.makeText(
-                context,
-                failure.message ?: "تعذر تصفير المجموعة الفرعية",
-                android.widget.Toast.LENGTH_LONG
-            ).show()
-        }
+        resetCollectionCounters(
+            collectionId = categoryId,
+            subgroupId = subgroupId,
+            restoreHiddenItems = true,
+            clearQueuedSubgroupReset = true
+        )
     }
 
     LaunchedEffect(
