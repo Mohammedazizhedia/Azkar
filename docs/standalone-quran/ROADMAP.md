@@ -149,3 +149,10 @@
 - [ ] Per-recording redistribution clearance before enabling offline recitation downloads.
 - [ ] Offline Tasmee comparison after an approved private/accurate/licensed recognition solution.
 - [ ] Complete accessibility, phone/tablet, landscape and lifecycle acceptance.
+
+
+## Pass 52 — center discoverability
+- [x] Add reciter catalogue search by reciter name and riwayah.
+- [x] Add Quran topic search by title, description and source edition.
+- [ ] Verify all Pass 51–52 changes in exact-HEAD Kotlin compilation, tests and lint.
+- [ ] Translation installer, recitation redistribution clearance, automatic Tasmee comparison and physical-device accessibility/responsive acceptance remain open.

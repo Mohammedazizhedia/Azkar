@@ -98,3 +98,8 @@
 - Personal library changed to one continuous list and now exposes persisted study collections, including create/view flows based on saved ayah references.
 - Hifz and Murajaah center identity/labels are now distinct.
 - Source commits: `daf778c`, `00eed76`, `ff328d0`. CI not yet confirmed; no APK/emulator.
+
+
+## 2026-12-29 — Pass 52
+- Added searchable reciter and topic lists to make long center contents discoverable.
+- Commits: `c1166f8`, `cc01ef9`. CI pending; no APK/emulator.

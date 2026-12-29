@@ -150,3 +150,10 @@
 - Distinguished the Hifz and Murajaah center headings, descriptions and plan-list labels; both still share the underlying mastery ledger by design.
 - These are source changes only. Exact-HEAD compile/tests/lint are pending; no APK, emulator or device acceptance.
 - Commits: `daf778c85e424de127368aa80dc47ed38c157f73`, `00eed76447a265ed167f1d20b4d504f1dd4c2768`, `ff328d0cf3b5419550d023ea951886b20221d1f0`.
+
+
+## Pass 52 — discoverability follow-up (2026-12-29)
+- Added in-center search for reciters (name/riwayah) and Quran topics (title/description/source edition), so long catalogues are filterable rather than requiring manual scrolling.
+- Pass 51 personal-library and Hifz/Murajaah visibility changes remain in this same acceptance slice.
+- Exact-HEAD no-APK CI is requested after these source changes; no APK/emulator/device acceptance.
+- Latest source commits include `c1166f8` and `cc01ef9`.
