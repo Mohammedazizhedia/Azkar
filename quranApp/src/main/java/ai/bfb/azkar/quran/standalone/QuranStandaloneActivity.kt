@@ -8,12 +8,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import ai.bfb.azkar.domain.quran.QuranPlanKind
+import ai.bfb.azkar.domain.quran.QuranPlanStatus
+import ai.bfb.azkar.domain.quran.QuranStudyPlan
 import ai.bfb.azkar.quran.ui.QuranAppTheme
 import ai.bfb.azkar.quran.ui.QuranCenter
 import ai.bfb.azkar.quran.ui.QuranCenterDestination
 import ai.bfb.azkar.quran.ui.QuranCenterOverviewScreen
 import ai.bfb.azkar.quran.ui.QuranCentersDashboard
+import ai.bfb.azkar.quran.ui.QuranPlanEditorDialog
+import kotlinx.coroutines.launch
 
 private data class StandaloneCenterSummary(
     val plans: Int = 0,
@@ -43,17 +49,20 @@ class QuranStandaloneActivity : ComponentActivity() {
         setContent {
             QuranAppTheme {
                 val host = remember { QuranStandaloneHostServices(applicationContext) }
+                val scope = rememberCoroutineScope()
                 var summary by remember { mutableStateOf(StandaloneCenterSummary()) }
+                var plans by remember { mutableStateOf<List<QuranStudyPlan>>(emptyList()) }
                 var selectedCenter by remember { mutableStateOf<QuranCenterDestination?>(null) }
+                var editorKind by remember { mutableStateOf<QuranPlanKind?>(null) }
 
-                LaunchedEffect(host) {
-                    val plans = host.studyRepository.plans()
+                suspend fun refreshCenterData() {
+                    plans = host.studyRepository.plans()
                     val mastery = host.studyRepository.mastery()
                     val attempts = host.studyRepository.tasmeeAttempts()
                     val topics = host.studyRepository.topics()
                     summary = StandaloneCenterSummary(
                         plans = plans.size,
-                        activePlans = plans.count { it.status.name == "ACTIVE" },
+                        activePlans = plans.count { it.status == QuranPlanStatus.ACTIVE },
                         masteredAyahs = mastery.size,
                         dueReviews = mastery.count {
                             it.nextReviewAtEpochMillis?.let { due -> due <= System.currentTimeMillis() } == true
@@ -63,7 +72,10 @@ class QuranStandaloneActivity : ComponentActivity() {
                     )
                 }
 
-                BackHandler(enabled = selectedCenter != null) { selectedCenter = null }
+                LaunchedEffect(host) { refreshCenterData() }
+                BackHandler(enabled = editorKind != null) { editorKind = null }
+                BackHandler(enabled = editorKind == null && selectedCenter != null) { selectedCenter = null }
+
                 val center = selectedCenter
                 if (center == null) {
                     QuranCentersDashboard(
@@ -71,15 +83,44 @@ class QuranStandaloneActivity : ComponentActivity() {
                         statusSummary = summary.dashboardLabel()
                     )
                 } else {
+                    val kind = center.toPlanKind()
+                    val relevantPlans = plans.filter { kind != null && it.kind == kind }
                     QuranCenterOverviewScreen(
                         center = center.toOverviewCenter(),
                         onBack = { selectedCenter = null },
-                        statusSummary = summary.forCenter(center)
+                        statusSummary = summary.forCenter(center),
+                        savedPlans = relevantPlans.map { it.title },
+                        onCreatePlan = if (kind == null) null else ({ editorKind = kind })
+                    )
+                }
+
+                editorKind?.let { kind ->
+                    val now = System.currentTimeMillis()
+                    QuranPlanEditorDialog(
+                        kind = kind,
+                        today = host.calendarTime.operationalDate(now),
+                        nowEpochMillis = now,
+                        onDismiss = { editorKind = null },
+                        onSave = { plan ->
+                            scope.launch {
+                                host.studyRepository.savePlan(plan)
+                                refreshCenterData()
+                                editorKind = null
+                            }
+                        }
                     )
                 }
             }
         }
     }
+}
+
+private fun QuranCenterDestination.toPlanKind(): QuranPlanKind? = when (this) {
+    QuranCenterDestination.WIRD -> QuranPlanKind.WIRD
+    QuranCenterDestination.KHATMAH -> QuranPlanKind.KHATMAH
+    QuranCenterDestination.HIFZ -> QuranPlanKind.HIFZ
+    QuranCenterDestination.MURAJAAH -> QuranPlanKind.MURAJAAH
+    else -> null
 }
 
 private fun QuranCenterDestination.toOverviewCenter(): QuranCenter = when (this) {
