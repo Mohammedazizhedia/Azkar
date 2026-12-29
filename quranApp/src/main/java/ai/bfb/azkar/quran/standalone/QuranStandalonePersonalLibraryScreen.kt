@@ -63,7 +63,7 @@ fun QuranStandalonePersonalLibraryScreen(
         bookmarks = snapshot.first
         notes = snapshot.second
         history = snapshot.third
-        collections = studyRepository.collections()
+        collections = withContext(Dispatchers.IO) { studyRepository.collections() }
     }
 
     LaunchedEffect(store) { refresh() }
