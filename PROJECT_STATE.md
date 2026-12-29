@@ -114,3 +114,4 @@
 - Updated `QuranReaderSurface` presentation behavior: Normal retains full controls; Expand hides the secondary navigation and compacts header/footer; Focus hides all reader chrome and provides floating Back, page picker, settings, and search controls.
 - Focus no longer enables QVP `fillHeight`; all stages preserve the printed page layout and allow QVP to fit the actual viewport rather than changing line spacing. Stage 2 also removes outer page padding.
 - Implementation is on `standalone-quran-app` only. Exact-head Kotlin/tests/lint verification is pending. No APK or emulator.
+- Focus controls now use a staged Back action: Focus → Expand → Normal → exit reader. Focus also suppresses nonessential status chrome to preserve the full page viewport.
