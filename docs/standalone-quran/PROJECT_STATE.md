@@ -224,3 +224,8 @@
 - Tasmee attempt cards now show the persisted comparison state (not run, assistive-only, or unavailable); the center heading clarifies that current use is local recording and manual mistake review, not automatic recognition.
 - Recitation library distinguishes catalogue loading, empty search results and a genuinely empty catalogue, avoiding a misleading identical empty-state message.
 - These changes expose current capability boundaries rather than implying unavailable features are complete. No APK/emulator.
+
+
+## Pass 64 — calendar history safety
+- Calendar schedule materialization now starts no earlier than the standalone operational date. Browsing historical months reads saved daily entries only and cannot create past reminders or mutate plan history.
+- Current/future months still materialize missing entries for active plans when the verified offline Quran package is installed.

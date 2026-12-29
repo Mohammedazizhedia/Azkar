@@ -160,3 +160,7 @@
 - Made Tasmee comparison availability visible on each saved recording and in the center subtitle.
 - Improved recitation library loading/search/empty states to show why no cards are currently visible.
 - No APK/emulator; exact-head CI pending.
+
+
+## 2026-12-29 — Pass 64
+- Prevented historical calendar browsing from materializing past plan entries or triggering past reminders; current/future scheduling remains intact.

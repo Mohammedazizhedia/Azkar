@@ -231,3 +231,9 @@
 - [x] Distinguish recitation catalogue loading, search misses and an empty catalogue.
 - [ ] Exact-head no-APK CI for responsive dashboard, calendar and center-state visibility changes.
 - [ ] Translation installer, recording-specific offline rights, approved automatic Tasmee comparison and phone/tablet acceptance remain open.
+
+
+## Pass 64 — historical calendar safety
+- [x] Prevent calendar browsing in past months from creating historical plan entries or scheduling past reminders.
+- [x] Continue materializing only current/future entries for active plans.
+- [ ] Exact-head CI for all responsive dashboard/calendar/center-state changes.

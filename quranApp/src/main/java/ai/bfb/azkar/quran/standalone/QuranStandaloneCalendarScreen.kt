@@ -79,9 +79,10 @@ fun QuranStandaloneCalendarScreen(
                 val coordinator = packageData?.let {
                     QuranStudyCenterCoordinator(host.studyRepository, host.calendarTime, it.ayahs)
                 }
-                if (coordinator != null) {
+                val materializeFrom = maxOf(from, host.calendarTime.operationalDate(System.currentTimeMillis()))
+                if (coordinator != null && !through.isBefore(materializeFrom)) {
                     loadedPlans.filter { it.status == QuranPlanStatus.ACTIVE }.forEach { plan ->
-                        coordinator.materializeSchedule(plan.id, from, through)
+                        coordinator.materializeSchedule(plan.id, materializeFrom, through)
                     }
                 }
                 val items = loadedPlans.flatMap { plan ->
