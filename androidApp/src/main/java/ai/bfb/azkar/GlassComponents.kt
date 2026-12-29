@@ -16,12 +16,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-private fun matteGoldBorder(accent: Color, darkSurface: Boolean): Brush =
-    if (accent.isMatteGoldAccent()) {
-        matteGold3D(accent, darkSurface).brush()
-    } else {
-        Brush.linearGradient(listOf(Color.White.copy(alpha = 0.30f), accent.copy(alpha = 0.42f)))
-    }
+private fun matteGoldBorder(accent: Color): Brush = matteGold3D(accent, true).brush()
+
+private fun glassAccentBorder(accent: Color): Brush =
+    Brush.linearGradient(listOf(Color.White.copy(alpha = 0.30f), accent.copy(alpha = 0.42f)))
 
 private fun matteGoldSurfaceBrush(surface: Color, accent: Color, darkSurface: Boolean, selected: Boolean): Brush =
     matteGold3D(accent, darkSurface).surfaceBrush(
@@ -60,13 +58,8 @@ internal fun AzkarGlassSurface(
             .shadow(shadowElevation.coerceAtLeast(0.dp), shape)
             .clip(shape)
             .background(
-                if (accent.isMatteGoldAccent()) {
-                    matteGoldSurfaceBrush(
-                        resolvedTint.copy(alpha = 1f),
-                        accent,
-                        tint.red + tint.green + tint.blue < 1.5f,
-                        selected = false
-                    )
+                if (accent.isMatteGoldAccent() && tint.red + tint.green + tint.blue < 1.5f) {
+                    matteGoldSurfaceBrush(resolvedTint.copy(alpha = 1f), accent, true, selected = false)
                 } else SolidColor(resolvedTint.copy(alpha = 1f))
             )
             .then(
@@ -74,9 +67,9 @@ internal fun AzkarGlassSurface(
                     BorderStroke(
                         borderWidth.coerceIn(0.dp, 1.dp),
                         when {
-                            accent.isMatteGoldAccent() ->
-                                matteGoldBorder(accent, tint.red + tint.green + tint.blue < 1.5f)
-                            glassActive -> matteGoldBorder(accent, tint.red + tint.green + tint.blue < 1.5f)
+                            accent.isMatteGoldAccent() && tint.red + tint.green + tint.blue < 1.5f ->
+                                matteGoldBorder(accent)
+                            glassActive -> glassAccentBorder(accent)
                             else -> SolidColor(accent.copy(alpha = 0.10f))
                         }
                     ),
@@ -108,13 +101,8 @@ internal fun AzkarGlassIconTile(
             .shadow(shadowElevation.coerceAtLeast(0.dp), shape)
             .clip(shape)
             .background(
-                if (enabled && accent.isMatteGoldAccent()) {
-                    matteGoldSurfaceBrush(
-                        surface,
-                        accent,
-                        surface.red + surface.green + surface.blue < 1.5f,
-                        selected
-                    )
+                if (enabled && accent.isMatteGoldAccent() && surface.red + surface.green + surface.blue < 1.5f) {
+                    matteGoldSurfaceBrush(surface, accent, true, selected)
                 } else {
                     SolidColor(
                         androidx.compose.ui.graphics.lerp(
@@ -128,7 +116,8 @@ internal fun AzkarGlassIconTile(
             .border(
                 BorderStroke(
                     borderWidth.coerceIn(0.dp, 1.dp),
-                    if (enabled) matteGoldBorder(accent, surface.red + surface.green + surface.blue < 1.5f)
+                    if (enabled && accent.isMatteGoldAccent() && surface.red + surface.green + surface.blue < 1.5f) matteGoldBorder(accent)
+                    else if (enabled) glassAccentBorder(accent)
                     else SolidColor(accent.copy(alpha = 0.16f))
                 ),
                 shape
