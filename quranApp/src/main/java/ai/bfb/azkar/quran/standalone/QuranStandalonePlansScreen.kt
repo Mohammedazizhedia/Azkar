@@ -304,20 +304,6 @@ private fun QuranStandalonePlanDetailScreen(
             TextButton(onClick = { showDelete = true }) { Text("حذف الخطة", color = Color(0xFFE6A09A)) }
         }
     }
-    if (showDatePicker) {
-        DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    datePickerState.selectedDateMillis?.let {
-                        newDate = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString()
-                    }
-                    showDatePicker = false
-                }) { Text("اختيار") }
-            },
-            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("إلغاء") } }
-        ) { DatePicker(state = datePickerState) }
-    }
     selectedEntry?.let { entry ->
         AlertDialog(
             onDismissRequest = { selectedEntry = null },
@@ -337,6 +323,20 @@ private fun QuranStandalonePlanDetailScreen(
             },
             dismissButton = { TextButton(onClick = { selectedEntry = null }) { Text("إلغاء") } }
         )
+    }
+    if (showDatePicker) {
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    datePickerState.selectedDateMillis?.let {
+                        newDate = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString()
+                    }
+                    showDatePicker = false
+                }) { Text("اختيار") }
+            },
+            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("إلغاء") } }
+        ) { DatePicker(state = datePickerState) }
     }
     if (showDelete) {
         AlertDialog(
