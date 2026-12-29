@@ -113,6 +113,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -147,6 +148,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -6051,6 +6053,8 @@ private fun FocusModeDialog(
     val context = LocalContext.current
     val focusFont = remember(context) { AzkarFonts.readexPro(context) }
     val fraction = if (target > 0) (count.toFloat() / target).coerceIn(0f, 1f) else 0f
+    val counterInteractionSource = remember(dhikr.id) { MutableInteractionSource() }
+    val counterTextColor = ensureContrast(Color.White, listOf(palette.accent), minimum = 4.5)
     var chromeVisible by remember(dhikr.id) { mutableStateOf(false) }
 
     Dialog(
@@ -6148,13 +6152,19 @@ private fun FocusModeDialog(
                             Box(
                                 Modifier.fillMaxSize().padding(13.dp).clip(CircleShape)
                                     .background(palette.accent)
-                                    .clickable(onClick = onIncrement),
+                                    .clickable(
+                                        enabled = count < target,
+                                        interactionSource = counterInteractionSource,
+                                        indication = null,
+                                        role = Role.Button,
+                                        onClick = onIncrement
+                                    ),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Text(count.toString(), color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.ExtraBold)
-                                    Text("من $target", color = Color.White.copy(alpha = .9f), fontSize = 14.sp)
-                                    Text(if (count >= target) "مكتمل" else "اضغط للتسبيح", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(count.toString(), color = counterTextColor, fontSize = 42.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text("من $target", color = counterTextColor.copy(alpha = .9f), fontSize = 14.sp)
+                                    Text(if (count >= target) "مكتمل" else "اضغط للتسبيح", color = counterTextColor, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }
