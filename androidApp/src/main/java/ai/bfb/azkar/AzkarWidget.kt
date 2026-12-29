@@ -446,7 +446,7 @@ class AzkarWidget : GlanceAppWidget() {
                     val elementForeground = (canvasElement?.textColorArgb?.let { Color(it) } ?: palette.foreground).copy(alpha = elementOpacity)
                     val elementAccent = (canvasElement?.textColorArgb?.let { Color(it) } ?: palette.accent).copy(alpha = elementOpacity)
                     val elementMuted = (canvasElement?.textColorArgb?.let { Color(it) } ?: palette.muted).copy(alpha = elementOpacity)
-                    val fontSize = canvasElement?.fontSizeSp?.coerceIn(8, 64) ?: fontSize
+                    val elementFontSize = canvasElement?.fontSizeSp?.coerceIn(8, 64) ?: fontSize
                     val elementBackground = canvasElement?.backgroundColorArgb?.let { Color(it).copy(alpha = elementOpacity) }
                         ?: palette.foreground.copy(alpha = 0.045f * elementOpacity)
                     Column(
