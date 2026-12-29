@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
@@ -38,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -81,7 +83,17 @@ internal fun AdhkarCounterSection(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Box(Modifier.size(190.dp).clickable(enabled = !stopAtTarget || count < target, onClick = onIncrement), contentAlignment = Alignment.Center) {
+            val counterInteractionSource = remember(itemKey) { MutableInteractionSource() }
+            Box(
+                modifier = Modifier.size(190.dp).clickable(
+                    enabled = !stopAtTarget || count < target,
+                    interactionSource = counterInteractionSource,
+                    indication = null,
+                    role = Role.Button,
+                    onClick = onIncrement
+                ),
+                contentAlignment = Alignment.Center
+            ) {
                 CircularProgressIndicator(
                     progress = { fraction },
                     modifier = Modifier.fillMaxSize(),
