@@ -208,6 +208,7 @@ internal fun WidgetStudioScreen(
     var editorKind by remember { mutableStateOf(WidgetContentKind.DHIKR) }
     var showWidgetMenu by remember { mutableStateOf(false) }
     var showDhikrMenu by remember { mutableStateOf(false) }
+    var showCanvasContentMenu by remember { mutableStateOf(false) }
     var message by remember(library) { mutableStateOf(initialContentLoad.exceptionOrNull()?.message) }
 
     fun refreshItems() {
@@ -775,6 +776,67 @@ internal fun WidgetStudioScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(selected.visible, { visible -> config = config!!.copy(canvasElements = config!!.canvasElements.map { if (it.id == selected.id) it.copy(visible = visible) else it }) })
                                 Text("إظهار العنصر", color = text)
+                            }
+                            if (selected.kind == WidgetCanvasElementKind.FREE_TEXT) {
+                                OutlinedTextField(
+                                    value = selected.text.orEmpty(),
+                                    onValueChange = { value -> config = config!!.copy(canvasElements = config!!.canvasElements.map { if (it.id == selected.id) it.copy(text = value.take(10_000)) else it }) },
+                                    label = { Text("النص المعروض") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    minLines = 2
+                                )
+                            }
+                            if (selected.kind == WidgetCanvasElementKind.DHIKR_STATIC || selected.kind == WidgetCanvasElementKind.QURAN_VERSE) {
+                                val wantedKind = if (selected.kind == WidgetCanvasElementKind.QURAN_VERSE) WidgetContentKind.QURAN_VERSE else WidgetContentKind.DHIKR
+                                val choices = contentItems.filter { it.kind == wantedKind }
+                                Box {
+                                    OutlinedButton(onClick = { showCanvasContentMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                                        val chosen = choices.firstOrNull { it.id == selected.contentId }
+                                        Text(if (chosen == null) "اختيار محتوى محفوظ" else "المحتوى: \${chosen.title}", maxLines = 1)
+                                    }
+                                    DropdownMenu(expanded = showCanvasContentMenu, onDismissRequest = { showCanvasContentMenu = false }) {
+                                        choices.forEach { item ->
+                                            DropdownMenuItem(
+                                                text = { Text(item.title, maxLines = 1) },
+                                                onClick = {
+                                                    config = config!!.copy(canvasElements = config!!.canvasElements.map {
+                                                        if (it.id == selected.id) it.copy(contentId = item.id, text = null) else it
+                                                    })
+                                                    showCanvasContentMenu = false
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                                if (choices.isEmpty()) Text("أضف هذا النوع أولًا إلى مكتبة المحتوى.", color = muted, fontSize = 10.sp)
+                            }
+                            if (selected.kind == WidgetCanvasElementKind.DHIKR_COUNTER) {
+                                Box {
+                                    OutlinedButton(onClick = { showDhikrMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                                        val chosen = adhkarOptions.firstOrNull { it.id == selected.linkedPlacementId }
+                                        Text("الذكر المرتبط: \${chosen?.title ?: "اختر ذكرًا"}", maxLines = 1)
+                                    }
+                                    DropdownMenu(expanded = showDhikrMenu, onDismissRequest = { showDhikrMenu = false }) {
+                                        adhkarOptions.forEach { item ->
+                                            DropdownMenuItem(text = { Text(item.title) }, onClick = {
+                                                config = config!!.copy(canvasElements = config!!.canvasElements.map {
+                                                    if (it.id == selected.id) it.copy(linkedPlacementId = item.id) else it
+                                                })
+                                                showDhikrMenu = false
+                                            })
+                                        }
+                                    }
+                                }
+                            }
+                            if (selected.kind == WidgetCanvasElementKind.DHIKR_ROTATING) {
+                                Text("مدة التبديل: \${selected.rotationIntervalSeconds} ثانية", color = muted, fontSize = 10.sp)
+                                Slider(
+                                    value = selected.rotationIntervalSeconds.toFloat(),
+                                    onValueChange = { value -> config = config!!.copy(canvasElements = config!!.canvasElements.map {
+                                        if (it.id == selected.id) it.copy(rotationIntervalSeconds = value.toInt().coerceIn(15, 86_400)) else it
+                                    }) },
+                                    valueRange = 15f..600f
+                                )
                             }
                             Text("حجم الخط", color = muted)
                             Slider(selected.fontSizeSp.toFloat(), { v -> config = config!!.copy(canvasElements = config!!.canvasElements.map { if (it.id == selected.id) it.copy(fontSizeSp = v.toInt()) else it }) }, valueRange = 8f..64f)

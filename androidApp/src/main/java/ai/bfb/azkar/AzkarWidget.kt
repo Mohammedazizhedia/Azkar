@@ -642,6 +642,12 @@ class AzkarWidget : GlanceAppWidget() {
                                                 rotating[((Instant.now().epochSecond / interval) % rotating.size).toInt()]
                                             }
                                         }
+                                        WidgetCanvasElementKind.DHIKR_STATIC -> canvasElement.contentId?.let { id ->
+                                            contentItems.firstOrNull { it.id == id && it.kind == WidgetContentKind.DHIKR }
+                                        }
+                                        WidgetCanvasElementKind.QURAN_VERSE -> canvasElement.contentId?.let { id ->
+                                            contentItems.firstOrNull { it.id == id && it.kind == WidgetContentKind.QURAN_VERSE }
+                                        }
                                         else -> canvasElement.contentId?.let { id -> contentItems.firstOrNull { it.id == id } }
                                     }
                                     val body = selectedContent?.body ?: canvasElement.text
