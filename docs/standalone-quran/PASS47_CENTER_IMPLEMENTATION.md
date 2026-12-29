@@ -16,6 +16,13 @@
 - Quran topic records, exact ayah links, study collections and separate progress metrics.
 - Host-owned repository and calendar/time contracts. The Azkar host must use its existing calendar/time and plan infrastructure; the standalone host supplies its own.
 
+## Persistent local storage
+
+- Added AndroidX DataStore storage with mandatory per-host namespace and a shared instance registry per file.
+- Writes are atomic; reading events are idempotent by event ID; plan deletion removes its date entries and resumable memorization sessions in one transaction.
+- Stored JSON uses explicit versioned preference keys, tolerates additive unknown fields, and refuses writes when existing content cannot be decoded.
+- User recordings remain local; deleting attempt metadata is separate from deleting the actual private file, which the host must do explicitly.
+
 ## Implemented engines
 
 - Deterministic recurrence projection.
