@@ -246,6 +246,7 @@ internal fun DailyPlanAdhkarCard(
             fontFamilyChoice = fontFamilyChoice,
             backgroundColor = palette.background,
             accentColor = palette.accent,
+            emphasizedTextColor = palette.adhkarText,
             textColor = bodyColor,
             mutedColor = palette.muted,
             onLongPressSelect = onLongPressSelect,
