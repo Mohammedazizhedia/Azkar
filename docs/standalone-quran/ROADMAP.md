@@ -43,3 +43,8 @@
 - [ ] Pass exact-head no-APK CI for parser/model and signature verifier extraction.
 - [x] Inject the pinned public-key trust configuration into the repository and route the worker through the same host provider.
 - [ ] Extract host-neutral HTTP and catalog fetch seams before moving WorkManager orchestration.
+
+
+## Recitation catalogue boundary
+- [x] Extract recitation catalogue models and pure MP3Quran v4 parsing/validation into `:quran-data`.
+- [ ] Extract the host-independent resumable HTTP download helper after the download policy is isolated; keep MP3Quran API calls and app storage orchestration in their current owners until boundaries are explicit.
