@@ -136,7 +136,7 @@ class QuranStudyCenterCoordinator(
         val until = if (throughDate.isBefore(plan.schedule.startDate)) plan.schedule.startDate else throughDate
         val entries = repository.dailyEntries(planId, plan.schedule.startDate, until)
         if (status != QuranPlanStatus.ACTIVE) {
-            entries.mapNotNull { it.reminderId }.forEach(calendarTime::cancelReminder)
+            entries.mapNotNull { it.reminderId }.forEach { reminderId -> calendarTime.cancelReminder(reminderId) }
         }
         repository.updatePlanStatus(planId, status, updatedAtEpochMillis)
         if (status == QuranPlanStatus.ACTIVE) {
