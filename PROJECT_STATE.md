@@ -307,3 +307,5 @@
 - Legacy plan groups now retain separate identities by placement, progress context, origin, adhkar group ID, and group name; collapse state uses that identity, preventing different groups from merging.
 
 - Exact-main verification requested after the expanded matte-gold integration; the workflow must run with the `[verify]` commit marker. No APK build and no emulator run requested.
+
+- Final no-APK verification queued against the complete matte-gold implementation and current `main` HEAD; no emulator run requested.
