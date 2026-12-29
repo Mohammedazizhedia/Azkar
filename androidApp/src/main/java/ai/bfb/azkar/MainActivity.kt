@@ -9057,7 +9057,7 @@ private fun HomeDashboardScreen(
     val now = remember(prayerSettings, clock) {
         prayerSettings?.let { runCatching { Instant.ofEpochMilli(clock).atZone(ZoneId.of(it.timeZoneId)) }.getOrNull() }
     }
-    val nextPrayer = remember(prayerSettings, now?.toLocalDate()) {
+    val nextPrayer = remember(prayerSettings, now) {
         runCatching {
             val settings = requireNotNull(prayerSettings)
             val current = requireNotNull(now)
