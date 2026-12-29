@@ -4,6 +4,8 @@ import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.ThemeId
 import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -57,6 +59,10 @@ class AzkarDesignTokensTest {
         assertEquals(Color(0xFF49351B), gold.deepShade)
         assertTrue(gold.highlight != gold.body)
         assertTrue(gold.body != gold.deepShade)
+        assertNotNull(gold.brush())
+        assertNotNull(gold.surfaceBrush(Color(0xFF15191D)))
+        assertTrue(AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, true).accent.isMatteGoldAccent())
+        assertFalse(AzkarVisualTokens.paletteFor(ThemeId.AURORA_A, true).accent.isMatteGoldAccent())
     }
 
 }
