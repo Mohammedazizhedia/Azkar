@@ -234,6 +234,7 @@ internal fun AdhkarReadingCard(
             fontFamilyChoice = fontFamilyChoice,
             backgroundColor = palette.background,
             accentColor = palette.accent,
+            emphasizedTextColor = palette.adhkarText,
             textColor = readingContentColor,
             mutedColor = palette.muted,
             onLongPressSelect = onLongPressSelect,
