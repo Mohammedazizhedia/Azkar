@@ -229,7 +229,7 @@ private fun BoxedReaderPage(
             pageBytes = page.pageBytes,
             letterLayerBytes = page.letterLayerBytes,
             tajweedSchemeBytes = page.tajweedSchemeBytes,
-            tajweedEnabled = appearance.tajweedEnabled,
+            tajweedEnabled = appearance.tajweedEnabled && page.tajweedSchemeBytes != null,
             paperColorArgb = appearance.paperColorArgb,
             modifier = Modifier.fillMaxSize().padding(if (appearance.presentationStage < 2 && appearance.surahFramesEnabled) 3.dp else 0.dp),
             zoomStep = appearance.zoomStep,
@@ -252,7 +252,7 @@ private fun BoxedReaderPage(
             surahFramesEnabled = appearance.surahFramesEnabled,
             surahHeader3dEnabled = appearance.surahHeader3dEnabled,
             ornamentsBytes = page.ornamentsBytes,
-            ornamentsEnabled = appearance.ornamentsEnabled
+            ornamentsEnabled = appearance.ornamentsEnabled && page.ornamentsBytes != null
         )
     }
 }
