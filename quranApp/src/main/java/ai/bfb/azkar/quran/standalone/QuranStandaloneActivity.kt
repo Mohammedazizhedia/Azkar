@@ -1,9 +1,19 @@
 package ai.bfb.azkar.quran.standalone
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.media.MediaPlayer
+import android.media.MediaRecorder
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -28,6 +38,8 @@ import ai.bfb.azkar.domain.quran.QuranPlanStatus
 import ai.bfb.azkar.domain.quran.QuranProgressSnapshot
 import ai.bfb.azkar.domain.quran.QuranStudyCenterEngine
 import ai.bfb.azkar.domain.quran.QuranStudyPlan
+import ai.bfb.azkar.domain.quran.QuranTasmeeAttempt
+import ai.bfb.azkar.domain.quran.TextComparisonStatus
 import ai.bfb.azkar.domain.quran.QuranTargetUnit
 import ai.bfb.azkar.quran.ui.QuranAppTheme
 import ai.bfb.azkar.quran.ui.QuranCenterDestination
@@ -41,11 +53,13 @@ import ai.bfb.azkar.quran.ui.QuranPlanCardState
 import ai.bfb.azkar.quran.ui.QuranPlanEditorDialog
 import ai.bfb.azkar.quran.ui.QuranReviewCardState
 import ai.bfb.azkar.quran.ui.QuranTasmeeCardState
+import ai.bfb.azkar.quran.ui.QuranTasmeeRecordDialog
 import ai.bfb.azkar.quran.ui.QuranTasmeeCenterScreen
 import ai.bfb.azkar.quran.ui.QuranTopicsCenterScreen
 import ai.bfb.azkar.quran.ui.QuranTopicCardState
 import ai.bfb.azkar.quran.ui.QuranWirdCenterScreen
 import ai.bfb.azkar.quranws.QuranWsHafsTextSource
+import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
@@ -57,6 +71,10 @@ class QuranStandaloneActivity : ComponentActivity() {
                 val host = remember { QuranStandaloneHostServices(applicationContext) }
                 val downloadRepository = remember { QuranStandaloneDownloadRepository(applicationContext) }
                 val scope = rememberCoroutineScope()
+                val audioPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                    if (granted && startTasmeeRecording()) isRecording = true
+                    else Toast.makeText(this, "يلزم السماح بالميكروفون لبدء التسميع.", Toast.LENGTH_SHORT).show()
+                }
                 var plans by remember { mutableStateOf<List<QuranStudyPlan>>(emptyList()) }
                 var mastery by remember { mutableStateOf<List<QuranHifzMastery>>(emptyList()) }
                 var attempts by remember { mutableStateOf<List<ai.bfb.azkar.domain.quran.QuranTasmeeAttempt>>(emptyList()) }
@@ -71,6 +89,9 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var activeHifzReference by remember { mutableStateOf<QuranAyahReference?>(null) }
                 var activeHifzText by remember { mutableStateOf("") }
                 var showCalendar by remember { mutableStateOf(false) }
+                var showTasmeeRecorder by remember { mutableStateOf(false) }
+                var isRecording by remember { mutableStateOf(false) }
+                var pendingTasmeeReference by remember { mutableStateOf<QuranAyahReference?>(null) }
 
                 suspend fun refreshCenterData() {
                     plans = host.studyRepository.plans(includeArchived = true)
@@ -109,6 +130,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                 LaunchedEffect(host) { refreshCenterData() }
                 BackHandler(enabled = editorKind != null) { editorKind = null }
                 BackHandler(enabled = selectedPlan != null) { selectedPlan = null }
+                BackHandler(enabled = showTasmeeRecorder) { showTasmeeRecorder = false }
+                BackHandler(enabled = isRecording) { }
                 BackHandler(enabled = showHifzEntry) { showHifzEntry = false }
                 BackHandler(enabled = activeHifzSession != null) { activeHifzSession = null; activeHifzReference = null }
                 BackHandler(enabled = showCalendar) { showCalendar = false }
@@ -235,14 +258,15 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     )
                                 },
                                 onRecord = { showTasmeeRecorder = true },
-                                onReplay = {},
+                                onReplay = { id ->
+                                    attempts.firstOrNull { it.id == id }?.privateRecordingLocation?.let(::playTasmeeRecording)
+                                },
                                 onDelete = { id ->
                                     scope.launch {
                                         val attempt = attempts.firstOrNull { it.id == id }
                                         attempt?.privateRecordingLocation?.let { location ->
                                             runCatching {
-                                                if (location.startsWith("file:")) java.io.File(java.net.URI(location)).delete()
-                                                else java.io.File(location).delete()
+                                                deleteTasmeeRecordingFile(location)
                                             }
                                         }
                                         host.studyRepository.deleteTasmeeRecording(id)
@@ -332,6 +356,59 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 showHifzEntry = false
                                 scope.launch { startHifzSession(planId, reference) }
                             }
+                        }
+                    )
+                }
+
+                if (showTasmeeRecorder) {
+                    QuranTasmeeRecordDialog(
+                        surahAyahCount = QuranWsHafsTextSource::surahAyahCount,
+                        onDismiss = { showTasmeeRecorder = false },
+                        onStart = { reference ->
+                            pendingTasmeeReference = reference
+                            showTasmeeRecorder = false
+                            if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                                isRecording = startTasmeeRecording()
+                            } else {
+                                audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                            }
+                        }
+                    )
+                }
+
+                if (isRecording) {
+                    AlertDialog(
+                        onDismissRequest = { },
+                        title = { Text("التسجيل جارٍ") },
+                        text = { Text("سورة ${pendingTasmeeReference?.surah} • آية ${pendingTasmeeReference?.ayah}\nالتسجيل محفوظ محليًا ولن يُرفع.") },
+                        confirmButton = {
+                            Button(onClick = {
+                                val result = stopTasmeeRecording()
+                                isRecording = false
+                                val reference = pendingTasmeeReference
+                                if (result != null && reference != null) {
+                                    val (file, duration) = result
+                                    val planId = plans.firstOrNull {
+                                        (it.kind == QuranPlanKind.HIFZ || it.kind == QuranPlanKind.MURAJAAH) &&
+                                            it.status == QuranPlanStatus.ACTIVE
+                                    }?.id
+                                    scope.launch {
+                                        host.studyRepository.saveTasmeeAttempt(
+                                            QuranTasmeeAttempt(
+                                                planId = planId,
+                                                references = listOf(reference),
+                                                privateRecordingLocation = file.absolutePath,
+                                                durationMillis = duration,
+                                                mistakes = emptyList(),
+                                                textComparisonStatus = TextComparisonStatus.UNAVAILABLE,
+                                                createdAtEpochMillis = System.currentTimeMillis()
+                                            )
+                                        )
+                                        pendingTasmeeReference = null
+                                        refreshCenterData()
+                                    }
+                                }
+                            }) { Text("إيقاف وحفظ") }
                         }
                     )
                 }
