@@ -1,3 +1,6 @@
+## 2026-12-29 — Stable multi-group link ordering
+- Daily Plan now links multiple selected groups in their saved unified-manager order.
+
 ## 2026-12-29 — Restore full V13 tree browsing and repair daily-plan group linking
 - The unified group editor now exposes nested V13 content: collapsed parent groups, expandable subgroups, and the actual adhkar rows under each subgroup. Users can select a whole group, subgroup, or individual dhikr.
 - The Daily Plan group chooser now previews the actual saved-group members and reports how many are available. Canonical ID normalization and legacy-alias deduplication are applied before linking; deleted/stale selections are cleared on refresh.
