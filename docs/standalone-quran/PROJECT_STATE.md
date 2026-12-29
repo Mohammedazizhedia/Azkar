@@ -86,3 +86,6 @@
 - Added focused `:quran-data` parser tests for published coverage normalization, invalid/unsupported recitation codes, trusted audio URLs and integrity metadata, and explicit ayah timing behavior.
 - Earlier per-commit Actions events were intentionally skipped because their commit messages were not marked `[verify]`; they are not test results. The next exact-head `[verify]` run is the first verification for this combined batch.
 - No APK, emulator/device test or main merge.
+
+
+[verify] ci(quran): verify trust, recitation parser, HTTP helper and QVP/QVL integration extraction on exact HEAD. No APK or emulator.
