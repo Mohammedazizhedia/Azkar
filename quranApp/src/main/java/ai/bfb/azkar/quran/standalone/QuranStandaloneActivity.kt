@@ -956,7 +956,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                             val corpus = withContext(Dispatchers.IO) { QuranOfflinePackageRepository(applicationContext).load() }
                                                 ?: error("ثبّت حزمة نص القرآن من مركز التنزيل أولًا.")
                                             withContext(Dispatchers.IO) { readerLibraryStore.recordSearch(searchQuery) }
-                                            searchResults = QuranSearchEngine.search(corpus.ayahs, searchQuery, limit = 100)
+                                            searchResults = withContext(Dispatchers.Default) { QuranSearchEngine.search(corpus.ayahs, searchQuery, limit = 100) }
                                             searchError = if (searchResults.isEmpty()) "لا توجد نتائج مطابقة." else null
                                         } catch (failure: Exception) {
                                             searchError = failure.message ?: "تعذر البحث في المصحف."
