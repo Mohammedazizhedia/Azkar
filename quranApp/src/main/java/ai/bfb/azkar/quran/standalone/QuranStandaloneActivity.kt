@@ -28,6 +28,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.weight
+import ai.bfb.azkar.data.quran.QuranDownloadCatalogContract
+import ai.bfb.azkar.data.quran.QuranDownloadCatalogItem
+import ai.bfb.azkar.data.quranws.QuranWsMadinahPackageContract
 import ai.bfb.azkar.domain.quran.QuranAyahReference
 import ai.bfb.azkar.domain.quran.QuranHifzMastery
 import ai.bfb.azkar.domain.quran.QuranMaskMode
@@ -48,6 +51,7 @@ import ai.bfb.azkar.quran.ui.QuranCenterDestination
 import ai.bfb.azkar.quran.ui.QuranCenterOverviewScreen
 import ai.bfb.azkar.quran.ui.QuranCentersDashboard
 import ai.bfb.azkar.quran.ui.QuranContentCenterScreen
+import ai.bfb.azkar.quran.ui.QuranContentCardState
 import ai.bfb.azkar.quran.ui.QuranHifzCenterScreen
 import ai.bfb.azkar.quran.ui.QuranHifzEntryDialog
 import ai.bfb.azkar.quran.ui.QuranHifzPracticeScreen
@@ -66,7 +70,9 @@ import ai.bfb.azkar.quran.ui.QuranWirdCenterScreen
 import ai.bfb.azkar.quranws.QuranWsHafsTextSource
 import java.io.File
 import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class QuranStandaloneActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -79,6 +85,9 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var plans by remember { mutableStateOf<List<QuranStudyPlan>>(emptyList()) }
                 var mastery by remember { mutableStateOf<List<QuranHifzMastery>>(emptyList()) }
                 var attempts by remember { mutableStateOf<List<ai.bfb.azkar.domain.quran.QuranTasmeeAttempt>>(emptyList()) }
+                var downloadCatalog by remember { mutableStateOf<List<QuranDownloadCatalogItem>>(emptyList()) }
+                var installedPackages by remember { mutableStateOf<Map<String, Boolean>>(emptyMap()) }
+                var downloadCatalogError by remember { mutableStateOf<String?>(null) }
                 var topics by remember { mutableStateOf<List<QuranTopic>>(emptyList()) }
                 var topicLinkCounts by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
                 var selectedTopic by remember { mutableStateOf<QuranTopic?>(null) }
@@ -101,6 +110,18 @@ class QuranStandaloneActivity : ComponentActivity() {
                 val audioPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
                     if (granted && startTasmeeRecording()) isRecording = true
                     else Toast.makeText(this, "يلزم السماح بالميكروفون لبدء التسميع.", Toast.LENGTH_SHORT).show()
+                }
+
+                suspend fun refreshDownloadCatalog() {
+                    runCatching { withContext(Dispatchers.IO) { downloadRepository.loadCatalog() } }
+                        .onSuccess { items ->
+                            downloadCatalog = items
+                            installedPackages = withContext(Dispatchers.IO) {
+                                items.associate { it.packageId to downloadRepository.isInstalled(it) }
+                            }
+                            downloadCatalogError = null
+                        }
+                        .onFailure { downloadCatalogError = it.message ?: "تعذر تحميل كتالوج التنزيل." }
                 }
 
                 suspend fun refreshCenterData() {
@@ -154,7 +175,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                     if (next != null) host.calendarTime.scheduleReminder(plan, next)
                 }
 
-                LaunchedEffect(host) { refreshCenterData() }
+                LaunchedEffect(host) { refreshCenterData(); refreshDownloadCatalog() }
                 BackHandler(enabled = editorKind != null) { editorKind = null }
                 BackHandler(enabled = selectedPlan != null) { selectedPlan = null }
                 BackHandler(enabled = showTopicEditor) { showTopicEditor = false }
@@ -274,6 +295,59 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     modifier = Modifier.fillMaxSize()
                                 )
                             }
+                        }
+                        QuranCenterDestination.DOWNLOADS, QuranCenterDestination.TAFSIR,
+                        QuranCenterDestination.TRANSLATIONS, QuranCenterDestination.WORD_MEANINGS -> {
+                            val filtered = when (center) {
+                                QuranCenterDestination.TAFSIR -> downloadCatalog.filter { it.category == "tafsir" }
+                                QuranCenterDestination.TRANSLATIONS -> downloadCatalog.filter { it.category == "translation" }
+                                QuranCenterDestination.WORD_MEANINGS -> downloadCatalog.filter { it.category == QuranDownloadCatalogContract.CATEGORY_TAJWEED_WORD_MEANINGS }
+                                else -> downloadCatalog
+                            }
+                            QuranContentCenterScreen(
+                                title = when (center) {
+                                    QuranCenterDestination.TAFSIR -> "مكتبة التفسير"
+                                    QuranCenterDestination.TRANSLATIONS -> "مكتبة الترجمات"
+                                    QuranCenterDestination.WORD_MEANINGS -> "معاني الكلمات"
+                                    else -> "مركز التنزيل"
+                                },
+                                packages = filtered.map { item ->
+                                    val supported = item.category == QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT ||
+                                        item.category == QuranWsMadinahPackageContract.CATEGORY
+                                    val installed = installedPackages[item.packageId] == true
+                                    QuranContentCardState(
+                                        id = item.packageId,
+                                        title = item.title,
+                                        sourceEdition = "\${item.sourceName} • \${item.edition.ifBlank { item.version }} • \${item.licenseName}",
+                                        coverageLabel = item.description.ifBlank { item.riwaya.ifBlank { "التغطية حسب وصف المصدر" } },
+                                        sizeLabel = "%.1f MB".format(item.sizeBytes / (1024.0 * 1024.0)),
+                                        statusLabel = when {
+                                            installed -> "مثبتة • الإصدار \${item.version}"
+                                            supported -> "متاحة للتنزيل"
+                                            else -> "لم يكتمل مثبت هذه الحزمة بعد"
+                                        },
+                                        canDownload = supported && !installed,
+                                        canRemove = installed && item.category == QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT
+                                    )
+                                },
+                                onDownload = { packageId ->
+                                    val item = filtered.firstOrNull { it.packageId == packageId }
+                                    if (item != null) scope.launch(Dispatchers.IO) {
+                                        runCatching { downloadRepository.enqueue(item) }
+                                            .onFailure { downloadCatalogError = it.message }
+                                        refreshDownloadCatalog()
+                                    }
+                                },
+                                onRemove = { packageId ->
+                                    val item = filtered.firstOrNull { it.packageId == packageId }
+                                    if (item != null) scope.launch(Dispatchers.IO) {
+                                        runCatching { downloadRepository.remove(item) }
+                                            .onFailure { downloadCatalogError = it.message }
+                                        refreshDownloadCatalog()
+                                    }
+                                },
+                                modifier = Modifier.fillMaxSize()
+                            )
                         }
                         QuranCenterDestination.TASMEE -> {
                             QuranTasmeeCenterScreen(
