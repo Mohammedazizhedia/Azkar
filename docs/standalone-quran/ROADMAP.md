@@ -398,3 +398,14 @@
 
 
 - [verify] Exact-head no-APK gate after Pass 77 translation screen/import/navigation fixes; run domain/data/reader-ui/standalone/Azkar Kotlin compilation, unit tests, Android test compilation and lint. Do not package APKs or run emulator/device tests.
+
+
+## Pass 78 — optional data download policy
+- [x] Reader page loading reads Tajweed/ornament data only from verified local cache; no implicit network fetch while opening/navigating pages.
+- [x] Enabling an unavailable optional visual package requires a separate explicit confirmation before downloading; declining leaves the reader usable without it.
+- [x] Added tests for missing and corrupt ornament cache behavior without network access.
+- [ ] Exact-head Kotlin/tests/lint verification.
+- [ ] Runtime acceptance of manual install and offline use remains open.
+- **Packaging rule:** optional translation, tafsir, word meanings, Tajweed, ornaments, recitations and ASR model data are excluded from the base APK and must never download automatically. Keep each package user-initiated, integrity-checked and removable where supported.
+- Stage 4 difficult-word highlighting is implemented from verified word IDs and exact source-word matching; Tajweed visual data remains an optional package, not bundled content.
+- No APK, emulator or main merge.
