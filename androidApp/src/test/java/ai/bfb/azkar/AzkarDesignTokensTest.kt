@@ -22,65 +22,57 @@ class AzkarDesignTokensTest {
         assertEquals(1.25f, clampAppearanceFontScale(1.25f))
         assertEquals(2.00f, clampAppearanceFontScale(2.5f))
     }
+
     @Test
-    fun paletteResolverUsesTheSelectedThemeForBothAppearanceModes() {
-        ThemeId.values().forEach { themeId ->
-            assertEquals(palettes[themeId.ordinal], AzkarVisualTokens.paletteFor(themeId, false))
-            assertEquals(darkPalettes[themeId.ordinal], AzkarVisualTokens.paletteFor(themeId, true))
+    fun everyLegacyThemeIdUsesTheCanonicalPaletteInBothAppearanceModes() {
+        listOf(false, true).forEach { isDark ->
+            val canonical = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDark)
+            ThemeId.values().forEach { themeId ->
+                assertEquals(canonical, AzkarVisualTokens.paletteFor(themeId, isDark))
+            }
         }
     }
 
     @Test
-    fun paletteResolverPreservesDeepObsidianAndAuroraThemeIdentities() {
-        assertEquals("السبج العميق", AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, false).name)
-        assertEquals("السبج العميق", AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, true).name)
-        assertEquals("Aurora A", AzkarVisualTokens.paletteFor(ThemeId.AURORA_A, false).name)
-        assertEquals("Aurora A", AzkarVisualTokens.paletteFor(ThemeId.AURORA_A, true).name)
+    fun canonicalPaletteKeepsTheMatteBlackAndGoldIdentity() {
+        val light = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, false)
+        val dark = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, true)
+
+        assertEquals("الأسود والذهب المطفي", light.name)
+        assertEquals(light.name, dark.name)
+        assertEquals(Color(0xFFF4F1E8), light.background)
+        assertEquals(Color(0xFF080909), dark.background)
+        assertTrue(light.accent.isMatteGoldAccent())
+        assertTrue(dark.accent.isMatteGoldAccent())
     }
 
     @Test
-    fun accentForegroundAndSuccessRolesAreDerivedFromTheActivePalette() {
-        ThemeId.values().forEach { themeId ->
-            val light = AzkarVisualTokens.paletteFor(themeId, false)
-            val dark = AzkarVisualTokens.paletteFor(themeId, true)
-            assertEquals(light.success.copy(alpha = 0.14f), light.successContainer)
-            assertEquals(dark.success.copy(alpha = 0.14f), dark.successContainer)
-            assertEquals(1f, light.onAccent.alpha, 0f)
-            assertEquals(1f, dark.onAccent.alpha, 0f)
+    fun semanticForegroundAndSuccessRolesRemainDerivedFromTheActivePalette() {
+        listOf(false, true).forEach { isDark ->
+            val palette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDark)
+            assertEquals(palette.success.copy(alpha = 0.14f), palette.successContainer)
+            assertEquals(1f, palette.onAccent.alpha, 0f)
         }
     }
 
-
     @Test
-    fun matteGoldReliefIsScopedToGoldDarkPalettesAndKeepsDistinctDepthStops() {
-        val darkGoldPalette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, true)
-        val lightGoldPalette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, false)
-        val nonGoldPalette = AzkarVisualTokens.paletteFor(ThemeId.AURORA_A, true)
+    fun matteGoldReliefKeepsDistinctDepthStopsForBothAppearanceModes() {
+        listOf(false, true).forEach { isDark ->
+            val palette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDark)
+            val relief = palette.matteGold3D(isDark)
 
-        assertTrue(darkGoldPalette.accent.isMatteGoldAccent())
-        assertTrue(lightGoldPalette.accent.isMatteGoldAccent())
-        assertFalse(nonGoldPalette.accent.isMatteGoldAccent())
+            assertEquals(palette.accent, relief.body)
+            assertEquals(5, listOf(
+                relief.highlight, relief.midtone, relief.body, relief.shade, relief.deepShade
+            ).distinct().size)
+            assertNotNull(relief.brush())
+            assertNotNull(relief.surfaceBrush(palette.surface))
+        }
 
-        val relief = darkGoldPalette.matteGold3D(true)
-        assertEquals(5, listOf(
-            relief.highlight, relief.midtone, relief.body, relief.shade, relief.deepShade
-        ).distinct().size)
-        assertNotNull(relief.brush())
-        assertNotNull(relief.surfaceBrush(darkGoldPalette.surface))
+        assertEquals(
+            Color(0xFFC6A15B),
+            AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, true).matteGold3D(true).body
+        )
+        assertFalse(Color(0xFF6688AA).isMatteGoldAccent())
     }
-
-    @Test
-    fun deepObsidianDarkThemeExposesLayeredMatteGold3dTokens() {
-        val gold = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, true).matteGold3D(true)
-        assertEquals(Color(0xFFC5A15C), gold.body)
-        assertEquals(Color(0xFFE7D09A), gold.highlight)
-        assertEquals(Color(0xFF49351B), gold.deepShade)
-        assertTrue(gold.highlight != gold.body)
-        assertTrue(gold.body != gold.deepShade)
-        assertNotNull(gold.brush())
-        assertNotNull(gold.surfaceBrush(Color(0xFF15191D)))
-        assertTrue(AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, true).accent.isMatteGoldAccent())
-        assertFalse(AzkarVisualTokens.paletteFor(ThemeId.AURORA_A, true).accent.isMatteGoldAccent())
-    }
-
 }
