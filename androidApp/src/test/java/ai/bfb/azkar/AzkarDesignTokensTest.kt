@@ -136,6 +136,26 @@ class AzkarDesignTokensTest {
         assertEquals(1f, resolved.alpha, 0f)
     }
 
+    @Test
+    fun contrastResolverAccountsForTranslucentSurfacesOverLightAndDarkBackdrops() {
+        val translucentDarkOverlay = Color(0x80000000)
+        val resolved = ensureContrast(Color.White, listOf(translucentDarkOverlay), minimum = 4.5)
+        fun composite(surface: Color, backdrop: Color): Color = Color(
+            red = surface.red * surface.alpha + backdrop.red * (1f - surface.alpha),
+            green = surface.green * surface.alpha + backdrop.green * (1f - surface.alpha),
+            blue = surface.blue * surface.alpha + backdrop.blue * (1f - surface.alpha)
+        )
+        val possibleSurfaces = listOf(
+            composite(translucentDarkOverlay, Color.Black),
+            composite(translucentDarkOverlay, Color.White)
+        )
+        val resolvedWorst = possibleSurfaces.minOf { contrastRatioForTest(resolved, it) }
+        val blackWorst = possibleSurfaces.minOf { contrastRatioForTest(Color.Black, it) }
+        val whiteWorst = possibleSurfaces.minOf { contrastRatioForTest(Color.White, it) }
+
+        assertTrue(resolvedWorst >= maxOf(blackWorst, whiteWorst))
+    }
+
     private fun contrastRatioForTest(first: Color, second: Color): Double {
         fun luminance(color: Color): Double {
             fun linear(channel: Float): Double =
