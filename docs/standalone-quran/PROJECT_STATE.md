@@ -293,3 +293,9 @@
 
 ## Pass 69 — dashboard quick-nav compile review
 - Added the explicit Material 3 `TextButton` import required by the new section jump chips. This was caught during source-level review before accepting the pending CI run.
+
+
+## Pass 70 — exact-head verification hold
+- Source changes for Passes 67–69 are committed on this branch. The workflow for the preceding head was cancelled when the branch advanced; no successful CI result exists yet for the current head.
+- Do not advance this branch again until the new exact-head verification run completes, so its result cannot be invalidated by another push.
+- No APK build and no emulator run.

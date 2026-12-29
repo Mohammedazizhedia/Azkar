@@ -315,3 +315,9 @@
 ## Pass 69 — quick-nav compile gate
 - [x] Add explicit `TextButton` import for dashboard section chips.
 - [ ] Confirm exact-head CI passes after dashboard discoverability and Pass 67 Kotlin/test repairs.
+
+
+## Pass 70 — verification hold
+- [ ] Wait for exact-head Kotlin compile, unit tests and lint on the current branch head.
+- [ ] If green, resume remaining center capability work; if red, fix only the reported failures and rerun.
+- [ ] Keep APK/emulator disabled unless explicitly requested.
