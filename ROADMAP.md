@@ -108,3 +108,10 @@
 - [ ] User validates page size/aspect and touch mapping on phone and MatePad in portrait/landscape.
 - APK and emulator remain disabled unless explicitly requested.
 - [x] Make the visible Back action unwind Focus → Expand → Normal before leaving the reader; suppress status chrome in Focus.
+
+
+## Standalone Quran — API 26 lint repair
+- [x] Identify lint failure in `QuranStandaloneActivity.kt`: `LocalDate.ofInstant` requires API 34.
+- [x] Replace with API 26-compatible `Instant.atZone(...).toLocalDate()` conversion and remove unused import.
+- [ ] Pass exact-head verification (unit tests, Android test compilation, Kotlin Debug/Release, lint).
+- Reader viewport device acceptance remains pending; APK and emulator remain disabled.
