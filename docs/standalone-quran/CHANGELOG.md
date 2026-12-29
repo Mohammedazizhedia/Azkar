@@ -26,3 +26,10 @@
 - Full-surah download now requires MP3Quran v4 original-file byte count and SHA-256, validates HTTP range totals and verifies final bytes before installation.
 - Added parser tests for trusted URL and required integrity metadata.
 - Exact-head CI/device verification pending; offline redistribution rights remain open.
+
+
+## 2026-12-29 — Extract pure Quran domain module
+- Added `:quran-domain` and moved Quran domain models, package contracts, wird/search/settings and reader-library models into it.
+- Moved the eight domain test files and added `:quran-domain:test` to CI.
+- Archived all original files under `docs/standalone-quran/archive/legacy-quran-domain/`; stable package names retained.
+- Exact-head CI pending; no APK, emulator/device run or main merge.
