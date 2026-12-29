@@ -19,3 +19,30 @@
 1. Extract package installation/storage contracts and implementations while preserving existing Azkar files, cache roots, preference keys and package IDs.
 2. Move tafsir and word-meaning download workers behind host-neutral contracts; retain host-specific WorkManager scheduling through adapters.
 3. Complete `:quran-data` ownership before beginning `:quran-reader-ui` extraction.
+
+
+## Pass 47 — centers implementation foundation (2026-12-29)
+
+### Completed in source
+- [x] Added domain contracts/models for concurrent plans, recurrence, reading events, calendar entries, hifz mastery, memorization sessions, tasmee' attempts, topics, collections and progress snapshots.
+- [x] Added pure engines for recurrence projection, unique verified reading progress, khatmah allocation, review intervals and statistics snapshots.
+- [x] Added host-neutral repository and calendar/time contracts.
+- [x] Created :quran-reader-ui and wired it into :androidApp.
+- [x] Added reusable dashboard and center screens for reading/study, wird/khatmah, hifz/revision, tasmee', content packages, topics and recitations.
+- [x] Added focused domain tests for the new scheduling/progress rules.
+
+### Not complete yet
+- [ ] Android persistence adapters and migration/backup for each center.
+- [ ] Wire center screens to repositories and host navigation; dashboard currently provides reusable navigation callbacks, not a finished standalone route graph.
+- [ ] Finish shared 604-page reader UI extraction and connect the existing QVP/QVL renderer.
+- [ ] Complete tafsir/translation/word-meaning stores and verified source packages.
+- [ ] Complete audio player/queue/download integration and recording-level rights review.
+- [ ] Implement standalone :quranApp, its own calendar/time/notifications/settings and private library.
+- [ ] Complete Azkar host adapter using existing calendar/time/daily-plan services.
+
+### Next implementation sequence
+1. Implement durable Quran center storage and event ledger, with separate host namespaces and idempotent writes.
+2. Extract and connect the actual Mushaf reader surface plus navigation, settings and personal library.
+3. Connect tafsir/meanings/download center and audio library to verified installed packages.
+4. Complete hifz/tasmee/topic workflows and standalone navigation/host.
+5. One grouped exact-HEAD CI after the next coherent coding batch; no APK or emulator unless explicitly requested.
