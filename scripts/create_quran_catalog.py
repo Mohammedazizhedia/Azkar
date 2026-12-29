@@ -167,14 +167,11 @@ def sign_catalog_bytes(
     return base64.b64encode(signature) + b"\n"
 
 
-def read_pinned_public_key(build_gradle_path: Path) -> str:
-    text = build_gradle_path.read_text(encoding="utf-8")
-    match = re.search(
-        r'QURAN_CATALOG_PUBLIC_KEY_X509",\s*"\\"([^"]+)\\""',
-        text,
-    )
+def read_pinned_public_key(trust_provider_path: Path) -> str:
+    text = trust_provider_path.read_text(encoding="utf-8")
+    match = re.search(r'PUBLIC_KEY_X509_BASE64\s*=\s*"([^"]+)"', text)
     if not match:
-        raise ValueError("Could not read the pinned Quran catalog public key from build.gradle.kts.")
+        raise ValueError("Could not read the pinned Quran catalog public key from QuranCatalogTrust.kt.")
     return match.group(1)
 
 
@@ -198,7 +195,7 @@ def main() -> None:
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--madinah-pages", type=Path, help="Verified Quran.ws data-v0.7.0 TAR.GZ archive")
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL)
-    parser.add_argument("--build-gradle", type=Path, default=Path("androidApp/build.gradle.kts"))
+    parser.add_argument("--trust-provider", type=Path, default=Path("androidApp/src/main/java/ai/bfb/azkar/data/quran/QuranCatalogTrust.kt"))
     args = parser.parse_args()
 
     manifest = read_package_manifest(args.package)
@@ -206,7 +203,7 @@ def main() -> None:
         args.package, manifest, args.base_url,
         madinah_pages_archive=args.madinah_pages,
     )
-    expected_public_key = read_pinned_public_key(args.build_gradle)
+    expected_public_key = read_pinned_public_key(args.trust_provider)
     private_key = load_private_key_from_environment()
     signature_bytes = sign_catalog_bytes(catalog_bytes, private_key, expected_public_key)
 
