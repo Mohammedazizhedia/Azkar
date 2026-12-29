@@ -96,7 +96,7 @@ internal fun WidgetStudioScreen(
     val widgetTemplates = remember(context) { runCatching { WidgetTemplateCatalog.load(context) }.getOrDefault(emptyList()) }
     var selectedTemplateCategory by remember { mutableStateOf("all") }
     var selectedTemplateId by remember { mutableStateOf<String?>("today-board") }
-    var widgetThemeVariant by remember { mutableStateOf(DashboardWidgetTheme.FOLLOW_APP) }
+    val widgetThemeVariant = DashboardWidgetTheme.FOLLOW_APP
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     val initialPrayerSettingsLoad = remember(prayerRepository) { runCatching { prayerRepository.load() } }
     val savedPrayerSettings = initialPrayerSettingsLoad.getOrNull()
@@ -198,7 +198,6 @@ internal fun WidgetStudioScreen(
     var editorBody by remember { mutableStateOf("") }
     var editorReference by remember { mutableStateOf("") }
     var editorKind by remember { mutableStateOf(WidgetContentKind.DHIKR) }
-    var showThemeMenu by remember { mutableStateOf(false) }
     var showWidgetMenu by remember { mutableStateOf(false) }
     var showDhikrMenu by remember { mutableStateOf(false) }
     var message by remember(library) { mutableStateOf(initialContentLoad.exceptionOrNull()?.message) }
@@ -703,22 +702,6 @@ internal fun WidgetStudioScreen(
                             Text("قد يختلف تأثير الشفافية حسب مشغّل الشاشة الرئيسية. تأثير الزجاج هنا طبقة لونية شبه شفافة وليس تمويهًا حيًا للخلفية.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                         }
                         Spacer(Modifier.height(8.dp))
-                        Box {
-                            OutlinedButton(onClick = { showThemeMenu = true }) {
-                                Text("المظهر: ${themeLabel(config!!.theme)}", color = text)
-                            }
-                            DropdownMenu(expanded = showThemeMenu, onDismissRequest = { showThemeMenu = false }) {
-                                listOf(DashboardWidgetTheme.FOLLOW_APP, DashboardWidgetTheme.LIGHT, DashboardWidgetTheme.DARK).forEach { theme ->
-                                    DropdownMenuItem(
-                                        text = { Text(themeLabel(theme)) },
-                                        onClick = {
-                                            config = config!!.copy(theme = theme)
-                                            showThemeMenu = false
-                                        }
-                                    )
-                                }
-                            }
-                        }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("ضبط التاريخ الهجري: ${config!!.hijriAdjustmentDays} يوم", color = text, fontSize = 11.sp, modifier = Modifier.weight(1f))
                             TextButton(
@@ -1081,13 +1064,6 @@ private fun kindLabel(kind: WidgetContentKind): String = when (kind) {
     WidgetContentKind.QURAN_VERSE -> "آية / قرآن"
     WidgetContentKind.DHIKR -> "ذكر"
     WidgetContentKind.FREE_TEXT -> "تذكير"
-}
-
-private fun themeLabel(theme: DashboardWidgetTheme): String = when (theme) {
-    DashboardWidgetTheme.FOLLOW_APP -> "اتباع مظهر التطبيق"
-    DashboardWidgetTheme.LIGHT -> "فاتح — الأسود والذهب المطفي"
-    DashboardWidgetTheme.DARK -> "داكن — الأسود والذهب المطفي"
-    else -> "الأسود والذهب المطفي"
 }
 
 @Suppress("MissingPermission")
