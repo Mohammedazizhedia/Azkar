@@ -172,6 +172,6 @@ The earlier sections describe historical extraction stages. The current state is
 ### Remaining boundaries
 1. Add a licensed translation-package installer and keep offline audio download gated by recording-specific rights.
 2. Add automated Tasmee comparison only after accuracy, consent, privacy and licensing requirements are specified.
-3. Revisit offline audio downloads only after recording-specific redistribution permissions are verified.
+3. Add automated Tasmee comparison only after accuracy, consent, privacy and licensing requirements are specified.
 4. Consider offline Tasmee comparison only after accuracy, consent, privacy and licensing requirements are specified.
 5. Run grouped no-APK CI for both hosts and all shared modules. Do not build an APK or run emulator/device tests unless the user explicitly requests it.
