@@ -17,4 +17,32 @@ class AzkarDesignTokensTest {
         assertEquals(1.25f, clampAppearanceFontScale(1.25f))
         assertEquals(2.00f, clampAppearanceFontScale(2.5f))
     }
+    @Test
+    fun paletteResolverUsesTheSelectedThemeForBothAppearanceModes() {
+        ThemeId.values().forEach { themeId ->
+            assertEquals(palettes[themeId.ordinal], AzkarVisualTokens.paletteFor(themeId, false))
+            assertEquals(darkPalettes[themeId.ordinal], AzkarVisualTokens.paletteFor(themeId, true))
+        }
+    }
+
+    @Test
+    fun paletteResolverPreservesDeepObsidianAndAuroraThemeIdentities() {
+        assertEquals("السبج العميق", AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, false).name)
+        assertEquals("السبج العميق", AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, true).name)
+        assertEquals("Aurora A", AzkarVisualTokens.paletteFor(ThemeId.AURORA_A, false).name)
+        assertEquals("Aurora A", AzkarVisualTokens.paletteFor(ThemeId.AURORA_A, true).name)
+    }
+
+    @Test
+    fun accentForegroundAndSuccessRolesAreDerivedFromTheActivePalette() {
+        ThemeId.values().forEach { themeId ->
+            val light = AzkarVisualTokens.paletteFor(themeId, false)
+            val dark = AzkarVisualTokens.paletteFor(themeId, true)
+            assertEquals(light.success.copy(alpha = 0.14f), light.successContainer)
+            assertEquals(dark.success.copy(alpha = 0.14f), dark.successContainer)
+            assertEquals(1f, light.onAccent.alpha)
+            assertEquals(1f, dark.onAccent.alpha)
+        }
+    }
+
 }
