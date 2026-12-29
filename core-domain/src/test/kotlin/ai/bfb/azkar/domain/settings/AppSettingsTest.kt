@@ -10,7 +10,6 @@ class AppSettingsTest {
         val settings = AppSettings()
 
         assertEquals(AppearanceMode.SYSTEM, settings.appearanceMode)
-        assertEquals(ThemeId.EMERALD_SANCTUARY, settings.themeId)
         assertEquals(1, settings.globalRepetitionDefault)
         assertEquals(false, settings.useIjtihadiCounts)
         assertEquals(AdhkarCardDesign.NEW, settings.accessibility.adhkarCardDesign)
@@ -100,9 +99,6 @@ class AppSettingsTest {
     @Test
     fun homeAppearanceDefaultsInheritGlobalStyleAndUseSafeControls() {
         val home = AppSettings().homeAppearance
-        assertEquals("", home.backgroundHex)
-        assertEquals("", home.surfaceHex)
-        assertEquals("", home.accentHex)
         assertEquals(HomeCardStyle.SOLID, home.cardStyle)
         assertEquals(0.92f, home.cardOpacity)
         assertEquals(22f, home.cardCornerRadius)
@@ -113,7 +109,6 @@ class AppSettingsTest {
         assertEquals(14f, home.cardPaddingDp)
         assertEquals(12f, home.sectionSpacingDp)
         assertEquals(HomeDensity.COMFORTABLE, home.density)
-        assertEquals(HomeThemeMode.FOLLOW_GLOBAL, home.themeMode)
         assertEquals(0.38f, home.overlayOpacity)
         assertEquals(0.5f, home.backgroundPositionX)
         assertEquals(0.5f, home.backgroundPositionY)
@@ -124,9 +119,6 @@ class AppSettingsTest {
     @Test
     fun homeAppearanceValidatesColorsAndVisualRanges() {
         HomeAppearanceSettings(
-            backgroundHex = "#102030",
-            surfaceHex = "#203040",
-            accentHex = "#D6B56D",
             cardStyle = HomeCardStyle.GLASS,
             cardOpacity = 0.55f,
             cardCornerRadius = 30f,
@@ -139,7 +131,6 @@ class AppSettingsTest {
             sectionSpacingDp = 18f,
             density = HomeDensity.COMPACT
         )
-        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(backgroundHex = "green") }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(cardOpacity = 0.34f) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(cardOpacity = 1.01f) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(cardCornerRadius = 9f) }
@@ -158,14 +149,11 @@ class AppSettingsTest {
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(fontWeight = 650) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(lineHeightMultiplier = 1.7f) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(letterSpacingEm = 0.2f) }
-        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(overlayHex = "blue") }
-        assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(textHex = "white") }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(fontWeight = 350) }
         assertThrows(IllegalArgumentException::class.java) { HomeAppearanceSettings(cardOverrides = mapOf("bad key" to HomeCardOverride())) }
         assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(opacity = 0.34f) }
         assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(opacity = 1.1f) }
         assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(cornerRadius = 40f) }
-        assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(accentHex = "gold") }
         assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(fontScale = 1.6f) }
         assertThrows(IllegalArgumentException::class.java) { HomeCardOverride(iconScale = 1.7f) }
         HomeCardOverride(fontScale = 1.3f, iconScale = 1.4f)
@@ -183,7 +171,6 @@ class AppSettingsTest {
             backgroundPositionX = 0.2f,
             backgroundPositionY = 0.8f,
             backgroundFit = HomeBackgroundFit.FIT,
-            themeMode = HomeThemeMode.DARK,
             fontWeight = 800,
             lineHeightMultiplier = 1.3f,
             letterSpacingEm = 0.04f,
