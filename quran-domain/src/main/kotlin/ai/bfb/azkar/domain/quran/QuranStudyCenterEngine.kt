@@ -21,11 +21,12 @@ object QuranStudyCenterEngine {
     fun completedOrdinals(
         targetStart: Int,
         targetEndInclusive: Int,
-        events: List<QuranReadingEvent>
+        events: List<QuranReadingEvent>,
+        planId: String? = null
     ): Set<Int> {
         require(targetStart in 1..6_236 && targetEndInclusive in targetStart..6_236)
         return events.asSequence()
-            .filter { it.verifiedRead }
+            .filter { it.verifiedRead && (planId == null || planId in it.assignedPlanIds) }
             .distinctBy { it.id }
             .flatMap { event ->
                 (maxOf(targetStart, event.firstOrdinal.value)..minOf(targetEndInclusive, event.lastOrdinal.value)).asSequence()
