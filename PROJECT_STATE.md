@@ -1,3 +1,7 @@
+## Unified palette final verification — 2026-12-29
+- Final source changes are committed on `main`; run exact-main Kotlin, unit tests, Android-test compilation, and lint only.
+- APK build and emulator remain disabled.
+
 ## Unified palette follow-up — 2026-12-29
 - Follow-up implementation after the first failed CI also removed dormant palette selection state and legacy HEX callbacks from the AppearanceSheet API.
 - Verify Kotlin compilation, unit tests, Android-test compilation, and lint against this exact tree.
