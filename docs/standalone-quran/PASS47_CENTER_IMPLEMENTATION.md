@@ -88,3 +88,8 @@ Includes host-isolated DataStore persistence, coordinator lifecycle, reusable ce
 - Added a reusable Compose reader shell with page header/footer, 604-page navigation hooks, normal/expanded/focus presentation stages, pinch transitions and an appearance panel for tajweed, frame, ornaments and marker depth.
 - Search, bookmarks, tafsir, recitations and downloads are host callbacks. The surface receives page/QVL/tajweed/ornament bytes from the host and never fabricates Quran content.
 - Remaining: connect Azkar and standalone hosts to the page store, appearance persistence, bookmarks, search, tafsir and audio actions.
+
+
+## Exact-HEAD verification request
+
+Includes shared QVP page renderer, tafsir/translation/audio panels, Quran.ws package installer/page store/Hafs text adapter extraction, plan coordinator and host-isolated center storage. Build-script plugin block restored after the previous verification exposed its accidental removal. No APK or emulator.
