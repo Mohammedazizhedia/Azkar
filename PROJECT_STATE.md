@@ -1,4 +1,6 @@
 ## Unified theme color system — 2026-12-29
+- Home theme correction: Follow-global and Home's explicit Light/Dark modes now resolve the selected ThemeId palette instead of a separate hardcoded black/gold set. Explicit Home color/image/overlay/per-card overrides remain intact.
+
 - Final audit removed unused duplicate Aurora/Deep Obsidian color tables; legacy helper accessors derive from the canonical palette resolver. The custom-accent swatch check now uses a contrast-safe foreground.
 
 - Centralized theme selection in `AzkarVisualTokens.paletteFor(themeId, isDark)`; the saved ThemeId and Light/Dark/System appearance now resolve through one palette resolver.
