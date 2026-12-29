@@ -1,0 +1,79 @@
+# Standalone Quran — host and module extraction plan
+
+**Branch:** `standalone-quran-app`  
+**Status:** architecture audit complete; extraction not yet started  
+**Rule:** one Quran engine, two application hosts. Do not create a second copy of the reader.
+
+## 1. Verified current repository shape
+
+- Gradle currently includes only `:core-domain` and `:androidApp`.
+- There is no standalone Quran Android application module and no extracted Quran Android library module yet.
+- Quran domain models and engines already exist in `:core-domain` under `ai.bfb.azkar.domain.quran`: offline package models, tafsir package decoding, word meanings, reflections, and Quran wird engine/target resolution.
+- The current reader UI and Quran Android data/renderer integration live inside `:androidApp`.
+- `QuranReaderScreen.kt` is a large host-coupled Compose screen. It directly constructs preferences, offline package repositories, QVP/QVL page stores, tafsir stores, recitation catalogue/player and reflection storage.
+- `MainActivity` owns the Azkar-specific entry/exit behavior: daily-plan session context, page-progress persistence, immersive orientation, appearance/theme injection, and export of selected Quran ayahs into the Azkar personal-dhikr library.
+- The standalone app therefore cannot safely be created by copying `QuranReaderScreen.kt` or by simply adding another launcher Activity to `:androidApp`.
+
+## 2. Target Gradle graph
+
+```text
+:quran-domain       (pure Kotlin; Quran models, use cases, contracts)
+       ↑
+:quran-data         (Android library; package stores, signed catalog,
+       ↑              downloads/workers, QVP/QVL, audio, tafsir stores)
+:quran-reader-ui    (Android library; Compose reader and reusable centers)
+       ↑
+  ┌────┴───────────┐
+:androidApp     :quranApp
+Azkar host      standalone host
+```
+
+Dependency direction is one-way. `:quran-domain` must not depend on either application host. `:quran-data` must not read an application's `BuildConfig`, resources or preferences directly. `:quran-reader-ui` receives host services and appearance through explicit interfaces.
+
+### Extraction sequence
+
+1. **Domain boundary:** move the Quran-specific pure Kotlin source set from `:core-domain` into `:quran-domain`; keep stable public package names during the first move to avoid a broad rename. Make `:core-domain` depend on `:quran-domain` only where Azkar daily-plan projections need Quran domain types. Add module-level contract tests before moving any UI.
+2. **Data boundary:** extract Quran package repositories, signature verification, installers, QVP/QVL stores, download workers, tafsir stores and recitation library into `:quran-data`. Inject trust anchors and storage roots; remove app-specific BuildConfig/resource assumptions.
+3. **UI boundary:** extract the reader in small vertical slices, not as one 4,000-line file move. Split page surface, navigation, appearance, study/tafsir pane, recitation controls, downloads, bookmarks/reflections and share/export into independently testable Compose components.
+4. **Host contract:** define `QuranHostServices` for theme/appearance, calendar/time, notifications, navigation/back, optional plan-session progress and optional selected-ayah export. The reader must remain usable when optional host services are absent.
+5. **Azkar adapter:** implement the host contract using the existing Azkar calendar/time/notification source, daily-plan session and personal-dhikr export. Preserve current preference keys and storage paths in this host; do not reset user settings.
+6. **Standalone host:** create `:quranApp` with its own app identity, navigation, calendar/time source, notifications and settings namespace. It uses the same reader UI and data engine, not a fork.
+7. **Acceptance:** compile both hosts; verify the Azkar host's daily-plan return/progress/export behavior and standalone host's independent calendar/notifications. Device-test phone and MatePad before considering the old reader replaceable.
+
+## 3. Host contract boundaries
+
+| Concern | Azkar host | Standalone host |
+|---|---|---|
+| Calendar/time | Reuse existing Azkar source; no duplicate engine | Independent source behind the same contract |
+| Daily plan | Optional session and actual page-progress callback | Not required; standalone Quran wird center owns its plans |
+| Notifications | Reuse Azkar notification scheduling where applicable | Standalone scheduler |
+| Appearance | Adapt current Azkar palette/accessibility settings | Standalone Quran appearance settings |
+| Personal notes/bookmarks | Quran library storage | Independent Quran library storage |
+| Export selected ayahs | Existing Azkar personal-dhikr integration | Share/export from Quran library |
+| App navigation | Return to daily plan or Azkar home | Standalone home/navigation |
+
+## 4. Data and compatibility constraints
+
+- Preserve existing Azkar Quran preference keys and installed data. No destructive migration during extraction.
+- Standalone app data must be isolated from Azkar data by default; cross-host transfer/sync is a later explicit opt-in.
+- Keep stable Quran package IDs, recitation codes, page/ayah IDs and versioned manifests.
+- Keep signed catalog verification trust anchors outside mutable UI state; inject the pinned public key rather than reading an Azkar-only `BuildConfig`.
+- QVP/QVL, Tanzil, tafsir, Quranics and audio downloads retain their current integrity and license gates.
+- WorkManager unique-work names, storage roots and notification IDs must be host-scoped so the two installed applications cannot collide.
+- Do not change signing identity, app icon or Azkar versioning while extracting the shared library.
+- The existing reader remains the rollback path until both hosts pass acceptance.
+
+## 5. Exit criteria
+
+- [ ] `:quran-domain` exists and has no Android/Compose dependency.
+- [ ] `:quran-data` owns Quran package/storage/download code and passes isolated tests.
+- [ ] `:quran-reader-ui` has no direct dependency on Azkar `MainActivity`, app palette, daily-plan repository or dhikr library.
+- [ ] `:androidApp` uses the shared reader through the Azkar host adapter.
+- [ ] `:quranApp` launches the same reader through the standalone host adapter.
+- [ ] Both hosts pass CI and preserve their separate data/settings.
+- [ ] MatePad and phone acceptance passes in portrait and landscape.
+- [ ] User approves the standalone APK before any merge or reader replacement.
+
+## 6. Immediate next implementation slice
+
+Start with the host contract and domain boundary tests, not a new APK. First isolate the reader's required inputs/outputs and optional Azkar callbacks, then move the smallest pure Quran domain slice. Keep the current reader screen and Azkar host operational throughout.
