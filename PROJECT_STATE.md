@@ -1,3 +1,6 @@
+## Daily Plan multi-group link order — 2026-12-29
+- Multiple selected user groups are linked in the exact saved order from the unified group manager, using the already-loaded repository snapshot. No extra store or repeated reads.
+
 ## V13 group-tree selection and Daily Plan link repair — 2026-12-29
 - Reworked the unified group editor's V13 source tree: all groups start collapsed; opening a group exposes its subgroups; each subgroup expands to show its actual adhkar records, with independent checkboxes for group, subgroup, and individual members. Parent/subgroup toggles preserve sibling selections.
 - Daily Plan's saved-group chooser now expands each saved group to show its resolved content and availability count. Member IDs are normalized to canonical V13/library IDs before resolving, validating, ordering, and linking; duplicate legacy aliases are deduplicated. Refresh drops links to deleted groups, and confirmation stays in link mode rather than silently switching to direct-item selection.
