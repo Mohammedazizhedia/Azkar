@@ -183,7 +183,9 @@
 - Added Android regression coverage for all-time repetition aggregation and daily/lifetime achieved-to-target aggregation. Exact-main CI verification is pending; no APK or emulator.
 - Push workflow runs `52454259957` and `52454259966` were skipped by workflow conditions; no automated tests, Android compilation, lint, or APK build ran for this commit.
 
-## Focus-mode adhkar counter press effect — 2026-12-29
-- Removed the default Material ripple/pressed overlay from the circular focus-mode tasbeeh hit area, which could appear as a dark shadow over the counter.
-- Kept the same tap target, increment callback, stop-at-target behavior, and accessible button role.
-- Visual device verification and Android build/tests remain pending; no APK or emulator.
+## Focus-mode Adhkar audit — 2026-12-29
+- Audited both focus presentations: the inline focused reader counter in `AdhkarCounterSection` and the separate full-screen recoverable session in `MainActivity.FocusModeDialog`. The earlier press-effect patch covered only the inline reader; the full-screen session had its own clickable counter and still showed the default Material ripple.
+- Removed the pressed/ripple overlay from the full-screen counter as well. Its button role remains accessible, it no longer accepts increments after reaching the target, and its foreground text now selects a contrast-safe color against the accent fill.
+- Clarified the session metric label as «إجمالي التسبيحات» because it records successful increments, not decrements or every raw touch.
+- Source review confirmed counter changes still use the existing global placement progress, successful increments update the recoverable session total, previous/next navigation persists the active placement, dismissing retains the active session, and finishing archives the session summary.
+- Verification is source-level only. Exact-main compilation/tests/lint and visual review on phone and MatePad remain pending. No APK or emulator.
