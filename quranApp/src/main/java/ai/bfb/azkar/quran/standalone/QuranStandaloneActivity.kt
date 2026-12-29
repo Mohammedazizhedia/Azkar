@@ -2,47 +2,45 @@ package ai.bfb.azkar.quran.standalone
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.weight
+import ai.bfb.azkar.domain.quran.QuranHifzMastery
 import ai.bfb.azkar.domain.quran.QuranPlanKind
 import ai.bfb.azkar.domain.quran.QuranPlanStatus
+import ai.bfb.azkar.domain.quran.QuranProgressSnapshot
+import ai.bfb.azkar.domain.quran.QuranStudyCenterEngine
 import ai.bfb.azkar.domain.quran.QuranStudyPlan
+import ai.bfb.azkar.domain.quran.QuranTargetUnit
 import ai.bfb.azkar.quran.ui.QuranAppTheme
-import ai.bfb.azkar.quran.ui.QuranCenter
 import ai.bfb.azkar.quran.ui.QuranCenterDestination
 import ai.bfb.azkar.quran.ui.QuranCenterOverviewScreen
 import ai.bfb.azkar.quran.ui.QuranCentersDashboard
+import ai.bfb.azkar.quran.ui.QuranContentCenterScreen
+import ai.bfb.azkar.quran.ui.QuranHifzCenterScreen
+import ai.bfb.azkar.quran.ui.QuranPlanCardState
 import ai.bfb.azkar.quran.ui.QuranPlanEditorDialog
+import ai.bfb.azkar.quran.ui.QuranReviewCardState
+import ai.bfb.azkar.quran.ui.QuranTasmeeCardState
+import ai.bfb.azkar.quran.ui.QuranTasmeeCenterScreen
+import ai.bfb.azkar.quran.ui.QuranTopicsCenterScreen
+import ai.bfb.azkar.quran.ui.QuranTopicCardState
+import ai.bfb.azkar.quran.ui.QuranWirdCenterScreen
+import java.time.LocalDate
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.CancellationException
-
-private data class StandaloneCenterSummary(
-    val plans: Int = 0,
-    val activePlans: Int = 0,
-    val masteredAyahs: Int = 0,
-    val dueReviews: Int = 0,
-    val tasmeeAttempts: Int = 0,
-    val topics: Int = 0
-) {
-    fun dashboardLabel(): String =
-        "الخطط النشطة $activePlans / $plans  •  مراجعات مستحقة $dueReviews  •  جلسات التسميع $tasmeeAttempts"
-
-    fun forCenter(center: QuranCenterDestination): String? = when (center) {
-        QuranCenterDestination.WIRD, QuranCenterDestination.KHATMAH ->
-            "المحفوظ محليًا: $plans خطة • النشطة: $activePlans"
-        QuranCenterDestination.HIFZ, QuranCenterDestination.MURAJAAH ->
-            "مواضع الحفظ المسجلة: $masteredAyahs • مراجعات مستحقة: $dueReviews"
-        QuranCenterDestination.TASMEE -> "جلسات التسميع المسجلة: $tasmeeAttempts"
-        QuranCenterDestination.TOPICS -> "موضوعاتك المحفوظة: $topics"
-        else -> null
-    }
-}
 
 class QuranStandaloneActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,67 +49,150 @@ class QuranStandaloneActivity : ComponentActivity() {
             QuranAppTheme {
                 val host = remember { QuranStandaloneHostServices(applicationContext) }
                 val scope = rememberCoroutineScope()
-                var summary by remember { mutableStateOf(StandaloneCenterSummary()) }
                 var plans by remember { mutableStateOf<List<QuranStudyPlan>>(emptyList()) }
+                var mastery by remember { mutableStateOf<List<QuranHifzMastery>>(emptyList()) }
+                var attempts by remember { mutableStateOf<List<ai.bfb.azkar.domain.quran.QuranTasmeeAttempt>>(emptyList()) }
+                var topics by remember { mutableStateOf<List<ai.bfb.azkar.domain.quran.QuranTopic>>(emptyList()) }
                 var selectedCenter by remember { mutableStateOf<QuranCenterDestination?>(null) }
-                var readerOpen by remember { mutableStateOf(false) }
                 var editorKind by remember { mutableStateOf<QuranPlanKind?>(null) }
-                var loadError by remember { mutableStateOf<String?>(null) }
+                var selectedPlan by remember { mutableStateOf<QuranStudyPlan?>(null) }
+                var selectedReview by remember { mutableStateOf<QuranHifzMastery?>(null) }
+                var showCalendar by remember { mutableStateOf(false) }
 
                 suspend fun refreshCenterData() {
-                    try {
-                        plans = host.studyRepository.plans()
-                        val mastery = host.studyRepository.mastery()
-                        val attempts = host.studyRepository.tasmeeAttempts()
-                        val topics = host.studyRepository.topics()
-                        summary = StandaloneCenterSummary(
-                            plans = plans.size,
-                            activePlans = plans.count { it.status == QuranPlanStatus.ACTIVE },
-                            masteredAyahs = mastery.size,
-                            dueReviews = mastery.count {
-                                it.nextReviewAtEpochMillis?.let { due -> due <= System.currentTimeMillis() } == true
-                            },
-                            tasmeeAttempts = attempts.size,
-                            topics = topics.size
-                        )
-                        loadError = null
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (failure: Exception) {
-                        loadError = failure.message ?: "تعذر تحميل بيانات مراكز القرآن."
-                    }
+                    plans = host.studyRepository.plans(includeArchived = true)
+                    mastery = host.studyRepository.mastery()
+                    attempts = host.studyRepository.tasmeeAttempts()
+                    topics = host.studyRepository.topics()
+                }
+
+                suspend fun schedulePlanReminder(plan: QuranStudyPlan) {
+                    if (!plan.schedule.reminderEnabled) return
+                    val today = host.calendarTime.operationalDate(System.currentTimeMillis())
+                    val from = if (today.isBefore(plan.schedule.startDate)) plan.schedule.startDate else today
+                    val through = plan.schedule.endDate ?: from.plusYears(10)
+                    val next = QuranStudyCenterEngine.scheduledDates(plan, from, through).firstOrNull()
+                    if (next != null) host.calendarTime.scheduleReminder(plan, next)
                 }
 
                 LaunchedEffect(host) { refreshCenterData() }
                 BackHandler(enabled = editorKind != null) { editorKind = null }
-                BackHandler(enabled = editorKind == null && selectedCenter != null) { selectedCenter = null }
-                BackHandler(enabled = editorKind == null && selectedCenter == null && readerOpen) { readerOpen = false }
+                BackHandler(enabled = selectedPlan != null) { selectedPlan = null }
+                BackHandler(enabled = selectedReview != null) { selectedReview = null }
+                BackHandler(enabled = showCalendar) { showCalendar = false }
+                BackHandler(enabled = editorKind == null && selectedPlan == null && selectedReview == null && !showCalendar && selectedCenter != null) {
+                    selectedCenter = null
+                }
 
                 val center = selectedCenter
-                if (readerOpen && center == null) {
-                    QuranStandaloneReaderScreen(
-                        host = host,
-                        onBack = { readerOpen = false },
-                        onOpenCenter = { selectedCenter = it }
-                    )
-                } else if (center == null) {
+                if (center == null) {
+                    val activeCount = plans.count { it.status == QuranPlanStatus.ACTIVE }
                     QuranCentersDashboard(
-                        onOpenCenter = {
-                            if (it == QuranCenterDestination.MUSHAF) readerOpen = true
-                            else selectedCenter = it
-                        },
-                        statusSummary = loadError ?: summary.dashboardLabel()
+                        onOpenCenter = { selectedCenter = it },
+                        statusSummary = "خطط نشطة: $activeCount • مواضع حفظ: ${mastery.size} • جلسات تسميع: ${attempts.size}"
                     )
                 } else {
-                    val kind = center.toPlanKind()
-                    val relevantPlans = plans.filter { kind != null && it.kind == kind }
-                    QuranCenterOverviewScreen(
-                        center = center.toOverviewCenter(),
-                        onBack = { selectedCenter = null },
-                        statusSummary = loadError ?: summary.forCenter(center),
-                        savedPlans = relevantPlans.map { it.title },
-                        onCreatePlan = if (kind == null) null else ({ editorKind = kind })
-                    )
+                    when (center) {
+                        QuranCenterDestination.WIRD, QuranCenterDestination.KHATMAH -> {
+                            val kind = if (center == QuranCenterDestination.KHATMAH) QuranPlanKind.KHATMAH else QuranPlanKind.WIRD
+                            val visiblePlans = plans.filter {
+                                it.kind == kind && it.status in setOf(QuranPlanStatus.ACTIVE, QuranPlanStatus.PAUSED)
+                            }
+                            Column(Modifier.fillMaxSize()) {
+                                TextButton(onClick = { selectedCenter = null }) { Text("‹ رجوع") }
+                                QuranWirdCenterScreen(
+                                    plans = visiblePlans.map(::toPlanCardState),
+                                    onCreate = { editorKind = kind },
+                                    onOpenPlan = { id -> selectedPlan = visiblePlans.firstOrNull { it.id == id } },
+                                    onTogglePause = { id ->
+                                        val plan = visiblePlans.firstOrNull { it.id == id } ?: return@QuranWirdCenterScreen
+                                        scope.launch {
+                                            val nextStatus = if (plan.status == QuranPlanStatus.PAUSED) QuranPlanStatus.ACTIVE else QuranPlanStatus.PAUSED
+                                            if (nextStatus == QuranPlanStatus.PAUSED) {
+                                                host.calendarTime.cancelReminder(StandaloneQuranCalendarTimeHost.reminderWorkName(plan.id))
+                                            }
+                                            host.studyRepository.updatePlanStatus(plan.id, nextStatus, System.currentTimeMillis())
+                                            if (nextStatus == QuranPlanStatus.ACTIVE) schedulePlanReminder(plan)
+                                            refreshCenterData()
+                                        }
+                                    },
+                                    onOpenCalendar = { showCalendar = true },
+                                    modifier = Modifier.weight(1f),
+                                    createLabel = if (kind == QuranPlanKind.KHATMAH) "إنشاء ختمة" else "إنشاء ورد"
+                                )
+                            }
+                        }
+                        QuranCenterDestination.HIFZ, QuranCenterDestination.MURAJAAH -> {
+                            val now = System.currentTimeMillis()
+                            val due = mastery.filter { it.nextReviewAtEpochMillis?.let { time -> time <= now } == true }
+                            val average = if (mastery.isEmpty()) 0 else mastery.sumOf { it.masteryPercent } / mastery.size
+                            QuranHifzCenterScreen(
+                                dueReviews = due.map { item ->
+                                    QuranReviewCardState(
+                                        key = "${item.reference.surah}:${item.reference.ayah}",
+                                        referenceLabel = "سورة ${item.reference.surah} • آية ${item.reference.ayah}",
+                                        masteryPercent = item.masteryPercent,
+                                        dueLabel = "مستحقة الآن"
+                                    )
+                                },
+                                overallMasteryPercent = average,
+                                onStartNewMemorization = { editorKind = if (center == QuranCenterDestination.MURAJAAH) QuranPlanKind.MURAJAAH else QuranPlanKind.HIFZ },
+                                onStartReview = { key ->
+                                    val parts = key.split(":")
+                                    val surah = parts.getOrNull(0)?.toIntOrNull()
+                                    val ayah = parts.getOrNull(1)?.toIntOrNull()
+                                    selectedReview = mastery.firstOrNull { it.reference.surah == surah && it.reference.ayah == ayah }
+                                },
+                                onStartRandomTest = { selectedReview = mastery.minByOrNull { it.masteryPercent } },
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                        QuranCenterDestination.TASMEE -> {
+                            QuranTasmeeCenterScreen(
+                                attempts = attempts.map { item ->
+                                    QuranTasmeeCardState(
+                                        id = item.id,
+                                        title = item.references.joinToString { "سورة ${it.surah} • آية ${it.ayah}" },
+                                        dateLabel = LocalDate.ofInstant(java.time.Instant.ofEpochMilli(item.createdAtEpochMillis), java.time.ZoneId.systemDefault()).toString(),
+                                        durationLabel = "${item.durationMillis / 60_000} دقيقة",
+                                        mistakeCount = item.mistakes.size,
+                                        hasPrivateRecording = item.privateRecordingLocation != null
+                                    )
+                                },
+                                onRecord = { editorKind = QuranPlanKind.HIFZ },
+                                onReplay = {},
+                                onDelete = { id ->
+                                    scope.launch {
+                                        val attempt = attempts.firstOrNull { it.id == id }
+                                        attempt?.privateRecordingLocation?.let { location ->
+                                            runCatching {
+                                                if (location.startsWith("file:")) java.io.File(java.net.URI(location)).delete()
+                                                else java.io.File(location).delete()
+                                            }
+                                        }
+                                        host.studyRepository.deleteTasmeeRecording(id)
+                                        refreshCenterData()
+                                    }
+                                },
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                        QuranCenterDestination.TOPICS -> {
+                            QuranTopicsCenterScreen(
+                                topics = topics.map { topic ->
+                                    QuranTopicCardState(topic.id, topic.title, topic.description, 0, topic.edition)
+                                },
+                                onOpenTopic = { id -> selectedPlan = null },
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                        else -> QuranCenterOverviewScreen(
+                            center = center.toOverviewCenter(),
+                            onBack = { selectedCenter = null },
+                            savedPlans = plans.filter { it.kind == center.toPlanKind() }.map { it.title },
+                            onCreatePlan = center.toPlanKind()?.let { kind -> { editorKind = kind } }
+                        )
+                    }
                 }
 
                 editorKind?.let { kind ->
@@ -123,22 +204,110 @@ class QuranStandaloneActivity : ComponentActivity() {
                         onDismiss = { editorKind = null },
                         onSave = { plan ->
                             scope.launch {
-                                try {
-                                    host.studyRepository.savePlan(plan)
-                                    refreshCenterData()
-                                    editorKind = null
-                                } catch (cancelled: CancellationException) {
-                                    throw cancelled
-                                } catch (failure: Exception) {
-                                    loadError = failure.message ?: "تعذر حفظ الخطة."
-                                }
+                                host.studyRepository.savePlan(plan)
+                                schedulePlanReminder(plan)
+                                refreshCenterData()
+                                editorKind = null
                             }
                         }
+                    )
+                }
+
+                selectedPlan?.let { plan ->
+                    AlertDialog(
+                        onDismissRequest = { selectedPlan = null },
+                        title = { Text(plan.title) },
+                        text = {
+                            Text("${plan.kind.name} • ${plan.target.unit} ${plan.target.start}–${plan.target.endInclusive}\n${plan.schedule.recurrence.name} • ${plan.schedule.startDate}")
+                        },
+                        confirmButton = { TextButton(onClick = { selectedPlan = null }) { Text("إغلاق") } },
+                        dismissButton = {
+                            TextButton(onClick = {
+                                scope.launch {
+                                    host.calendarTime.cancelReminder(StandaloneQuranCalendarTimeHost.reminderWorkName(plan.id))
+                                    host.studyRepository.deletePlan(plan.id)
+                                    selectedPlan = null
+                                    refreshCenterData()
+                                }
+                            }) { Text("حذف الخطة") }
+                        }
+                    )
+                }
+
+                selectedReview?.let { item ->
+                    AlertDialog(
+                        onDismissRequest = { selectedReview = null },
+                        title = { Text("مراجعة الموضع") },
+                        text = { Text("سورة ${item.reference.surah} • آية ${item.reference.ayah}\nمستوى الإتقان: ${item.masteryPercent}%") },
+                        confirmButton = {
+                            Button(onClick = {
+                                scope.launch {
+                                    host.studyRepository.saveMastery(QuranStudyCenterEngine.recordReview(item, true, System.currentTimeMillis()))
+                                    selectedReview = null
+                                    refreshCenterData()
+                                }
+                            }) { Text("إتقان") }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = {
+                                scope.launch {
+                                    host.studyRepository.saveMastery(QuranStudyCenterEngine.recordReview(item, false, System.currentTimeMillis()))
+                                    selectedReview = null
+                                    refreshCenterData()
+                                }
+                            }) { Text("يحتاج مراجعة") }
+                        }
+                    )
+                }
+
+                if (showCalendar) {
+                    val today = host.calendarTime.operationalDate(System.currentTimeMillis())
+                    val upcoming = plans.filter { it.status == QuranPlanStatus.ACTIVE }.flatMap { plan ->
+                        val through = plan.schedule.endDate ?: today.plusDays(60)
+                        QuranStudyCenterEngine.scheduledDates(plan, maxOf(today, plan.schedule.startDate), through)
+                            .take(12).map { date -> "$date • ${plan.title}" }
+                    }.sorted()
+                    AlertDialog(
+                        onDismissRequest = { showCalendar = false },
+                        title = { Text("تقويم الأوراد والختمات") },
+                        text = { Text(upcoming.ifEmpty { listOf("لا توجد مواعيد مجدولة حاليًا.") }.joinToString("\n")) },
+                        confirmButton = { TextButton(onClick = { showCalendar = false }) { Text("إغلاق") } }
                     )
                 }
             }
         }
     }
+}
+
+private fun toPlanCardState(plan: QuranStudyPlan): QuranPlanCardState {
+    val unit = when (plan.target.unit) {
+        QuranTargetUnit.AYAH -> "آية"
+        QuranTargetUnit.PAGE -> "صفحة"
+        QuranTargetUnit.SURAH -> "سورة"
+        QuranTargetUnit.JUZ -> "جزء"
+        QuranTargetUnit.HIZB -> "حزب"
+    }
+    val recurrence = when (plan.schedule.recurrence.name) {
+        "ONCE" -> "مرة واحدة"
+        "DAILY" -> "يومي"
+        "WEEKLY" -> "أسبوعي"
+        "MONTHLY" -> "شهري"
+        "YEARLY" -> "سنوي"
+        else -> "أيام مخصصة"
+    }
+    val target = if (plan.target.start == plan.target.endInclusive) "$unit ${plan.target.start}"
+        else "$unit ${plan.target.start}–${plan.target.endInclusive}"
+    return QuranPlanCardState(
+        id = plan.id,
+        title = plan.title,
+        kindLabel = if (plan.kind == QuranPlanKind.KHATMAH) "ختمة" else "ورد",
+        targetLabel = target,
+        scheduleLabel = "$recurrence • من ${plan.schedule.startDate}" +
+            (plan.schedule.endDate?.let { " إلى $it" } ?: ""),
+        progressPercent = 0,
+        completedLabel = "سجل القراءة لم يُربط بعد",
+        isPaused = plan.status == QuranPlanStatus.PAUSED
+    )
 }
 
 private fun QuranCenterDestination.toPlanKind(): QuranPlanKind? = when (this) {
@@ -149,20 +318,18 @@ private fun QuranCenterDestination.toPlanKind(): QuranPlanKind? = when (this) {
     else -> null
 }
 
-private fun QuranCenterDestination.toOverviewCenter(): QuranCenter = when (this) {
-    QuranCenterDestination.MUSHAF -> QuranCenter.MUSHAF
-    QuranCenterDestination.WIRD -> QuranCenter.WIRD
-    QuranCenterDestination.KHATMAH -> QuranCenter.KHATMAH
-    QuranCenterDestination.HIFZ -> QuranCenter.HIFZ
-    QuranCenterDestination.MURAJAAH -> QuranCenter.MURAJAAH
-    QuranCenterDestination.TASMEE -> QuranCenter.TASmee
-    QuranCenterDestination.TAFSIR,
-    QuranCenterDestination.TRANSLATIONS,
-    QuranCenterDestination.WORD_MEANINGS -> QuranCenter.TAFSIR
-    QuranCenterDestination.TOPICS -> QuranCenter.TOPICS
-    QuranCenterDestination.RECITATIONS -> QuranCenter.AUDIO
-    QuranCenterDestination.DOWNLOADS -> QuranCenter.DOWNLOADS
-    QuranCenterDestination.PERSONAL_LIBRARY -> QuranCenter.LIBRARY
-    QuranCenterDestination.STATISTICS -> QuranCenter.REPORTS
-    QuranCenterDestination.SETTINGS -> QuranCenter.SETTINGS
+private fun QuranCenterDestination.toOverviewCenter(): ai.bfb.azkar.quran.ui.QuranCenter = when (this) {
+    QuranCenterDestination.MUSHAF -> ai.bfb.azkar.quran.ui.QuranCenter.MUSHAF
+    QuranCenterDestination.WIRD -> ai.bfb.azkar.quran.ui.QuranCenter.WIRD
+    QuranCenterDestination.KHATMAH -> ai.bfb.azkar.quran.ui.QuranCenter.KHATMAH
+    QuranCenterDestination.HIFZ -> ai.bfb.azkar.quran.ui.QuranCenter.HIFZ
+    QuranCenterDestination.MURAJAAH -> ai.bfb.azkar.quran.ui.QuranCenter.MURAJAAH
+    QuranCenterDestination.TASMEE -> ai.bfb.azkar.quran.ui.QuranCenter.TASmee
+    QuranCenterDestination.TAFSIR, QuranCenterDestination.TRANSLATIONS, QuranCenterDestination.WORD_MEANINGS -> ai.bfb.azkar.quran.ui.QuranCenter.TAFSIR
+    QuranCenterDestination.TOPICS -> ai.bfb.azkar.quran.ui.QuranCenter.TOPICS
+    QuranCenterDestination.RECITATIONS -> ai.bfb.azkar.quran.ui.QuranCenter.AUDIO
+    QuranCenterDestination.DOWNLOADS -> ai.bfb.azkar.quran.ui.QuranCenter.DOWNLOADS
+    QuranCenterDestination.PERSONAL_LIBRARY -> ai.bfb.azkar.quran.ui.QuranCenter.LIBRARY
+    QuranCenterDestination.STATISTICS -> ai.bfb.azkar.quran.ui.QuranCenter.REPORTS
+    QuranCenterDestination.SETTINGS -> ai.bfb.azkar.quran.ui.QuranCenter.SETTINGS
 }
