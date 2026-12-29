@@ -224,6 +224,14 @@ class DailyPlanV2AchievementRepositoryTest {
             assertEquals(1, adhkar.completedUnits)
             assertEquals(4, adhkar.targetUnits)
             assertEquals(0.25, adhkar.score, 0.0001)
+
+            val archivedDayTotals = repository.adhkarTotalsForDate(archivedV2Date, asOfDate, "UTC")
+            assertEquals(1L, archivedDayTotals.completedUnits)
+            assertEquals(2L, archivedDayTotals.targetUnits)
+
+            val lifetimeTotals = repository.allTimeAdhkarTotals(asOfDate, "UTC")
+            assertEquals(1L, lifetimeTotals.completedUnits)
+            assertEquals(4L, lifetimeTotals.targetUnits)
         } finally {
             allPrefs.forEach { it.edit().clear().commit() }
         }
