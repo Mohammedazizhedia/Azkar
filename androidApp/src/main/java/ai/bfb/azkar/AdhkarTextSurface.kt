@@ -17,6 +17,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -44,6 +46,19 @@ internal fun AdhkarTextSurface(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val selectedFont = AzkarFonts.forChoice(context, fontFamilyChoice)
+    // Multi-tone reading: the body remains high-contrast, while the divine name
+    // receives a restrained, contrast-safe gold emphasis in both theme modes.
+    val emphasizedColor = ensureContrast(accentColor, listOf(backgroundColor), minimum = 4.5)
+    val richContent = buildAnnotatedString {
+        append(content)
+        Regex("اللّٰه|اللَّه|الله|ﷲ|ﷻ").findAll(content).forEach { match ->
+            addStyle(
+                SpanStyle(color = emphasizedColor, fontWeight = FontWeight.Bold),
+                match.range.first,
+                match.range.last + 1
+            )
+        }
+    }
     Column(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
@@ -75,7 +90,7 @@ internal fun AdhkarTextSurface(
             )
         }
         Text(
-            content,
+            richContent,
             color = textColor,
             fontSize = (27 * fontScale).sp,
             lineHeight = (45 * fontScale * lineSpacing).sp,
