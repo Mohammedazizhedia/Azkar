@@ -71,3 +71,11 @@
 - Moved `PinnedHttpFileDownload` and `shouldRetryQuranDownloadHttpStatus` into `:quran-data` with the same package and behavior; visibility is public only where required for cross-module use.
 - Archived both original host files before removing their active copies. Existing Quran text, tafsir and word-meaning workers continue to call the same helper APIs; no URL, range/resume, progress, file naming or retry policy changes intended.
 - No tests run during this coding slice. Grouped verification follows completion of the extraction batch; no APK/emulator/device test; `main` untouched.
+
+
+## Pass 44 — isolate Quran.ws Madinah page integration (2026-12-29)
+- Added `QuranMadinahPagesIntegration` to `:quran-data` as the boundary for validation, scheduling and installed-state checks.
+- Added the Azkar host adapter `QuranWsMadinahPagesIntegration`; it exclusively owns QVP/QVL contract validation, WorkManager request construction, package worker scheduling and page-store readiness checks.
+- Updated `QuranDownloadCenterRepository` to depend on the integration contract and default to the Azkar adapter. Direct Quran.ws package/store/worker imports were removed from the repository.
+- Preserved the existing unique work name, input keys, package IDs, QVP/QVL store path, version, network constraints and 604-page readiness behavior.
+- No tests run during this coding slice; grouped verification remains pending. No APK/emulator/device test; `main` untouched.
