@@ -116,12 +116,27 @@ internal data class MatteGold3D(
     val shade: Color,
     val deepShade: Color
 ) {
+    /** Full metallic relief gradient for strokes and narrow accent details. */
     fun brush(): Brush = Brush.linearGradient(
-        listOf(highlight, midtone, body, shade, midtone.copy(alpha = 0.96f))
+        listOf(highlight, midtone, body, shade, deepShade, shade, midtone)
     )
+
+    /** Low-strength gold relief blended into a matte base; never turns a card glossy. */
+    fun surfaceBrush(base: Color, strength: Float = 0.12f): Brush {
+        val amount = strength.coerceIn(0f, 0.28f)
+        return Brush.linearGradient(
+            listOf(
+                androidx.compose.ui.graphics.lerp(base, highlight, amount * 0.78f),
+                androidx.compose.ui.graphics.lerp(base, midtone, amount),
+                androidx.compose.ui.graphics.lerp(base, body, amount * 0.72f),
+                androidx.compose.ui.graphics.lerp(base, deepShade, amount * 0.62f),
+                androidx.compose.ui.graphics.lerp(base, shade, amount * 0.55f)
+            )
+        )
+    }
 }
 
-internal fun Palette.matteGold3D(isDark: Boolean): MatteGold3D {
+internal fun matteGold3D(accent: Color, isDark: Boolean): MatteGold3D {
     val goldAccent = accent.red > accent.green && accent.green > accent.blue &&
         accent.red - accent.blue > 0.12f
     val gold = if (goldAccent) accent else if (isDark) Color(0xFFC5A15C) else Color(0xFF9B773D)
@@ -139,6 +154,11 @@ internal fun Palette.matteGold3D(isDark: Boolean): MatteGold3D {
         deepShade = Color(0xFF4B381D)
     )
 }
+
+internal fun Palette.matteGold3D(isDark: Boolean): MatteGold3D = matteGold3D(accent, isDark)
+
+internal fun Color.isMatteGoldAccent(): Boolean =
+    red > green && green > blue && red - blue > 0.12f
 
 internal object AzkarVisualTokens {
     const val CARD_RADIUS_DP = 16
