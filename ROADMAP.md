@@ -1,3 +1,7 @@
+
+## Theme override regression-test correction — 2026-12-30
+- [x] Corrected the palette isolation test: an unrelated preset is resolved without passing the Emerald Sanctuary override; production callers select overrides by the active `ThemeId` from the single settings map.
+- [ ] [verify] Re-run exact-main unit tests, Android test compilation, Kotlin compilation, and lint; no APK or emulator.
 ## Theme editor persistence and translucent-surface contrast — 2026-12-29
 - Verification trigger: `[verify]` exact-main unit tests, Android test compilation, debug/release Kotlin compilation, and lint only. No APK or emulator.
 - [x] Persist seven semantic colors for each selected preset's light/dark variants in the single canonical theme map.
