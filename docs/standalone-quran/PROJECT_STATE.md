@@ -289,3 +289,7 @@
 ## Pass 68 — visible center navigation
 - Added a horizontally scrollable section navigator below the dashboard search. Each chip shows the number of centers in that section and jumps directly to it, so lower sections are discoverable without relying on manual long scrolling.
 - The dashboard still lists all 16 destinations and retains search filtering; the quick navigator follows the filtered section list.
+
+
+## Pass 69 — dashboard quick-nav compile review
+- Added the explicit Material 3 `TextButton` import required by the new section jump chips. This was caught during source-level review before accepting the pending CI run.

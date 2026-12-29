@@ -310,3 +310,8 @@
 ## Pass 68 — dashboard discoverability
 - [x] Add section quick-jump chips with visible per-section center counts, synchronized with search filtering.
 - [ ] Verify latest exact-head CI after Pass 67–68; no APK/emulator.
+
+
+## Pass 69 — quick-nav compile gate
+- [x] Add explicit `TextButton` import for dashboard section chips.
+- [ ] Confirm exact-head CI passes after dashboard discoverability and Pass 67 Kotlin/test repairs.

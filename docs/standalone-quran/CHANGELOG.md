@@ -219,3 +219,7 @@
 
 ## 2026-12-29 — Pass 68
 - Added section quick navigation and visible center counts to make all dashboard groups discoverable on phone and tablet.
+
+
+## 2026-12-29 — Pass 69
+- Added the missing explicit `TextButton` import used by dashboard quick navigation.
