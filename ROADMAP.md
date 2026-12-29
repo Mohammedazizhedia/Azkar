@@ -604,6 +604,6 @@
 ## Main Home — global palette and notification entry
 - [x] Feed the active theme's secondary/tertiary roles into the existing Home dashboard.
 - [x] Remove fixed emerald/gold colors from the prayer hero; resolve foreground/progress contrast against the selected theme gradient.
-- [x] Add a functional header shortcut to the existing Prayer settings section for prayer and reminder controls.
+- [x] Add separate, functional header shortcuts for notifications (existing Prayer settings section) and general settings.
 - [ ] Pass unit tests, Android test compilation, Kotlin compilation, and lint on exact main.
 - [ ] Review phone and tablet layouts on user device; no APK or emulator unless explicitly requested.

@@ -435,5 +435,5 @@
 ## 2026-12-30 — Home dashboard uses the unified theme palette
 - Routed the selected theme's secondary and tertiary colors into the existing Home dashboard and replaced the prayer hero's fixed emerald/gold colors with palette-driven roles.
 - Added contrast resolution for prayer hero text, progress, and accent details over the active gradient.
-- Added a header notification shortcut linked to the existing Prayer settings section; no duplicate notification settings screen was created.
+- Added separate header shortcuts for notifications (linked to the existing Prayer settings section) and general settings; no duplicate notification settings screen was created.
 - Preserved existing live data sources and the five-destination bottom navigation. Verification pending; no APK or emulator.

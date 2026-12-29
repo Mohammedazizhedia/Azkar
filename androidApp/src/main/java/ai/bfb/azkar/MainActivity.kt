@@ -9225,15 +9225,28 @@ private fun HomeDashboardScreen(
                     Text("أذكار", color = tokens.text, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                     Text("رفيقك اليومي للذكر والقرآن", color = tokens.muted, fontSize = 12.sp)
                 }
-                Surface(
-                    onClick = onOpenNotifications,
-                    modifier = Modifier.size(44.dp),
-                    shape = CircleShape,
-                    color = tokens.surface,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, tokens.line)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.Notifications, contentDescription = "الصلاة والتنبيهات", tint = tokens.primary, modifier = Modifier.size(21.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Surface(
+                        onClick = onOpenNotifications,
+                        modifier = Modifier.size(44.dp),
+                        shape = CircleShape,
+                        color = tokens.surface,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, tokens.line)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Outlined.Notifications, contentDescription = "الصلاة والتنبيهات", tint = tokens.primary, modifier = Modifier.size(21.dp))
+                        }
+                    }
+                    Surface(
+                        onClick = onOpenSettings,
+                        modifier = Modifier.size(44.dp),
+                        shape = CircleShape,
+                        color = tokens.surface,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, tokens.line)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Outlined.Settings, contentDescription = "الإعدادات", tint = tokens.primary, modifier = Modifier.size(21.dp))
+                        }
                     }
                 }
             }
