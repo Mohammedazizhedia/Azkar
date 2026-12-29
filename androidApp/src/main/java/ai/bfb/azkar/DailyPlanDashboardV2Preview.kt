@@ -632,7 +632,7 @@ internal fun DailyPlanDashboardV2Content(
         DailyPlanPrayerGoalRuleRepository(DailyPlanRuleStore(context.applicationContext), DailyPlanClosureStore(context.applicationContext))
     }
     var mutationError by remember(source) { mutableStateOf<String?>(null) }
-    val openV2Date = if (loading) null else (source as? DailyPlanDashboardSource.OpenV2)?.date
+    val openV2Date = if (loading) null else source?.date
     LaunchedEffect(openV2Date) {
         // Resolve/seed once per date. The one-time refresh below temporarily sets
         // openV2Date to null while the parent reloads the projection; do not clear
@@ -814,28 +814,28 @@ internal fun DailyPlanDashboardV2Content(
     }
     var dailyDhikrCounts by remember(source) {
         mutableStateOf(
-            (source as? DailyPlanDashboardSource.OpenV2)?.date
+            source?.date
                 ?.let { runCatching { dhikrProgressStore.load(it).counts }.getOrDefault(emptyMap()) }
                 ?: emptyMap()
         )
     }
     var dailyDhikrContextCounts by remember(source) {
         mutableStateOf(
-            (source as? DailyPlanDashboardSource.OpenV2)?.date
+            source?.date
                 ?.let { runCatching { dhikrProgressStore.load(it).contextualCounts }.getOrDefault(emptyMap()) }
                 ?: emptyMap()
         )
     }
     var dailyDhikrTotals by remember(source) {
         mutableStateOf(
-            (source as? DailyPlanDashboardSource.OpenV2)?.date
+            source?.date
                 ?.let { runCatching { dhikrProgressStore.load(it).totalCounts }.getOrDefault(emptyMap()) }
                 ?: emptyMap()
         )
     }
     var dailyDhikrContextTotals by remember(source) {
         mutableStateOf(
-            (source as? DailyPlanDashboardSource.OpenV2)?.date
+            source?.date
                 ?.let { runCatching { dhikrProgressStore.load(it).contextualTotals }.getOrDefault(emptyMap()) }
                 ?: emptyMap()
         )
@@ -845,7 +845,7 @@ internal fun DailyPlanDashboardV2Content(
     var allTimeAdhkarTotals by remember { mutableStateOf(AchievementUnitsTotal(0L, 0L)) }
     var prayerProgressDay by remember(source) {
         mutableStateOf(
-            (source as? DailyPlanDashboardSource.OpenV2)?.date
+            source?.date
                 ?.let { runCatching { prayerProgressStore.load(it) }.getOrDefault(
                     ai.bfb.azkar.domain.prayer.PrayerAccountabilityDay.empty(it)
                 ) }
