@@ -1,3 +1,14 @@
+## Theme editor persistence and translucent-surface contrast — 2026-12-29
+- [x] Persist seven semantic colors for each selected preset's light/dark variants in the single canonical theme map.
+- [x] Validate HEX values and safely ignore malformed persisted overrides.
+- [x] Save and restore preset colors from Appearance Studio; clear overrides on global appearance reset.
+- [x] Preview card title, secondary text, counter, accent, and button foreground.
+- [x] Evaluate alpha-composited foreground and translucent surfaces against dark/light backdrops.
+- [x] Add domain, persistence, palette-resolution, and translucent-background tests.
+- [ ] [verify] Run exact-main unit tests, Android test compilation, Kotlin compilation, and lint.
+- [ ] Review rendered text, numbers, icons, and button contrast on phone/tablet after the next user APK test.
+- [ ] Build APK only after explicit request.
+
 ## Unified editable theme palettes — 2026-12-29
 - Verification trigger: `[verify]` exact-main unit tests, Android test compilation, debug/release Kotlin compilation, and lint only; no APK/emulator.
 - [x] One persisted customization map keyed by the 12 selectable presets; no parallel HEX color store.
