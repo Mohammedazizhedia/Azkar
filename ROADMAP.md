@@ -1,3 +1,13 @@
+## Unified theme source and readable Home cards — 2026-12-29
+- [x] Keep the 12 preset identities and light/dark pairs in the single `AzkarVisualTokens.paletteFor` registry.
+- [x] Keep Home bound to the same persisted theme ID and app appearance mode; Home-specific controls remain layout/material/typography controls rather than a second color palette.
+- [x] Resolve text contrast after alpha compositing and evaluate all supplied surfaces, including a best-worst-case fallback when AA is impossible across mutually opposite surfaces.
+- [x] Add regression tests for multi-surface contrast, translucent foregrounds, and impossible mixed backgrounds.
+- [x] Correct the theme studio description to match the 12 available identities.
+- [ ] [verify] Run exact-main unit tests, Android test compilation, Kotlin compilation, and lint.
+- [ ] Review actual card text, secondary text, counters, icons, and button foregrounds on phone/tablet after the next user APK test.
+- [ ] Build APK only after explicit request.
+
 ## Daily Plan quick-completion action — 2026-12-29
 - [x] Show “إتمام” for adhkar targets of 100+ while achieved is below target.
 - [x] Place the action beside the achieved/target counter inside the card.
