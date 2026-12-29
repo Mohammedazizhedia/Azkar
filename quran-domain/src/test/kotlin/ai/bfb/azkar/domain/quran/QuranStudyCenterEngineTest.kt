@@ -14,7 +14,7 @@ class QuranStudyCenterEngineTest {
         schedule = QuranScheduleRule(
             recurrence = QuranRecurrence.CUSTOM_DAYS,
             startDate = LocalDate.parse("2026-12-01"),
-            weekdays = setOf(1, 3, 5)
+            weekdays = setOf(2, 3, 5)
         ),
         createdAtEpochMillis = 1L
     )
