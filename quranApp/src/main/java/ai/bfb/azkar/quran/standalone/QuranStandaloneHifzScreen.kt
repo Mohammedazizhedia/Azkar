@@ -154,7 +154,7 @@ fun QuranStandaloneHifzScreen(
                         }
                     },
                     onStartRandomTest = {
-                        val target = (due.ifEmpty { mastery }).minByOrNull { it.masteryPercent }
+                        val target = (due.ifEmpty { mastery }).randomOrNull()
                         if (target != null) scope.launch { openPractice(target.reference) }
                         else error = "ابدأ بإضافة موضع للحفظ أولًا."
                     },
