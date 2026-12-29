@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
+import ai.bfb.azkar.domain.settings.ThemeId
 
 /**
  * Shared visual tokens for Azkar themes; palette order remains aligned with ThemeId ordinals.
