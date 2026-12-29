@@ -192,6 +192,7 @@ internal fun WidgetStudioScreen(
             else selectedWidgetId?.let { initialConfigResult?.getOrNull() ?: DashboardWidgetConfig(appWidgetId = it) }
         )
     }
+    var selectedCanvasElementId by remember(selectedWidgetId) { mutableStateOf<String?>(null) }
     val initialContentLoad = remember(library) { runCatching { library.loadAll() } }
     var contentItems by remember(library) {
         mutableStateOf(initialContentLoad.getOrDefault(emptyList()))
@@ -744,7 +745,7 @@ internal fun WidgetStudioScreen(
                                 if (e.id == id) e.copy(x = (e.x + dx).coerceIn(0, 100 - e.width), y = (e.y + dy).coerceIn(0, 100 - e.height)) else e
                             }) })
                         Text("إضافة مكونات", color = text, fontWeight = FontWeight.Bold)
-                        WidgetCanvasElementKind.values().chunked(2).forEach { kinds ->
+                        WidgetCanvasElementKind.values().toList().chunked(2).forEach { kinds ->
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 kinds.forEach { kind ->
                                     OutlinedButton(onClick = {
