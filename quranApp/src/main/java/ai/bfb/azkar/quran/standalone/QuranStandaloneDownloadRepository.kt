@@ -2,6 +2,7 @@ package ai.bfb.azkar.quran.standalone
 
 import android.content.Context
 import android.os.StatFs
+import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
@@ -11,6 +12,9 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import ai.bfb.azkar.data.quran.QuranCatalogTrust
+import ai.bfb.azkar.data.quran.QuranEncTranslationCatalogClient
+import ai.bfb.azkar.data.quran.QuranEncTranslationDownloadWorker
+import ai.bfb.azkar.data.quran.QuranEncTranslationPackageStore
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogContract
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogItem
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
@@ -28,6 +32,7 @@ import ai.bfb.azkar.data.quranws.QuranWsMadinahPagesDownloadWorker
 import ai.bfb.azkar.data.quranws.QuranWsPageStore
 import java.io.File
 import java.net.URL
+import java.util.concurrent.TimeUnit
 
 /** Signed-catalog downloader with a private standalone preferences namespace and WorkManager queue. */
 class QuranStandaloneDownloadRepository(context: Context) {
@@ -39,6 +44,46 @@ class QuranStandaloneDownloadRepository(context: Context) {
     fun catalogUrl(): String = preferences.getString(KEY_CATALOG_URL, DEFAULT_CATALOG_URL).orEmpty()
 
     fun loadCatalog(): List<QuranDownloadCatalogItem> = catalogClient.load(catalogUrl())
+
+    fun loadTranslationCatalog() = QuranEncTranslationCatalogClient.loadCatalog()
+
+    fun installedTranslations() = QuranEncTranslationPackageStore(appContext).listInstalled()
+
+    fun translationWorkInfos(): Map<String, WorkInfo> =
+        workManager.getWorkInfosByTag(QuranEncTranslationDownloadWorker.TAG).get().mapNotNull { work ->
+            val keyTag = work.tags.firstOrNull { it.startsWith(TRANSLATION_KEY_TAG_PREFIX) }
+            keyTag?.removePrefix(TRANSLATION_KEY_TAG_PREFIX)?.let { it to work }
+        }.toMap()
+
+    fun enqueueTranslation(packageKey: String) {
+        require(packageKey.matches(Regex("^[a-z0-9_]{2,80}$")))
+        val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build()
+        val request = OneTimeWorkRequestBuilder<QuranEncTranslationDownloadWorker>()
+            .setConstraints(constraints)
+            .setInputData(workDataOf(QuranEncTranslationDownloadWorker.KEY_TRANSLATION_KEY to packageKey))
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .addTag(TAG_TRANSLATIONS)
+            .addTag(TRANSLATION_KEY_TAG_PREFIX + packageKey)
+            .build()
+        enqueueUnique(QuranEncTranslationDownloadWorker.uniqueWorkName(packageKey), request)
+    }
+
+    fun cancelTranslation(packageKey: String) {
+        require(packageKey.matches(Regex("^[a-z0-9_]{2,80}$")))
+        workManager.cancelUniqueWork(QuranEncTranslationDownloadWorker.uniqueWorkName(packageKey))
+    }
+
+    fun removeTranslation(packageKey: String) {
+        QuranEncTranslationPackageStore(appContext).remove(packageKey)
+    }
+
+    fun selectedTranslationKey(): String =
+        preferences.getString(KEY_SELECTED_TRANSLATION_KEY, "").orEmpty()
+
+    fun selectTranslation(packageKey: String) {
+        require(packageKey.matches(Regex("^[a-z0-9_]{2,80}$")))
+        preferences.edit().putString(KEY_SELECTED_TRANSLATION_KEY, packageKey).apply()
+    }
 
     fun pinnedContentPackages(): List<QuranPinnedContentPackage> =
         QuranPinnedContentPackages.tafsir + QuranPinnedContentPackages.wordMeanings
@@ -235,6 +280,9 @@ class QuranStandaloneDownloadRepository(context: Context) {
         const val KEY_CATALOG_URL = "signed_catalog_url"
         const val DEFAULT_CATALOG_URL = "https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/catalog.json"
         const val TAG = "quran-standalone-package-download"
+        private const val TAG_TRANSLATIONS = QuranEncTranslationDownloadWorker.TAG
+        private const val TRANSLATION_KEY_TAG_PREFIX = "quran-enc-translation-key:"
+        private const val KEY_SELECTED_TRANSLATION_KEY = "selected_translation_key"
         const val MAX_QURAN_TEXT_BYTES = 20L * 1024L * 1024L
         const val MAX_TAFSIR_ARCHIVE_BYTES = 24L * 1024L * 1024L
         const val STORAGE_RESERVE_BYTES = 10L * 1024L * 1024L

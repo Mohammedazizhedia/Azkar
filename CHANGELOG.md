@@ -107,3 +107,8 @@
 - Reclaimed the available viewport in the expanded reader stage by removing redundant outer horizontal/vertical padding and reducing the retained frame inset from 3dp to 1dp.
 - Normal-stage margins and Focus-stage edge-to-edge behavior remain unchanged. The printed page aspect ratio, Quran text, glyph proportions, and QVP line geometry are preserved.
 - Implementation commit: `495e75cd8ff978d94eaca1207f731427610e7bd8`. Exact-head `[verify]` CI is requested by the following documentation checkpoint. No APK or emulator.
+
+## 2026-12-29 — Standalone Quran
+- Added the QuranEnc translation catalog and offline package workflow on standalone-quran-app.
+- Downloads preserve original per-surah JSON and footnotes, validate 114 surahs / 6,236 Hafs ayahs, retain publisher/version metadata, and install atomically after source-version recheck.
+- Exact-head CI and first full runtime download validation remain pending. No APK or emulator.

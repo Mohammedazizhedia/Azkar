@@ -753,10 +753,10 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     add(QuranStandaloneDownloadEntry(
                                         id = "translation-package-pending",
                                         title = "ترجمات معاني القرآن",
-                                        source = "المصدر والترخيص: قيد الاعتماد",
-                                        coverage = "يُضاف التنزيل بعد اعتماد حزمة مرخصة ومثبت متوافق.",
+                                        source = "QuranEnc.com • شروط إعادة نشر موثقة",
+                                        coverage = "اختر ترجمة ونزّل نسختها الكاملة بعد التحقق من 6,236 آية.",
                                         sizeLabel = "غير متاح",
-                                        status = "غير متاحة للتنزيل حاليًا",
+                                        status = "افتح مركز الترجمات لاختيار النسخة وتنزيلها",
                                         progress = null,
                                         installed = false,
                                         downloading = false,
@@ -788,6 +788,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 catalogLoading = downloadCatalogLoading,
                                 availableStorageLabel = "%.1f MB".format(downloadRepository.availableStorageBytes() / (1024.0 * 1024.0)),
                                 onBack = { selectedCenter = null },
+                                onOpenTranslations = { selectedCenter = QuranCenterDestination.TRANSLATIONS },
                                 onRetry = { scope.launch { refreshDownloadCatalog() } },
                                 onDownload = { entry ->
                                     scope.launch(Dispatchers.IO) {

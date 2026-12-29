@@ -367,3 +367,17 @@
 - [x] Validate QVL1 magic, header length, version and embedded page number in the real release archive verifier.
 - [ ] Run exact-head CI including all 604 sidecars and the real QVP/QVL package checks.
 - No APK/emulator or main merge.
+
+## Pass 76 — QuranEnc translation installer (2026-12-29)
+- [x] Adopt QuranEnc.com as the translation source: its developer API is public and requires no API key; its terms permit download and republication subject to preserving the text, publisher/source credit, version, transcript information, updating to new source versions, and appropriate presentation.
+- [x] Add a strict HTTPS source client and validate translation keys, language, edition version and source-host URLs.
+- [x] Download one complete translation as 114 original per-surah JSON responses; validate ordered ayah references, non-empty source text/translation and the canonical Hafs/Kufi total of 6,236 ayahs.
+- [x] Preserve the original source response content, including footnotes; retain publisher, edition, version and terms in the installed manifest.
+- [x] Stage downloads privately, resume completed surahs after transient failures, recheck the source version, and atomically replace an older installed edition only after complete validation.
+- [x] Add translation selection, offline ayah lookup, update, cancellation and removal controls in the Translation Center; link to it from Downloads.
+- [ ] Run exact-head CI for the new parser/coverage tests, app compilation and lint.
+- [ ] Validate the first complete QuranEnc package download and offline lookup in the running app.
+- Stage 3: tafsir package download, attribution and offline lookup are implemented; source archives are covered by the current successful CI.
+- Stage 4: Tajweed source package is validated; automatic difficult-word highlighting from verified word IDs is still open.
+- Stage 5: centers remain open for recording-specific audio rights, approved offline Tasmee recognition and final accessibility/device acceptance.
+- No APK/emulator or main merge.

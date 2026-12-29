@@ -255,3 +255,10 @@
 
 
 - Hardened the real QVP release verifier: QVL layers now require a complete QVL1 header with matching format version and embedded page number; duplicate/incomplete page identities fail validation. Exact-head CI pending.
+
+## 2026-12-29 — QuranEnc offline translations
+- Added a QuranEnc.com translation catalog client and versioned offline installer.
+- Translation downloads preserve each source surah response, including footnotes, and validate all 114 surahs / 6,236 Hafs ayahs before atomic installation.
+- Added resumable WorkManager downloads, source-version recheck, offline ayah lookup, edition selection, update and removal.
+- The translation center now exposes the source edition/version and publisher terms. Exact-head CI and first real download validation are pending.
+- No APK or emulator.

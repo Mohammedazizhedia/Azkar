@@ -335,3 +335,14 @@
 
 ## Pass 67 — QVL page-pair integrity gate (2026-12-29)
 - Release verifier now validates QVL1 header length, format version, embedded page number and full page identity set for all letter layers present. Exact-head CI pending.
+
+
+## 2026-12-29 — Stage 1 provisional acceptance / Stage 2 translation installer
+- Exact-head verification for 36fdb0589d0a60b29484f2e90130458d38d45ffa completed successfully in GitHub Actions run 52567320173 (Kotlin compile, unit tests, Android test compilation and lint; Quran source/package verification passed).
+- The user approved provisional closure of Stage 1 on CI alone. Physical phone/MatePad acceptance is deferred to final acceptance; no APK or emulator was created.
+- Stage 2 now has a QuranEnc.com translation catalog and offline package path: source catalog retrieval, per-surah JSON snapshots, exact source response retention, Hafs/Kufi 114-surah / 6,236-ayah coverage validation, source-version recheck before install, resumable staging, atomic update, offline lookup, edition selection and removal.
+- QuranEnc content is not modified. Publisher, edition title, version, source URL, footnotes and source terms are retained with each installed package. The new installer is awaiting exact-head CI and a first real download validation.
+- Stage 3 tafsir editions and offline lookup are already implemented: Al-Muyassar, Al-Baghawi, Al-Saadi, Al-Tabari and Ibn Kathir. Current CI verified the pinned tafsir archives and package sources.
+- Stage 4 remains open: Tajweed scheme is available, but automatic difficult-word highlighting still needs to be wired to verified word IDs during page load/navigation.
+- Stage 5 remains open for recording-specific offline redistribution rights, approved private/offline Tasmee recognition, and final accessibility/device acceptance.
+- No APK, emulator, branch change or merge to main.

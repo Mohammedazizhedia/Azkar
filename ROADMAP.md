@@ -124,3 +124,11 @@
 - [ ] Pass exact-head Kotlin, unit tests, Android test compilation, and lint.
 - [ ] Measure page bounds and verify page size, aspect ratio, and touch mapping on phone and MatePad in portrait/landscape. This code change does not claim the full viewport-utilization target is met.
 - APK and emulator remain disabled unless explicitly requested.
+
+## Standalone Quran roadmap update — 2026-12-29
+- Stage 1 provisionally accepted by user based on successful exact-head CI run 52567320173; phone/tablet acceptance is deferred.
+- Stage 2: QuranEnc translation installer added; exact-head CI and first full download/offline lookup validation remain.
+- Stage 3: five offline tafsir editions and attribution flow are implemented and source-package checks passed in the current CI.
+- Stage 4: Tajweed package is present; automatic difficult-word highlighting is not yet wired into page load/navigation.
+- Stage 5: remaining gates are recording-specific offline audio rights, private/offline Tasmee recognition, and accessibility/device acceptance.
+- No APK/emulator and no merge to main.
