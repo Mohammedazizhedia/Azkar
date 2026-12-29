@@ -110,19 +110,20 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     selectionSession: Int = 0, initialSchedulePlacement: PlanPlacement = PlanPlacement.MORNING,
     initialScheduledAt: String? = null,
     onDismiss: () -> Unit,
-    onSave: (List<SelectedAdhkarPlacement>, PlanPlacement, String?, PlanRecurrence?, LocalDate?, String?) -> String?
+    onSave: (List<SelectedAdhkarPlacement>, PlanPlacement, String?, PlanRecurrence?, LocalDate?, List<String>) -> String?
 ) {
     val context = LocalContext.current
-    var linkedGroupId by remember(selectionSession) { mutableStateOf<String?>(null) }
+    var linkedGroupIds by remember(selectionSession) { mutableStateOf<Set<String>>(emptySet()) }
+    var groupSelectionConfirmed by remember(selectionSession) { mutableStateOf(false) }
     val userGroupRepository = remember(context) {
         ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
     }
     var savedUserGroups by remember(context, selectionSession) {
         mutableStateOf(runCatching { userGroupRepository.loadTree().groups }.getOrDefault(emptyList()))
     }
-    val linkedGroup = linkedGroupId?.let { id -> savedUserGroups.singleOrNull { it.id == id } }
-    val linking = linkedGroupId != null
-    val choosingSavedGroup = initialSelection.isEmpty() && !linking
+    val linkedGroups = savedUserGroups.filter { it.id in linkedGroupIds }
+    val linking = groupSelectionConfirmed && linkedGroups.isNotEmpty()
+    val choosingSavedGroup = initialSelection.isEmpty() && !groupSelectionConfirmed
     var repeat by remember(selectionSession, initialRecurrence, initialRoutine) { mutableStateOf(when (initialRecurrence) {
         is PlanRecurrence.Once -> CleanAdhkarRepeat.ONCE
         is PlanRecurrence.Weekly -> CleanAdhkarRepeat.WEEKLY
@@ -155,9 +156,25 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val placements = (sourcePackage?.placements.orEmpty() + personalPlacements)
         .filter { it.dhikrId in canonical }
         .sortedWith(compareBy({ it.sectionTitleAr.orEmpty() }, { it.subgroupTitleAr.orEmpty() }, { it.position }))
-    // A canonical V13 record can have several source placements. Keep one
-    // plan entry per canonical record even when the user selected multiple sources.
-    val chosen = placements.filter { selected[it.id] == true }.distinctBy { it.dhikrId }
+    // A linked dhikr stays independent in each selected user group, even when
+    // the same canonical V13 record belongs to more than one group.
+    val chosen = if (linking) {
+        linkedGroups.flatMap { group ->
+            group.dhikrIds.mapNotNull { dhikrId ->
+                val content = canonical[dhikrId] ?: return@mapNotNull null
+                val placement = placements.firstOrNull { it.dhikrId == dhikrId } ?: return@mapNotNull null
+                SelectedAdhkarPlacement(content, placement, null, group.id, group.name)
+            }
+        }
+    } else {
+        placements.filter { selected[it.id] == true }.distinctBy { it.dhikrId }.mapNotNull { placement ->
+            canonical[placement.dhikrId]?.let { SelectedAdhkarPlacement(it, placement, null) }
+        }
+    }
+    val groupMembershipComplete = linking && linkedGroups.all { group ->
+        val resolvedIds = chosen.filter { it.adhkarGroupId == group.id }.map { it.content.id }.toSet()
+        resolvedIds == group.dhikrIds.toSet()
+    }
     val until = untilText.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     val monthTokens = monthDays.split(',', '،', ' ')
     val parsedMonthDays = monthTokens.mapNotNull { it.trim().toIntOrNull() }.toSet()
@@ -212,35 +229,50 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     if (savedUserGroups.isEmpty()) {
                         Text("لا توجد مجموعات محفوظة. أنشئ مجموعة تحتوي على أذكار من إدارة المجموعات والأذكار، ثم اضغط تحديث.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else {
+                        Text("يمكنك اختيار أكثر من مجموعة؛ وسيظل عدّ كل مجموعة مستقلًا.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
                             items(savedUserGroups, key = { it.id }) { group ->
-                                TextButton(onClick = {
-                                    linkedGroupId = group.id
-                                    selected.clear()
-                                    val ids = group.dhikrIds.toSet()
-                                    placements.filter { it.dhikrId in ids }.forEach { selected[it.id] = true }
-                                }, modifier = Modifier.fillMaxWidth()) {
-                                    Column(Modifier.fillMaxWidth()) {
+                                val checked = group.id in linkedGroupIds
+                                Row(
+                                    Modifier.fillMaxWidth().clickable {
+                                        linkedGroupIds = if (checked) linkedGroupIds - group.id else linkedGroupIds + group.id
+                                    }.padding(vertical = 5.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Checkbox(
+                                        checked = checked,
+                                        onCheckedChange = { value ->
+                                            linkedGroupIds = if (value) linkedGroupIds + group.id else linkedGroupIds - group.id
+                                        }
+                                    )
+                                    Column(Modifier.weight(1f)) {
                                         Text(group.name, color = MaterialTheme.colorScheme.onSurface)
-                                        Text("${group.dhikrIds.size} ذكر • ربط مباشر بنفس المجموعة", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                                        Text("${group.dhikrIds.size} ذكر • ربط مستقل", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                                     }
                                 }
                             }
                         }
+                        Text("المحدد: ${linkedGroupIds.size} مجموعة", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                     }
                 } else {
-                    if (linking) Text("المجموعة: " + (linkedGroup?.name ?: "لم تعد موجودة"), color = MaterialTheme.colorScheme.primary)
+                    if (linking) {
+                        Text("المجموعات المحددة: ${linkedGroups.joinToString("، ") { it.name }}", color = MaterialTheme.colorScheme.primary)
+                        TextButton(onClick = { groupSelectionConfirmed = false }) { Text("تغيير المجموعات") }
+                    }
                     if (sourcePackage == null && personalDhikrOptions.isEmpty()) {
                         Text("تعذر تحميل موسوعة الأذكار V13.", color = MaterialTheme.colorScheme.error)
                     } else if (linking) {
                         Text("محتويات المجموعة محفوظة في الإدارة الموحدة ولا يمكن تعديلها من الخطة اليومية.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 220.dp)) {
-                            items(chosen, key = { it.dhikrId }) { placement ->
-                                canonical[placement.dhikrId]?.let { content ->
-                                    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                                        Text(content.titleAr, style = MaterialTheme.typography.bodyMedium)
-                                        Text(content.bodyAr, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 2)
-                                    }
+                            items(chosen, key = { "${it.adhkarGroupId.orEmpty()}:${it.content.id}" }) { selection ->
+                                Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                                    Text(selection.content.titleAr, style = MaterialTheme.typography.bodyMedium)
+                                    Text(
+                                        "${selection.adhkarGroupName.orEmpty()} • ${selection.content.bodyAr}",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        maxLines = 2
+                                    )
                                 }
                             }
                         }
@@ -322,8 +354,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         Text("29 فبراير يتكرر في السنوات الكبيسة فقط.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (!linking && chosen.isEmpty()) Text("اختر ذكرًا واحدًا على الأقل.", color = MaterialTheme.colorScheme.error)
-                    if (linkedGroup != null && chosen.map { it.dhikrId }.toSet() != linkedGroup.dhikrIds.toSet()) {
-                        Text("بعض محتويات المجموعة غير متاحة ضمن مصدر V13 الحالي؛ لم يتم إنشاء رابط ناقص.", color = MaterialTheme.colorScheme.error)
+                    if (linking && !groupMembershipComplete) {
+                        Text("بعض محتويات مجموعة أو أكثر غير متاحة ضمن مصدر V13 الحالي؛ لم يتم إنشاء روابط ناقصة.", color = MaterialTheme.colorScheme.error)
                     }
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
@@ -331,20 +363,37 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = (if (linking) {
-                    linkedGroup != null && chosen.isNotEmpty() &&
-                        chosen.map { it.dhikrId }.toSet() == linkedGroup.dhikrIds.toSet()
+                enabled = if (choosingSavedGroup) {
+                    linkedGroupIds.isNotEmpty()
                 } else {
-                    initialSelection.isNotEmpty() && chosen.size == 1
-                }) && recurrence != null && validUntil && (repeat != CleanAdhkarRepeat.YEARLY || yearlyDates.isNotEmpty()),
+                    (if (linking) groupMembershipComplete && chosen.isNotEmpty()
+                    else initialSelection.isNotEmpty() && chosen.size == 1) &&
+                        recurrence != null && validUntil && (repeat != CleanAdhkarRepeat.YEARLY || yearlyDates.isNotEmpty())
+                },
                 onClick = {
-                    val selections = chosen.mapNotNull { p -> canonical[p.dhikrId]?.let { content ->
-                        val old = initialSelection.firstOrNull { it.placement.id == p.id }
-                        SelectedAdhkarPlacement(content, p, old?.targetCountOverride, old?.adhkarGroupId, old?.adhkarGroupName)
-                    } }
-                    error = onSave(selections, planPlacement, time.ifBlank { null }, recurrence, until, linkedGroupId)
+                    if (choosingSavedGroup) {
+                        groupSelectionConfirmed = true
+                    } else {
+                        val selections = if (linking) chosen else chosen.map { selection ->
+                            val old = initialSelection.firstOrNull { it.placement.id == selection.placement.id }
+                            selection.copy(
+                                targetCountOverride = old?.targetCountOverride,
+                                adhkarGroupId = old?.adhkarGroupId,
+                                adhkarGroupName = old?.adhkarGroupName
+                            )
+                        }
+                        error = onSave(selections, planPlacement, time.ifBlank { null }, recurrence, until, linkedGroupIds.toList())
+                    }
                 }
-            ) { Text(if (linking) "ربط المجموعة بالخطة" else "حفظ التعديل") }
+            ) {
+                Text(
+                    when {
+                        choosingSavedGroup -> "متابعة"
+                        linking -> "ربط المجموعات المحددة بالخطة"
+                        else -> "حفظ التعديل"
+                    }
+                )
+            }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
     )
