@@ -317,3 +317,6 @@
 - [x] Repair AppearanceSheet parameter contract that caused the previous Kotlin compilation failure.
 - [ ] Audit every Compose screen, dialog, card, widget and preview for hard-coded presentation colors; route non-semantic colors through the canonical palette.
 - [ ] Pass unit tests, Android test compilation, Kotlin compilation and lint before closing.
+
+
+<!-- [verify] unified palette cleanup validation -->
