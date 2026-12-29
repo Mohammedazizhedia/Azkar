@@ -346,3 +346,5 @@
 - [x] Connect the existing `adhkarText` palette role to the divine-name emphasis inside the Arabic body.
 - [x] Apply contrast-safe colors to the main body, emphasis, basmala, reference label, and leading metadata.
 - [ ] Verify Kotlin compilation, unit tests, Android test compilation and lint.
+
+<!-- [verify] existing in-card semantic color roles -->
