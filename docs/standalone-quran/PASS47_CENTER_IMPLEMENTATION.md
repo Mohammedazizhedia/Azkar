@@ -57,3 +57,8 @@ The next grouped exact-HEAD workflow is expected to run quran-domain tests, qura
 - Archived both original source files before removing the active Android host copies.
 - Kept the exact pinned QVP 0.11.0 artifact SHA-256. The shared UI module compiles against the artifact, while the host supplies the runtime dependency to avoid embedding a local AAR inside a library AAR.
 - The large QuranReaderScreen host shell, data repositories, navigation and reader settings still require staged extraction and host adapters.
+
+
+## Exact-HEAD verification
+
+The source-validation script now reads the trust-provider public key, and the QVP renderer extraction is included in the same grouped verification request. Verification only: no APK and no emulator.
