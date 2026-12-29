@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import ai.bfb.azkar.domain.quran.*
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -41,12 +42,14 @@ class QuranStudyCenterDataStore(
         require(storageNamespace.matches(Regex("^[a-z0-9_-]{1,48}$"))) {
             "Quran center storage namespace must be a stable lowercase identifier."
         }
-        store = PreferenceDataStoreFactory.create(
-            scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
-            produceFile = {
-                File(appContext.filesDir, "quran-centers-$storageNamespace.preferences_pb")
-            }
-        )
+        val storageFile = File(appContext.filesDir, "quran-centers-$storageNamespace.preferences_pb")
+        val registryKey = storageFile.absolutePath
+        store = stores.computeIfAbsent(registryKey) {
+            PreferenceDataStoreFactory.create(
+                scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+                produceFile = { storageFile }
+            )
+        }
     }
 
     override suspend fun plans(includeArchived: Boolean): List<QuranStudyPlan> =
@@ -74,8 +77,10 @@ class QuranStudyCenterDataStore(
         store.edit { preferences ->
             val plans = decode<QuranStudyPlan>(preferences[PLANS])
             val entries = decode<QuranDailyPlanEntry>(preferences[DAILY_ENTRIES])
+            val sessions = decode<QuranMemorizationSession>(preferences[MEMORIZATION_SESSIONS])
             preferences[PLANS] = json.encodeToString(ListSerializer(serializer<QuranStudyPlan>()), plans.filterNot { it.id == planId })
             preferences[DAILY_ENTRIES] = json.encodeToString(ListSerializer(serializer<QuranDailyPlanEntry>()), entries.filterNot { it.planId == planId })
+            preferences[MEMORIZATION_SESSIONS] = json.encodeToString(ListSerializer(serializer<QuranMemorizationSession>()), sessions.filterNot { it.planId == planId })
         }
     }
 
@@ -224,6 +229,7 @@ class QuranStudyCenterDataStore(
     }
 
     private companion object {
+        val stores = ConcurrentHashMap<String, DataStore<Preferences>>()
         val PLANS = stringPreferencesKey("plans_v1")
         val READING_EVENTS = stringPreferencesKey("reading_events_v1")
         val DAILY_ENTRIES = stringPreferencesKey("daily_entries_v1")
