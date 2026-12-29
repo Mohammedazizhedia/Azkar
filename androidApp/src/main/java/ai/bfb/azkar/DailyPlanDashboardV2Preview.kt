@@ -1680,7 +1680,7 @@ internal fun DailyPlanDashboardV2Content(
                                                 ).joinToString("|")
                                             }
                                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                                directGroups.values.forEach { rawEntries ->
+                                                directGroups.forEach { (legacyGroupIdentity, rawEntries) ->
                                                     val entries = rawEntries.distinctBy { projected ->
                                                         projected.item.canonicalContentId
                                                             ?: projected.item.sourcePlacementId?.let { placementId ->
@@ -1697,7 +1697,7 @@ internal fun DailyPlanDashboardV2Content(
                                                     if (memberIds.isNotEmpty()) {
                                                         val first = entries.first()
                                                         val groupTitle = first.item.adhkarGroupName ?: placementLabel(first.placement)
-                                                        val legacyGroupKey = "legacy|${directGroups.entries.firstOrNull { it.value === rawEntries }?.key.orEmpty()}"
+                                                        val legacyGroupKey = "legacy|$legacyGroupIdentity"
                                                         val isExpanded = expandedPlanAdhkarGroups[legacyGroupKey] == true
                                                         val targetMap = entries.mapNotNull { projected ->
                                                             projected.item.canonicalContentId?.let { it to projected.item.target.coerceAtLeast(1) }
