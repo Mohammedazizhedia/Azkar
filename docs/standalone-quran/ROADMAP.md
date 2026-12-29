@@ -381,3 +381,6 @@
 - Stage 4: Tajweed source package is validated; automatic difficult-word highlighting from verified word IDs is still open.
 - Stage 5: centers remain open for recording-specific audio rights, approved offline Tasmee recognition and final accessibility/device acceptance.
 - No APK/emulator or main merge.
+
+- [x] Wire difficult-word highlighting into every page load/navigation using verified package word IDs and exact source-word matching.
+- [ ] Verify exact-head CI and runtime page-navigation/highlight behavior.

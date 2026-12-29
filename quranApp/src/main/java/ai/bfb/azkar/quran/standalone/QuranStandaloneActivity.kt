@@ -190,6 +190,16 @@ class QuranStandaloneActivity : ComponentActivity() {
                         } ?: error("نزّل حزمة صفحات مصحف المدينة من مركز التنزيل أولًا.")
                         val packageData = withContext(Dispatchers.IO) { host.offlineQuranPackageRepository.load() }
                         readerCorpus = packageData?.ayahs.orEmpty()
+                        // Rebuild the difficult-word overlay from the verified package whenever
+                        // a page opens. The renderer applies only exact QVP key + exact-word matches.
+                        val pageWordHighlights = packageData?.let { verifiedPackage ->
+                            verifiedPackage.page(pageNumber)
+                                .mapNotNull { display ->
+                                    verifiedPackage.wordMeanings[display.ayah.surahNumber to display.ayah.ayahNumber]
+                                }
+                                .flatMap { it.difficultWordHighlights().entries }
+                                .associate { it.toPair() }
+                        }.orEmpty()
                         val directory = File(filesDir, "quran-ws/madinah-pages-${packageItem.version}")
                         val pagePayload = withContext(Dispatchers.IO) {
                             QuranWsPageStore(directory).readPageAndLetterLayerBytes(pageNumber)
@@ -212,7 +222,9 @@ class QuranStandaloneActivity : ComponentActivity() {
                             pageBytes = pagePayload.first,
                             letterLayerBytes = pagePayload.second,
                             tajweedSchemeBytes = tajweedBytes,
-                            ornamentsBytes = ornamentBytes
+                            ornamentsBytes = ornamentBytes,
+                            highlightWordKeys = pageWordHighlights.keys,
+                            highlightWordTextByKey = pageWordHighlights
                         )
                         readerPageOpenedAt = System.currentTimeMillis()
                         readerPageOpenedAtEpochMillis = System.currentTimeMillis()

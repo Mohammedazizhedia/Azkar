@@ -42,6 +42,18 @@ class QuranWordMeaningTest {
         )
     }
 
+    @Test fun difficultWordHighlightsUseOnlyExactDifficultWordsAndQvpIdentity() {
+        val ayah = "بِسْمِ الرَّحْمَٰنِ الرَّحِيمِ"
+        val easyWord = "بِسْمِ"
+        val easyStart = ayah.indexOf(easyWord)
+        val easy = gloss.copy(wordIndex = 1, startInclusive = easyStart,
+            endExclusive = easyStart + easyWord.length, exactWord = easyWord, isDifficultWord = false)
+        val index = QuranAyahWordMeanings(1, 1, ayah, listOf(easy, gloss))
+        assertEquals(mapOf("1:1:2" to "الرَّحْمَٰنِ"), index.difficultWordHighlights())
+        val noDifficult = QuranAyahWordMeanings(1, 1, ayah, listOf(easy))
+        assertEquals(emptyMap<String, String>(), noDifficult.difficultWordHighlights())
+    }
+
     @Test fun rejectsOffsetsThatDoNotMatchTheExactAyah() {
         assertThrows(IllegalArgumentException::class.java) {
             QuranAyahWordMeanings(1, 1, "بِسْمِ الرَّحِيمِ", listOf(gloss))

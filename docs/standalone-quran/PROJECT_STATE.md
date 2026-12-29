@@ -346,3 +346,5 @@
 - Stage 4 remains open: Tajweed scheme is available, but automatic difficult-word highlighting still needs to be wired to verified word IDs during page load/navigation.
 - Stage 5 remains open for recording-specific offline redistribution rights, approved private/offline Tasmee recognition, and final accessibility/device acceptance.
 - No APK, emulator, branch change or merge to main.
+
+- Stage 4 wiring: each reader page now derives difficult-word highlights from the installed, integrity-verified word-meaning package. Only exact QVP word keys whose source word matches the unchanged word text are highlighted; non-difficult and mismatched words are excluded. Added domain test coverage. Exact-head CI pending.

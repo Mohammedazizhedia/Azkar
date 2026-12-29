@@ -262,3 +262,8 @@
 - Added resumable WorkManager downloads, source-version recheck, offline ayah lookup, edition selection, update and removal.
 - The translation center now exposes the source edition/version and publisher terms. Exact-head CI and first real download validation are pending.
 - No APK or emulator.
+
+## 2026-12-29 — Difficult-word reader integration
+- Connected verified Quranics V5 word meanings to the QVP page renderer on each page load/navigation.
+- Only difficult words with exact QVP identity and unchanged source-word match are highlighted; no Quran text rewriting or fuzzy matching.
+- Added domain test for QVP key mapping and difficult-word filtering. Exact-head CI pending.

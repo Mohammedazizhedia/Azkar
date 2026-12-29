@@ -58,6 +58,11 @@ data class QuranAyahWordMeanings(
         })
     }
 
+    /** Exact QVP identities and unchanged source words for the verified difficult-word overlay. */
+    fun difficultWordHighlights(): Map<String, String> = words.asSequence()
+        .filter { it.isDifficultWord && it.matches(exactAyahText) }
+        .associate { it.qvpWordKey to it.exactWord }
+
     fun meaningAtOffset(offset: Int): QuranWordMeaning? =
         words.firstOrNull { offset in it.startInclusive until it.endExclusive }
 }
