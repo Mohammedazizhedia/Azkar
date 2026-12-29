@@ -1,6 +1,5 @@
 package ai.bfb.azkar.data.quran
 
-import ai.bfb.azkar.BuildConfig
 import android.content.Context
 import android.os.StatFs
 import androidx.work.CoroutineWorker
@@ -188,7 +187,7 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
         check(QuranCatalogSignatureVerifier.verify(
             text.toByteArray(Charsets.UTF_8),
             signatureBase64,
-            BuildConfig.QURAN_CATALOG_PUBLIC_KEY_X509
+            QuranCatalogTrust.publicKeyX509Base64()
         )) { "Catalog signature is invalid." }
 
         val root = JSONObject(text)
