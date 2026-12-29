@@ -470,8 +470,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                                                     ?: error("ثبّت حزمة نص القرآن لحفظ موضع دقيق.")
                                                 val ayah = corpus.page(readerPageNumber).firstOrNull()?.ayah
                                                     ?: error("لا توجد آية في الصفحة الحالية.")
-                                                val saved = withContext(Dispatchers.IO) {
-                                                    readerLibraryStore.toggleBookmark(QuranBookmark(
+                                                withContext(Dispatchers.IO) {
+                                                    readerLibraryStore.saveBookmark(QuranBookmark(
                                                         surahNumber = ayah.surahNumber,
                                                         ayahNumber = ayah.ayahNumber,
                                                         pageNumber = readerPageNumber,
@@ -479,7 +479,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                                         createdAtEpochMillis = System.currentTimeMillis()
                                                     ))
                                                 }
-                                                Toast.makeText(this@QuranStandaloneActivity, if (saved) "تم حفظ موضع القراءة." else "أُزيل الموضع من المحفوظات.", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(this@QuranStandaloneActivity, "تم حفظ موضع القراءة في مكتبتك.", Toast.LENGTH_SHORT).show()
                                             }.onFailure {
                                                 Toast.makeText(this@QuranStandaloneActivity, it.message ?: "تعذر حفظ الموضع.", Toast.LENGTH_LONG).show()
                                             }
