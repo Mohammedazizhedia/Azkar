@@ -59,6 +59,7 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var downloadStates by remember { mutableStateOf<Map<Int, WorkInfo?>>(emptyMap()) }
+    var downloadedSurahSets by remember { mutableStateOf<Map<String, Set<Int>>>(emptyMap()) }
 
     DisposableEffect(player) {
         onDispose { player.stop() }
@@ -68,6 +69,9 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
         loading = true
         try {
             recitations = withContext(Dispatchers.IO) { QuranRecitationCatalog.load(context) }
+            downloadedSurahSets = withContext(Dispatchers.IO) {
+                recitations.associate { it.code to library.downloadedSurahs(it.code) }
+            }
             error = null
         } catch (failure: Exception) {
             error = failure.message ?: "تعذر تحميل فهرس القراء."
@@ -79,14 +83,18 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
     LaunchedEffect(selected?.code) {
         val code = selected?.code ?: return@LaunchedEffect
         while (true) {
+            val surahs = selected?.availableSurahs.orEmpty()
             downloadStates = withContext(Dispatchers.IO) {
-                selected?.availableSurahs.orEmpty().associateWith { surah ->
+                surahs.associateWith { surah ->
                     runCatching {
                         WorkManager.getInstance(context)
                             .getWorkInfosForUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(code, surah))
                             .get().firstOrNull()
                     }.getOrNull()
                 }
+            }
+            downloadedSurahSets = withContext(Dispatchers.IO) {
+                downloadedSurahSets + (code to library.downloadedSurahs(code))
             }
             delay(1_200)
         }
@@ -104,7 +112,7 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
                         reciter = item.reciterName,
                         riwayah = item.recitationName,
                         coverageLabel = "السور المتاحة: ${item.surahCount}",
-                        downloadedCount = library.downloadedSurahs(item.code).size,
+                        downloadedCount = downloadedSurahSets[item.code].orEmpty().size,
                         totalAvailable = item.surahCount
                     )
                 },
@@ -128,7 +136,7 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
                     )
                     LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
                         items(recitation.availableSurahs, key = { it }) { surah ->
-                            val downloaded = library.isDownloaded(recitation.code, surah)
+                            val downloaded = surah in downloadedSurahSets[recitation.code].orEmpty()
                             val workName = QuranRecitationDownloadWorker.uniqueWorkName(recitation.code, surah)
                             val work = downloadStates[surah]
                             val progress = work?.progress?.getInt(QuranRecitationDownloadWorker.KEY_PROGRESS, 0) ?: 0
