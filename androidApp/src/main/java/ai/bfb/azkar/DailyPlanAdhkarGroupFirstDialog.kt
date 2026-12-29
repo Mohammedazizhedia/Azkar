@@ -114,10 +114,11 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
 ) {
     val context = LocalContext.current
     var linkedGroupId by remember(selectionSession) { mutableStateOf<String?>(null) }
-    val savedUserGroups = remember(context, selectionSession) {
-        runCatching {
-            ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository(context.applicationContext).loadTree().groups
-        }.getOrDefault(emptyList())
+    val userGroupRepository = remember(context) {
+        ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
+    }
+    var savedUserGroups by remember(context, selectionSession) {
+        mutableStateOf(runCatching { userGroupRepository.loadTree().groups }.getOrDefault(emptyList()))
     }
     val linkedGroup = linkedGroupId?.let { id -> savedUserGroups.singleOrNull { it.id == id } }
     val linking = linkedGroupId != null
@@ -173,16 +174,43 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         val initial = runCatching { LocalTime.parse(time) }.getOrDefault(LocalTime.of(7, 30))
         TimePickerDialog(context, { _, h, m -> time = "%02d:%02d".format(Locale.US, h, m) }, initial.hour, initial.minute, false).show()
     }
+    fun pickUntilDate() {
+        val initial = until ?: activeDate
+        android.app.DatePickerDialog(
+            context,
+            { _, year, month, day -> untilText = LocalDate.of(year, month + 1, day).toString() },
+            initial.year, initial.monthValue - 1, initial.dayOfMonth
+        ).show()
+    }
     val validUntil = untilText.isBlank() || (until != null && until >= activeDate)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (choosingSavedGroup) "اختيار مجموعة محفوظة" else if (linking) "ربط مجموعة محفوظة بالخطة" else "تعديل ذكر الخطة") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("تاريخ انتهاء التكرار", style = MaterialTheme.typography.titleSmall)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedTextField(
+                        value = untilText,
+                        onValueChange = { untilText = it.filter { ch -> ch.isDigit() || ch == '-' }.take(10) },
+                        modifier = Modifier.weight(1f),
+                        label = { Text("YYYY-MM-DD (اختياري)") },
+                        singleLine = true
+                    )
+                    TextButton(onClick = ::pickUntilDate) { Text("التقويم") }
+                    if (untilText.isNotBlank()) TextButton(onClick = { untilText = "" }) { Text("مسح") }
+                }
+                if (!validUntil) Text("تاريخ النهاية يجب أن يكون صحيحًا ولا يسبق تاريخ البداية.", color = MaterialTheme.colorScheme.error)
                 if (choosingSavedGroup) {
                     Text("اختر مجموعة محفوظة من إدارة المجموعات والأذكار. الخطة اليومية تربط المجموعة فقط ولا تنشئ محتوى جديدًا.")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("المجموعات المحفوظة", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                        TextButton(onClick = {
+                            savedUserGroups = runCatching { userGroupRepository.loadTree().groups }.getOrDefault(emptyList())
+                        }) { Text("تحديث") }
+                    }
                     if (savedUserGroups.isEmpty()) {
-                        Text("لا توجد مجموعات محفوظة. أنشئ المجموعة أولًا من إدارة المجموعات والأذكار ثم ارجع إلى الخطة.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("لا توجد مجموعات محفوظة. أنشئ مجموعة تحتوي على أذكار من إدارة المجموعات والأذكار، ثم اضغط تحديث.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else {
                         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
                             items(savedUserGroups, key = { it.id }) { group ->
@@ -293,8 +321,6 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         }
                         Text("29 فبراير يتكرر في السنوات الكبيسة فقط.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    OutlinedTextField(value = untilText, onValueChange = { untilText = it }, label = { Text("تاريخ نهاية التكرار YYYY-MM-DD (اختياري)") }, singleLine = true)
-                    if (!validUntil) Text("تاريخ النهاية غير صالح.", color = MaterialTheme.colorScheme.error)
                     if (!linking && chosen.isEmpty()) Text("اختر ذكرًا واحدًا على الأقل.", color = MaterialTheme.colorScheme.error)
                     if (linkedGroup != null && chosen.map { it.dhikrId }.toSet() != linkedGroup.dhikrIds.toSet()) {
                         Text("بعض محتويات المجموعة غير متاحة ضمن مصدر V13 الحالي؛ لم يتم إنشاء رابط ناقص.", color = MaterialTheme.colorScheme.error)
