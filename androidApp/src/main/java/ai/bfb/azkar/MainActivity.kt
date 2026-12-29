@@ -33,6 +33,8 @@ import ai.bfb.azkar.domain.settings.AppearanceMode
 import ai.bfb.azkar.domain.settings.CompletionBehavior
 import ai.bfb.azkar.domain.settings.TimeFormatPreference
 import ai.bfb.azkar.domain.settings.ThemeId
+import ai.bfb.azkar.domain.settings.ThemePaletteColors
+import ai.bfb.azkar.domain.settings.ThemePaletteCustomization
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import ai.bfb.azkar.domain.settings.AdhkarCardDesign
 import ai.bfb.azkar.domain.settings.GlassMaterial
@@ -296,6 +298,8 @@ private fun contrastAgainst(foreground: Color, background: Color): Double =
  * pure white simultaneously), the resolver returns the candidate with the strongest
  * worst-case contrast instead of falsely claiming that either black or white is safe.
  */
+private fun Color.toHexRgb(): String = String.format(Locale.US, "#%02X%02X%02X", (red * 255f).toInt().coerceIn(0, 255), (green * 255f).toInt().coerceIn(0, 255), (blue * 255f).toInt().coerceIn(0, 255))
+
 internal fun ensureContrast(foreground: Color, backgrounds: List<Color>, minimum: Double = 4.5): Color {
     val surfaces = backgrounds.ifEmpty { listOf(Color.White) }
     val base = foreground.copy(alpha = 1f)
@@ -1529,7 +1533,7 @@ private fun AzkarApp(
         AppearanceMode.DARK -> true
         AppearanceMode.SYSTEM -> isSystemInDarkTheme()
     }
-    val basePalette = AzkarVisualTokens.paletteFor(appSettings.themeId, isDarkAppearance)
+    val basePalette = AzkarVisualTokens.paletteFor(appSettings.themeId, isDarkAppearance, appSettings.themePaletteCustomizations[appSettings.themeId])
     // Legacy custom color preferences are intentionally isolated from the canonical palette.
     val customBackground: Color? = null
     val customSurface = customBackground?.let { backgroundColor ->
@@ -3706,7 +3710,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
             if (showHomeDashboard) {
                 // Home is a presentation of the global theme, not a second theme system.
                 val homeIsDark = isDarkAppearance
-                val homePalette = AzkarVisualTokens.paletteFor(appSettings.themeId, homeIsDark)
+                val homePalette = AzkarVisualTokens.paletteFor(appSettings.themeId, homeIsDark, appSettings.themePaletteCustomizations[appSettings.themeId])
                 AzkarAppearanceProvider(
                     fontScale = if (appSettings.homeAppearance.followGlobalTypography) appSettings.accessibility.fontScale else appSettings.homeAppearance.fontScale,
                     fontFamilyChoice = if (appSettings.homeAppearance.followGlobalTypography) appSettings.accessibility.fontFamily else appSettings.homeAppearance.fontFamily
@@ -4490,6 +4494,15 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                 },
                 onThemeId = { theme ->
                     appSettings = appSettings.copy(themeId = theme)
+                    persistAppSettings(appSettings)
+                },
+                isDarkAppearance = isDarkAppearance,
+                themePaletteCustomizations = appSettings.themePaletteCustomizations,
+                onThemePaletteCustomization = { theme, customization ->
+                    val updated = appSettings.themePaletteCustomizations.toMutableMap().apply {
+                        if (customization == null) remove(theme) else put(theme, customization)
+                    }
+                    appSettings = appSettings.copy(themePaletteCustomizations = updated)
                     persistAppSettings(appSettings)
                 },
                 onQuranFont = { value ->
@@ -5420,6 +5433,9 @@ private fun AppearanceSheet(
     onSound: (Boolean) -> Unit,
     onAppearanceMode: (AppearanceMode) -> Unit,
     onThemeId: (ThemeId) -> Unit,
+    isDarkAppearance: Boolean,
+    themePaletteCustomizations: Map<ThemeId, ThemePaletteCustomization>,
+    onThemePaletteCustomization: (ThemeId, ThemePaletteCustomization?) -> Unit,
 ) {
     val previewContext = LocalContext.current
     var showResetConfirmation by remember { mutableStateOf(false) }
@@ -5467,8 +5483,8 @@ private fun AppearanceSheet(
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val lightPreview = AzkarVisualTokens.paletteFor(themeId, false)
-                        val darkPreview = AzkarVisualTokens.paletteFor(themeId, true)
+                        val lightPreview = AzkarVisualTokens.paletteFor(themeId, false, themePaletteCustomizations[themeId])
+                        val darkPreview = AzkarVisualTokens.paletteFor(themeId, true, themePaletteCustomizations[themeId])
                         listOf("فاتح" to lightPreview, "داكن" to darkPreview).forEach { (label, preview) ->
                             Column(
                                 Modifier.weight(1f).clip(RoundedCornerShape(13.dp))
@@ -5485,6 +5501,41 @@ private fun AppearanceSheet(
                                 }
                             }
                         }
+                    }
+                    val themeBase = AzkarVisualTokens.paletteFor(themeId, isDarkAppearance, themePaletteCustomizations[themeId])
+                    val activeThemeColors = themePaletteCustomizations[themeId]?.let { if (isDarkAppearance) it.dark else it.light }
+                    var draftBackground by remember(themeId, isDarkAppearance, themePaletteCustomizations) { mutableStateOf(activeThemeColors?.background ?: themeBase.background.toHexRgb()) }
+                    var draftSurface by remember(themeId, isDarkAppearance, themePaletteCustomizations) { mutableStateOf(activeThemeColors?.surface ?: themeBase.surface.toHexRgb()) }
+                    var draftAccent by remember(themeId, isDarkAppearance, themePaletteCustomizations) { mutableStateOf(activeThemeColors?.accent ?: themeBase.accent.toHexRgb()) }
+                    var draftText by remember(themeId, isDarkAppearance, themePaletteCustomizations) { mutableStateOf(activeThemeColors?.text ?: themeBase.text.toHexRgb()) }
+                    var draftMuted by remember(themeId, isDarkAppearance, themePaletteCustomizations) { mutableStateOf(activeThemeColors?.muted ?: themeBase.muted.toHexRgb()) }
+                    val draftColorsValid = listOf(draftBackground, draftSurface, draftAccent, draftText, draftMuted).all { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }
+                    Text("تعديل ألوان الثيم المحدد — ${if (isDarkAppearance) "الوضع الداكن" else "الوضع الفاتح"}", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Text("صيغة HEX مثل #F6F4EF. التعديل محفوظ لهذا الثيم ولهذا الوضع فقط.", color = palette.muted, fontSize = 10.sp)
+                    OutlinedTextField(value = draftBackground, onValueChange = { draftBackground = it.uppercase(Locale.US).take(7) }, label = { Text("الخلفية") }, singleLine = true, isError = draftBackground.isNotEmpty() && !draftBackground.matches(Regex("^#[0-9A-Fa-f]{6}$")), modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = draftSurface, onValueChange = { draftSurface = it.uppercase(Locale.US).take(7) }, label = { Text("سطح البطاقة") }, singleLine = true, isError = draftSurface.isNotEmpty() && !draftSurface.matches(Regex("^#[0-9A-Fa-f]{6}$")), modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = draftAccent, onValueChange = { draftAccent = it.uppercase(Locale.US).take(7) }, label = { Text("اللون البارز") }, singleLine = true, isError = draftAccent.isNotEmpty() && !draftAccent.matches(Regex("^#[0-9A-Fa-f]{6}$")), modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = draftText, onValueChange = { draftText = it.uppercase(Locale.US).take(7) }, label = { Text("النص الأساسي") }, singleLine = true, isError = draftText.isNotEmpty() && !draftText.matches(Regex("^#[0-9A-Fa-f]{6}$")), modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = draftMuted, onValueChange = { draftMuted = it.uppercase(Locale.US).take(7) }, label = { Text("النص الثانوي") }, singleLine = true, isError = draftMuted.isNotEmpty() && !draftMuted.matches(Regex("^#[0-9A-Fa-f]{6}$")), modifier = Modifier.fillMaxWidth())
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Button(onClick = {
+                            val edited = ThemePaletteColors(draftBackground, draftSurface, draftAccent, draftText, draftMuted)
+                            val existing = themePaletteCustomizations[themeId]
+                            val next = if (isDarkAppearance) {
+                                if (existing == null) ThemePaletteCustomization(dark = edited) else existing.copy(dark = edited)
+                            } else {
+                                if (existing == null) ThemePaletteCustomization(light = edited) else existing.copy(light = edited)
+                            }
+                            onThemePaletteCustomization(themeId, next)
+                        }, enabled = draftColorsValid, modifier = Modifier.weight(1f)) { Text("حفظ ألوان الثيم") }
+                        OutlinedButton(onClick = { onThemePaletteCustomization(themeId, null) }, enabled = themeId in themePaletteCustomizations, modifier = Modifier.weight(1f)) { Text("استعادة الأصلي") }
+                    }
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(themeBase.background).padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Text("عنوان البطاقة", color = themeBase.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("نص ثانوي • عداد ٣٣ / ١٠٠", color = themeBase.muted, fontSize = 10.sp)
+                        }
+                        Box(Modifier.size(13.dp).clip(CircleShape).background(themeBase.accent))
                     }
                     Text("يُطبّق الاختيار على شاشات التطبيق مع الاحتفاظ بوضع الفاتح والداكن.", color = palette.muted, fontSize = 10.sp)
                 }
