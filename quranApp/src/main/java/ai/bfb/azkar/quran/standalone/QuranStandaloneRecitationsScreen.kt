@@ -51,7 +51,7 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
     val player = remember { QuranAyahAudioPlayer(context) }
-    val library = remember { QuranRecitationLibraryStore(context) }
+    val library = remember { QuranRecitationLibraryStore(context, java.io.File(context.filesDir, "quran-standalone/recitations")) }
     var recitations by remember { mutableStateOf<List<QuranRecitationOption>>(emptyList()) }
     var selected by remember { mutableStateOf<QuranRecitationOption?>(null) }
     var playingSurah by remember { mutableStateOf<Int?>(null) }
@@ -183,7 +183,8 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
                                                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build())
                                                 .setInputData(workDataOf(
                                                     QuranRecitationDownloadWorker.KEY_READ_CODE to recitation.code,
-                                                    QuranRecitationDownloadWorker.KEY_SURAH to surah
+                                                    QuranRecitationDownloadWorker.KEY_SURAH to surah,
+                                                    QuranRecitationDownloadWorker.KEY_STORAGE_DIRECTORY to "quran-standalone/recitations"
                                                 ))
                                                 .addTag(QuranRecitationDownloadWorker.tagName(recitation.code, surah))
                                                 .build()
