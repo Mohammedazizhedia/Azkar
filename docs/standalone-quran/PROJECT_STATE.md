@@ -12,3 +12,17 @@
 
 
 [verify] ci(quran): rerun extracted domain and source integrity checks after test compilation repair.
+
+
+## Pass 36 — exact-head domain and Quran source verification passed (2026-12-29)
+- CI run #7366 / `52452321077` completed with conclusion `success` on exact HEAD `2ddb15992a3f18202a5a17d43aa857df1c2e9640`.
+- All 19 verification steps completed successfully, including signed catalog/tafsir archive checks, Quranics word-meaning alignment, QVP/QVL, Tajweed/Hafs fingerprint, Tanzil package validation, `:quran-domain` unit tests, Android test compilation, Kotlin compilation and lint.
+- Debug signing verification, APK build and emulator instrumentation jobs were skipped as intended. No APK was built and no emulator/device test was run.
+- Branch HEAD rechecked at the start of the next extraction pass; `main` remains untouched.
+
+## Pass 37 — Quran data module dependency audit (2026-12-29)
+- Enumerated all 17 files under `androidApp/.../data/quran` and reviewed module Gradle configuration.
+- Confirmed this is an Android data boundary, not a pure JVM module: repositories/stores require Android `Context`/SharedPreferences, workers require WorkManager, and page integration references the Quran.ws Android package/store.
+- Identified host coupling that must be removed before extraction: `BuildConfig.QURAN_CATALOG_PUBLIC_KEY_X509`, app-owned recitation catalogue/audio models, and the download-center repository's direct QVP/QVL app package integration.
+- Extraction must preserve the existing Azkar package names, preference keys, work names, installed files and user data. Public trust anchor must be injected as configuration; no module may read an application BuildConfig.
+- No data files moved in this pass; extraction starts only after these dependency seams are made explicit and tests are added.
