@@ -7,18 +7,18 @@ import org.junit.Test
 
 class AzkarUnifiedPaletteTest {
     @Test
-    fun everyLegacyThemeIdResolvesToTheSameLightPalette() {
-        val canonical = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDark = false)
-        ThemeId.values().forEach { id ->
-            assertEquals("Light palette diverged for $id", canonical, AzkarVisualTokens.paletteFor(id, isDark = false))
-        }
+    fun twelveSelectableThemesHaveDistinctLightAndDarkPalettes() {
+        assertEquals(12, AzkarVisualTokens.selectableThemes.size)
+        assertEquals(12, AzkarVisualTokens.selectableThemes.map { AzkarVisualTokens.paletteFor(it, false) }.distinct().size)
+        assertEquals(12, AzkarVisualTokens.selectableThemes.map { AzkarVisualTokens.paletteFor(it, true) }.distinct().size)
     }
 
     @Test
-    fun everyLegacyThemeIdResolvesToTheSameDarkPalette() {
-        val canonical = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDark = true)
+    fun everyCurrentAndLegacyThemeIdResolvesToAValidPalette() {
         ThemeId.values().forEach { id ->
-            assertEquals("Dark palette diverged for $id", canonical, AzkarVisualTokens.paletteFor(id, isDark = true))
+            assertTrue(AzkarVisualTokens.themeLabel(id).isNotBlank())
+            assertTrue(AzkarVisualTokens.paletteFor(id, false).name.isNotBlank())
+            assertTrue(AzkarVisualTokens.paletteFor(id, true).name.isNotBlank())
         }
     }
 
