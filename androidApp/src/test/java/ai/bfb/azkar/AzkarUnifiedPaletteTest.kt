@@ -29,7 +29,9 @@ class AzkarUnifiedPaletteTest {
             assertTrue(palette.accent.isMatteGoldAccent())
             val relief = palette.matteGold3D(isDark)
             assertEquals(palette.accent, relief.body)
-            assertTrue(relief.brush() !== relief.surfaceBrush(palette.surface))
+            assertTrue(relief.highlight != relief.body)
+            relief.brush()
+            relief.surfaceBrush(palette.surface)
         }
     }
 }
