@@ -49,6 +49,7 @@ fun QuranStandaloneDownloadsScreen(
     catalogLoading: Boolean = false,
     availableStorageLabel: String,
     onBack: () -> Unit,
+    onOpenTranslations: () -> Unit,
     onRetry: () -> Unit = {},
     onDownload: (QuranStandaloneDownloadEntry) -> Unit,
     onCancel: (QuranStandaloneDownloadEntry) -> Unit,
@@ -61,6 +62,7 @@ fun QuranStandaloneDownloadsScreen(
             Text("مركز التنزيل والمكتبات", color = Color(0xFFC6A66A), fontSize = 22.sp)
             Text("المساحة المتاحة: $availableStorageLabel", color = Color(0xFFB8B7AB), fontSize = 11.sp)
             Text("الحزم لا تُعتمد إلا بعد التحقق من المصدر والإصدار واكتمال المحتوى وشروط النشر.", color = Color(0xFF9FA99D), fontSize = 10.sp)
+            TextButton(onClick = onOpenTranslations) { Text("استعراض وتنزيل الترجمات الاختيارية", color = Color(0xFFC6A66A)) }
             catalogError?.let {
                 Text(it, color = Color(0xFFE6A09A), fontSize = 11.sp)
                 TextButton(onClick = onRetry) { Text("إعادة تحميل الكتالوج", color = Color(0xFFC6A66A)) }
