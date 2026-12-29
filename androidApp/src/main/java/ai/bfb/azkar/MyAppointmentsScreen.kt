@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -83,6 +86,10 @@ internal fun MyAppointmentsScreen(
     val todayCount = entries.count { it.enabled && it.occursToday }
     val otherDaysCount = entries.count { it.enabled && !it.occursToday }
     val pausedCount = entries.count { !it.enabled }
+    val darkGoldRelief = palette.background.red + palette.background.green + palette.background.blue < 1.5f &&
+        palette.accent.isMatteGoldAccent()
+    val goldRelief = matteGold3D(palette.accent, darkGoldRelief)
+    val appointmentBorder = if (darkGoldRelief) goldRelief.brush() else SolidColor(palette.accent.copy(alpha = .24f))
     val visibleEntries = entries.filter { entry ->
         when (selectedFilter) {
             MyAppointmentsFilter.ALL -> true
@@ -103,7 +110,7 @@ internal fun MyAppointmentsScreen(
         Row(
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
                 .background(palette.surface)
-                .border(1.dp, palette.accent.copy(alpha = .24f), RoundedCornerShape(20.dp))
+                .border(BorderStroke(0.9.dp, appointmentBorder), RoundedCornerShape(20.dp))
                 .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -160,7 +167,10 @@ internal fun MyAppointmentsScreen(
                 Surface(
                     color = palette.surface,
                     shape = RoundedCornerShape(18.dp),
-                    modifier = Modifier.fillMaxWidth().border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(18.dp))
+                    modifier = Modifier.fillMaxWidth().border(
+                        BorderStroke(0.8.dp, if (darkGoldRelief) goldRelief.brush() else SolidColor(palette.accent.copy(alpha = .16f))),
+                        RoundedCornerShape(18.dp)
+                    )
                 ) {
                     Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
