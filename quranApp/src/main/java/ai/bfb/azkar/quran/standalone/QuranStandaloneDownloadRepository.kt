@@ -60,7 +60,13 @@ class QuranStandaloneDownloadRepository(context: Context) {
                     .addTag(TAG)
                     .addTag(uniqueName)
                     .build()
-                workManager.enqueueUniqueWork(uniqueName, ExistingWorkPolicy.KEEP, request)
+                val previous = workInfo(item.packageId)?.state
+        val policy = if (previous == WorkInfo.State.FAILED || previous == WorkInfo.State.CANCELLED) {
+            ExistingWorkPolicy.REPLACE
+        } else {
+            ExistingWorkPolicy.KEEP
+        }
+        workManager.enqueueUniqueWork(uniqueName, policy, request)
             }
             QuranWsMadinahPackageContract.CATEGORY -> {
                 QuranWsMadinahPackageContract.validate(item)
