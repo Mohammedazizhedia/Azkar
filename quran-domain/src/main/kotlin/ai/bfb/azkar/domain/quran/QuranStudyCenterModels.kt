@@ -107,10 +107,11 @@ data class QuranReadingEvent(
     val completedAtEpochMillis: Long,
     val firstOrdinal: QuranOrdinal,
     val lastOrdinal: QuranOrdinal,
-    val verifiedRead: Boolean
+    val verifiedRead: Boolean,
+    val assignedPlanIds: Set<String> = emptySet()
 ) {
     init {
-        require(id.isNotBlank() && sessionId.isNotBlank())
+        require(id.isNotBlank() && sessionId.isNotBlank() && assignedPlanIds.none { it.isBlank() })
         require(startedAtEpochMillis > 0 && completedAtEpochMillis >= startedAtEpochMillis)
         require(lastOrdinal.value >= firstOrdinal.value)
     }
@@ -169,20 +170,33 @@ data class QuranHifzMastery(
 
 @Serializable
 enum class QuranMaskMode { FULL_AYAH, SELECTED_WORDS, PROGRESSIVE, PAGE, SURAH }
+
+@Serializable
+data class QuranWordMask(
+    val reference: QuranAyahReference,
+    val hiddenWordIndexes: Set<Int>,
+    val revealedWordIndexes: Set<Int> = emptySet()
+) {
+    init {
+        require(hiddenWordIndexes.all { it >= 0 })
+        require(revealedWordIndexes.all { it >= 0 && it in hiddenWordIndexes })
+    }
+}
+
+@Serializable
 data class QuranMemorizationSession(
     val id: String = UUID.randomUUID().toString(),
     val planId: String,
     val mode: QuranMaskMode,
     val references: List<QuranAyahReference>,
-    val hiddenWordIndexes: Map<QuranAyahReference, Set<Int>> = emptyMap(),
-    val revealedWordIndexes: Map<QuranAyahReference, Set<Int>> = emptyMap(),
+    val wordMasks: List<QuranWordMask> = emptyList(),
     val startedAtEpochMillis: Long
 ) {
     init {
         require(id.isNotBlank() && planId.isNotBlank() && references.isNotEmpty())
         require(startedAtEpochMillis > 0)
-        require(hiddenWordIndexes.keys.all { it in references })
-        require(revealedWordIndexes.keys.all { it in references })
+        require(wordMasks.all { it.reference in references })
+        require(wordMasks.map { it.reference }.distinct().size == wordMasks.size)
     }
 }
 
