@@ -332,3 +332,5 @@
 - [x] Add contrast-safe multitone Arabic typography inside adhkar cards (body text + accent emphasis + muted metadata/reference roles).
 - [ ] Complete repository-wide Compose color-literal audit across all screens, dialogs, cards, previews and widgets.
 - [ ] Pass Kotlin compilation, unit tests, Android test compilation and lint.
+
+<!-- [verify] validate deleted legacy appearance model and multi-tone card text -->
