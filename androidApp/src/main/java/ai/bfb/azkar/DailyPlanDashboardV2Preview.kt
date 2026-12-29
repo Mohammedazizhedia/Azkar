@@ -2692,7 +2692,7 @@ internal fun DailyPlanDashboardV2Content(
                                 } ?: PlanPlacement.MORNING,
                                 initialScheduledAt = editing?.item?.scheduledAt,
                                 onDismiss = { showAdhkarEditor = false; editingAdhkar = null },
-                                onSave = { selections, schedulePlacement, scheduledAt, recurrence, activeUntil, linkedGroupId ->
+                                onSave = { selections, schedulePlacement, scheduledAt, recurrence, activeUntil, linkedGroupIds ->
                                     runCatching {
                                         if (editing != null) {
                                             require(selections.size == 1) { "تعديل الذكر يقبل ذكرًا واحدًا فقط." }
@@ -2717,48 +2717,59 @@ internal fun DailyPlanDashboardV2Content(
                                                 replacement, schedulePlacement, recurrence, activeUntil, updateSchedule = true
                                             )
                                         } else {
-                                            val uniqueSelections = selections.distinctBy { it.content.id }
-                                            require(uniqueSelections.isNotEmpty()) { "اختر مجموعة محفوظة من إدارة المجموعات والأذكار." }
-                                            val groupId = requireNotNull(linkedGroupId) {
-                                                "إنشاء المجموعات من الخطة اليومية غير متاح؛ أنشئ المجموعة من إدارة المجموعات والأذكار أولًا."
+                                            val selectedIds = linkedGroupIds.distinct()
+                                            require(selectedIds.isNotEmpty()) {
+                                                "اختر مجموعة واحدة على الأقل من إدارة المجموعات والأذكار."
                                             }
-                                            val savedGroup = UserDhikrGroupManagementController(
+                                            val groupController = UserDhikrGroupManagementController(
                                                 SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
-                                            ).load().groups.singleOrNull { it.id == groupId }
-                                                ?: error("المجموعة المحفوظة لم تعد موجودة؛ حدّث إدارة المجموعات ثم أعد المحاولة.")
-                                            val canonicalMemberIds = uniqueSelections.map { it.content.id }.distinct()
-                                            check(savedGroup.dhikrIds.distinct().toSet() == canonicalMemberIds.toSet()) {
-                                                "محتويات المجموعة المحفوظة غير متاحة بالكامل؛ لم يتم إنشاء رابط ناقص."
+                                            )
+                                            val savedGroups = groupController.load().groups.associateBy { it.id }
+                                            require(selectedIds.all { it in savedGroups }) {
+                                                "إحدى المجموعات المحددة لم تعد موجودة؛ حدّث القائمة ثم أعد المحاولة."
                                             }
-                                            val orderedSelections = uniqueSelections.sortedBy { selection ->
-                                                savedGroup.dhikrIds.indexOf(selection.content.id).let { if (it < 0) Int.MAX_VALUE else it }
-                                            }
-                                            val planLinkId = UUID.randomUUID().toString()
                                             val ruleRecurrence = recurrence?.takeUnless { it is PlanRecurrence.Once }
-                                            val drafts = orderedSelections.map { selection ->
-                                                val target = resolveAdhkarTarget(
-                                                    selection.placement.id, groupId,
-                                                    selection.placement.repetition.defaultCount ?: 1
-                                                )
-                                                val item = AdhkarPlanItemFactory.fromCanonical(
-                                                    content = selection.content,
-                                                    placement = selection.placement,
-                                                    planItemId = selection.placement.id + "::group::" + groupId + "::link::" + planLinkId,
-                                                    targetCountOverride = target,
-                                                    adhkarGroupId = groupId,
-                                                    adhkarProgressContextId = groupId
-                                                ).copy(
-                                                    title = selection.content.titleAr,
-                                                    scheduledAt = scheduledAt,
-                                                    adhkarGroupName = savedGroup.name
-                                                )
-                                                DailyPlanRuleDraft(
-                                                    ruleId = "adhkar-" + UUID.randomUUID(),
-                                                    placement = schedulePlacement,
-                                                    item = item,
-                                                    recurrence = ruleRecurrence,
-                                                    activeUntil = activeUntil
-                                                )
+                                            val drafts = selectedIds.flatMap { groupId ->
+                                                val savedGroup = requireNotNull(savedGroups[groupId])
+                                                val groupSelections = selections
+                                                    .filter { it.adhkarGroupId == groupId }
+                                                    .distinctBy { it.content.id }
+                                                require(groupSelections.isNotEmpty()) {
+                                                    "المجموعة ${savedGroup.name} لا تحتوي على أذكار متاحة للربط."
+                                                }
+                                                val canonicalMemberIds = groupSelections.map { it.content.id }.toSet()
+                                                check(savedGroup.dhikrIds.toSet() == canonicalMemberIds) {
+                                                    "محتويات المجموعة ${savedGroup.name} غير متاحة بالكامل؛ لم يتم إنشاء رابط ناقص."
+                                                }
+                                                val orderedSelections = groupSelections.sortedBy { selection ->
+                                                    savedGroup.dhikrIds.indexOf(selection.content.id)
+                                                }
+                                                val planLinkId = UUID.randomUUID().toString()
+                                                orderedSelections.map { selection ->
+                                                    val target = resolveAdhkarTarget(
+                                                        selection.placement.id, groupId,
+                                                        selection.placement.repetition.defaultCount ?: 1
+                                                    )
+                                                    val item = AdhkarPlanItemFactory.fromCanonical(
+                                                        content = selection.content,
+                                                        placement = selection.placement,
+                                                        planItemId = selection.placement.id + "::group::" + groupId + "::link::" + planLinkId,
+                                                        targetCountOverride = target,
+                                                        adhkarGroupId = groupId,
+                                                        adhkarProgressContextId = groupId
+                                                    ).copy(
+                                                        title = selection.content.titleAr,
+                                                        scheduledAt = scheduledAt,
+                                                        adhkarGroupName = savedGroup.name
+                                                    )
+                                                    DailyPlanRuleDraft(
+                                                        ruleId = "adhkar-" + UUID.randomUUID(),
+                                                        placement = schedulePlacement,
+                                                        item = item,
+                                                        recurrence = ruleRecurrence,
+                                                        activeUntil = activeUntil
+                                                    )
+                                                }
                                             }
                                             adhkarAuthoringRepository.addRules(presentation.date, drafts)
                                         }
@@ -2768,11 +2779,11 @@ internal fun DailyPlanDashboardV2Content(
                                             editingAdhkar = null
                                             selectedWorkspace = DailyPlanV2Workspace.VIEW
                                             selectedViewAxis = PlanAxis.ADHKAR
-                                            mutationError = if (editing != null) "تم تعديل الذكر." else if (linkedGroupId != null) "تم ربط المجموعة المحفوظة بالخطة دون نسخ محتوياتها." else "تم ربط المجموعة المحفوظة بالخطة دون نسخ محتوياتها."
+                                            mutationError = if (editing != null) "تم تعديل الذكر." else "تم ربط ${linkedGroupIds.size} مجموعة بالخطة دون نسخ محتوياتها."
                                             onQuranRuleChanged()
                                             null
                                         },
-                                        onFailure = { failure -> failure.message ?: "تعذر حفظ مجموعة الأذكار." }
+                                        onFailure = { failure -> failure.message ?: "تعذر ربط مجموعات الأذكار." }
                                     )
                                 }
                             )
