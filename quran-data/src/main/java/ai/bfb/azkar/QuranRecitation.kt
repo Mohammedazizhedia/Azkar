@@ -15,7 +15,7 @@ import ai.bfb.azkar.data.quran.QuranRecitationOption as DataQuranRecitationOptio
 import ai.bfb.azkar.data.quran.QuranSurahAudioFile as DataQuranSurahAudioFile
 
 typealias QuranSurahAudioFile = DataQuranSurahAudioFile
-internal typealias QuranRecitationOption = DataQuranRecitationOption
+typealias QuranRecitationOption = DataQuranRecitationOption
 
 object QuranRecitationCatalog {
     private const val API = "https://api.mp3quran.net/v4"
