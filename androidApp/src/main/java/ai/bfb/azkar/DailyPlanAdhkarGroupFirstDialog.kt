@@ -309,7 +309,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
             val content = canonical[canonicalId] ?: return@mapNotNull null
             val placement = placements.firstOrNull { it.dhikrId == canonicalId } ?: return@mapNotNull null
             SelectedAdhkarPlacement(content, placement, null, group.id, group.name)
-        }
+        }.distinctBy { it.content.id }
 
     val chosen = if (linking) {
         linkedGroups.flatMap(::resolveSavedGroupMembers)
