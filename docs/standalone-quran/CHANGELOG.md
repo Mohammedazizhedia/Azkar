@@ -183,3 +183,7 @@
 
 ## 2026-12-29 — Pass 68
 - Made the recitation center's offline-download rights restriction visible before opening an individual reciter.
+
+
+## 2026-12-29 — Pass 69
+- Preserved the originating plan center when navigating to the dedicated calendar and returning; calendar day links still open the relevant plan center.

@@ -248,3 +248,7 @@
 
 ## Pass 68 — recitation rights visibility
 - The recitation center heading now states directly that available recordings can be streamed while offline downloads remain disabled pending rights verification for each recording.
+
+
+## Pass 69 — preserve calendar return navigation
+- Opening the dedicated calendar from Wird, Khatmah, Hifz or Murajaah now returns to the originating plan center when Back is pressed. Opening it from the dashboard still returns to the dashboard; opening a plan from a calendar day switches to that plan center.

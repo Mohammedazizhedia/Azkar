@@ -156,6 +156,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var showTopicEditor by remember { mutableStateOf(false) }
                 var showTopicAyahEditor by remember { mutableStateOf(false) }
                 var selectedCenter by remember { mutableStateOf<QuranCenterDestination?>(null) }
+                var calendarReturnCenter by remember { mutableStateOf<QuranCenterDestination?>(null) }
                 var editorKind by remember { mutableStateOf<QuranPlanKind?>(null) }
                 var selectedPlan by remember { mutableStateOf<QuranStudyPlan?>(null) }
                 var pendingHifzPlanId by remember { mutableStateOf<String?>(null) }
@@ -570,7 +571,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 kind = QuranPlanKind.WIRD,
                                 onBack = { scope.launch { refreshCenterData(); selectedCenter = null } },
                                 onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS },
-                                onOpenCalendar = { selectedCenter = QuranCenterDestination.CALENDAR }
+                                onOpenCalendar = { calendarReturnCenter = QuranCenterDestination.WIRD; selectedCenter = QuranCenterDestination.CALENDAR }
                             )
                         }
                         QuranCenterDestination.KHATMAH -> {
@@ -579,7 +580,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 kind = QuranPlanKind.KHATMAH,
                                 onBack = { scope.launch { refreshCenterData(); selectedCenter = null } },
                                 onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS },
-                                onOpenCalendar = { selectedCenter = QuranCenterDestination.CALENDAR }
+                                onOpenCalendar = { calendarReturnCenter = QuranCenterDestination.KHATMAH; selectedCenter = QuranCenterDestination.CALENDAR }
                             )
                         }
                         QuranCenterDestination.HIFZ, QuranCenterDestination.MURAJAAH -> {
@@ -589,7 +590,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     kind = if (center == QuranCenterDestination.MURAJAAH) QuranPlanKind.MURAJAAH else QuranPlanKind.HIFZ,
                                     onBack = { scope.launch { refreshCenterData(); showHifzPlanList = false } },
                                     onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS },
-                                    onOpenCalendar = { selectedCenter = QuranCenterDestination.CALENDAR }
+                                    onOpenCalendar = { calendarReturnCenter = center; selectedCenter = QuranCenterDestination.CALENDAR }
                                 )
                             } else {
                             val session = activeHifzSession
@@ -880,8 +881,12 @@ class QuranStandaloneActivity : ComponentActivity() {
                         QuranCenterDestination.CALENDAR -> {
                             QuranStandaloneCalendarScreen(
                                 host = host,
-                                onBack = { selectedCenter = null },
+                                onBack = {
+                                    selectedCenter = calendarReturnCenter
+                                    calendarReturnCenter = null
+                                },
                                 onOpenPlanCenter = { kind ->
+                                    calendarReturnCenter = null
                                     selectedCenter = when (kind) {
                                         QuranPlanKind.WIRD -> QuranCenterDestination.WIRD
                                         QuranPlanKind.KHATMAH -> QuranCenterDestination.KHATMAH

@@ -261,3 +261,10 @@
 ## Pass 68 — recitation rights visibility
 - [x] State offline-download restriction on the main recitation center screen, not only inside each reciter dialog.
 - [ ] Exact-head no-APK CI for all center visibility, calendar and package loading changes.
+
+
+## Pass 69 — calendar navigation continuity
+- [x] Preserve the originating plan center when opening the calendar from a plan screen.
+- [x] Keep dashboard-origin calendar navigation returning to the dashboard.
+- [x] Calendar day actions continue to open the matching plan center.
+- [ ] Exact-head no-APK CI for all center visibility and navigation changes.
