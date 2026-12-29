@@ -89,6 +89,7 @@ fun QuranReaderSurface(
     onOpenTafsir: () -> Unit,
     onOpenRecitations: () -> Unit,
     onOpenDownloads: () -> Unit,
+    statusMessage: String? = null,
     onWordTap: ((String) -> Boolean)? = null,
     onWordLongPress: ((String) -> Unit)? = null,
     onEmptyPageTap: (() -> Unit)? = null,
@@ -110,6 +111,14 @@ fun QuranReaderSurface(
                 }
                 TextButton(onClick = onOpenSearch) { Text("بحث", color = Color(0xFFC6A66A), fontSize = 10.sp) }
                 TextButton(onClick = { settingsOpen = true }) { Text("إعدادات", color = Color(0xFFC6A66A), fontSize = 10.sp) }
+            }
+            statusMessage?.let { message ->
+                Text(
+                    message,
+                    modifier = Modifier.fillMaxWidth().background(Color(0xFF332B1B)).padding(horizontal = 10.dp, vertical = 5.dp),
+                    color = Color(0xFFE0C78F),
+                    fontSize = 9.sp
+                )
             }
             Row(
                 Modifier.fillMaxWidth().background(Color(0xFF1B211D)).padding(horizontal = 8.dp, vertical = 2.dp),
