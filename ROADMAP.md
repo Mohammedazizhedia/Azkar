@@ -445,3 +445,6 @@
 - [x] Correct the Daily Plan save/reload test to expect the V13 source ID (`v13_morning`) rather than the stale V12 ID.
 - [ ] Pass exact-main unit tests, Android test compilation, Kotlin compilation, and lint.
 - [ ] Device review remains with the user; no APK or emulator unless explicitly requested.
+
+
+<!-- [verify] V13 Daily Plan group picker round-trip and exact-main Kotlin/tests/lint; no APK -->
