@@ -4,6 +4,7 @@ import ai.bfb.azkar.domain.content.*
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -114,6 +117,10 @@ internal fun DailyPlanAdhkarCard(
     val verificationColor = editorialStatusColor(dhikr.editorialStatus)
     val swipeDistance = remember(dhikr.id) { mutableFloatStateOf(0f) }
     val completionColor = if (isCompleted) palette.success else palette.accent
+    val darkGoldRelief = palette.background.red + palette.background.green + palette.background.blue < 1.5f &&
+        palette.accent.isMatteGoldAccent()
+    val goldRelief = matteGold3D(palette.accent, darkGoldRelief)
+    val goldEdgeBrush = if (darkGoldRelief) goldRelief.brush() else SolidColor(palette.accent.copy(alpha = .62f))
     val textPresentation = androidx.compose.runtime.remember(dhikr.id, dhikr.text) {
         presentDhikrText(dhikr.text)
     }
@@ -124,8 +131,18 @@ internal fun DailyPlanAdhkarCard(
             .then(if (reduceMotion) Modifier else Modifier.animateContentSize())
             .clip(corner)
             .background(palette.surface)
-            .border(if (isReorderTarget) 2.5.dp else if (showVerificationColors && verificationColorStyle == "BORDER") 1.6.dp else 1.dp,
-                if (isReorderTarget) palette.accent else if (showVerificationColors && verificationColorStyle == "BORDER") verificationColor.copy(alpha = .85f) else palette.accent.copy(alpha = .62f), corner)
+            .border(
+                BorderStroke(
+                    if (isReorderTarget) 2.5.dp else if (showVerificationColors && verificationColorStyle == "BORDER") 1.6.dp else 1.dp,
+                    when {
+                        isReorderTarget && darkGoldRelief -> goldRelief.brush()
+                        isReorderTarget -> SolidColor(palette.accent)
+                        showVerificationColors && verificationColorStyle == "BORDER" -> SolidColor(verificationColor.copy(alpha = .85f))
+                        else -> goldEdgeBrush
+                    }
+                ),
+                corner
+            )
             .drawWithContent {
                 drawContent()
                 if (showVerificationColors && verificationColorStyle == "SIDE_BAR") {
@@ -142,20 +159,20 @@ internal fun DailyPlanAdhkarCard(
                 if (threeDimensionalStyle) {
                     val edge = 3.dp.toPx()
                     drawRoundRect(
-                        color = palette.accent.copy(alpha = 0.42f),
+                        brush = if (darkGoldRelief) goldRelief.brush() else Brush.linearGradient(listOf(palette.accent.copy(alpha = 0.42f), palette.accent.copy(alpha = 0.42f))),
                         topLeft = androidx.compose.ui.geometry.Offset(edge, edge),
                         size = androidx.compose.ui.geometry.Size(size.width - edge * 2, size.height - edge * 2),
                         cornerRadius = androidx.compose.ui.geometry.CornerRadius((cardCornerRadius - 3f).coerceAtLeast(5f).dp.toPx()),
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2.dp.toPx())
                     )
                     drawLine(
-                        color = palette.accent.copy(alpha = 0.78f),
+                        color = if (darkGoldRelief) goldRelief.deepShade.copy(alpha = 0.92f) else palette.accent.copy(alpha = 0.78f),
                         start = androidx.compose.ui.geometry.Offset(10.dp.toPx(), size.height - 2.dp.toPx()),
                         end = androidx.compose.ui.geometry.Offset(size.width - 10.dp.toPx(), size.height - 2.dp.toPx()),
                         strokeWidth = 2.dp.toPx()
                     )
                     drawLine(
-                        color = palette.accent.copy(alpha = 0.50f),
+                        color = if (darkGoldRelief) goldRelief.shade.copy(alpha = 0.86f) else palette.accent.copy(alpha = 0.50f),
                         start = androidx.compose.ui.geometry.Offset(size.width - 2.dp.toPx(), 10.dp.toPx()),
                         end = androidx.compose.ui.geometry.Offset(size.width - 2.dp.toPx(), size.height - 10.dp.toPx()),
                         strokeWidth = 2.dp.toPx()
