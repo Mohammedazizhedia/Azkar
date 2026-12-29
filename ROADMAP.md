@@ -239,3 +239,12 @@
 - [x] Keep the reset handler ordered after its helper dependencies; follow-up code commit `96b274f4406eb847d7b0b244b1e543e23cbede0e`.
 
 - [x] Route hide-only recovery through the single group restore control; retain only counter-completion undo as rollback of the associated counter action. Latest source commit `efea31149b8587541058da3530b6f5ea8facc7a3`.
+
+
+## Milestone 20 — Single-step / undo-all control
+- [x] Replace repeated completion snackbar undo prompts with one persistent control.
+- [x] Single tap reverses one latest completion; long press reverses all remaining completion entries.
+- [x] Preserve the existing Daily Plan versus ordinary-group undo stacks and counter/visibility rollback behavior.
+- [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
+- [ ] Verify single-step and long-press-all behavior on phone and Huawei MatePad.
+- No APK or emulator unless explicitly requested.
