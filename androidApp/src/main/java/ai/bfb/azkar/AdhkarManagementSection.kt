@@ -82,18 +82,6 @@ internal fun AdhkarManagementSection(
             }
             DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
                 DropdownMenuItem(
-                    text = { Text("تعديل الذكر") },
-                    leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
-                    onClick = {
-                        showMoreMenu = false
-                        editTitle = item.title
-                        editText = item.text
-                        editVirtue = item.virtue
-                        editSource = item.source
-                        showEditDhikr = true
-                    }
-                )
-                DropdownMenuItem(
                     text = { Text("ملاحظتي") },
                     leadingIcon = { Icon(Icons.Default.Bookmark, contentDescription = null) },
                     onClick = { showMoreMenu = false; noteText = note; showNoteDialog = true }
