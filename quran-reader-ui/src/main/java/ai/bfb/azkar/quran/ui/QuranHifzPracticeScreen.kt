@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun QuranHifzEntryDialog(
+    surahAyahCount: (Int) -> Int,
     onDismiss: () -> Unit,
     onStart: (QuranAyahReference) -> Unit
 ) {
@@ -59,7 +60,10 @@ fun QuranHifzEntryDialog(
         confirmButton = {
             Button(onClick = {
                 runCatching {
-                    QuranAyahReference(surah.toInt(), ayah.toInt())
+                    val surahNumber = surah.toInt()
+                    val ayahNumber = ayah.toInt()
+                    require(ayahNumber in 1..surahAyahCount(surahNumber)) { "رقم الآية غير موجود في السورة." }
+                    QuranAyahReference(surahNumber, ayahNumber)
                 }.onSuccess(onStart).onFailure { error = it.message ?: "راجع رقم السورة والآية." }
             }) { Text("ابدأ الحفظ") }
         },
