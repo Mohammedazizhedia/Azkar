@@ -148,3 +148,5 @@ This does not mean the centers or standalone app are complete. The screens still
 Next implementation slice: durable host-scoped center storage and event-ledger implementation, then connect the reader and center workflows to it.
 
 - The native Quran.ws QVP page surface and QTD1 Tajweed renderer adapter now live in :quran-reader-ui, with original files archived and host-provided pinned renderer runtime. This is a real reader rendering component extraction; the larger QuranReaderScreen navigation/study shell remains host-coupled and is not yet extracted.
+
+- QuranStudyCenterCoordinator now owns plan lifecycle orchestration, but delegates all persistence to QuranStudyCenterRepository and all date/time/reminders to QuranCalendarTimeHost. It resolves plan targets against the canonical 6,236-ayah order and records progress only from verified events explicitly assigned to a plan.
