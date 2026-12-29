@@ -57,3 +57,11 @@
 - Completed trust-provider, recitation parser/model, pinned HTTP helper/policy, and QVP/QVL host-integration code slices.
 - Added focused unit coverage for the extracted recitation parser. Earlier Actions events without `[verify]` were skipped and are not treated as validation.
 - Exact-head grouped no-APK verification is the next gate; no APK or emulator/device run.
+
+
+## 2026-12-29 — Standalone centers follow-up
+- Connected the standalone download center to signed and pinned offline package queues with progress, cancellation, retry and supported removal.
+- Added storage-capacity checks for pinned libraries.
+- Isolated standalone recitation downloads from Azkar's recitation storage while preserving existing host defaults.
+- Made reader bookmark saving idempotent.
+- Fixed QVP AAR subproject references in both host Gradle files.
