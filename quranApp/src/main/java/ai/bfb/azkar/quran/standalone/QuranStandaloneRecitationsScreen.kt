@@ -3,14 +3,12 @@ package ai.bfb.azkar.quran.standalone
 import ai.bfb.azkar.QuranAyahAudioPlayer
 import ai.bfb.azkar.QuranRecitationCatalog
 import ai.bfb.azkar.QuranRecitationOption
-import ai.bfb.azkar.data.quran.QuranRecitationDownloadWorker
 import ai.bfb.azkar.data.quran.QuranRecitationLibraryStore
 import ai.bfb.azkar.quran.ui.QuranRecitationCardState
 import ai.bfb.azkar.quran.ui.QuranRecitationCenterScreen
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -28,21 +26,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.work.Constraints
-import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkInfo
-import androidx.work.WorkManager
-import androidx.work.workDataOf
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -58,7 +47,6 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
     var isPlaying by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
-    var downloadStates by remember { mutableStateOf<Map<Int, WorkInfo?>>(emptyMap()) }
     var downloadedSurahSets by remember { mutableStateOf<Map<String, Set<Int>>>(emptyMap()) }
 
     DisposableEffect(player) {
@@ -81,33 +69,6 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
         }
     }
 
-    LaunchedEffect(selected?.code) {
-        val code = selected?.code ?: return@LaunchedEffect
-        while (true) {
-            val surahs = selected?.availableSurahs.orEmpty()
-            val states = withContext(Dispatchers.IO) {
-                surahs.associateWith { surah ->
-                    runCatching {
-                        WorkManager.getInstance(context)
-                            .getWorkInfosForUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(code, surah))
-                            .get().firstOrNull()
-                    }.getOrNull()
-                }
-            }
-            downloadStates = states
-            val knownDownloaded = downloadedSurahSets[code].orEmpty()
-            val newlyVerified = withContext(Dispatchers.IO) {
-                states.filter { (surah, work) ->
-                    surah !in knownDownloaded && work?.state == WorkInfo.State.SUCCEEDED &&
-                        library.isDownloaded(code, surah)
-                }.keys
-            }
-            if (newlyVerified.isNotEmpty()) {
-                downloadedSurahSets = downloadedSurahSets + (code to (knownDownloaded + newlyVerified))
-            }
-            delay(1_500)
-        }
-    }
 
     Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
         Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp)) {
@@ -140,15 +101,12 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
                     Text(recitation.recitationName, color = Color(0xFF9B7B42), fontSize = 11.sp)
                     Text("التسجيلات المتاحة: ${recitation.surahCount}", fontSize = 11.sp)
                     Text(
-                        "التنزيل يحفظ ملف السورة وتوقيتات الآيات محليًا مع التحقق من الحجم والبصمة. التنزيل عبر Wi‑Fi افتراضيًا.",
+                        "يمكن الاستماع مباشرة، أو تشغيل السور المحفوظة محليًا. التنزيل الجديد متوقف حتى توثيق حقوق إعادة التوزيع.",
                         fontSize = 10.sp, color = Color(0xFF777777)
                     )
                     LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
                         items(recitation.availableSurahs, key = { it }) { surah ->
                             val downloaded = surah in downloadedSurahSets[recitation.code].orEmpty()
-                            val workName = QuranRecitationDownloadWorker.uniqueWorkName(recitation.code, surah)
-                            val work = downloadStates[surah]
-                            val progress = work?.progress?.getInt(QuranRecitationDownloadWorker.KEY_PROGRESS, 0) ?: 0
                             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                 TextButton(
                                     onClick = {
