@@ -31,3 +31,10 @@
 
 ## Verification request — latest code head
 - Request exact-head CI for QVL-required installed-readiness and MP3Quran publisher byte-count/SHA-256 download enforcement. The code commits themselves did not carry the workflow's [verify] trigger, so earlier push runs were intentionally skipped; this marker queues the full no-APK verification now.
+
+
+## Pass 33 — standalone host boundary audit (2026-12-29)
+- Added ARCHITECTURE_EXTRACTION_PLAN.md after verifying the actual Gradle graph and Quran host coupling. Current modules remain only :core-domain and :androidApp; no standalone Quran app or extracted Quran Android library exists yet.
+- The reader directly constructs Quran stores/services and MainActivity supplies Azkar-only theme, daily-plan page progress, immersive orientation and ayah-to-personal-dhikr export. Extraction must use one shared engine with explicit host adapters, not a copied reader.
+- Defined target boundaries for pure Quran domain, Android data/download/rendering, reusable Compose UI and two hosts (Azkar + standalone), including host-specific calendar/time/notifications, isolated standalone data, preserved Azkar preferences and WorkManager namespaces.
+- MP3Quran stream URL parsing remains compatible when optional download integrity fields are absent; offline installation alone requires the published byte count and SHA-256. Exact-head CI is still required for the latest audio/QVL code.
