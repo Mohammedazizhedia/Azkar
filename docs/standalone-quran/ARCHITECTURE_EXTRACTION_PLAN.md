@@ -139,6 +139,7 @@ The previous extraction-only roadmap has been superseded by the broader product 
 - :quran-reader-ui Compose library, wired into :androidApp.
 - Reusable Arabic dashboard and center screens for the Mushaf/study area, wird/khatmah, hifz/revision, tasmee', content downloads, topics and recitations.
 - Host-neutral center models, schedule rules, verified reading event ledger contracts, mastery/review models, tasmee' attempt models, topic links and progress reporting in :quran-domain.
+- Host-namespaced AndroidX DataStore persistence in :quran-data with atomic/idempotent writes, explicit plan-event assignment and resumable memorization sessions.
 - Pure domain engines for recurrence, unique verified reading progress, khatmah allocation and spaced review.
 - QuranStudyCenterRepository and QuranCalendarTimeHost contracts, with host implementations still pending.
 
