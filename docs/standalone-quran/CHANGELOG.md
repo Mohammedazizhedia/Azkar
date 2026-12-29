@@ -239,3 +239,5 @@
 - Fix commit `0ffb3299218e16b1467ea6f5f16f510b22605c70`; exact-head CI pending. No APK/emulator.
 
 - Exact-head verification trigger for Pass 75 staged Back correction; run Kotlin/tests/lint and Quran package checks only. No APK or emulator.
+
+- Added a reader-scoped Android system BackHandler for Expand/Focus, preventing the Activity's generic center-exit handler from bypassing stage unwinding. Commit `c32a85ba865df02176fad698564d35a1e6267a3e`; exact-head CI pending.
