@@ -1321,7 +1321,7 @@ internal fun DailyPlanDashboardV2Content(
                                                 .toList()
                                                 .sortedBy { (groupKey, _) -> adhkarGroupOrder[groupKey.first] ?: Int.MAX_VALUE }
                                         }
-                                        if (adhkarItemsByPlanGroup.isNotEmpty()) {
+                                        if (adhkarItemsByPlanGroup.isNotEmpty() || visibleSectionItems.any { projected -> projected.item.axis == PlanAxis.ADHKAR && projected.item.adhkarGroupId.isNullOrBlank() && (projected.item.canonicalContentId != null || projected.item.sourcePlacementId != null) }) {
                                             Column(
                                                 modifier = Modifier.fillMaxWidth(),
                                                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -1455,7 +1455,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                 modifier = Modifier.fillMaxWidth(),
                                                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                                                             ) {
-                                                                groupItems.forEach { member ->
+                                                                if (expandedPlanAdhkarGroups[expandedGroupKey] == true) groupItems.forEach { member ->
                                                                     val memberId = member.item.canonicalContentId
                                                                     val memberContext = member.item.adhkarProgressContextId?.takeIf { it.isNotBlank() }
                                                                     val memberCumulative = if (!memberId.isNullOrBlank() && memberContext != null) {
@@ -1676,7 +1676,7 @@ internal fun DailyPlanDashboardV2Content(
 
                                         if (directAdhkarItems.isNotEmpty()) {
                                             val directGroups = directAdhkarItems.groupBy {
-                                                Triple(it.sourceRuleId, it.origin, it.placement)
+                                                Triple(it.placement, it.item.adhkarProgressContextId, it.origin)
                                             }
                                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                                 directGroups.values.forEach { entries ->
