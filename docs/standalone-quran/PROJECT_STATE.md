@@ -141,4 +141,4 @@
 - Fix commit: `5a78ff44b077b7e9cca5faac707087ddb4804495`.
 - The GitHub Actions run for this fix commit has not appeared in the repository's Actions run list yet; compile/test/lint therefore remains unverified. No APK or emulator.
 
-- Follow-up verification trigger: commit `b7c1...` requests the grouped no-APK gate after Pass 50; this does not authorize APK packaging or emulator execution.
+- Follow-up verification trigger: commit `951bc1a532e76ec651fd17d3afefffc74daecb0a` requests the grouped no-APK gate after Pass 50; this does not authorize APK packaging or emulator execution.
