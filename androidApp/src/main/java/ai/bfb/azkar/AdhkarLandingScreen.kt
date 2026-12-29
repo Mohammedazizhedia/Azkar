@@ -254,7 +254,7 @@ internal fun AdhkarLandingScreen(
             }
         }
     }
-
+}
 
 @Composable
 private fun LandingDragHandle(
