@@ -1508,7 +1508,7 @@ internal fun DailyPlanDashboardV2Content(
                                                                                                     refreshProgress(presentation.date)
                                                                                                 }.onFailure { mutationError = it.message ?: "تعذر إكمال هدف الذكر." }
                                                                                             }, contentPadding = PaddingValues(horizontal = 7.dp, vertical = 0.dp)) {
-                                                                                                Text("إكمال الهدف", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                                                                                Text("إتمام", color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                                                                             }
                                                                                         }
                                                                                         TextButton(
