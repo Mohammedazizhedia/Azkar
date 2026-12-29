@@ -40,8 +40,6 @@ class SharedPreferencesSettingsRepository(
             AppearanceMode.DARK
         )
         // Legacy palette IDs are no longer loaded; every screen uses AzkarVisualTokens.
-        val theme = ThemeId.OBSIDIAN_HALO
-
         val fontScale = preferences.getFloat(KEY_FONT_SCALE, 1.0f)
             .coerceIn(AccessibilitySettings.MIN_FONT_SCALE, AccessibilitySettings.MAX_FONT_SCALE)
 
