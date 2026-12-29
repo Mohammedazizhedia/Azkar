@@ -13,6 +13,9 @@ import ai.bfb.azkar.data.quran.QuranCatalogTrust
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogContract
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogItem
 import ai.bfb.azkar.data.quran.QuranPackageDownloadWorker
+import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.data.quranws.QuranWsPageStore
+import java.io.File
 import ai.bfb.azkar.data.quran.QuranSignedCatalogClient
 import ai.bfb.azkar.data.quranws.QuranWsMadinahPackageContract
 import ai.bfb.azkar.data.quranws.QuranWsMadinahPagesDownloadWorker
@@ -92,6 +95,23 @@ class QuranStandaloneDownloadRepository(context: Context) {
 
     fun workInfo(packageId: String): WorkInfo? =
         workManager.getWorkInfosForUniqueWork("quran-package-$packageId").get().firstOrNull()
+
+    fun isInstalled(item: QuranDownloadCatalogItem): Boolean = when (item.category) {
+        QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT ->
+            runCatching { QuranOfflinePackageRepository(appContext).load() != null }.getOrDefault(false)
+        QuranWsMadinahPackageContract.CATEGORY ->
+            runCatching {
+                QuranWsPageStore(File(appContext.filesDir, "quran-ws/madinah-pages-" + item.version))
+            }.isSuccess
+        else -> false
+    }
+
+    fun remove(item: QuranDownloadCatalogItem) {
+        require(item.category == QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT) {
+            "إزالة هذه الحزمة غير متاحة من هذا الإصدار."
+        }
+        QuranOfflinePackageRepository(appContext).removeInstalledPackage()
+    }
 
     fun availableStorageBytes(): Long = StatFs(appContext.filesDir.absolutePath).availableBytes
 
