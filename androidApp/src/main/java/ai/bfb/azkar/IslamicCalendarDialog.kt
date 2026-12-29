@@ -206,7 +206,7 @@ internal fun IslamicCalendarDialog(
                                             day.event == IslamicCalendarEvent.EID_ADHA
                                         val tint = when {
                                             isSelected -> palette.accent
-                                            isEid -> Color(0xFFB58A35).copy(alpha = .18f)
+                                            isEid -> palette.accent.copy(alpha = .18f)
                                             day.event != IslamicCalendarEvent.NONE -> palette.accent.copy(alpha = .10f)
                                             day.isFriday -> palette.accent.copy(alpha = .16f)
                                             day.isMondayOrThursday -> palette.muted.copy(alpha = .12f)
@@ -229,13 +229,13 @@ internal fun IslamicCalendarDialog(
                                         ) {
                                             Text(
                                                 day.hijriDay.toString(),
-                                                color = if (isSelected) Color.White else palette.text,
+                                                color = if (isSelected) palette.onAccent else palette.text,
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
                                                 day.gregorianDate.dayOfMonth.toString(),
-                                                color = if (isSelected) Color.White.copy(alpha = .8f) else palette.muted,
+                                                color = if (isSelected) palette.onAccent.copy(alpha = .8f) else palette.muted,
                                                 fontSize = 8.sp
                                             )
                                             val marker = when {
@@ -250,7 +250,7 @@ internal fun IslamicCalendarDialog(
                                                 else -> ""
                                             }
                                             if (marker.isNotEmpty()) {
-                                                Text(marker, color = if (isSelected) Color.White else palette.accent, fontSize = 7.sp, maxLines = 1)
+                                                Text(marker, color = if (isSelected) palette.onAccent else palette.accent, fontSize = 7.sp, maxLines = 1)
                                             }
                                         }
                                     }
@@ -324,7 +324,7 @@ internal fun IslamicCalendarDialog(
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = palette.accent)
                 ) {
-                    Text("استخدام هذا التاريخ في خطة اليوم", color = Color.White)
+                    Text("استخدام هذا التاريخ في خطة اليوم", color = palette.onAccent)
                 }
             }
         }
