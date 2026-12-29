@@ -107,39 +107,6 @@ private fun widgetSafeForeground(foreground: Color, background: Color, minimum: 
 
 private data class WidgetPalette(val background: Color, val foreground: Color, val accent: Color, val muted: Color)
 
-private fun DashboardWidgetTheme.toThemeId(): ThemeId? = when (this) {
-    DashboardWidgetTheme.FOLLOW_APP, DashboardWidgetTheme.LIGHT, DashboardWidgetTheme.DARK,
-    DashboardWidgetTheme.AURORA_A, DashboardWidgetTheme.AURORA_B -> null
-    DashboardWidgetTheme.EMERALD_SANCTUARY -> ThemeId.EMERALD_SANCTUARY
-    DashboardWidgetTheme.MOONLIT_INDIGO -> ThemeId.MOONLIT_INDIGO
-    DashboardWidgetTheme.DAWN_SANDSTONE -> ThemeId.DAWN_SANDSTONE
-    DashboardWidgetTheme.JADE_HORIZON -> ThemeId.JADE_HORIZON
-    DashboardWidgetTheme.OBSIDIAN_HALO -> ThemeId.OBSIDIAN_HALO
-    DashboardWidgetTheme.PEARL_SAGE -> ThemeId.PEARL_AND_SAGE
-    DashboardWidgetTheme.TWILIGHT_PLUM -> ThemeId.TWILIGHT_PLUM
-    DashboardWidgetTheme.DESERT_NIGHT -> ThemeId.DESERT_NIGHT
-    DashboardWidgetTheme.SAGE_HARMONY -> ThemeId.SAGE_HARMONY
-    DashboardWidgetTheme.EVENING_ROSE -> ThemeId.EVENING_ROSE
-    DashboardWidgetTheme.SERENE_GRAY -> ThemeId.SERENE_GRAY
-    DashboardWidgetTheme.SOFT_BEIGE -> ThemeId.SOFT_BEIGE
-    DashboardWidgetTheme.TWILIGHT_LAVENDER -> ThemeId.TWILIGHT_LAVENDER
-    DashboardWidgetTheme.DUSTY_ROSE -> ThemeId.DUSTY_ROSE
-    DashboardWidgetTheme.DUNE_WARMTH -> ThemeId.DUNE_WARMTH
-    DashboardWidgetTheme.MIST_AQUA -> ThemeId.MIST_AQUA
-    DashboardWidgetTheme.EMERALD_DIGITAL -> ThemeId.EMERALD_DIGITAL
-    DashboardWidgetTheme.SKY_DIGITAL -> ThemeId.SKY_DIGITAL
-    DashboardWidgetTheme.GOLD_DIGITAL -> ThemeId.GOLD_DIGITAL
-    DashboardWidgetTheme.VIOLET_DIGITAL -> ThemeId.VIOLET_DIGITAL
-    DashboardWidgetTheme.NATURE_DIGITAL -> ThemeId.NATURE_DIGITAL
-    DashboardWidgetTheme.NIGHT_DIGITAL -> ThemeId.NIGHT_DIGITAL
-    DashboardWidgetTheme.MINT_GLASS -> ThemeId.MINT_GLASS
-    DashboardWidgetTheme.SKY_GLASS -> ThemeId.SKY_GLASS
-    DashboardWidgetTheme.LAVENDER_GLASS -> ThemeId.LAVENDER_GLASS
-    DashboardWidgetTheme.PEARL_GLASS -> ThemeId.PEARL_GLASS
-    DashboardWidgetTheme.SAGE_GLASS -> ThemeId.SAGE_GLASS
-    DashboardWidgetTheme.SMOKE_GLASS -> ThemeId.SMOKE_GLASS
-}
-
 private fun elementsSafe(config: DashboardWidgetConfig?): List<DashboardWidgetElement> = config?.elements.orEmpty()
 
 private data class LinkedDhikrWidgetData(
@@ -330,22 +297,15 @@ class AzkarWidget : GlanceAppWidget() {
             runCatching { PrayerCountdownCalculator.nextPrayer(now, todaySchedule, tomorrowSchedule) }.getOrNull()
         } else null
         val appSettings = runCatching { SharedPreferencesSettingsRepository(context).load() }.getOrNull()
-        val selectedWidgetTheme = config?.theme ?: DashboardWidgetTheme.FOLLOW_APP
         val systemIsDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        val isDarkTheme = when (selectedWidgetTheme) {
-            DashboardWidgetTheme.DARK -> true
-            DashboardWidgetTheme.LIGHT -> false
-            else -> when (appSettings?.appearanceMode) {
-                AppearanceMode.LIGHT -> false
-                AppearanceMode.DARK -> true
-                AppearanceMode.SYSTEM, null -> systemIsDark
-            }
+        val isDarkTheme = when (appSettings?.appearanceMode) {
+            AppearanceMode.LIGHT -> false
+            AppearanceMode.DARK -> true
+            AppearanceMode.SYSTEM, null -> systemIsDark
         }
-        val selectedThemeId = appSettings?.themeId ?: ThemeId.EMERALD_SANCTUARY
-        val followsApp = selectedWidgetTheme == DashboardWidgetTheme.FOLLOW_APP
-        // Widget theme selectors are retained for saved-layout compatibility only.
-        // Every widget now uses the same app-wide matte black + gold palette.
-        val sharedPalette = AzkarVisualTokens.paletteFor(selectedThemeId, isDarkTheme)
+        val followsApp = true
+        // Widget appearance always inherits the exact app-wide matte black + gold palette.
+        val sharedPalette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDarkTheme)
         val rawPalette = WidgetPalette(
             background = sharedPalette.background,
             foreground = sharedPalette.text,
