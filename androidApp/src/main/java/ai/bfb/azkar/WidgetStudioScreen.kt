@@ -47,6 +47,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
@@ -75,6 +76,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
@@ -1068,6 +1072,80 @@ internal fun WidgetStudioScreen(
             dismissButton = { TextButton(onClick = { showEditor = false }) { Text("إلغاء") } }
         )
     }
+}
+
+
+
+@Composable
+private fun WidgetFactoryCanvas(
+    elements: List<WidgetCanvasElement>,
+    selectedElementId: String?,
+    accent: Color,
+    text: Color,
+    muted: Color,
+    onSelect: (String) -> Unit,
+    onMove: (String, Int, Int) -> Unit
+) {
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxWidth().height(260.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color.Black.copy(alpha = .16f))
+            .border(1.dp, accent.copy(alpha = .42f), RoundedCornerShape(18.dp))
+    ) {
+        val density = LocalDensity.current
+        if (elements.isEmpty()) {
+            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Icon(Icons.Default.Add, contentDescription = null, tint = accent)
+                Text("لوحة فارغة • أضف أول مكوّن", color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text("يمكنك ترتيب العناصر داخل هذه المساحة", color = muted, fontSize = 10.sp)
+            }
+        }
+        elements.filter { it.visible }.sortedBy { it.zIndex }.forEach { element ->
+            val selected = element.id == selectedElementId
+            Box(
+                modifier = Modifier
+                    .offset(x = maxWidth * (element.x / 100f), y = maxHeight * (element.y / 100f))
+                    .width(maxWidth * (element.width / 100f))
+                    .height(maxHeight * (element.height / 100f))
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(accent.copy(alpha = (element.opacityPercent / 100f * if (selected) .30f else .16f).coerceIn(0f, 1f)))
+                    .border(if (selected) 2.dp else 1.dp, if (selected) accent else accent.copy(alpha = .45f), RoundedCornerShape(8.dp))
+                    .pointerInput(element.id, maxWidth, maxHeight) {
+                        detectDragGestures { change, dragAmount ->
+                            change.consume()
+                            val dx = (dragAmount.x / density.density / maxWidth.value * 100f).roundToInt()
+                            val dy = (dragAmount.y / density.density / maxHeight.value * 100f).roundToInt()
+                            if (dx != 0 || dy != 0) onMove(element.id, dx, dy)
+                        }
+                    }
+                    .clickable { onSelect(element.id) },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(canvasElementLabel(element.kind), color = text, fontSize = element.fontSizeSp.coerceIn(8, 18).sp, maxLines = 1, textAlign = TextAlign.Center)
+            }
+        }
+    }
+}
+
+private fun canvasElementLabel(kind: WidgetCanvasElementKind): String = when (kind) {
+    WidgetCanvasElementKind.CLOCK -> "الساعة"
+    WidgetCanvasElementKind.WEEKDAY -> "اليوم"
+    WidgetCanvasElementKind.GREGORIAN_DATE -> "التاريخ الميلادي"
+    WidgetCanvasElementKind.HIJRI_DATE -> "التاريخ الهجري"
+    WidgetCanvasElementKind.CALENDAR_MONTH -> "التقويم الشهري"
+    WidgetCanvasElementKind.PRAYER_TIMES -> "مواقيت الصلاة"
+    WidgetCanvasElementKind.NEXT_PRAYER -> "الصلاة القادمة"
+    WidgetCanvasElementKind.COUNTDOWN -> "الوقت المتبقي"
+    WidgetCanvasElementKind.DHIKR_STATIC -> "ذكر ثابت"
+    WidgetCanvasElementKind.DHIKR_ROTATING -> "ذكر متغير"
+    WidgetCanvasElementKind.DHIKR_COUNTER -> "عداد الأذكار"
+    WidgetCanvasElementKind.QURAN_VERSE -> "آية قرآنية"
+    WidgetCanvasElementKind.QURAN_PROGRESS -> "تقدم الورد"
+    WidgetCanvasElementKind.QIBLA -> "القبلة"
+    WidgetCanvasElementKind.WEATHER -> "الطقس"
+    WidgetCanvasElementKind.FREE_TEXT -> "نص حر"
+    WidgetCanvasElementKind.DIVIDER -> "فاصل"
+    WidgetCanvasElementKind.SPACER -> "مسافة"
 }
 
 
