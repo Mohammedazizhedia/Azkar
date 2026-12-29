@@ -71,9 +71,9 @@ fun QuranStandalonePlansScreen(
                 }
             }
             plans = loadedPlans
-            entriesByPlan = loadedPlans.associate { plan ->
-                plan.id to withContext(Dispatchers.IO) {
-                    host.studyRepository.dailyEntries(plan.id, today, through)
+            entriesByPlan = withContext(Dispatchers.IO) {
+                loadedPlans.associate { plan ->
+                    plan.id to host.studyRepository.dailyEntries(plan.id, today, through)
                 }
             }
             error = null
