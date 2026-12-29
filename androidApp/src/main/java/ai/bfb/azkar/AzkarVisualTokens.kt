@@ -22,7 +22,9 @@ internal data class Palette(
     val text: Color,
     val muted: Color,
     val glassGlow: Float = 0.24f,
-    val adhkarText: Color = accent
+    val adhkarText: Color = accent,
+    val secondary: Color = accent,
+    val tertiary: Color = secondary
 )
 
 /** Foreground and semantic roles derived from the active theme palette. */
@@ -177,15 +179,17 @@ internal object AzkarVisualTokens {
     private fun preset(
         name: String,
         lightBackground: Long, lightSurface: Long, lightAccent: Long, lightText: Long, lightMuted: Long,
-        darkBackground: Long, darkSurface: Long, darkAccent: Long, darkText: Long, darkMuted: Long
+        darkBackground: Long, darkSurface: Long, darkAccent: Long, darkText: Long, darkMuted: Long,
+        lightSecondary: Long = lightAccent, lightTertiary: Long = lightSecondary,
+        darkSecondary: Long = darkAccent, darkTertiary: Long = darkSecondary
     ) = ThemePreset(
-        light = Palette(name, Color(lightBackground), Color(lightSurface), Color(lightAccent), Color(lightText), Color(lightMuted), glassGlow = 0f),
-        dark = Palette(name, Color(darkBackground), Color(darkSurface), Color(darkAccent), Color(darkText), Color(darkMuted), glassGlow = 0f)
+        light = Palette(name, Color(lightBackground), Color(lightSurface), Color(lightAccent), Color(lightText), Color(lightMuted), glassGlow = 0f, secondary = Color(lightSecondary), tertiary = Color(lightTertiary)),
+        dark = Palette(name, Color(darkBackground), Color(darkSurface), Color(darkAccent), Color(darkText), Color(darkMuted), glassGlow = 0f, secondary = Color(darkSecondary), tertiary = Color(darkTertiary))
     )
 
     /** Twelve curated, genuinely distinct palettes. Older IDs resolve to their closest retained preset. */
     private val themePresets = mapOf(
-        ThemeId.EMERALD_SANCTUARY to preset("ملاذ الزمرد", 0xFFF6F4EF, 0xFFFFFFFF, 0xFFC2933B, 0xFF1A2320, 0xFF5C6863, 0xFF0C1713, 0xFF14231D, 0xFFD6B36B, 0xFFF3F5F0, 0xFFB7C7BE),
+        ThemeId.EMERALD_SANCTUARY to preset("ملاذ الزمرد", 0xFFF6F4EF, 0xFFFFFFFF, 0xFFC2933B, 0xFF1A2320, 0xFF5C6863, 0xFF0C1713, 0xFF14231D, 0xFFD6B36B, 0xFFF3F5F0, 0xFFB7C7BE, lightSecondary = 0xFF144D3A, lightTertiary = 0xFF1B664D, darkSecondary = 0xFF1B664D, darkTertiary = 0xFF2A8063),
         ThemeId.MOONLIT_INDIGO to preset("ليالي النيلي", 0xFFF3F2F8, 0xFFFFFFFF, 0xFF7067A8, 0xFF202033, 0xFF64627A, 0xFF10101E, 0xFF1B1A2D, 0xFFB7A8F1, 0xFFF4F1FF, 0xFFC1BDD8),
         ThemeId.DAWN_SANDSTONE to preset("حجر الفجر", 0xFFF7F1E8, 0xFFFFFCF6, 0xFFB87945, 0xFF2D251D, 0xFF786A5B, 0xFF21180F, 0xFF302317, 0xFFE0A76B, 0xFFF8F0E5, 0xFFC9B8A2),
         ThemeId.JADE_HORIZON to preset("أفق اليشم", 0xFFF0F6F2, 0xFFFFFFFF, 0xFF438B70, 0xFF1B2923, 0xFF5D7167, 0xFF0D1B16, 0xFF172A22, 0xFF7BC6A7, 0xFFF0F8F3, 0xFFB4CFC2),
@@ -220,11 +224,12 @@ internal object AzkarVisualTokens {
         themePresets.getValue(canonicalTheme(themeId)).light.name
 
     /** Active app-wide palette resolver. Light and dark variants preserve each preset's identity. */
-    private fun parseHexColor(value: String, fallback: Color): Color = runCatching { Color(android.graphics.Color.parseColor(value)) }.getOrDefault(fallback)
+    private fun parseHexColor(value: String, fallback: Color): Color = runCatching { Color(value.removePrefix("#").toLong(16) or 0xFF000000L) }.getOrDefault(fallback)
     private fun Palette.withCustomization(colors: ThemePaletteColors?): Palette = colors?.let {
         copy(background = parseHexColor(it.background, background), surface = parseHexColor(it.surface, surface),
             accent = parseHexColor(it.accent, accent), text = parseHexColor(it.text, text),
-            muted = parseHexColor(it.muted, muted), adhkarText = parseHexColor(it.text, adhkarText))
+            muted = parseHexColor(it.muted, muted), adhkarText = parseHexColor(it.text, adhkarText),
+            secondary = parseHexColor(it.secondary, secondary), tertiary = parseHexColor(it.tertiary, tertiary))
     } ?: this
     fun paletteFor(themeId: ThemeId, isDark: Boolean, customization: ThemePaletteCustomization? = null): Palette {
         val preset = themePresets.getValue(canonicalTheme(themeId))
@@ -240,7 +245,7 @@ internal object AzkarVisualTokens {
         text = text,
         muted = muted,
         primary = accent,
-        secondary = background,
+        secondary = secondary,
         gold = accent
     )
 
