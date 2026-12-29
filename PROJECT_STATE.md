@@ -1,4 +1,6 @@
 ## Unified theme color system — 2026-12-29
+- Matte 3D gold: added a five-level metallic-gold token set for the dark/gold identity and applied restrained gold gradient edging to shared glass surfaces and semantic icon tiles. Gold accents only; non-gold themes keep their own accent treatment. Regression test added.
+
 - Home theme correction: Follow-global and Home's explicit Light/Dark modes now resolve the selected ThemeId palette instead of a separate hardcoded black/gold set. Explicit Home color/image/overlay/per-card overrides remain intact.
 
 - Final audit removed unused duplicate Aurora/Deep Obsidian color tables; legacy helper accessors derive from the canonical palette resolver. The custom-accent swatch check now uses a contrast-safe foreground.
