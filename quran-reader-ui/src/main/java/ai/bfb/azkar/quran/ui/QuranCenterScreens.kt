@@ -104,9 +104,11 @@ fun QuranWirdCenterScreen(
     onTogglePause: (String) -> Unit,
     onOpenCalendar: () -> Unit,
     modifier: Modifier = Modifier,
-    createLabel: String = "إنشاء ورد"
+    createLabel: String = "إنشاء ورد",
+    title: String = "مركز الأوراد والختمات",
+    subtitle: String = "خطط مستقلة ومتوازية، وتقدم محسوب من القراءة الفعلية"
 ) {
-    CenterScaffold("مركز الأوراد والختمات", "خطط مستقلة ومتوازية، وتقدم محسوب من القراءة الفعلية", modifier) {
+    CenterScaffold(title, subtitle, modifier) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = onCreate) { Text(createLabel) }
@@ -145,7 +147,8 @@ fun QuranHifzCenterScreen(
     onStartNewMemorization: () -> Unit,
     onStartReview: (String) -> Unit,
     onStartRandomTest: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenPlans: (() -> Unit)? = null
 ) {
     CenterScaffold("الحفظ والمراجعة", "حفظ جديد، تثبيت، ومراجعة مبنية على مواضع الضعف", modifier) {
         item {
@@ -157,6 +160,7 @@ fun QuranHifzCenterScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = onStartNewMemorization) { Text("حفظ جديد") }
                         OutlinedButton(onClick = onStartRandomTest) { Text("اختبار عشوائي") }
+                        if (onOpenPlans != null) OutlinedButton(onClick = onOpenPlans) { Text("خطط الحفظ") }
                     }
                 }
             }
