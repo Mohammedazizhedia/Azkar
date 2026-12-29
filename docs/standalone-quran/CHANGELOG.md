@@ -144,3 +144,8 @@
 - Added a dedicated standalone Quran calendar center with month navigation, scheduled-day indicators, daily plan progress and direct links to the relevant plan centers.
 - Plan-center calendar actions now open the dedicated calendar instead of the limited upcoming-dates dialog.
 - Reuses the app's existing operational calendar/time source. No APK/emulator; exact-head CI pending.
+
+
+## 2026-12-29 — Pass 61
+- Added display labels for all persisted calendar states, including partial completion and rest days.
+- Requested exact-head Kotlin/test/lint CI for the responsive dashboard and dedicated calendar center. No APK/emulator.

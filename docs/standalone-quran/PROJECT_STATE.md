@@ -206,3 +206,9 @@
 - Calendar reads the standalone operational date/time host and shared study repository; it materializes active plan schedules for the viewed month when the verified offline Quran text is installed.
 - Added direct navigation from calendar entries to the matching Wird, Khatmah, Hifz or Murajaah center.
 - No translation/audio/Tasmee capability is claimed by this change. No APK or emulator.
+
+
+## Pass 61 — calendar state completeness
+- Added localized labels for every persisted daily-plan state: planned, partial, completed, missed, rescheduled and rest day.
+- This keeps the calendar center aligned with the domain state model rather than silently omitting partial/rest entries.
+- Exact-head CI requested after responsive dashboard and dedicated calendar work. No APK or emulator.

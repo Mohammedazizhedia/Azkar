@@ -212,3 +212,9 @@
 - [x] Link each calendar item back to its corresponding plan center.
 - [ ] Exact-head no-APK CI for Passes 51–60.
 - [ ] Translation installer, offline recitation rights, approved automatic Tasmee comparison and physical phone/tablet acceptance remain open.
+
+
+## Pass 61 — calendar state completeness
+- [x] Display all six daily entry states, including partial completion and rest days.
+- [ ] Exact-head no-APK CI for responsive dashboard and dedicated calendar center.
+- [ ] Translation package installer, recording-specific offline rights, approved automatic Tasmee comparison and physical phone/tablet acceptance remain open.
