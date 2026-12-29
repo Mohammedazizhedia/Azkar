@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.weight
+import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogContract
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogItem
 import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
@@ -40,6 +41,7 @@ import ai.bfb.azkar.domain.quran.QuranHifzMastery
 import ai.bfb.azkar.domain.quran.QuranMaskMode
 import ai.bfb.azkar.domain.quran.QuranMemorizationSession
 import ai.bfb.azkar.domain.quran.QuranWordMask
+import ai.bfb.azkar.domain.quran.QuranWordMeaning
 import ai.bfb.azkar.domain.quran.QuranPlanKind
 import ai.bfb.azkar.domain.quran.QuranPlanStatus
 import ai.bfb.azkar.domain.quran.QuranProgressSnapshot
@@ -76,6 +78,7 @@ import ai.bfb.azkar.quran.ui.QuranTopicAyahDialog
 import ai.bfb.azkar.quran.ui.QuranTopicDetailDialog
 import ai.bfb.azkar.quran.ui.QuranTopicCardState
 import ai.bfb.azkar.quran.ui.QuranWirdCenterScreen
+import ai.bfb.azkar.quran.ui.QuranWordMeaningDialog
 import ai.bfb.azkar.quranws.QuranWsHafsTextSource
 import java.io.File
 import java.time.LocalDate
@@ -108,6 +111,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var readerPage by remember { mutableStateOf<QuranReaderSurfacePage?>(null) }
                 var readerLoading by remember { mutableStateOf(false) }
                 var readerError by remember { mutableStateOf<String?>(null) }
+                var selectedWordMeaning by remember { mutableStateOf<QuranWordMeaning?>(null) }
                 var showPagePicker by remember { mutableStateOf(false) }
                 var pagePickerText by remember { mutableStateOf("1") }
                 var topics by remember { mutableStateOf<List<QuranTopic>>(emptyList()) }
@@ -255,6 +259,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                 BackHandler(enabled = isRecording) { }
                 BackHandler(enabled = showHifzEntry) { showHifzEntry = false }
                 BackHandler(enabled = activeHifzSession != null) { activeHifzSession = null; activeHifzReference = null }
+                BackHandler(enabled = selectedWordMeaning != null) { selectedWordMeaning = null }
                 BackHandler(enabled = showPagePicker) { showPagePicker = false }
                 BackHandler(enabled = showCalendar) { showCalendar = false }
                 BackHandler(enabled = editorKind == null && selectedPlan == null && activeHifzSession == null && !showHifzEntry && !showCalendar && selectedCenter != null) {
@@ -289,6 +294,27 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     onOpenTafsir = { selectedCenter = QuranCenterDestination.TAFSIR },
                                     onOpenRecitations = { selectedCenter = QuranCenterDestination.RECITATIONS },
                                     onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS },
+                                    onWordTap = { wordKey ->
+                                        scope.launch {
+                                            selectedWordMeaning = withContext(Dispatchers.IO) {
+                                                val parts = wordKey.split(":").mapNotNull(String::toIntOrNull)
+                                                if (parts.size != 3) null else QuranOfflinePackageRepository(applicationContext).load()
+                                                    ?.wordMeanings?.get(parts[0] to parts[1])?.words?.firstOrNull { it.wordIndex == parts[2] }
+                                            }
+                                            if (selectedWordMeaning == null) readerError = "نزّل حزمة معاني الكلمات لعرض شرح هذه الكلمة."
+                                        }
+                                        true
+                                    },
+                                    onWordLongPress = { wordKey ->
+                                        scope.launch {
+                                            selectedWordMeaning = withContext(Dispatchers.IO) {
+                                                val parts = wordKey.split(":").mapNotNull(String::toIntOrNull)
+                                                if (parts.size != 3) null else QuranOfflinePackageRepository(applicationContext).load()
+                                                    ?.wordMeanings?.get(parts[0] to parts[1])?.words?.firstOrNull { it.wordIndex == parts[2] }
+                                            }
+                                            if (selectedWordMeaning == null) readerError = "نزّل حزمة معاني الكلمات لعرض شرح هذه الكلمة."
+                                        }
+                                    },
                                     modifier = Modifier.fillMaxSize()
                                 )
                             } else if (readerLoading) {
@@ -730,6 +756,19 @@ class QuranStandaloneActivity : ComponentActivity() {
                         onDismiss = { selectedTopic = null },
                         onAddAyah = { showTopicAyahEditor = true },
                         onEdit = { showTopicEditor = true }
+                    )
+                }
+
+                selectedWordMeaning?.let { meaning ->
+                    QuranWordMeaningDialog(
+                        meaning = meaning,
+                        onDismiss = { selectedWordMeaning = null },
+                        onOpenTafsir = {
+                            tafsirSurahNumber = meaning.surahNumber.toString()
+                            tafsirAyahNumber = meaning.ayahNumber.toString()
+                            selectedWordMeaning = null
+                            selectedCenter = QuranCenterDestination.TAFSIR
+                        }
                     )
                 }
 
