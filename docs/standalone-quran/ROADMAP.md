@@ -250,3 +250,9 @@
 ## Pass 66 — accurate center descriptions
 - [x] Make dashboard descriptions distinguish installed Tafsir editions, licensed translation packages, local/manual Tasmee and rights-gated offline recitation downloads.
 - [ ] Exact-head no-APK CI for all dashboard/calendar/package-center updates.
+
+
+## Pass 67 — visible blocked download capabilities
+- [x] Show a disabled translation-package status entry when no approved source/license/installer is present.
+- [x] Show a disabled offline-recitation status entry until recording-specific redistribution rights are verified.
+- [ ] Exact-head no-APK CI for all center visibility and calendar changes.

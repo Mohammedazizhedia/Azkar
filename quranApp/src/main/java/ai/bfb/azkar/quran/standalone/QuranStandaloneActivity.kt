@@ -743,6 +743,38 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         pinned = true
                                     ))
                                 }
+                                if (downloadCatalog.none { it.category.contains("translation", ignoreCase = true) || it.packageId.contains("translation", ignoreCase = true) }) {
+                                    add(QuranStandaloneDownloadEntry(
+                                        id = "translation-package-pending",
+                                        title = "ترجمات معاني القرآن",
+                                        source = "المصدر والترخيص: قيد الاعتماد",
+                                        coverage = "يُضاف التنزيل بعد اعتماد حزمة مرخصة ومثبت متوافق.",
+                                        sizeLabel = "غير متاح",
+                                        status = "غير متاحة للتنزيل حاليًا",
+                                        progress = null,
+                                        installed = false,
+                                        downloading = false,
+                                        canDownload = false,
+                                        canRemove = false,
+                                        pinned = false
+                                    ))
+                                }
+                                if (downloadCatalog.none { it.category.contains("recitation", ignoreCase = true) || it.packageId.contains("recitation", ignoreCase = true) }) {
+                                    add(QuranStandaloneDownloadEntry(
+                                        id = "recitation-downloads-pending",
+                                        title = "تنزيل التلاوات دون اتصال",
+                                        source = "حقوق إعادة التوزيع: قيد التحقق",
+                                        coverage = "يتطلب اعتماد حقوق كل قارئ وتسجيل قبل إتاحة التنزيل.",
+                                        sizeLabel = "غير متاح",
+                                        status = "التنزيل متوقف لحين التحقق من الحقوق",
+                                        progress = null,
+                                        installed = false,
+                                        downloading = false,
+                                        canDownload = false,
+                                        canRemove = false,
+                                        pinned = false
+                                    ))
+                                }
                             }
                             QuranStandaloneDownloadsScreen(
                                 entries = entries,

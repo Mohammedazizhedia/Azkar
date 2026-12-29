@@ -174,3 +174,8 @@
 
 ## 2026-12-29 — Pass 66
 - Corrected dashboard descriptions to reflect actual center capabilities and visible licensing/availability boundaries.
+
+
+## 2026-12-29 — Pass 67
+- Download center now visibly lists translation installation and offline recitation downloads as pending approval, with actions disabled rather than hiding the missing capabilities.
+- No APK/emulator; exact-head CI pending.

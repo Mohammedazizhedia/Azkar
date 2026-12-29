@@ -239,3 +239,8 @@
 
 ## Pass 66 — dashboard capability labels
 - Updated dashboard subtitles so Tafsir does not imply side-by-side comparison, and translation, recitation-download and Tasmee availability boundaries are visible before entering each center.
+
+
+## Pass 67 — expose blocked package capabilities in downloads
+- Download center now explicitly lists translation packages as pending source/license/installer approval when no compatible catalog package exists.
+- It also lists offline recitation downloads as rights-gated when no recording-specific downloadable package is present. Both entries are informational and have no download/remove action; no unsupported payload is fabricated.
