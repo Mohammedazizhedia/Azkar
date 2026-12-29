@@ -97,7 +97,8 @@ fun QuranTopicDetailDialog(
     links: List<QuranTopicAyahLink>,
     onDismiss: () -> Unit,
     onAddAyah: () -> Unit,
-    onEdit: () -> Unit
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -117,6 +118,7 @@ fun QuranTopicDetailDialog(
         confirmButton = { TextButton(onClick = onAddAyah) { Text("ربط آية") } },
         dismissButton = {
             TextButton(onClick = onEdit) { Text("تعديل") }
+            TextButton(onClick = onDelete) { Text("حذف") }
             TextButton(onClick = onDismiss) { Text("إغلاق") }
         }
     )
