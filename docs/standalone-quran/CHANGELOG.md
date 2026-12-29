@@ -215,3 +215,7 @@
 ## 2026-12-29 — Pass 67
 - Fixed two Kotlin compile errors and strengthened the custom schedule date test after CI failure `52511111875`.
 - No APK/emulator; exact-head CI pending.
+
+
+## 2026-12-29 — Pass 68
+- Added section quick navigation and visible center counts to make all dashboard groups discoverable on phone and tablet.

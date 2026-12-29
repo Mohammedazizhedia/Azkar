@@ -284,3 +284,8 @@
 - Added the Compose layout `weight` extension import required by the reader surface.
 - Strengthened the custom weekday schedule test to assert the exact expected ISO dates (2026-12-02, 2026-12-04 and 2026-12-07), not merely weekday numbers.
 - CI run `52511111875` had failed at these compile/test gates; exact-head verification is required before treating the centers as validated.
+
+
+## Pass 68 — visible center navigation
+- Added a horizontally scrollable section navigator below the dashboard search. Each chip shows the number of centers in that section and jumps directly to it, so lower sections are discoverable without relying on manual long scrolling.
+- The dashboard still lists all 16 destinations and retains search filtering; the quick navigator follows the filtered section list.

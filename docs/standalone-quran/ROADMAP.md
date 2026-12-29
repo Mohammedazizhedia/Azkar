@@ -305,3 +305,8 @@
 - [x] Import Compose `Modifier.weight` in `QuranReaderSurface`.
 - [x] Make the selected-weekdays test assert exact scheduled dates.
 - [ ] Re-run exact-head Kotlin, tests and lint; no APK/emulator.
+
+
+## Pass 68 — dashboard discoverability
+- [x] Add section quick-jump chips with visible per-section center counts, synchronized with search filtering.
+- [ ] Verify latest exact-head CI after Pass 67–68; no APK/emulator.
