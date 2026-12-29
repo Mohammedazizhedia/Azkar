@@ -18,9 +18,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -82,6 +87,15 @@ fun QuranCentersDashboard(
     subtitle: String = "المصحف • الأوراد • الحفظ • الدراسة",
     statusSummary: String? = null
 ) {
+    var centerQuery by remember { mutableStateOf("") }
+    val visibleSections = centerSections.mapNotNull { section ->
+        val matches = section.second.filter { item ->
+            centerQuery.isBlank() ||
+                item.title.contains(centerQuery.trim(), ignoreCase = true) ||
+                item.subtitle.contains(centerQuery.trim(), ignoreCase = true)
+        }
+        if (matches.isEmpty()) null else section.first to matches
+    }
     Surface(modifier = modifier.fillMaxSize(), color = Ink) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
@@ -94,6 +108,15 @@ fun QuranCentersDashboard(
                     statusSummary?.takeIf { it.isNotBlank() }?.let {
                         Text(it, color = Gold, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
                     }
+                    Text("كل المراكز • ${centerSections.sumOf { it.second.size }}", color = Muted, fontSize = 10.sp,
+                        modifier = Modifier.padding(top = 8.dp))
+                    OutlinedTextField(
+                        value = centerQuery,
+                        onValueChange = { centerQuery = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("ابحث عن مركز أو وظيفة") }
+                    )
                     Spacer(Modifier.size(14.dp))
                     Card(
                         modifier = Modifier.fillMaxWidth().clickable { onOpenCenter(QuranCenterDestination.MUSHAF) },
@@ -118,7 +141,7 @@ fun QuranCentersDashboard(
                     }
                 }
             }
-            items(centerSections) { section ->
+            items(visibleSections) { section ->
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(section.first, color = Gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     val rows = section.second.chunked(2)
@@ -131,6 +154,9 @@ fun QuranCentersDashboard(
                         }
                     }
                 }
+            }
+            if (visibleSections.isEmpty()) {
+                item { Text("لا توجد مراكز مطابقة لبحثك.", color = Color.White, modifier = Modifier.fillMaxWidth().padding(24.dp), textAlign = TextAlign.Center) }
             }
             item {
                 Text(
