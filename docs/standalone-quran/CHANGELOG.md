@@ -205,3 +205,8 @@
 
 ## 2026-12-29 — Pass 73
 - Corrected the custom weekday test assertion to compare the ISO weekday set, not a sorted sequence that conflicts with chronological dates crossing the week boundary.
+
+
+## 2026-12-29 — Pass 74
+- Requested exact-head no-APK CI after the latest recurrence test assertion correction and all center visibility/navigation updates.
+- No APK/emulator.

@@ -272,3 +272,8 @@
 
 ## Pass 73 — chronological weekday assertion
 - Tightened the custom weekday test correction: the plan selects ISO weekdays Monday/Wednesday/Friday, while the date range is chronological (Wednesday, Friday, then Monday). The assertion now compares the selected weekday set rather than incorrectly assuming the weekday numbers are sorted by date.
+
+
+## Pass 74 — latest exact-head verification
+- Latest code includes the full Passes 59–73 center visibility, calendar, package status, navigation, Kotlin compile and recurrence-test fixes.
+- Requesting one grouped no-APK CI run on this exact head. No APK, emulator or device test.

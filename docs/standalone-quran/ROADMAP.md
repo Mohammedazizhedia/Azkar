@@ -293,3 +293,8 @@
 ## Pass 73 — recurrence test ordering
 - [x] Assert the selected weekday set independently of chronological date ordering.
 - [ ] Re-run exact-head no-APK CI after the recurrence fixture/assertion correction.
+
+
+## Pass 74 — final verification gate
+- [ ] Exact-head CI must pass domain/data/UI/standalone/Azkar tests, Android test compilation, Kotlin compilation and lint on the latest `standalone-quran-app` HEAD.
+- [ ] Licensed translation installer, per-recording offline audio rights, approved automatic Tasmee comparison, and physical-device accessibility/lifecycle acceptance remain open.
