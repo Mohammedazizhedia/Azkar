@@ -334,3 +334,6 @@
 - [ ] Pass Kotlin compilation, unit tests, Android test compilation and lint.
 
 <!-- [verify] validate deleted legacy appearance model and multi-tone card text -->
+
+- [x] Make home-screen widgets inherit the global app palette and appearance mode; remove independent widget theme selection from Widget Studio.
+- [x] Route Quran chrome cards (Juz/Surah) through canonical surface/accent/text tokens while preserving Mushaf paper and Tajweed/selection semantics.
