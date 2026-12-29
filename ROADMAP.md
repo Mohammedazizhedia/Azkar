@@ -1,3 +1,16 @@
+## Milestone 22 — One matte black + gold theme
+- [x] Replace all active ThemeId palette selection with one canonical light/dark pair.
+- [x] Use matte black and matte gold accents in both modes; retain warm ivory/light reading surfaces and accessible text contrast.
+- [x] Isolate legacy custom HEX colors and per-home/per-card color overrides from rendering without deleting saved user data.
+- [x] Remove the multi-theme and independent custom-color controls from active appearance settings.
+- [x] Make Home inherit the global appearance mode and canonical palette.
+- [x] Extend matte-gold 3D relief to shared surfaces, icon tiles, and primary buttons in light and dark modes.
+- [x] Add regression tests for all legacy ThemeIds and both appearance modes.
+- [ ] Audit remaining bespoke UI literals and confirm only semantic colors (Quran/tajweed/selection, editorial status, warnings/errors) remain outside the theme.
+- [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
+- [ ] Review both modes on phone and Huawei MatePad; no APK/emulator unless explicitly requested.
+
+**Supersedes earlier Milestone 21 assumptions that multiple palettes remain active.** The old ThemeId values are retained only for persisted-data compatibility.
 ## Milestone 21 — Unified theme color system
 - [x] Connect the layered relief brush to shared glass surfaces and semantic icon tiles.
 - [x] Remove the glass opacity/glow gate that hid gold edging at full opacity and zero glow.
