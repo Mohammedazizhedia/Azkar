@@ -1,9 +1,9 @@
-## Single application-wide adhkar group operations — 2026-12-29
-- [x] Route landing group headers and reader toolbar through the same scope resolver and counter reset action.
-- [x] Route the existing Settings subgroup reset through the same shared operation, retaining its restore-hidden and pending-reset cleanup behavior.
-- [x] Preserve existing automatic restoration preferences; no second settings store.
-- [ ] Pass exact-main unit tests, Android compilation, and lint.
-- [ ] Review phone/tablet group-header layout; no APK or emulator.
+## Group header action placement correction — 2026-12-29
+- [x] Remove the detached action strip below group cards.
+- [x] Place restore-hidden and reset-counter icon buttons in the header row of general groups, subgroups, and user-created groups.
+- [x] Keep the shared group-scoped operations and existing confirmation behavior.
+- [ ] Pass exact-main Android compilation and review header fit on phone/tablet.
+- [ ] Build APK only when explicitly requested.
 
 ## Unified group recovery and counter reset — 2026-12-29
 - [x] Use one application-wide group-scope resolver for general groups, subgroups, and user-created groups.
