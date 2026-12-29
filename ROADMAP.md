@@ -84,3 +84,14 @@
 - [ ] Pass exact-head `[verify]` workflow: unit tests, Android test compilation, Kotlin Debug/Release compilation, and lint.
 - [ ] Only after CI passes, continue the P0 reader completion audit: viewport geometry, 604-page/letter-layer integrity, canonical mapping, gesture/crash paths, accessibility and responsive acceptance.
 - [ ] Device acceptance remains user-owned; no emulator, APK, or claim of device acceptance.
+
+
+## Standalone Quran — standalone host compilation repair
+- [x] Remove the invalid Compose `weight` import from the standalone activity.
+- [x] Restore the missing page-read timestamp and canonical corpus state; place the recorder after its local dependencies.
+- [x] Make topic-link count loading suspension-safe and add atomic topic deletion with link cleanup.
+- [x] Fix adjacent dialog syntax and exhaustively map the calendar destination.
+- [x] Relocate QVP internal-helper tests into the owning UI module; remove duplicate recitation tests from the wrong host module while retaining parser tests in `:quran-data`.
+- [ ] Pass exact-head [verify] CI (unit tests, Kotlin compilation, Android test compilation, lint).
+- [ ] Continue QVP 0.11.0 viewport geometry audit only after the compile gate is green.
+- APK and emulator remain disabled unless explicitly requested.

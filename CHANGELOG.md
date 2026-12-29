@@ -74,3 +74,10 @@
 - Fix commit: `d9bab3a268f0581435e6d09c056dd3c4fe3d9acf`. Exact-head verification is pending. No APK or emulator.
 
 - Exact-head verification trigger: this documentation-only commit requests Kotlin/tests/lint CI; APK and emulator gates remain off.
+
+
+## 2026-12-29 — Standalone Quran host compile repair
+- Corrected the compilation defects reported by exact-head run `52519696534` in the standalone Activity: Compose scope import, missing read-state variables, local-function ordering, suspend topic-link loading, dialog branch separators, and calendar destination exhaustiveness.
+- Added an atomic topic deletion operation that also removes its ayah links.
+- Moved the QVP word-alignment test to `:quran-reader-ui`, where the tested internal helper is defined; removed duplicate recitation catalog tests from `:androidApp` because the parser test suite is already owned by `:quran-data`.
+- Implementation commit: `8528e1c880d9496f5a6098e7220922f3a8d3f83a`. This commit requests exact-head verification; no APK or emulator.

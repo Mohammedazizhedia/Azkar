@@ -99,3 +99,10 @@
 - Root cause from the job log: `QuranReaderSurface.kt:13` imported the Row/Column `weight` scope extension directly, which Kotlin exposes as internal. Removed the invalid import; calls remain inside their existing Row/Column scopes.
 - Fix commit: `d9bab3a268f0581435e6d09c056dd3c4fe3d9acf`. Exact-head verification is pending. No APK and no emulator.
 - The prior workflow's Quran catalog, Quranics V5, QVP page package, tajweed payload, tafsir archive, and Tanzil package checks passed; the failure was in Kotlin compilation.
+
+
+## Standalone Quran — standalone host compile repair (2026-12-29)
+- Working branch remains `standalone-quran-app`; latest implementation commit: `8528e1c880d9496f5a6098e7220922f3a8d3f83a`.
+- Fixed the exact compiler findings from run `52519696534`: removed the invalid direct Compose `weight` import from the standalone activity; added the missing page-read timestamp and canonical ayah corpus state; moved the page-read recorder below its local dependencies; changed suspend topic-link counting to an explicit suspend loop; corrected two adjacent dialog branches; added atomic topic deletion with its links; mapped the calendar destination exhaustively.
+- Relocated the QVP word-alignment test into `:quran-reader-ui`, where the internal alignment helper is compiled, and made the pinned QVP artifact available to that module's test classpath. Removed stale duplicate recitation catalog tests from `:androidApp`; equivalent parser coverage remains in `:quran-data`.
+- This is a source repair only. Exact-head CI has not yet validated the patch. No APK and no emulator.
