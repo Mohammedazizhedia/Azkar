@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import ai.bfb.azkar.domain.settings.AccessibilitySettings
+import ai.bfb.azkar.domain.settings.ThemeId
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
