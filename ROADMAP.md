@@ -1,5 +1,15 @@
 # Roadmap — 2026-12-28
 
+## Daily Plan adhkar legacy cleanup — 2026-12-29
+- [x] Consolidate legacy direct adhkar cards by placement/progress context/origin.
+- [x] Keep saved-group member previews collapsed by default.
+- [x] Correct the false empty-state message when direct/legacy adhkar rules exist.
+- [x] Add guarded removal of legacy group items from open plan rules only; preserve V13 and closed archives.
+- [x] De-duplicate V13 source/subgroup list keys in the unified group editor.
+- [x] Normalize duplicate persisted group positions without dropping group data; add a regression test.
+- [ ] Run exact-main unit tests, Kotlin compilation, Android-test compilation, and lint (no emulator/APK).
+- [ ] User acceptance: open manager without crash, delete old groups, scroll to last group, verify all V13 groups/adhkar and collapsed state.
+
 ## Milestone 1 — V13-only baseline
 - [x] Make V13 the sole bundled/runtime encyclopedia source.
 - [x] Preserve all 439 canonical records and the complete source matrix, subgroup data, source evidence, count metadata, and editorial states.
