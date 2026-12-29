@@ -170,38 +170,58 @@ internal object AzkarVisualTokens {
         val gold: Color
     )
 
-    /**
-     * Canonical app-wide palette. Legacy ThemeId values remain readable for saved settings,
-     * but they no longer select independent color systems.
-     *
-     * Light: warm ivory canvas, near-black typography, matte gold accents.
-     * Dark: deep matte black canvas/surfaces, warm light typography, the same matte gold.
-     */
-    private val unifiedLightPalette = Palette(
-        name = "الأسود والذهب المطفي",
-        background = Color(0xFFF4F1E8),
-        surface = Color(0xFFFFFEFA),
-        accent = Color(0xFF8B6B35),
-        text = Color(0xFF171613),
-        muted = Color(0xFF625B4E),
-        glassGlow = 0f,
-        adhkarText = Color(0xFF8B6B35)
+    private data class ThemePreset(val light: Palette, val dark: Palette)
+
+    private fun preset(
+        name: String,
+        lightBackground: Long, lightSurface: Long, lightAccent: Long, lightText: Long, lightMuted: Long,
+        darkBackground: Long, darkSurface: Long, darkAccent: Long, darkText: Long, darkMuted: Long
+    ) = ThemePreset(
+        light = Palette(name, Color(lightBackground), Color(lightSurface), Color(lightAccent), Color(lightText), Color(lightMuted), glassGlow = 0f),
+        dark = Palette(name, Color(darkBackground), Color(darkSurface), Color(darkAccent), Color(darkText), Color(darkMuted), glassGlow = 0f)
     )
 
-    private val unifiedDarkPalette = Palette(
-        name = "الأسود والذهب المطفي",
-        background = Color(0xFF080909),
-        surface = Color(0xFF151615),
-        accent = Color(0xFFC6A15B),
-        text = Color(0xFFF4F0E6),
-        muted = Color(0xFFB5A98F),
-        glassGlow = 0f,
-        adhkarText = Color(0xFFE0C17D)
+    /** Twelve curated, genuinely distinct palettes. Older IDs resolve to their closest retained preset. */
+    private val themePresets = mapOf(
+        ThemeId.EMERALD_SANCTUARY to preset("ملاذ الزمرد", 0xFFF6F4EF, 0xFFFFFFFF, 0xFFC2933B, 0xFF1A2320, 0xFF5C6863, 0xFF0C1713, 0xFF14231D, 0xFFD6B36B, 0xFFF3F5F0, 0xFFB7C7BE),
+        ThemeId.MOONLIT_INDIGO to preset("ليالي النيلي", 0xFFF3F2F8, 0xFFFFFFFF, 0xFF7067A8, 0xFF202033, 0xFF64627A, 0xFF10101E, 0xFF1B1A2D, 0xFFB7A8F1, 0xFFF4F1FF, 0xFFC1BDD8),
+        ThemeId.DAWN_SANDSTONE to preset("حجر الفجر", 0xFFF7F1E8, 0xFFFFFCF6, 0xFFB87945, 0xFF2D251D, 0xFF786A5B, 0xFF21180F, 0xFF302317, 0xFFE0A76B, 0xFFF8F0E5, 0xFFC9B8A2),
+        ThemeId.JADE_HORIZON to preset("أفق اليشم", 0xFFF0F6F2, 0xFFFFFFFF, 0xFF438B70, 0xFF1B2923, 0xFF5D7167, 0xFF0D1B16, 0xFF172A22, 0xFF7BC6A7, 0xFFF0F8F3, 0xFFB4CFC2),
+        ThemeId.OBSIDIAN_HALO to preset("هالة العقيق", 0xFFF4F1E8, 0xFFFFFEFA, 0xFF8B6B35, 0xFF171613, 0xFF625B4E, 0xFF080909, 0xFF151615, 0xFFC6A15B, 0xFFF4F0E6, 0xFFB5A98F),
+        ThemeId.PEARL_AND_SAGE to preset("اللؤلؤ والمريمية", 0xFFF4F5EF, 0xFFFFFFFF, 0xFF718A68, 0xFF20271F, 0xFF667260, 0xFF111A15, 0xFF1C2921, 0xFFA5C49B, 0xFFF1F5EE, 0xFFBACBB5),
+        ThemeId.TWILIGHT_PLUM to preset("أرجوان الغسق", 0xFFF6F0F5, 0xFFFFFBFF, 0xFF986D91, 0xFF2D202B, 0xFF786575, 0xFF211522, 0xFF302136, 0xFFD2A2C7, 0xFFF9F0F7, 0xFFD0B9CC),
+        ThemeId.DESERT_NIGHT to preset("ليل الصحراء", 0xFFF6F0E5, 0xFFFFFCF5, 0xFF9A7442, 0xFF2B241B, 0xFF776A58, 0xFF1D1810, 0xFF2C2418, 0xFFD0A25D, 0xFFF8F0E2, 0xFFC9B89E),
+        ThemeId.SAGE_HARMONY to preset("تناغم المريمية", 0xFFF1F4EC, 0xFFFFFFFF, 0xFF6C855E, 0xFF22291F, 0xFF66715E, 0xFF121A10, 0xFF202B1C, 0xFFA5C48E, 0xFFF1F5EC, 0xFFBBCAB0),
+        ThemeId.EVENING_ROSE to preset("ورد المساء", 0xFFF8F0EF, 0xFFFFFFFF, 0xFFB86E76, 0xFF302225, 0xFF80686B, 0xFF241518, 0xFF352126, 0xFFE6A0A6, 0xFFFFF1F2, 0xFFD4B9BD),
+        ThemeId.SERENE_GRAY to preset("رمادي هادئ", 0xFFF2F3F4, 0xFFFFFFFF, 0xFF667B8B, 0xFF20262B, 0xFF66717A, 0xFF12171B, 0xFF202A31, 0xFF9AB4C6, 0xFFF0F5F8, 0xFFB9C8D0),
+        ThemeId.SOFT_BEIGE to preset("بيج ناعم", 0xFFF6F1E8, 0xFFFFFFFF, 0xFFA78355, 0xFF2C251D, 0xFF776A5A, 0xFF201A13, 0xFF30271D, 0xFFD1AC7B, 0xFFF8F1E7, 0xFFCDBDA8)
     )
 
-    /** The only active resolver for every screen and every saved legacy theme ID. */
-    fun paletteFor(themeId: ThemeId, isDark: Boolean): Palette =
-        if (isDark) unifiedDarkPalette else unifiedLightPalette
+    private fun canonicalTheme(themeId: ThemeId): ThemeId = when (themeId) {
+        ThemeId.TWILIGHT_LAVENDER, ThemeId.LAVENDER_GLASS, ThemeId.VIOLET_DIGITAL, ThemeId.AURORA_B -> ThemeId.TWILIGHT_PLUM
+        ThemeId.DUSTY_ROSE -> ThemeId.EVENING_ROSE
+        ThemeId.DUNE_WARMTH, ThemeId.GOLD_DIGITAL -> ThemeId.DESERT_NIGHT
+        ThemeId.MIST_AQUA, ThemeId.SKY_DIGITAL, ThemeId.SKY_GLASS, ThemeId.PEARL_GLASS, ThemeId.SMOKE_GLASS -> ThemeId.SERENE_GRAY
+        ThemeId.EMERALD_DIGITAL, ThemeId.NATURE_DIGITAL, ThemeId.MINT_GLASS, ThemeId.SAGE_GLASS -> ThemeId.JADE_HORIZON
+        ThemeId.AURORA_A, ThemeId.NIGHT_DIGITAL -> ThemeId.MOONLIT_INDIGO
+        else -> themeId
+    }
+
+    val selectableThemes: List<ThemeId> = listOf(
+        ThemeId.EMERALD_SANCTUARY, ThemeId.MOONLIT_INDIGO, ThemeId.DAWN_SANDSTONE,
+        ThemeId.JADE_HORIZON, ThemeId.OBSIDIAN_HALO, ThemeId.PEARL_AND_SAGE,
+        ThemeId.TWILIGHT_PLUM, ThemeId.DESERT_NIGHT, ThemeId.SAGE_HARMONY,
+        ThemeId.EVENING_ROSE, ThemeId.SERENE_GRAY, ThemeId.SOFT_BEIGE
+    )
+
+    fun themeLabel(themeId: ThemeId): String =
+        themePresets.getValue(canonicalTheme(themeId)).light.name
+
+    /** Active app-wide palette resolver. Light and dark variants preserve each preset's identity. */
+    fun paletteFor(themeId: ThemeId, isDark: Boolean): Palette {
+        val preset = themePresets.getValue(canonicalTheme(themeId))
+        return if (isDark) preset.dark else preset.light
+    }
 
     private fun Palette.toColors(): Colors = Colors(
         background = background,
