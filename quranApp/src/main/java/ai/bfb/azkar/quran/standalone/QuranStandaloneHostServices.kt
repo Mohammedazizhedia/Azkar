@@ -48,9 +48,8 @@ class StandaloneQuranCalendarTimeHost(context: Context) : QuranCalendarTimeHost 
 
     override suspend fun scheduleReminder(plan: QuranStudyPlan, date: LocalDate): String? {
         if (!plan.schedule.reminderEnabled || plan.schedule.preferredTime == null) return null
-        require(plan.schedule.occursOn(date)) { "تاريخ التذكير لا يطابق جدول الخطة." }
         val uniqueName = reminderWorkName(plan.id)
-        enqueue(appContext, uniqueName, plan.title, plan.id, plan.schedule, date, ExistingWorkPolicy.KEEP)
+        enqueue(appContext, uniqueName, plan.title, plan.id, plan.schedule, date, ExistingWorkPolicy.KEEP, oneOff = !plan.schedule.occursOn(date))
         return uniqueName
     }
 
@@ -58,11 +57,11 @@ class StandaloneQuranCalendarTimeHost(context: Context) : QuranCalendarTimeHost 
         if (reminderId.startsWith(PREFIX)) workManager.cancelUniqueWork(reminderId)
     }
 
-    private companion object {
+    companion object {
         const val PREFIX = "quran-standalone-reminder-"
         fun reminderWorkName(planId: String) = "$PREFIX$planId"
 
-        fun inputData(workName: String, planId: String, title: String, rule: QuranScheduleRule, date: LocalDate): Data =
+        fun inputData(workName: String, planId: String, title: String, rule: QuranScheduleRule, date: LocalDate, oneOff: Boolean): Data =
             workDataOf(
                 StandaloneQuranReminderWorker.KEY_WORK_NAME to workName,
                 StandaloneQuranReminderWorker.KEY_PLAN_ID to planId,
@@ -72,7 +71,8 @@ class StandaloneQuranCalendarTimeHost(context: Context) : QuranCalendarTimeHost 
                 StandaloneQuranReminderWorker.KEY_START_DATE to rule.startDate.toString(),
                 StandaloneQuranReminderWorker.KEY_END_DATE to rule.endDate?.toString().orEmpty(),
                 StandaloneQuranReminderWorker.KEY_WEEKDAYS to rule.weekdays.sorted().joinToString(","),
-                StandaloneQuranReminderWorker.KEY_TIME to requireNotNull(rule.preferredTime).toString()
+                StandaloneQuranReminderWorker.KEY_TIME to requireNotNull(rule.preferredTime).toString(),
+                StandaloneQuranReminderWorker.KEY_ONE_OFF to oneOff
             )
 
         fun enqueue(
@@ -82,13 +82,14 @@ class StandaloneQuranCalendarTimeHost(context: Context) : QuranCalendarTimeHost 
             planId: String,
             rule: QuranScheduleRule,
             date: LocalDate,
-            policy: ExistingWorkPolicy
+            policy: ExistingWorkPolicy,
+            oneOff: Boolean = false
         ) {
             val at = date.atTime(requireNotNull(rule.preferredTime)).atZone(ZoneId.systemDefault()).toInstant()
             val delay = Duration.between(Instant.now(), at).toMillis().coerceAtLeast(0L)
             val request = OneTimeWorkRequestBuilder<StandaloneQuranReminderWorker>()
                 .setInitialDelay(delay, TimeUnit.MILLISECONDS)
-                .setInputData(inputData(workName, planId, title, rule, date))
+                .setInputData(inputData(workName, planId, title, rule, date, oneOff))
                 .addTag(PREFIX + planId)
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork(workName, policy, request)
@@ -166,7 +167,8 @@ class StandaloneQuranReminderWorker(
         } ?: return Result.failure()
         val rule = StandaloneQuranCalendarTimeHost.decodeRule(inputData) ?: return Result.failure()
         val today = LocalDate.now(ZoneId.systemDefault())
-        if (today == date && rule.occursOn(today)) {
+        val oneOff = inputData.getBoolean(KEY_ONE_OFF, false)
+        if (today == date && (oneOff || rule.occursOn(today))) {
             StandaloneQuranCalendarTimeHost.showNotification(applicationContext, planId, title, date.toString())
         }
         val next = StandaloneQuranCalendarTimeHost.nextDate(rule, today)
@@ -186,6 +188,7 @@ class StandaloneQuranReminderWorker(
         const val KEY_END_DATE = "end_date"
         const val KEY_WEEKDAYS = "weekdays"
         const val KEY_TIME = "preferred_time"
+        const val KEY_ONE_OFF = "one_off"
     }
 }
 
