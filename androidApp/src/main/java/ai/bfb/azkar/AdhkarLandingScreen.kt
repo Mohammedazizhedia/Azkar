@@ -30,9 +30,6 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.SubdirectoryArrowLeft
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -86,8 +83,6 @@ internal fun AdhkarLandingScreen(
     onOpenUserGroup: (String) -> Unit,
     onToggleExpanded: (String) -> Unit,
     onOpenSubgroup: (String, String) -> Unit,
-    onRestoreHidden: (String, String?) -> Unit,
-    onResetCounters: (String, String?) -> Unit,
     onReorder: (String, String) -> Unit
 ) {
     val rowCenters = remember { mutableStateMapOf<String, Float>() }
@@ -172,12 +167,6 @@ internal fun AdhkarLandingScreen(
                             }
                             LandingDragHandle(collection.id, collections.map { it.id }, rowCenters, accentColor, { target -> onReorder(collection.id, target) }, { activeDragTarget = it })
                             Icon(Icons.Default.ArrowForwardIos, contentDescription = "فتح ${collection.title}", tint = accentColor, modifier = Modifier.size(14.dp))
-                            GroupHeaderActions(
-                                hiddenCount = collection.hiddenCount,
-                                accentColor = accentColor,
-                                onRestore = { onRestoreHidden(collection.id, null) },
-                                onReset = { onResetCounters(collection.id, null) }
-                            )
                             if (collection.subgroups.isNotEmpty()) {
                                 IconButton(onClick = { onToggleExpanded(collection.id) }, modifier = Modifier.size(32.dp)) {
                                     Icon(
@@ -222,12 +211,6 @@ internal fun AdhkarLandingScreen(
                                         )
                                         Text("${subgroup.count} ذكر", color = mutedColor, fontSize = 10.sp)
                                         LandingDragHandle("subgroup:${collection.id}:${subgroup.id}", collection.subgroups.map { "subgroup:${collection.id}:${it.id}" }, rowCenters, accentColor, { target -> onReorder("subgroup:${collection.id}:${subgroup.id}", target) }, { activeDragTarget = it })
-                                        GroupHeaderActions(
-                                            hiddenCount = subgroup.hiddenCount,
-                                            accentColor = accentColor,
-                                            onRestore = { onRestoreHidden(collection.id, subgroup.id) },
-                                            onReset = { onResetCounters(collection.id, subgroup.id) }
-                                        )
                                         Icon(Icons.Default.ArrowForwardIos, contentDescription = null, tint = mutedColor, modifier = Modifier.size(11.dp))
                                     }
                                 }
@@ -265,55 +248,12 @@ internal fun AdhkarLandingScreen(
                         val siblings = userGroups.map { "usergroup:${it.id}" }
                         LandingDragHandle("usergroup:${group.id}", siblings, rowCenters, accentColor, { target -> onReorder("usergroup:${group.id}", target) }, { activeDragTarget = it })
                         Spacer(Modifier.size(8.dp))
-                        GroupHeaderActions(
-                            hiddenCount = group.hiddenCount,
-                            accentColor = accentColor,
-                            onRestore = { onRestoreHidden("usergroup:" + group.id, null) },
-                            onReset = { onResetCounters("usergroup:" + group.id, null) }
-                        )
                         Icon(Icons.Default.ArrowForwardIos, contentDescription = null, tint = accentColor, modifier = Modifier.size(12.dp).clickable { onOpenUserGroup(group.id) })
                     }
                 }
             }
         }
     }
-
-@Composable
-private fun GroupHeaderActions(
-    hiddenCount: Int,
-    accentColor: Color,
-    onRestore: () -> Unit,
-    onReset: () -> Unit
-) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(1.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(
-            onClick = onRestore,
-            enabled = hiddenCount > 0,
-            modifier = Modifier.size(30.dp)
-        ) {
-            Icon(
-                Icons.Default.Visibility,
-                contentDescription = if (hiddenCount > 0) "استعادة المخفي ($hiddenCount)" else "استعادة المخفي",
-                modifier = Modifier.size(17.dp),
-                tint = accentColor
-            )
-        }
-        IconButton(
-            onClick = onReset,
-            modifier = Modifier.size(30.dp)
-        ) {
-            Icon(
-                Icons.Default.Refresh,
-                contentDescription = "تصفير العدادات",
-                modifier = Modifier.size(17.dp),
-                tint = accentColor
-            )
-        }
-    }
-}
 
 
 @Composable
