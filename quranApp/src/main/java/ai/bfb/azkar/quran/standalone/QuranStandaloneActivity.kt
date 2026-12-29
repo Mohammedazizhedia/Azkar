@@ -32,6 +32,8 @@ import ai.bfb.azkar.data.quran.QuranDownloadCatalogContract
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogItem
 import ai.bfb.azkar.data.quranws.QuranWsMadinahPackageContract
 import ai.bfb.azkar.data.quranws.QuranWsPageStore
+import ai.bfb.azkar.data.quranws.QuranWsTajweedSchemeStore
+import ai.bfb.azkar.data.quranws.QuranWsOrnamentsRepository
 import ai.bfb.azkar.domain.quran.QuranAyahReference
 import ai.bfb.azkar.domain.quran.QuranHifzMastery
 import ai.bfb.azkar.domain.quran.QuranMaskMode
@@ -134,13 +136,28 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 installedPackages[it.packageId] == true
                         } ?: error("نزّل حزمة صفحات مصحف المدينة من مركز التنزيل أولًا.")
                         val directory = File(filesDir, "quran-ws/madinah-pages-${packageItem.version}")
-                        val payload = withContext(Dispatchers.IO) {
+                        val pagePayload = withContext(Dispatchers.IO) {
                             QuranWsPageStore(directory).readPageAndLetterLayerBytes(pageNumber)
                         }
+                        val tajweedBytes = if (readerAppearance.tajweedEnabled) {
+                            runCatching {
+                                withContext(Dispatchers.IO) {
+                                    val store = QuranWsTajweedSchemeStore(applicationContext)
+                                    store.readSchemeBytes() ?: store.install().readBytes()
+                                }
+                            }.onFailure { readerError = "تعذر تجهيز مخطط ألوان التجويد: ${it.message}" }.getOrNull()
+                        } else null
+                        val ornamentBytes = if (readerAppearance.ornamentsEnabled) {
+                            runCatching {
+                                QuranWsOrnamentsRepository(File(filesDir, "quran-ws")).loadBytes()
+                            }.onFailure { readerError = "تعذر تحميل زخارف المصحف: ${it.message}" }.getOrNull()
+                        } else null
                         readerPage = QuranReaderSurfacePage(
                             pageNumber = pageNumber,
-                            pageBytes = payload.first,
-                            letterLayerBytes = payload.second
+                            pageBytes = pagePayload.first,
+                            letterLayerBytes = pagePayload.second,
+                            tajweedSchemeBytes = tajweedBytes,
+                            ornamentsBytes = ornamentBytes
                         )
                     } catch (error: Exception) {
                         readerError = error.message ?: "تعذر تحميل صفحة المصحف."
@@ -215,7 +232,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                 }
 
                 LaunchedEffect(host) { refreshCenterData(); refreshDownloadCatalog() }
-                LaunchedEffect(selectedCenter, readerPageNumber, downloadCatalog, installedPackages) {
+                LaunchedEffect(selectedCenter, readerPageNumber, downloadCatalog, installedPackages, readerAppearance) {
                     if (selectedCenter == QuranCenterDestination.MUSHAF && downloadCatalog.isNotEmpty()) loadReaderPage(readerPageNumber)
                 }
                 BackHandler(enabled = editorKind != null) { editorKind = null }
@@ -248,6 +265,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 QuranReaderSurface(
                                     page = page,
                                     appearance = readerAppearance,
+                                    statusMessage = readerError,
                                     onAppearanceChange = { updated ->
                                         readerAppearance = updated
                                         readerSettingsStore.save(updated)
