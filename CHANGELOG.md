@@ -188,4 +188,5 @@
 ## 2026-12-29 — Adhkar Cover Mode
 - Added a separate immersive Cover Mode for Adhkar reading: hides group/app chrome and bottom navigation, uses the full viewport, and offers a dedicated exit control plus Back handling.
 - Kept Cover Mode separate from Focus Mode and Quran immersive mode; existing adhkar counters and persistence remain unchanged.
+- Focus/Cover transitions explicitly switch modes to prevent overlapping presentation states.
 - Verification pending: exact-main compilation, tests, lint, and device review. No APK/emulator.
