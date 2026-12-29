@@ -6552,7 +6552,7 @@ private fun SettingsDialog(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(17.dp),
                     color = palette.accent.copy(alpha = 0.12f),
-                    border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.48f))
+                    border = palette.matteGoldBorderStroke(0.9f, 0.48f)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 13.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
@@ -6571,7 +6571,7 @@ private fun SettingsDialog(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(13.dp),
                         color = palette.surface,
-                        border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.28f))
+                        border = palette.matteGoldBorderStroke()
                     ) {
                         Column(Modifier.padding(horizontal = 10.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text("الرئيسية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -8727,6 +8727,15 @@ private fun Modifier.drawerFreeReorderDragHandle(
         if (direction != 0) scrollState.scrollBy(direction * 8f)
     }
 )
+
+private fun Palette.matteGoldBorderStroke(widthDp: Float = 0.9f, fallbackAlpha: Float = 0.28f): BorderStroke {
+    val darkGold = background.red + background.green + background.blue < 1.5f && accent.isMatteGoldAccent()
+    val edge = accent.copy(alpha = fallbackAlpha)
+    return BorderStroke(
+        widthDp.dp,
+        if (darkGold) matteGold3D(accent, true).brush() else Brush.linearGradient(listOf(edge, edge))
+    )
+}
 
 @Composable
 private fun matteGoldPrimaryButtonColors(palette: Palette) =
