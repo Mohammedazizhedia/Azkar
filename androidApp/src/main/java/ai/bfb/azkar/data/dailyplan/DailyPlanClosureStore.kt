@@ -159,6 +159,23 @@ class DailyPlanClosureStore(
             }
         }
 
+    /** All dates with immutable legacy or V2 achievement archives, bounded by the requested date. */
+    fun allArchivedDates(asOfDate: LocalDate): List<LocalDate> = DailyPlanMutationLock.withLock {
+        preferences.all.keys.asSequence()
+            .mapNotNull { storedKey ->
+                val rawDate = when {
+                    storedKey.startsWith("closed_v2_") -> storedKey.removePrefix("closed_v2_")
+                    storedKey.startsWith(DAY_PREFIX) -> storedKey.removePrefix(DAY_PREFIX)
+                    else -> null
+                } ?: return@mapNotNull null
+                runCatching { LocalDate.parse(rawDate) }.getOrNull()
+            }
+            .filter { it <= asOfDate }
+            .distinct()
+            .sorted()
+            .toList()
+    }
+
     fun isClosed(date: LocalDate): Boolean = DailyPlanMutationLock.withLock {
         load(date) != null || isV2ClosedLocked(date)
     }
