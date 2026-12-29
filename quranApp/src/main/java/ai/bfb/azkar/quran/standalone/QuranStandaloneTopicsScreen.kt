@@ -37,6 +37,7 @@ fun QuranStandaloneTopicsScreen(
 ) {
     val scope = rememberCoroutineScope()
     var topics by remember { mutableStateOf<List<QuranTopic>>(emptyList()) }
+    var linkCounts by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var selectedTopic by remember { mutableStateOf<QuranTopic?>(null) }
     var selectedLinks by remember { mutableStateOf<List<QuranTopicAyahLink>>(emptyList()) }
     var editingTopic by remember { mutableStateOf<QuranTopic?>(null) }
@@ -46,7 +47,11 @@ fun QuranStandaloneTopicsScreen(
 
     suspend fun refresh() {
         try {
-            topics = host.studyRepository.topics()
+            val loaded = withContext(Dispatchers.IO) { host.studyRepository.topics() }
+            topics = loaded
+            linkCounts = loaded.associate { topic ->
+                topic.id to withContext(Dispatchers.IO) { host.studyRepository.topicLinks(topic.id).size }
+            }
             error = null
         } catch (failure: Exception) {
             error = failure.message ?: "تعذر تحميل الموضوعات المحفوظة."
@@ -65,7 +70,7 @@ fun QuranStandaloneTopicsScreen(
                         id = it.id,
                         title = it.title,
                         description = it.description,
-                        ayahCount = selectedLinks.count { link -> link.topicId == it.id },
+                        ayahCount = linkCounts[it.id] ?: 0,
                         sourceEdition = "${it.sourceName} • ${it.edition}"
                     )
                 },
