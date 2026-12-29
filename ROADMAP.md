@@ -1,6 +1,10 @@
 ## Milestone 21 — Unified theme color system
-- [ ] Complete matte 3D gold integration across intended shared and custom UI surfaces; initial tokens were not wired to all render paths, and a visibility gate was corrected in follow-up commit `a9b399456128bc85b2e8d658bd89f3552e71e9c7`.
-- [x] Add regression coverage for Deep Obsidian dark gold layers.
+- [x] Connect the layered relief brush to shared glass surfaces and semantic icon tiles.
+- [x] Remove the glass opacity/glow gate that hid gold edging at full opacity and zero glow.
+- [x] Apply dark-gold relief to primary action buttons, Daily Plan/adhkar reading cards, Home/drawer cards, appointment cards, and prayer dashboard cards.
+- [x] Limit the treatment to dark gold-accent palettes; preserve light/non-gold themes and Quran paper/tajweed semantics.
+- [x] Add regression coverage for Deep Obsidian relief brushes and non-gold theme gating.
+- [ ] Audit remaining bespoke surfaces and text/icon treatments that bypass the shared components; close only after exact-main CI passes.
 
 - [x] Make Home Follow-global/Light/Dark modes inherit the selected ThemeId palette while retaining explicit Home overrides.
 
