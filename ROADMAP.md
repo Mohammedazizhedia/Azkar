@@ -2,11 +2,13 @@
 - [x] Replace all active ThemeId palette selection with one canonical light/dark pair.
 - [x] Use matte black and matte gold accents in both modes; retain warm ivory/light reading surfaces and accessible text contrast.
 - [x] Isolate legacy custom HEX colors and per-home/per-card color overrides from rendering without deleting saved user data.
-- [x] Remove the multi-theme and independent custom-color controls from active appearance settings.
+- [x] Remove the multi-theme and independent custom-color controls from active appearance settings, including per-card HEX pickers and widget Aurora/theme palette choices.
+- [x] Collapse nonessential Appearance Studio sections by default; open only the unified theme section initially.
+- [x] Route widget previews, live widgets, prayer countdown cards, and all Home card renderers through the canonical palette.
 - [x] Make Home inherit the global appearance mode and canonical palette.
 - [x] Extend matte-gold 3D relief to shared surfaces, icon tiles, and primary buttons in light and dark modes.
 - [x] Add regression tests for all legacy ThemeIds and both appearance modes.
-- [ ] Audit remaining bespoke UI literals and confirm only semantic colors (Quran/tajweed/selection, editorial status, warnings/errors) remain outside the theme.
+- [x] Audit app appearance, Home renderers, widget studio/live widget/template renderer, prayer dashboard, shared surfaces, and adhkar/daily-plan surfaces; remaining literals are semantic/domain-specific (Quran paper/tajweed/selection/ornaments, editorial status, warnings/errors, image overlays).
 - [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
 - [ ] Review both modes on phone and Huawei MatePad; no APK/emulator unless explicitly requested.
 
