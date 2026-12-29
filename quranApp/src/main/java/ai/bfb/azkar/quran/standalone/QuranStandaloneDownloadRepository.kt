@@ -14,6 +14,8 @@ import ai.bfb.azkar.data.quran.QuranCatalogTrust
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogContract
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogItem
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.data.quran.QuranPinnedContentPackage
+import ai.bfb.azkar.data.quran.QuranPinnedContentPackages
 import ai.bfb.azkar.data.quran.QuranPackageDownloadWorker
 import ai.bfb.azkar.data.quran.QuranSignedCatalogClient
 import ai.bfb.azkar.data.quran.QuranicsWordMeaningPackageDownloadWorker
@@ -37,6 +39,53 @@ class QuranStandaloneDownloadRepository(context: Context) {
     fun catalogUrl(): String = preferences.getString(KEY_CATALOG_URL, DEFAULT_CATALOG_URL).orEmpty()
 
     fun loadCatalog(): List<QuranDownloadCatalogItem> = catalogClient.load(catalogUrl())
+
+    fun pinnedContentPackages(): List<QuranPinnedContentPackage> =
+        QuranPinnedContentPackages.tafsir + QuranPinnedContentPackages.wordMeanings
+
+    fun isPinnedContentInstalled(packageId: String): Boolean = when (packageId) {
+        QuranPinnedContentPackages.wordMeanings.packageId ->
+            runCatching { QuranOfflinePackageRepository(appContext).load()?.manifest?.includesWordMeanings == true }.getOrDefault(false)
+        else -> runCatching { TafsirOfflinePackageStore(appContext).isInstalled(packageId) }.getOrDefault(false)
+    }
+
+    fun pinnedContentWorkInfo(packageId: String): WorkInfo? =
+        workManager.getWorkInfosForUniqueWork(pinnedContentWorkName(packageId)).get().firstOrNull()
+
+    fun enqueuePinnedContent(packageId: String) {
+        val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build()
+        val name = pinnedContentWorkName(packageId)
+        val request = when {
+            packageId == QuranPinnedContentPackages.wordMeanings.packageId ->
+                OneTimeWorkRequestBuilder<QuranicsWordMeaningPackageDownloadWorker>()
+                    .setConstraints(constraints).addTag(TAG).addTag(name).build()
+            packageId == TafsirOfflinePackageStore.AL_MUYASSAR_PACKAGE_ID ->
+                OneTimeWorkRequestBuilder<TafsirOfflinePackageDownloadWorker>()
+                    .setConstraints(constraints).addTag(TAG).addTag(name).build()
+            isSupportedQuranpediaTafsirPackage(packageId) ->
+                OneTimeWorkRequestBuilder<QuranpediaTafsirPackageDownloadWorker>()
+                    .setConstraints(constraints)
+                    .setInputData(workDataOf(QuranpediaTafsirPackageDownloadWorker.KEY_PACKAGE_ID to packageId))
+                    .addTag(TAG).addTag(name).build()
+            else -> error("الحزمة المثبتة مسبقًا غير معروفة.")
+        }
+        enqueueUnique(name, request)
+    }
+
+    fun cancelPinnedContent(packageId: String) {
+        workManager.cancelUniqueWork(pinnedContentWorkName(packageId))
+    }
+
+    fun removePinnedTafsir(packageId: String) {
+        require(packageId in QuranPinnedContentPackages.tafsir.map { it.packageId })
+        TafsirOfflinePackageStore(appContext).remove(packageId)
+    }
+
+    private fun pinnedContentWorkName(packageId: String): String = when (packageId) {
+        QuranPinnedContentPackages.wordMeanings.packageId -> QuranicsWordMeaningPackageDownloadWorker.UNIQUE_WORK_NAME
+        TafsirOfflinePackageStore.AL_MUYASSAR_PACKAGE_ID -> TafsirOfflinePackageDownloadWorker.UNIQUE_WORK_NAME
+        else -> "quran-tafsir-$packageId"
+    }
 
     fun enqueue(item: QuranDownloadCatalogItem, allowMetered: Boolean = false) {
         val url = catalogUrl()
