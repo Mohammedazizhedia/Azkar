@@ -143,3 +143,7 @@
 - Lifetime repetition totals aggregate the saved date ledgers and exclude future-dated entries. Lifetime achieved/target totals read immutable archives and add the current operational day once.
 - Added Android regression tests for date-ledger aggregation and achieved/target totals. CI/device verification pending. No APK or emulator.
 - Push workflow runs `52454259957` and `52454259966` were skipped by workflow conditions; no automated tests, Android compilation, lint, or APK build ran for this commit.
+
+## 2026-12-29 — Focus-mode adhkar counter
+- Removed the pressed ripple overlay from the focus-mode circular tasbeeh counter to prevent the tap from appearing as a shadow.
+- Kept counter behavior, tap area, and stop-at-target logic unchanged. Device verification pending; no APK/emulator.
