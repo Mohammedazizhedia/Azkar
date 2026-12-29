@@ -372,3 +372,10 @@
 - Tests now cover canonical palette parity for every legacy theme ID in light/dark modes, font-scale bounds, semantic foreground/success roles, and current matte-gold relief tokens.
 - Source commit: `6b46bd0fda2bc94b7d4c49d1cb117b1051043eb5`.
 - Exact-main verification pending; no APK/emulator.
+
+
+## 2026-12-29 — Correct Daily Plan source round-trip test for V13
+- Fixed the stale test expectation from `v12_morning` to `v13_morning` in the save/reload test for the unified user-group controller.
+- This aligns the assertion with the V13-only source fixture; no runtime content was changed.
+- Fix commit: `873db7fe74653faaa1dd6264581e69c8705d67b8`.
+- Exact-main verification pending; no APK/emulator.
