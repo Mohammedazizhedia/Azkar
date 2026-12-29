@@ -23,6 +23,18 @@ class UserDhikrGroupJsonCodecTest {
         assertEquals(original, UserDhikrGroupJsonCodec.decode(UserDhikrGroupJsonCodec.encode(original)))
     }
 
+    @Test fun normalizesDuplicateStoredPositionsWithoutDroppingGroups() {
+        val encoded = UserDhikrGroupJsonCodec.encode(UserDhikrGroupTree(listOf(
+            UserDhikrGroup("first", "الأولى", listOf("a"), 10, 10, position = 0),
+            UserDhikrGroup("second", "الثانية", listOf("b"), 10, 10, position = 1)
+        )))
+        val corrupted = encoded.replace("\\"position\\":1", "\\"position\\":0")
+        val decoded = UserDhikrGroupJsonCodec.decode(corrupted)
+        assertEquals(listOf("first", "second"), decoded.groups.map { it.id })
+        assertEquals(listOf(0, 1), decoded.groups.map { it.position })
+        assertEquals(listOf("a", "b"), decoded.groups.flatMap { it.dhikrIds })
+    }
+
     @Test fun rejectsUnsupportedSchemaAndUnknownFields() {
         val encoded = UserDhikrGroupJsonCodec.encode(tree())
         assertThrows(IllegalArgumentException::class.java) {
