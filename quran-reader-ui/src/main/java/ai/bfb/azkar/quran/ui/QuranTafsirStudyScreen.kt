@@ -1,5 +1,8 @@
 package ai.bfb.azkar.quran.ui
 
+import ai.bfb.azkar.OfflineTafsirContent
+import androidx.compose.foundation.lazy.items
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -82,8 +85,7 @@ private fun QuranTafsirEditionSelector(
     onSelect: (String) -> Unit
 ) {
     androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        items(editions.size, key = { editions[it].id }) { index ->
-            val edition = editions[index]
+        items(editions, key = { it.id }) { edition ->
             androidx.compose.material3.FilterChip(
                 selected = selectedId == edition.id,
                 onClick = { onSelect(edition.id) },
