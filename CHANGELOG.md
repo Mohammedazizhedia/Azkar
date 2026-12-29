@@ -183,3 +183,9 @@
 - Removed the repeated category/group label from the dedicated Daily Plan adhkar card header; the sequence marker and dhikr title remain.
 - Removed the duplicate edit command from the overflow menu. The direct edit icon remains the only edit entry point; notes and trash remain in the overflow menu.
 - Exact-main verification and phone/MatePad visual review remain pending. No APK or emulator.
+
+
+## 2026-12-29 — Adhkar Cover Mode
+- Added a separate immersive Cover Mode for Adhkar reading: hides group/app chrome and bottom navigation, uses the full viewport, and offers a dedicated exit control plus Back handling.
+- Kept Cover Mode separate from Focus Mode and Quran immersive mode; existing adhkar counters and persistence remain unchanged.
+- Verification pending: exact-main compilation, tests, lint, and device review. No APK/emulator.
