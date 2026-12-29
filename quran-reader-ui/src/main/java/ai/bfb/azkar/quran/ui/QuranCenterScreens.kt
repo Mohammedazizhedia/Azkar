@@ -235,9 +235,13 @@ fun QuranContentCenterScreen(
 fun QuranTopicsCenterScreen(
     topics: List<QuranTopicCardState>,
     onOpenTopic: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onCreateTopic: (() -> Unit)? = null
 ) {
     CenterScaffold("موضوعات القرآن", "موضوعات موثقة مرتبطة بمواضع الآيات", modifier) {
+        if (onCreateTopic != null) item {
+            Button(onClick = onCreateTopic) { Text("إضافة موضوع") }
+        }
         items(topics, key = { it.id }) { topic ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
