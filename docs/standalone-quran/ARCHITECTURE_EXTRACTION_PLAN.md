@@ -150,3 +150,6 @@ Next implementation slice: durable host-scoped center storage and event-ledger i
 - The native Quran.ws QVP page surface and QTD1 Tajweed renderer adapter now live in :quran-reader-ui, with original files archived and host-provided pinned renderer runtime. This is a real reader rendering component extraction; the larger QuranReaderScreen navigation/study shell remains host-coupled and is not yet extracted.
 
 - QuranStudyCenterCoordinator now owns plan lifecycle orchestration, but delegates all persistence to QuranStudyCenterRepository and all date/time/reminders to QuranCalendarTimeHost. It resolves plan targets against the canonical 6,236-ayah order and records progress only from verified events explicitly assigned to a plan.
+
+- :quran-data now owns the Quran.ws Madinah package contract, atomic archive installer, verified QVP/QVL page store and source-verified Hafs text adapter. Host WorkManager orchestration remains outside the shared module until a host-injected worker trust provider is in place.
+- :quran-reader-ui now owns the QVP page surface/QTD1 renderer and reusable tafsir, translation and audio controls. The main reader shell remains large and still directly depends on Azkar stores, settings and navigation.
