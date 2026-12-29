@@ -81,10 +81,10 @@
 - [x] Private personal library for bookmarks and recent searches.
 
 ### Remaining product work
-- [ ] Finish the detailed global settings and statistics centers; the reader appearance settings are already persisted separately.
+- [x] Global statistics and standalone reader settings centers are connected, including notification permission and persisted reader appearance.
 - [ ] Add a licensed translation-package downloader/installer; translation display currently activates only when a compatible payload is present.
 - [ ] Enable offline recitation downloads only after per-reciter/per-recording rights and redistribution permissions are verified.
-- [ ] Add private study notes and richer personal-library organization.
+- [x] Private ayah notes are saved with bookmarks and recent searches in the standalone personal library.
 - [ ] Complete accessibility, tablet/phone layout and lifecycle review.
 - [ ] Add automated tasmee comparison only after selecting an offline-capable, licensed recognition approach and defining its accuracy/consent requirements.
 
