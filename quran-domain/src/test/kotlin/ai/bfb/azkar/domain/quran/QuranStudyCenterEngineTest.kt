@@ -23,7 +23,10 @@ class QuranStudyCenterEngineTest {
         val dates = QuranStudyCenterEngine.scheduledDates(
             plan, LocalDate.parse("2026-12-01"), LocalDate.parse("2026-12-07")
         )
-        assertEquals(setOf(1, 3, 5), dates.map { it.dayOfWeek.value }.toSet())
+        assertEquals(
+            setOf(LocalDate.parse("2026-12-02"), LocalDate.parse("2026-12-04"), LocalDate.parse("2026-12-07")),
+            dates.toSet()
+        )
         assertFalse(dates.any { it.isBefore(plan.schedule.startDate) })
     }
 

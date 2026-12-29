@@ -277,3 +277,10 @@
 ## Pass 74 — latest exact-head verification
 - Latest code includes the full Passes 59–73 center visibility, calendar, package status, navigation, Kotlin compile and recurrence-test fixes.
 - Requesting one grouped no-APK CI run on this exact head. No APK, emulator or device test.
+
+
+## Pass 67 — repair exact-head CI failures
+- Fixed the DataStore plan-list type inference by materializing the typed list before filtering with an explicitly typed lambda.
+- Added the Compose layout `weight` extension import required by the reader surface.
+- Strengthened the custom weekday schedule test to assert the exact expected ISO dates (2026-12-02, 2026-12-04 and 2026-12-07), not merely weekday numbers.
+- CI run `52511111875` had failed at these compile/test gates; exact-head verification is required before treating the centers as validated.

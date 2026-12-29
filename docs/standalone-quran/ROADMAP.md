@@ -298,3 +298,10 @@
 ## Pass 74 — final verification gate
 - [ ] Exact-head CI must pass domain/data/UI/standalone/Azkar tests, Android test compilation, Kotlin compilation and lint on the latest `standalone-quran-app` HEAD.
 - [ ] Licensed translation installer, per-recording offline audio rights, approved automatic Tasmee comparison, and physical-device accessibility/lifecycle acceptance remain open.
+
+
+## Pass 67 — CI repair gate
+- [x] Repair `QuranStudyCenterDataStore.plans` type inference.
+- [x] Import Compose `Modifier.weight` in `QuranReaderSurface`.
+- [x] Make the selected-weekdays test assert exact scheduled dates.
+- [ ] Re-run exact-head Kotlin, tests and lint; no APK/emulator.

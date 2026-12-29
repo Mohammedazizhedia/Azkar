@@ -210,3 +210,8 @@
 ## 2026-12-29 — Pass 74
 - Requested exact-head no-APK CI after the latest recurrence test assertion correction and all center visibility/navigation updates.
 - No APK/emulator.
+
+
+## 2026-12-29 — Pass 67
+- Fixed two Kotlin compile errors and strengthened the custom schedule date test after CI failure `52511111875`.
+- No APK/emulator; exact-head CI pending.

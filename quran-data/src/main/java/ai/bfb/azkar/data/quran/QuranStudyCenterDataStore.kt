@@ -52,8 +52,12 @@ class QuranStudyCenterDataStore(
         }
     }
 
-    override suspend fun plans(includeArchived: Boolean): List<QuranStudyPlan> =
-        readList<QuranStudyPlan>(PLANS).filter { includeArchived || it.status != QuranPlanStatus.ARCHIVED }
+    override suspend fun plans(includeArchived: Boolean): List<QuranStudyPlan> {
+        val savedPlans: List<QuranStudyPlan> = readList<QuranStudyPlan>(PLANS)
+        return savedPlans.filter { plan: QuranStudyPlan ->
+            includeArchived || plan.status != QuranPlanStatus.ARCHIVED
+        }
+    }
 
     override suspend fun savePlan(plan: QuranStudyPlan) {
         updateList<QuranStudyPlan>(PLANS) { old ->
