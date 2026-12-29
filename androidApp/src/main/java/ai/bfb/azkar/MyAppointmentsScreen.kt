@@ -190,11 +190,11 @@ internal fun MyAppointmentsScreen(
                                 }
                             }
                             Surface(
-                                color = if (entry.enabled) Color(0xFF1F8A62).copy(alpha = .12f) else palette.muted.copy(alpha = .12f),
+                                color = if (entry.enabled) palette.successContainer else palette.muted.copy(alpha = .12f),
                                 shape = RoundedCornerShape(30.dp)
                             ) {
                                 Text(if (entry.enabled) "نشط" else "متوقف",
-                                    color = if (entry.enabled) Color(0xFF42B987) else palette.muted,
+                                    color = if (entry.enabled) palette.success else palette.muted,
                                     fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
                             }
                         }
