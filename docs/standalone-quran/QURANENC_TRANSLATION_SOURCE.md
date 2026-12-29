@@ -15,7 +15,7 @@ QuranEnc states that translation content may be downloaded and republished under
 1. Do not modify, add to, or delete content.
 2. Clearly credit the publisher and source, QuranEnc.com.
 3. Include the translation edition/version when republishing.
-4. Preserve the transcript information included in the source document.
+4. Preserve the source-provided Arabic text, translation and footnotes without modification.
 5. Send the publisher any notes or corrections about a translation.
 6. Update to the latest version issued by QuranEnc.
 7. Do not display inappropriate advertisements alongside translations of Quranic meanings.

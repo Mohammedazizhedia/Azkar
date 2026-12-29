@@ -123,7 +123,7 @@ object QuranEncTranslationResponseValidator {
 /** Network access is restricted to QuranEnc HTTPS endpoints; downloaded verse JSON is retained verbatim. */
 object QuranEncTranslationCatalogClient {
     const val SOURCE_URL = "https://quranenc.com"
-    const val TERMS_URL = "https://quranenc.com/en/home/api"
+    const val TERMS_URL = "https://quranenc.com/en/home/api/terms"
     private const val CATALOG_URL =
         "https://quranenc.com/api/v1/translations/list/?localization=ar"
     private const val MAX_CATALOG_BYTES = 8L * 1024L * 1024L
