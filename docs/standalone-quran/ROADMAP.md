@@ -54,3 +54,7 @@ See [ARCHITECTURE_EXTRACTION_PLAN.md](ARCHITECTURE_EXTRACTION_PLAN.md) for the v
 - [ ] Extract Android data, signed downloads, QVP/QVL stores and audio into `:quran-data`.
 - [ ] Extract reusable Compose reader and study centers into `:quran-reader-ui`.
 - [ ] Implement Azkar host adapter and independent standalone `:quranApp` host.
+
+
+## Complete standalone product scope
+The full center-by-center scope and acceptance gates are recorded in [PRODUCT_SCOPE_AND_ACCEPTANCE.md](PRODUCT_SCOPE_AND_ACCEPTANCE.md). This includes the Mushaf, knowledge encyclopedia, multiple wirds, khatmah management, hifz/muraja'ah/tasmee, recitation library, personal Quran library, download center, independent calendar/time, reports, personalization and Azkar host integration. Each center remains open until its data, workflows, persistence, tests and acceptance are complete.
