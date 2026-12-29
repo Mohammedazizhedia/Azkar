@@ -341,7 +341,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                     linkedGroupId = group.id
                                     groupName = group.name
                                     selected.clear()
-                                    val ids = group.dhikrIds.toSet()
+                                    val ids = group.dhikrIds.map(::canonicalIdFor).toSet()
                                     placements.filter { it.dhikrId in ids }.forEach { selected[it.id] = true }
                                     nameAccepted = true
                                     showSavedGroups = false
@@ -385,16 +385,21 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             Text("تعذر تحميل موسوعة الأذكار V13.", color = MaterialTheme.colorScheme.error)
                         } else {
                             AdhkarGroupMemberPicker(
-                                options = placements.mapNotNull { placement ->
-                                    canonical[placement.dhikrId]?.let { content ->
+                                options = placements.flatMap { placement ->
+                                    val content = canonical[placement.dhikrId] ?: return@flatMap emptyList()
+                                    val memberships = placement.subgroupIds.mapIndexed { index, subgroupId ->
+                                        subgroupId to placement.subgroupTitlesAr.getOrNull(index).orEmpty()
+                                    }.ifEmpty { listOf("ungrouped" to "بدون مجموعة فرعية") }
+                                    memberships.map { (subgroupId, subgroupTitle) ->
                                         AdhkarGroupMemberOption(
-                                            id = placement.id,
+                                            id = "${placement.id}::tree::${subgroupId}",
+                                            selectionId = placement.id,
                                             title = content.titleAr,
                                             body = content.bodyAr,
                                             sectionTitle = placement.sectionTitleAr ?: "أذكار متنوعة",
-                                            subgroupTitle = placement.subgroupTitleAr ?: "بدون مجموعة فرعية",
+                                            subgroupTitle = subgroupTitle.ifBlank { "بدون مجموعة فرعية" },
                                             sectionId = placement.sectionId ?: "miscellaneous",
-                                            subgroupId = placement.subgroupIds.firstOrNull() ?: "ungrouped"
+                                            subgroupId = subgroupId
                                         )
                                     }
                                 },
