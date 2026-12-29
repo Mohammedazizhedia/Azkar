@@ -165,6 +165,9 @@
 - [x] Remove the default press/ripple overlay from both counter surfaces.
 - [x] Improve full-screen counter text contrast and stop incrementing after target completion.
 - [x] Clarify the session total label and review progress/session persistence paths.
+- [x] Add confirmed per-adhkar counter reset without clearing cumulative totals or session history.
+- [x] Add in-focus target editing with validation and preserve current achieved count.
+- [x] Complete focus header/footer information and actions; disable previous/next at session boundaries.
 - [x] Add scrolling for long focus text, a tablet-friendly reading width, and saved adhkar typography/accessibility scaling.
 - [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
 - [ ] Review counter taps, toolbar reveal/hide, target completion, previous/next navigation, resume, and finish on phone and MatePad in portrait and landscape.
