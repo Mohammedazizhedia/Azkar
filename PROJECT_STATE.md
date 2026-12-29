@@ -223,3 +223,11 @@
 - Unified adhkar-card header structure across narrow and wide layouts: metadata/actions on the first row, completion state on the second. Removed the repeated category/group label from every card; kept sequence number, dhikr title, management actions, favorite, and reorder handle.
 - Source commits: `cd22d7e4d64cb73c085f2682a631a3da29231874`, `8602165518db2a823ef74dbc11a8f811844d947e`, `142d27fa8736ec92fae6e9a21bdc71783ad96c09`.
 - Source-level review only. Exact-main Kotlin compilation, tests, lint, and phone/MatePad visual acceptance remain pending. No APK or emulator.
+
+
+## Adhkar header follow-up — 2026-12-29
+- Audited the dedicated Daily Plan card as well as the ordinary reading card; Daily Plan uses its own renderer, so the previous shared-card cleanup did not remove its repeated category label.
+- Removed the category/group label from the Daily Plan card header; it now uses the sequence marker and the dhikr title only.
+- Removed the duplicate «تعديل الذكر» entry from the overflow menu. The direct edit icon remains the single edit entry point; the overflow menu retains note and trash actions.
+- Commits: `a53de6b43a7d6fe8b5c9091367fbb61d5e2a3e25`, `ffb65c06d5e1ae5b16a719a8a1c9b76a5ce3a8bb`.
+- Source review only; exact-main compilation/tests/lint and phone/MatePad visual review remain pending. No APK or emulator.
