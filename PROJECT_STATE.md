@@ -122,3 +122,9 @@
 - Replaced it with `Instant.atZone(...).toLocalDate()` and removed the now-unused `LocalDate` import; this keeps the date label behavior while using the older supported API surface.
 - Fix commit: `5174d4fa5821d30e3ce6cf1441c786f230553db3`.
 - Exact-head verification is pending. No APK or emulator.
+
+## Standalone Quran — expanded viewport refinement (2026-12-29)
+- Starting point: verified reader implementation at `0c9e8ed6d6051dcaddc4170798ce7c2ee1acd152` with exact-head CI run `52543339369` successful.
+- Expanded stage now removes the extra outer 5dp/4dp page inset and reduces the retained frame-to-page inset from 3dp to 1dp. Normal keeps its original margins; Focus remains edge-to-edge with no frame.
+- This safely gives the native QVP page more available width and height without changing page aspect ratio, cropping Quran content, stretching glyphs, or altering the printed line geometry. Expanded stage still uses QVP native fill-height spacing.
+- Implementation commit: `495e75cd8ff978d94eaca1207f731427610e7bd8`. Exact-head CI is requested separately; physical viewport measurements on phone/tablet remain open. No APK or emulator.
