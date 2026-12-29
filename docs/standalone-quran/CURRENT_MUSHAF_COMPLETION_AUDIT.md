@@ -88,3 +88,10 @@ Before adding the standalone APK host:
 - Remaining P0 evidence is still open: CI has not yet demonstrated full per-page QVP/QVL inventory and sidecar mapping for the exact installed release unless the archive-backed checks are actually available in the workflow; the device viewport, gesture, touch-hit, lifecycle and crash acceptance also remain open. The existing tests verify important installer recovery, hashes, headers, all-page text availability, and the full word-sidecar audit when the CI archive is supplied, but those contracts are not a substitute for physical-device acceptance.
 
 - Follow-up static review found the Activity's generic system BackHandler could still exit the Mushaf directly while Focus/Expand was active. Added a reader-scoped BackHandler for stages 1–2, so system Back now uses the same staged transition as the visible Back controls. Commit `c32a85ba865df02176fad698564d35a1e6267a3e`; exact-head verification pending.
+
+
+## Staged BackHandler compile repair — 2026-12-29
+- The exact-head verification run `52540227224` failed in `:quran-reader-ui:compileDebugKotlin` and `:quran-reader-ui:compileReleaseKotlin`: `androidx.activity.compose.BackHandler` was unresolved because the reusable UI module did not declare `androidx.activity:activity-compose`.
+- Added the same pinned `1.10.0` Activity Compose dependency already used by the Azkar host to `:quran-reader-ui` in commit `9465716d1e87f8ae6d99ece6af793d3457f6bdf0`.
+- The staged visible/system Back fix is therefore source-corrected but not yet CI-verified on the new head. The failed run also passed all Quran source/package validation steps; no APK or emulator ran.
+- Separate viewport audit remains open: the shared surface currently requests the same QVP MAGNIFY mode for stages 1 and 2 and passes `fillHeight = false`; stage 2 primarily gains space by removing chrome. Do not claim the width-first expanded stage is complete until measured viewport evidence and a distinct stage behavior are implemented and validated.
