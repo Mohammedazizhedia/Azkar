@@ -2,6 +2,7 @@ package ai.bfb.azkar.quran.standalone
 
 import ai.bfb.azkar.data.quran.QuranReaderLibraryStore
 import ai.bfb.azkar.domain.quran.QuranBookmark
+import ai.bfb.azkar.domain.quran.QuranReaderNote
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,13 +39,15 @@ fun QuranStandalonePersonalLibraryScreen(
     val scope = rememberCoroutineScope()
     var bookmarks by remember { mutableStateOf<List<QuranBookmark>>(emptyList()) }
     var history by remember { mutableStateOf<List<String>>(emptyList()) }
+    var notes by remember { mutableStateOf<List<QuranReaderNote>>(emptyList()) }
 
     suspend fun refresh() {
         val snapshot = withContext(Dispatchers.IO) {
-            store.bookmarks() to store.searchHistory()
+            Triple(store.bookmarks(), store.notes(), store.searchHistory())
         }
         bookmarks = snapshot.first
-        history = snapshot.second
+        notes = snapshot.second
+        history = snapshot.third
     }
 
     LaunchedEffect(store) { refresh() }
@@ -72,6 +75,28 @@ fun QuranStandalonePersonalLibraryScreen(
                                     refresh()
                                 }
                             }) { Text("حذف", color = Color(0xFFE6A09A), fontSize = 10.sp) }
+                        }
+                    }
+                }
+            }
+            Text("ملاحظات الدراسة", color = Color(0xFFE7E0D1), fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))
+            if (notes.isEmpty()) {
+                Text("لا توجد ملاحظات محفوظة. أضف ملاحظة من شريط المصحف.", color = Color(0xFFB8B7AB), fontSize = 11.sp)
+            } else {
+                LazyColumn(Modifier.weight(1f)) {
+                    items(notes, key = { it.id }) { note ->
+                        Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+                            Text("سورة ${note.surahNumber} • آية ${note.ayahNumber} • صفحة ${note.pageNumber}", color = Color(0xFFE0C78F), fontSize = 10.sp)
+                            Text(note.content, color = Color(0xFFE7E0D1), fontSize = 12.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextButton(onClick = { onOpenPage(note.pageNumber) }) { Text("فتح الموضع", color = Color(0xFFC6A66A), fontSize = 10.sp) }
+                                TextButton(onClick = {
+                                    scope.launch {
+                                        withContext(Dispatchers.IO) { store.deleteNote(note.id) }
+                                        refresh()
+                                    }
+                                }) { Text("حذف", color = Color(0xFFE6A09A), fontSize = 10.sp) }
+                            }
                         }
                     }
                 }
