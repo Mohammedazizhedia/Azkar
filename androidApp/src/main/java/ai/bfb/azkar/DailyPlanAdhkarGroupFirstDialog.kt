@@ -473,7 +473,14 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         SelectedAdhkarPlacement(d, p, old?.targetCountOverride, old?.adhkarGroupId, old?.adhkarGroupName)
                     } }
                     val membership = resolveDailyPlanGroupMembership(
-                        sourceGroups = sourcePackage?.toAdhkarSourceGroupOptions().orEmpty(),
+                        sourceGroups = sourcePackage?.toAdhkarSourceGroupOptions().orEmpty().map { sourceGroup ->
+                            sourceGroup.copy(
+                                itemIds = sourceGroup.itemIds.map(::canonicalIdFor).distinct(),
+                                subgroups = sourceGroup.subgroups.map { subgroup ->
+                                    subgroup.copy(itemIds = subgroup.itemIds.map(::canonicalIdFor).distinct())
+                                }
+                            )
+                        },
                         selectedCanonicalIds = selections.map { it.content.id }
                     )
                     error = onSave(
