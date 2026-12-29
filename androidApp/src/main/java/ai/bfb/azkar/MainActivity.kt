@@ -3121,9 +3121,16 @@ private fun AzkarApp(
                     state = listState,
                     modifier = Modifier.weight(1f)
                         .padding(bottom = if (adhkarChromeVisible) 76.dp else 0.dp)
-                        .pointerInput(isCoverMode, focusMode, adhkarBrowseLevel, visibleAdhkar.size) {
+                        .pointerInput(isCoverMode, focusMode, adhkarBrowseLevel, visibleAdhkar.size, dailyPlanSessionDhikrIds) {
                             awaitEachGesture {
-                                awaitFirstDown(requireUnconsumed = false)
+                                val down = awaitFirstDown(requireUnconsumed = false)
+                                if (dailyPlanSessionDhikrIds != null) {
+                                    // Daily Plan sessions retain their existing tap-to-reveal behavior.
+                                    val up = waitForUpOrCancellation()
+                                    if (up != null && !down.isConsumed && !up.isConsumed) {
+                                        adhkarChromeVisible = !adhkarChromeVisible
+                                    }
+                                } else {
                                 var previousSpan = 0f
                                 var accumulatedScale = 1f
                                 var transitioned = false
@@ -3178,6 +3185,7 @@ private fun AzkarApp(
                                         previousSpan = 0f
                                     }
                                 } while (event.changes.any { it.pressed })
+                                }
                             }
                         }
                         .pointerInput(focusMode, focusIndex, visibleAdhkar.size) {
