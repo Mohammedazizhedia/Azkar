@@ -70,6 +70,7 @@ import ai.bfb.azkar.domain.groups.UserDhikrGroup
 import ai.bfb.azkar.domain.groups.UserDhikrGroupManagementController
 import ai.bfb.azkar.domain.groups.UserDhikrGroupTree
 import ai.bfb.azkar.domain.groups.UserDhikrSourceSelection
+import ai.bfb.azkar.domain.groups.UserDhikrSourceSelectionOperations
 import ai.bfb.azkar.domain.groups.UserDhikrSourceSelectionResolver
 import java.util.UUID
 
