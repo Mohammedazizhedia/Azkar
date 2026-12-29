@@ -1,4 +1,5 @@
 ## Theme editor persistence and translucent-surface contrast — 2026-12-29
+- Verification trigger: `[verify]` exact-main unit tests, Android test compilation, debug/release Kotlin compilation, and lint only. No APK or emulator.
 - [x] Persist seven semantic colors for each selected preset's light/dark variants in the single canonical theme map.
 - [x] Validate HEX values and safely ignore malformed persisted overrides.
 - [x] Save and restore preset colors from Appearance Studio; clear overrides on global appearance reset.
