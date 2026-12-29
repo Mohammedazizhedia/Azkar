@@ -76,10 +76,6 @@ class QuranStandaloneActivity : ComponentActivity() {
                 val host = remember { QuranStandaloneHostServices(applicationContext) }
                 val downloadRepository = remember { QuranStandaloneDownloadRepository(applicationContext) }
                 val scope = rememberCoroutineScope()
-                val audioPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-                    if (granted && startTasmeeRecording()) isRecording = true
-                    else Toast.makeText(this, "يلزم السماح بالميكروفون لبدء التسميع.", Toast.LENGTH_SHORT).show()
-                }
                 var plans by remember { mutableStateOf<List<QuranStudyPlan>>(emptyList()) }
                 var mastery by remember { mutableStateOf<List<QuranHifzMastery>>(emptyList()) }
                 var attempts by remember { mutableStateOf<List<ai.bfb.azkar.domain.quran.QuranTasmeeAttempt>>(emptyList()) }
@@ -102,6 +98,10 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var showTasmeeRecorder by remember { mutableStateOf(false) }
                 var isRecording by remember { mutableStateOf(false) }
                 var pendingTasmeeReference by remember { mutableStateOf<QuranAyahReference?>(null) }
+                val audioPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                    if (granted && startTasmeeRecording()) isRecording = true
+                    else Toast.makeText(this, "يلزم السماح بالميكروفون لبدء التسميع.", Toast.LENGTH_SHORT).show()
+                }
 
                 suspend fun refreshCenterData() {
                     plans = host.studyRepository.plans(includeArchived = true)
