@@ -82,3 +82,9 @@ Includes host-isolated DataStore persistence, coordinator lifecycle, reusable ce
 - quran-reader-ui now owns the QVP page surface, QTD1 Tajweed rendering adapter, tafsir edition selector, offline tafsir panel, translation study card and audio control panel.
 - QuranReaderScreen delegates these reusable panels to the shared UI module. Its navigation/state orchestration, app-specific settings, personal library and host stores still need staged extraction.
 - Azkar-specific WorkManager scheduling and the Madinah download worker remain in the host while the worker trust-provider injection seam is designed; the worker no longer reads a BuildConfig key and uses the shared signed catalog client.
+
+## Shared Mushaf reading surface
+
+- Added a reusable Compose reader shell with page header/footer, 604-page navigation hooks, normal/expanded/focus presentation stages, pinch transitions and an appearance panel for tajweed, frame, ornaments and marker depth.
+- Search, bookmarks, tafsir, recitations and downloads are host callbacks. The surface receives page/QVL/tajweed/ornament bytes from the host and never fabricates Quran content.
+- Remaining: connect Azkar and standalone hosts to the page store, appearance persistence, bookmarks, search, tafsir and audio actions.
