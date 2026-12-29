@@ -223,3 +223,5 @@
 - [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
 - [ ] Verify pinch thresholds, single-finger scrolling, counter taps, and all stage transitions on phone and Huawei MatePad in portrait and landscape.
 - No APK or emulator unless explicitly requested.
+
+- [x] Preserve the separate Daily Plan session tap-to-reveal behavior; staged pinch navigation applies to ordinary group reading.
