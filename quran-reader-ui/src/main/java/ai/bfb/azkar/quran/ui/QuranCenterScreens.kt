@@ -209,9 +209,11 @@ fun QuranContentCenterScreen(
     packages: List<QuranContentCardState>,
     onDownload: (String) -> Unit,
     onRemove: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    errorMessage: String? = null
 ) {
     CenterScaffold(title, "المصدر والإصدار والتغطية والحجم وحالة التثبيت", modifier) {
+        errorMessage?.let { message -> item { Text(message, color = Color(0xFFFF9B8E), fontSize = 11.sp) } }
         items(packages, key = { it.id }) { pack ->
             Card(colors = CardDefaults.cardColors(containerColor = ScreenPanel)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
