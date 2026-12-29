@@ -39,3 +39,9 @@
 - Added reusable recitation option/audio metadata models and MP3Quran v4 parser to `:quran-data`.
 - Kept network/cache and playback in the Android host, delegating validation to the extracted parser without changing existing worker/UI references.
 - Verification deferred until the coherent coding batch is complete; no APK, emulator/device run or main merge.
+
+
+## 2026-12-29 — Extract pinned HTTP download primitives
+- Moved the resumable SHA-pinned HTTP downloader and transient HTTP retry policy into `:quran-data`.
+- Archived the original Android-host files; existing download workers retain their call sites and package references.
+- Verification deferred until the coding batch is complete; no APK, emulator/device run or main merge.
