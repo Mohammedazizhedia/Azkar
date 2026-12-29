@@ -151,3 +151,10 @@
 - Renamed the session metric to «إجمالي التسبيحات» to match its successful-increment semantics.
 - Reviewed session progress persistence, previous/next placement persistence, dismiss/resume behavior, and finish-to-history behavior without changing their storage contract.
 - Exact-main build/tests/lint and device visual verification remain pending. No APK/emulator.
+
+
+## 2026-12-29 — Mushaf focus-stage viewport width
+- Corrected the distinction between Expand and Focus: Focus now calculates the native QVP scale needed to use the available page viewport width, rather than reusing Expand's fit scale.
+- Uses QVP's native `viewZoomAbout` and `viewClamp`; it keeps the printed page artwork intact, clamps the page to avoid blank edge strips, reapplies the target after viewport resizing, and restores the fitted view when leaving Focus.
+- No Quran text/source, page assets, navigation, selection, bookmarks, or Daily Plan data changed.
+- Exact-main verification run `52455846383` was queued at handoff. No APK, emulator, or physical-device validation was run.
