@@ -1,3 +1,9 @@
+## 2026-12-29 — Final theme color audit
+- Removed the unused duplicate Aurora/Deep Obsidian color-token tables; compatibility helpers now derive their values from the same ThemeId palette resolver.
+- Made the selected custom-accent swatch check mark choose a contrast-safe foreground.
+- Audited remaining fixed colors in the main UI: Quran tajweed/selection and editorial states, home appearance overrides, Mushaf paper, warning indicators, and decorative glass/bubble effects are intentional semantic or user-controlled exceptions.
+- Exact-main verification is triggered by this commit; no APK or emulator.
+
 ## 2026-12-29 — Unified theme color system
 - Centralized the active light/dark palette lookup so every screen receives a palette resolved from the same saved theme ID and appearance mode.
 - Added palette-derived contrast-safe accent foreground and semantic success roles.
