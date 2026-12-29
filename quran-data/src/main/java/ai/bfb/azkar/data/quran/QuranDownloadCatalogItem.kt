@@ -1,3 +1,5 @@
+package ai.bfb.azkar.data.quran
+
 data class QuranDownloadCatalogItem(
     val packageId: String,
     val title: String,
