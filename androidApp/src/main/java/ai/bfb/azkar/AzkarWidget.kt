@@ -341,7 +341,7 @@ class AzkarWidget : GlanceAppWidget() {
                 AppearanceMode.SYSTEM, null -> systemIsDark
             }
         }
-        val selectedThemeId = selectedWidgetTheme.toThemeId() ?: appSettings?.themeId ?: ThemeId.EMERALD_SANCTUARY
+        val selectedThemeId = appSettings?.themeId ?: ThemeId.EMERALD_SANCTUARY
         val followsApp = selectedWidgetTheme == DashboardWidgetTheme.FOLLOW_APP
         // Widget theme selectors are retained for saved-layout compatibility only.
         // Every widget now uses the same app-wide matte black + gold palette.
