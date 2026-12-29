@@ -393,7 +393,12 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         Text("المجموعات المحفوظة", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
                         TextButton(onClick = {
                             runCatching { userGroupRepository.loadTree().groups }
-                                .onSuccess { savedUserGroups = it; savedGroupsLoadError = null }
+                                .onSuccess {
+                                    savedUserGroups = it
+                                    linkedGroupIds = linkedGroupIds.intersect(it.map { group -> group.id }.toSet())
+                                    groupSelectionConfirmed = false
+                                    savedGroupsLoadError = null
+                                }
                                 .onFailure { savedGroupsLoadError = it.message ?: "تعذر تحميل المجموعات المحفوظة" }
                         }) { Text("تحديث") }
                     }
