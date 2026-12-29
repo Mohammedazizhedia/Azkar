@@ -151,6 +151,7 @@ fun QuranHifzCenterScreen(
     title: String = "الحفظ والمراجعة",
     subtitle: String = "حفظ جديد، تثبيت، ومراجعة مبنية على مواضع الضعف",
     plansButtonLabel: String = "خطط الحفظ",
+    canStartRandomTest: Boolean = true,
     overallMasteryPercent: Int,
     onStartNewMemorization: () -> Unit,
     onStartReview: (String) -> Unit,
@@ -167,7 +168,7 @@ fun QuranHifzCenterScreen(
                     LinearProgressIndicator(progress = { overallMasteryPercent.coerceIn(0, 100) / 100f }, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = onStartNewMemorization) { Text("حفظ جديد") }
-                        OutlinedButton(onClick = onStartRandomTest) { Text("اختبار عشوائي") }
+                        OutlinedButton(onClick = onStartRandomTest, enabled = canStartRandomTest) { Text("اختبار عشوائي") }
                         if (onOpenPlans != null) OutlinedButton(onClick = onOpenPlans) { Text(plansButtonLabel) }
                     }
                 }
