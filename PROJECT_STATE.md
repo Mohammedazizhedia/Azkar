@@ -231,3 +231,13 @@
 - Removed the duplicate «تعديل الذكر» entry from the overflow menu. The direct edit icon remains the single edit entry point; the overflow menu retains note and trash actions.
 - Commits: `a53de6b43a7d6fe8b5c9091367fbb61d5e2a3e25`, `ffb65c06d5e1ae5b16a719a8a1c9b76a5ce3a8bb`.
 - Source review only; exact-main compilation/tests/lint and phone/MatePad visual review remain pending. No APK or emulator.
+
+
+## Adhkar Cover Mode — 2026-12-29
+- Added a dedicated Adhkar Cover Mode, separate from Focus Mode and Quran immersive mode.
+- Cover Mode hides the Adhkar toolbar/group header and bottom navigation, removes reserved status/navigation-bar padding, and requests Android immersive-sticky system bars.
+- Added a persistent-in-session close affordance while chrome is hidden and Back handling that exits Cover Mode before leaving the reader.
+- The reader surface remains the existing Adhkar list/cards and counter behavior; no counter, target, group, or persistence semantics were changed.
+- Cover Mode is available only from an opened adhkar list and is mutually exclusive with Focus Mode.
+- Source commits: `d0356221b9529f771a84ee39c1cc02f4ee50afaa`, `e94dc6e8d708851355fb73d6f00699e58c44427d`.
+- Source-level implementation only. Exact-main compilation, tests, lint, and phone/MatePad visual acceptance remain pending. No APK or emulator.
