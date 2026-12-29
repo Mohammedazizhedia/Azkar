@@ -386,3 +386,5 @@
 - Connected `palette.adhkarText` to the shared reading surface for both ordinary adhkar and Daily Plan cards.
 - Added contrast enforcement (4.5:1 target) against the reading surface for body, emphasis, accent labels, and muted metadata in light/dark modes.
 \n\n- 2026-12-29: Restored the legacy `HomeThemeMode` enum strictly for source compatibility after CI exposed unresolved references. Home appearance continues to follow the single global palette; no independent Home color mode was reintroduced.\n\n- 2026-12-29 audit: removed the remaining hard-coded warning tint from Adhkar details; it now uses the active palette accent, so the details panel follows the unified light/dark color system. Quran page, tajweed, selection, and word-meaning colors remain intentional reader-specific semantics.\n
+
+- 2026-12-29: Daily Plan adhkar recurrence end date is optional. Empty means no end date; a supplied date is validated against the start date. Group linking and selection flow remains unchanged.

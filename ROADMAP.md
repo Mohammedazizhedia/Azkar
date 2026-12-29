@@ -369,3 +369,5 @@
 
 <!-- [verify] existing in-card semantic color roles -->
 \n\n- [x] Restore source-compatible legacy Home theme enum without restoring a separate Home appearance system; re-run exact-head verification.\n\n- [x] Audit remaining Adhkar details warning tint and route it through the canonical palette.\n
+
+- 2026-12-29: Daily Plan adhkar recurrence end date is optional. Empty means no end date; a supplied date is validated against the start date. Group linking and selection flow remains unchanged.
