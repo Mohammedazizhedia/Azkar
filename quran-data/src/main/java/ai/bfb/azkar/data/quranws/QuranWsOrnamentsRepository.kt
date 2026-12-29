@@ -16,8 +16,15 @@ class QuranWsOrnamentsRepository(private val storageRoot: File) {
     fun readInstalledBytes(): ByteArray? {
         val directory = File(storageRoot, "ornaments-data-v0.7.0")
         val target = File(directory, "ornaments.qvo")
-        if (!target.isFile || target.length() != ASSET_SIZE_BYTES.toLong()) return null
-        val bytes = runCatching { target.readBytes() }.getOrNull() ?: return null
+        if (!target.isFile) return null
+        if (target.length() != ASSET_SIZE_BYTES.toLong()) {
+            target.delete()
+            return null
+        }
+        val bytes = runCatching { target.readBytes() }.getOrNull() ?: run {
+            target.delete()
+            return null
+        }
         if (isVerified(bytes)) return bytes
         target.delete()
         return null
