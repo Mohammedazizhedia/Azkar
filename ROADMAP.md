@@ -337,3 +337,5 @@
 
 - [x] Make home-screen widgets inherit the global app palette and appearance mode; remove independent widget theme selection from Widget Studio.
 - [x] Route Quran chrome cards (Juz/Surah) through canonical surface/accent/text tokens while preserving Mushaf paper and Tajweed/selection semantics.
+
+<!-- [verify] validate canonical palette on app, widgets, Quran chrome and card typography -->
