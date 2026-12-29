@@ -378,18 +378,11 @@ class AzkarWidget : GlanceAppWidget() {
             DashboardWidgetLayout.STANDARD -> 112
             DashboardWidgetLayout.EXPANDED -> 250
         }
-        val widgetBackgroundBitmap = if (
-            backgroundAlpha > 0f && selectedWidgetTheme in setOf(
-                DashboardWidgetTheme.FOLLOW_APP,
-                DashboardWidgetTheme.AURORA_A,
-                DashboardWidgetTheme.AURORA_B
-            )
-        ) {
-            val themeForCanvas = if (selectedWidgetTheme == DashboardWidgetTheme.AURORA_A) DashboardWidgetTheme.AURORA_A else DashboardWidgetTheme.AURORA_B
+        val widgetBackgroundBitmap = if (backgroundAlpha > 0f) {
             val density = context.resources.displayMetrics.density
             runCatching {
                 WidgetTemplateCanvasRenderer.renderBackground(
-                    themeForCanvas, isDarkTheme,
+                    DashboardWidgetTheme.FOLLOW_APP, isDarkTheme,
                     (widgetSizeDp * density).toInt(),
                     (widgetHeightDp * density).toInt(),
                     backgroundAlpha
