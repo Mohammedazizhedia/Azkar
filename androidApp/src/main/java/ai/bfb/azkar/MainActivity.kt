@@ -1302,28 +1302,6 @@ private fun AzkarApp(
         (planSessionHiddenIds + planSessionDismissedIds).intersect(currentCollectionPlacementIds)
     } else (hiddenCompletedIds + dismissedCompletedIds).intersect(currentCollectionPlacementIds)
 
-    fun resetCurrentCollectionCounters() {
-        if (dailyPlanSessionDhikrIds != null || prayerSessionDhikrIds != null) return
-        val ids = currentCollectionPlacementIds
-        if (ids.isEmpty()) return
-        runCatching {
-            counterProgressRepository.saveAll(ids.associateWith { 0 })
-            progress = progress + ids.associateWith { 0 }
-            completionUndoStack = emptyList()
-            refreshLinkedWidgets()
-            android.widget.Toast.makeText(
-                context,
-                "تم تصفير عدادات المجموعة مع الحفاظ على الأهداف والمحتوى",
-                android.widget.Toast.LENGTH_SHORT
-            ).show()
-        }.onFailure { failure ->
-            android.widget.Toast.makeText(
-                context,
-                failure.message ?: "تعذر تصفير عدادات المجموعة",
-                android.widget.Toast.LENGTH_LONG
-            ).show()
-        }
-    }
 
     var globalTarget by remember(appSettings.globalRepetitionDefault) { mutableIntStateOf(appSettings.globalRepetitionDefault) }
     var categoryTargets by remember {
@@ -1734,6 +1712,29 @@ private fun AzkarApp(
             }
         }
     }
+    fun resetCurrentCollectionCounters() {
+        if (dailyPlanSessionDhikrIds != null || prayerSessionDhikrIds != null) return
+        val ids = currentCollectionPlacementIds
+        if (ids.isEmpty()) return
+        runCatching {
+            counterProgressRepository.saveAll(ids.associateWith { 0 })
+            progress = progress + ids.associateWith { 0 }
+            completionUndoStack = emptyList()
+            refreshLinkedWidgets()
+            android.widget.Toast.makeText(
+                context,
+                "تم تصفير عدادات المجموعة مع الحفاظ على الأهداف والمحتوى",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }.onFailure { failure ->
+            android.widget.Toast.makeText(
+                context,
+                failure.message ?: "تعذر تصفير عدادات المجموعة",
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
     fun applyPendingCompletedListResetOnEntry() {
         if (!restorationPreferences.resetCompletedListOnReentry ||
             dailyPlanSessionDhikrIds != null || prayerSessionDhikrIds != null ||
