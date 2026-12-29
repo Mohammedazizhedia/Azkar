@@ -39,6 +39,7 @@ internal fun AdhkarTextSurface(
     fontFamilyChoice: FontFamilyChoice,
     backgroundColor: Color,
     accentColor: Color,
+    emphasizedTextColor: Color,
     textColor: Color,
     mutedColor: Color,
     onLongPressSelect: () -> Unit,
@@ -48,7 +49,10 @@ internal fun AdhkarTextSurface(
     val selectedFont = AzkarFonts.forChoice(context, fontFamilyChoice)
     // Multi-tone reading: the body remains high-contrast, while the divine name
     // receives a restrained, contrast-safe gold emphasis in both theme modes.
-    val emphasizedColor = ensureContrast(accentColor, listOf(backgroundColor), minimum = 4.5)
+    val bodyContrastColor = ensureContrast(textColor, listOf(backgroundColor), minimum = 4.5)
+    val emphasizedColor = ensureContrast(emphasizedTextColor, listOf(backgroundColor), minimum = 4.5)
+    val accentContrastColor = ensureContrast(accentColor, listOf(backgroundColor), minimum = 4.5)
+    val mutedContrastColor = ensureContrast(mutedColor, listOf(backgroundColor), minimum = 4.5)
     val richContent = buildAnnotatedString {
         append(content)
         Regex("اللّٰه|اللَّه|الله|ﷲ|ﷻ").findAll(content).forEach { match ->
@@ -72,7 +76,7 @@ internal fun AdhkarTextSurface(
         if (leadingText.isNotBlank()) {
             Text(
                 leadingText,
-                color = mutedColor,
+                color = mutedContrastColor,
                 fontSize = (12 * fontScale).sp,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
@@ -81,7 +85,7 @@ internal fun AdhkarTextSurface(
         basmala?.let {
             Text(
                 it,
-                color = accentColor,
+                color = accentContrastColor,
                 fontSize = (18 * fontScale).sp,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
@@ -91,7 +95,7 @@ internal fun AdhkarTextSurface(
         }
         Text(
             richContent,
-            color = textColor,
+            color = bodyContrastColor,
             fontSize = (27 * fontScale).sp,
             lineHeight = (45 * fontScale * lineSpacing).sp,
             letterSpacing = (letterSpacing * fontScale).sp,
