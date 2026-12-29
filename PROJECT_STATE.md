@@ -1,3 +1,9 @@
+## Daily Plan shared-calendar end date — 2026-12-29
+- Replaced the Android system date picker in the Daily Plan adhkar rule editor with an in-app picker backed by the same `IslamicCalendarEngine` and saved Hijri offset (`IslamicCalendarPreferencesStore`) used by the unified Islamic calendar.
+- The picker displays Hijri and Gregorian dates, follows the app calendar's Saturday-first month layout, and disables dates before the plan start date.
+- Manual ISO date entry and Clear remain available. Blank end date remains valid and means open-ended recurrence.
+- Source committed on `main`; exact-main Kotlin compilation/tests/lint remain pending. No APK or emulator.
+
 ## UI reliability follow-up — 2026-12-29
 - Made the unified group editor vertically scrollable so source groups, direct library picker, color choices, member ordering, and Save remain reachable in a constrained dialog.
 - Made the color palette horizontally scrollable with larger circular hit targets and a visible selected check/ring; fixed member-resolution failures being silently swallowed and exposed the underlying message.
