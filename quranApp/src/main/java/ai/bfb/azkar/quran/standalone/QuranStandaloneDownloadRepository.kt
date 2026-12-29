@@ -139,7 +139,7 @@ class QuranStandaloneDownloadRepository(context: Context) {
         QuranDownloadCatalogContract.CATEGORY_TAJWEED_WORD_MEANINGS ->
             runCatching {
                 val manifest = QuranOfflinePackageRepository(appContext).load()?.manifest
-                manifest?.packageId == item.packageId && manifest.includesWordMeanings
+                manifest?.let { it.packageId == item.packageId && it.includesWordMeanings } == true
             }.getOrDefault(false)
         else -> false
     }
