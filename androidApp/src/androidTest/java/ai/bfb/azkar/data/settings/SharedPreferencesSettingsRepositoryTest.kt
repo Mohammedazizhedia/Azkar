@@ -45,11 +45,10 @@ class SharedPreferencesSettingsRepositoryTest {
     }
 
     @Test
-    fun newInstallDefaultsToDeepObsidianWithoutOverridingSavedLegacyPalette() {
+    fun legacyPaletteIsIgnoredAndUnifiedThemeIsAlwaysSelected() {
         assertEquals(ThemeId.OBSIDIAN_HALO, repository.load().themeId)
-
-        preferences.edit().putInt("palette", 0).commit()
-        assertEquals(ThemeId.EMERALD_SANCTUARY, repository.load().themeId)
+        preferences.edit().putInt("palette", 0).putString("theme_id", "MOONLIT_INDIGO").commit()
+        assertEquals(ThemeId.OBSIDIAN_HALO, repository.load().themeId)
     }
 
     @Test
@@ -62,7 +61,7 @@ class SharedPreferencesSettingsRepositoryTest {
 
         val settings = repository.load()
 
-        assertEquals(ThemeId.MOONLIT_INDIGO, settings.themeId)
+        assertEquals(ThemeId.OBSIDIAN_HALO, settings.themeId)
         assertEquals(1.25f, settings.accessibility.fontScale)
         assertEquals(50, settings.globalRepetitionDefault)
         assertEquals(AppearanceMode.SYSTEM, settings.appearanceMode)
@@ -83,7 +82,7 @@ class SharedPreferencesSettingsRepositoryTest {
     fun savesAndReloadsTypedSettings() {
         val expected = AppSettings(
             appearanceMode = AppearanceMode.DARK,
-            themeId = ThemeId.SMOKE_GLASS,
+            themeId = ThemeId.OBSIDIAN_HALO,
             accessibility = AccessibilitySettings(
                 fontScale = 1.35f,
                 glassEnabled = true,
@@ -103,15 +102,15 @@ class SharedPreferencesSettingsRepositoryTest {
         repository.save(expected)
 
         assertEquals(expected, repository.load())
-        // A theme not represented by the current four-palette UI must not be
-        // silently mapped onto an unrelated legacy palette index.
-        assertEquals(0, preferences.getInt("palette", 0))
+        // Legacy palette storage is retired on every save.
+        org.junit.Assert.assertFalse(preferences.contains("palette"))
+        org.junit.Assert.assertFalse(preferences.contains("theme_id"))
     }
 
     @Test
     fun newGlassThemesAndMaterialPreferencesRoundTrip() {
         val expected = AppSettings(
-            themeId = ThemeId.SKY_GLASS,
+            themeId = ThemeId.OBSIDIAN_HALO,
             accessibility = AccessibilitySettings(glassOpacity = 0.58f, glassGlow = 0.91f, glassMaterial = GlassMaterial.LIQUID, glassIconScale = 0.9f)
         )
         repository.save(expected)
@@ -121,9 +120,9 @@ class SharedPreferencesSettingsRepositoryTest {
     @Test
     fun homeAppearanceOverridesAndImageLibraryRoundTrip() {
         val home = HomeAppearanceSettings(
-            backgroundHex = "#102030",
-            surfaceHex = "#203040",
-            accentHex = "#D6B56D",
+            backgroundHex = "",
+            surfaceHex = "",
+            accentHex = "",
             cardStyle = HomeCardStyle.GLASS,
             cardOpacity = 0.68f,
             cardCornerRadius = 26f,
@@ -140,11 +139,11 @@ class SharedPreferencesSettingsRepositoryTest {
             backgroundPositionX = 0.2f,
             backgroundPositionY = 0.8f,
             backgroundFit = HomeBackgroundFit.FIT,
-            overlayHex = "#07131B",
+            overlayHex = "#0A100E",
             overlayOpacity = 0.52f,
-            themeMode = HomeThemeMode.DARK,
-            textHex = "#FFFFFF",
-            mutedHex = "#D0D0D0",
+            themeMode = HomeThemeMode.FOLLOW_GLOBAL,
+            textHex = "",
+            mutedHex = "",
             fontWeight = 800,
             lineHeightMultiplier = 1.25f,
             letterSpacingEm = 0.03f,
@@ -162,6 +161,13 @@ class SharedPreferencesSettingsRepositoryTest {
         repository.save(expected)
 
         assertEquals(expected, repository.load())
+        org.junit.Assert.assertFalse(preferences.contains("home_background_hex_v1"))
+        org.junit.Assert.assertFalse(preferences.contains("home_surface_hex_v1"))
+        org.junit.Assert.assertFalse(preferences.contains("home_accent_hex_v1"))
+        org.junit.Assert.assertFalse(preferences.contains("home_overlay_hex_v1"))
+        org.junit.Assert.assertFalse(preferences.contains("home_theme_mode_v1"))
+        org.junit.Assert.assertFalse(preferences.contains("home_text_hex_v1"))
+        org.junit.Assert.assertFalse(preferences.contains("home_muted_hex_v1"))
     }
 
     @Test
