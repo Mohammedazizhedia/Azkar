@@ -250,3 +250,5 @@
 - Two-finger zoom gestures are consumed by stage navigation while one-finger scrolling and card/counter actions remain available.
 - Source commit: `7b5477e4d4ec64dcd3bbbd49099e7226b2d14626`.
 - Compilation and device gesture validation are pending; no APK or emulator was run.
+
+- Follow-up guard: the existing Daily Plan session tap-to-reveal behavior is preserved; pinch-only stage navigation applies to ordinary opened adhkar groups.
