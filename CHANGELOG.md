@@ -1,3 +1,8 @@
+## 2026-12-29 — Follow-up correction after failed verification
+- Fixed the Daily Plan Kotlin compile blockers (refresh-token scope and expansion-key declaration order).
+- Kept legacy adhkar memberships distinct across progress contexts and added collapsed/expandable legacy group cards.
+- Prior verification run failed; a new exact-main no-APK verification is queued. Group-manager runtime crash still requires a device stack trace to confirm the root cause.
+
 ## 2026-12-29 — Daily Plan adhkar legacy grouping and manager hardening
 - Consolidated legacy one-dhikr plan rules by placement/progress context/origin so old items no longer render as repeated independent group cards.
 - Collapsed group member previews by default; fixed the empty-state condition to include direct/legacy adhkar rules.
