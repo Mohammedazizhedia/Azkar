@@ -1,5 +1,5 @@
 ## Unified theme color system — 2026-12-29
-- Matte 3D gold: added a five-level metallic-gold token set for the dark/gold identity and applied restrained gold gradient edging to shared glass surfaces and semantic icon tiles. Gold accents only; non-gold themes keep their own accent treatment. Regression test added.
+- Matte 3D gold status: five-level tokens and regression coverage exist. The initial brush was not connected to UI, and the shared glass border had a glassActive gate that hid it at full opacity/zero glow. That gate is corrected and icon tiles now have a restrained gold-tinted gradient. Full integration across custom buttons, text, icons, and surfaces is NOT complete; audit remaining bypasses before marking this work done.
 
 - Home theme correction: Follow-global and Home's explicit Light/Dark modes now resolve the selected ThemeId palette instead of a separate hardcoded black/gold set. Explicit Home color/image/overlay/per-card overrides remain intact.
 
