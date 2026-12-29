@@ -5,6 +5,7 @@ import ai.bfb.azkar.domain.quran.QuranDailyState
 import ai.bfb.azkar.domain.quran.QuranPlanKind
 import ai.bfb.azkar.domain.quran.QuranPlanStatus
 import ai.bfb.azkar.domain.quran.QuranStudyCenterCoordinator
+import ai.bfb.azkar.domain.quran.QuranStudyCenterEngine
 import ai.bfb.azkar.domain.quran.QuranStudyPlan
 import ai.bfb.azkar.domain.quran.QuranTargetUnit
 import ai.bfb.azkar.quran.ui.QuranPlanCardState
@@ -134,8 +135,9 @@ fun QuranStandalonePlansScreen(
             onDelete = {
                 scope.launch {
                     try {
+                        host.calendarTime.cancelReminder(StandaloneQuranCalendarTimeHost.reminderWorkName(plan.id))
                         entriesByPlan[plan.id].orEmpty().mapNotNull { it.reminderId }
-                            .forEach { host.calendarTime.cancelReminder(it) }
+                            .distinct().forEach { host.calendarTime.cancelReminder(it) }
                         withContext(Dispatchers.IO) { host.studyRepository.deletePlan(plan.id) }
                         selectedPlan = null
                         refresh()
@@ -171,6 +173,12 @@ fun QuranStandalonePlansScreen(
                                     withContext(Dispatchers.IO) { activeCoordinator.setPlanStatus(id, status, now, through) }
                                 } else {
                                     withContext(Dispatchers.IO) { host.studyRepository.updatePlanStatus(id, status, now) }
+                                    if (status == QuranPlanStatus.PAUSED) {
+                                        host.calendarTime.cancelReminder(StandaloneQuranCalendarTimeHost.reminderWorkName(id))
+                                    } else {
+                                        val nextDate = QuranStudyCenterEngine.scheduledDates(plan.copy(status = status), host.calendarTime.operationalDate(now), through).firstOrNull()
+                                        if (nextDate != null) host.calendarTime.scheduleReminder(plan.copy(status = status), nextDate)
+                                    }
                                 }
                                 refresh()
                             } catch (failure: Exception) {
@@ -215,6 +223,10 @@ fun QuranStandalonePlansScreen(
                             withContext(Dispatchers.IO) { activeCoordinator.createPlan(plan, through) }
                         } else {
                             withContext(Dispatchers.IO) { host.studyRepository.savePlan(plan) }
+                            if (plan.schedule.reminderEnabled) {
+                                val nextDate = QuranStudyCenterEngine.scheduledDates(plan, today, through).firstOrNull()
+                                if (nextDate != null) host.calendarTime.scheduleReminder(plan, nextDate)
+                            }
                         }
                         editorOpen = false
                         refresh()
