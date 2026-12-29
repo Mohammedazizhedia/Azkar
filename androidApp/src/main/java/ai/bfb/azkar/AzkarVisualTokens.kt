@@ -23,7 +23,8 @@ internal data class Palette(
     val adhkarText: Color = accent
 )
 
-internal val palettes = listOf(
+// Retired legacy palettes: private and intentionally disconnected from every screen.
+private val palettes = listOf(
     Palette("ملاذ الزمرد", Color(0xFFF3F1E9), Color(0xFFFFFFFF), Color(0xFF8A6B35), Color(0xFF1C2D25), Color(0xFF637168)),
     Palette("نيلي قمري", Color(0xFFF0F3FA), Color(0xFFFFFFFF), Color(0xFF405A91), Color(0xFF1B2638), Color(0xFF59677D)),
     Palette("رمال الفجر", Color(0xFFF7F1E6), Color(0xFFFFFCF5), Color(0xFF8A6838), Color(0xFF29291F), Color(0xFF777568)),
@@ -56,7 +57,7 @@ internal val palettes = listOf(
     Palette("Aurora B", Color(0xFFF6F3FB), Color(0xFFFFFFFF), Color(0xFF6D4AFF), Color(0xFF1B1433), Color(0xFF7A7396))
 )
 
-internal val darkPalettes = listOf(
+private val darkPalettes = listOf(
     Palette("ملاذ الزمرد", Color(0xFF0A100E), Color(0xFF16211C), Color(0xFFB99A5B), Color(0xFFF5F2E9), Color(0xFF9AA99F)),
     Palette("نيلي قمري", Color(0xFF101827), Color(0xFF202D42), Color(0xFF9CC7D8), Color(0xFFF3F5FA), Color(0xFFB8C3D2)),
     Palette("رمال الفجر", Color(0xFF29251E), Color(0xFF3B3429), Color(0xFFE0BD80), Color(0xFFFFF7E9), Color(0xFFD1C3AA)),
