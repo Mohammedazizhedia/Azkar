@@ -339,3 +339,10 @@
 - [x] Route Quran chrome cards (Juz/Surah) through canonical surface/accent/text tokens while preserving Mushaf paper and Tajweed/selection semantics.
 
 <!-- [verify] validate canonical palette on app, widgets, Quran chrome and card typography -->
+
+
+## Existing in-card text palette follow-through — 2026-12-29
+- [x] Reuse the existing `AdhkarTextSurface` multi-tone system instead of introducing a parallel design.
+- [x] Connect the existing `adhkarText` palette role to the divine-name emphasis inside the Arabic body.
+- [x] Apply contrast-safe colors to the main body, emphasis, basmala, reference label, and leading metadata.
+- [ ] Verify Kotlin compilation, unit tests, Android test compilation and lint.
