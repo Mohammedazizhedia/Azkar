@@ -54,6 +54,7 @@ internal fun AdhkarReadingCard(
     fontScale: Float, fontFamilyChoice: FontFamilyChoice, letterSpacing: Float, lineSpacing: Float, cardCornerRadius: Float, reduceMotion: Boolean, palette: Palette,
     onLongPressSelect: () -> Unit,
     onIncrement: () -> Unit, onDecrement: () -> Unit, onResetCounter: () -> Unit, onSetTarget: (Int) -> Unit,
+    onCompleteTarget: (() -> Unit)? = null,
     focusMode: Boolean = false,
     showManagementActions: Boolean = true,
     showReorderHandle: Boolean = showManagementActions,
@@ -113,6 +114,7 @@ internal fun AdhkarReadingCard(
             onDecrement = onDecrement,
             onResetCounter = onResetCounter,
             onSetTarget = onSetTarget,
+            onCompleteTarget = onCompleteTarget,
             focusMode = focusMode,
             showManagementActions = showManagementActions,
             showReorderHandle = showReorderHandle,
@@ -268,6 +270,18 @@ internal fun AdhkarReadingCard(
             targetFirst = targetFirstCounter || dailyPlanPresentation,
             stopAtTarget = stopAtTarget || dailyPlanPresentation
         )
+        if (dailyPlanPresentation && dailyPlanAdhkarShowsQuickComplete(target, count) && onCompleteTarget != null) {
+            Button(
+                onClick = onCompleteTarget,
+                modifier = Modifier.fillMaxWidth().height(38.dp)
+                    .matteGoldReliefButton(palette, cornerRadiusDp = AzkarVisualTokens.BUTTON_RADIUS_DP.toFloat()),
+                shape = RoundedCornerShape(AzkarVisualTokens.BUTTON_RADIUS_DP.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (darkGoldRelief) Color.Transparent else palette.accent.copy(alpha = .16f),
+                    contentColor = ensureContrast(palette.text, listOf(palette.surface), minimum = 4.5)
+                )
+            ) { Text("إتمام", fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold) }
+        }
 
         AdhkarDetailsSection(
             itemKey = dhikr.id,
