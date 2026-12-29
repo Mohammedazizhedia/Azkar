@@ -30,8 +30,7 @@ internal object WidgetTemplateCanvasRenderer {
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(widthPx.coerceAtLeast(1), heightPx.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val colors = if (theme == DashboardWidgetTheme.AURORA_A) AzkarVisualTokens.colorsA(isDark)
-            else AzkarVisualTokens.colors(isDark)
+        val colors = AzkarVisualTokens.colors(isDark)
         val bounds = RectF(0f, 0f, widthPx.toFloat(), heightPx.toFloat())
         val radius = minOf(widthPx, heightPx) * 0.12f
         val base = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.surface.copy(alpha = opacity).toArgb() }
