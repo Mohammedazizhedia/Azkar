@@ -182,6 +182,8 @@ jobs:
           }
           run_gradle_with_transient_retry \
             :quran-domain:test \
+            :quran-data:testDebugUnitTest \
+            :quran-data:lintDebug \
             :androidApp:testDebugUnitTest \
             :androidApp:compileDebugKotlin \
             :androidApp:compileReleaseKotlin \
