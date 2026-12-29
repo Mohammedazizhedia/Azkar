@@ -1,3 +1,9 @@
+## Daily Plan V13 tree selection and group linking — 2026-12-29
+- Restored the original group-first workflow removed by the `Make Daily Plan link saved adhkar groups only` change: create a group from V13 selections, save it through the unified group manager, and link it to the daily plan; existing saved groups can still be linked explicitly.
+- The selector now exposes the V13 source hierarchy, starts collapsed, expands collection → subgroup → dhikr, supports selecting whole collections/subgroups or individual adhkar, and preserves multiple subgroup memberships without duplicating a selected dhikr.
+- Group membership and legacy content IDs are normalized against canonical V13 IDs before persistence and link validation. Required schedule time and optional shared-calendar end date remain in place.
+- Exact-main compile/test/lint verification pending. No APK and no emulator.
+
 ## V13 terminology and exact-main verification — 2026-12-29
 - Source group resolver and user-facing error terminology now consistently identify V13 as the active source. Updated the Daily Plan source-selection test fixture accordingly.
 - Latest code includes the expanded V13 tree, member-level selection, saved-group content preview, canonical ID normalization, and ordered multi-group linking. No APK or emulator.
