@@ -1,0 +1,258 @@
+package ai.bfb.azkar.quran.ui
+
+import ai.bfb.azkar.quranws.QuranWsPageSurface
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+data class QuranReaderSurfacePage(
+    val pageNumber: Int,
+    val surahName: String,
+    val juzNumber: Int,
+    val hizbNumber: Int,
+    val pageBytes: ByteArray,
+    val letterLayerBytes: ByteArray?,
+    val tajweedSchemeBytes: ByteArray? = null,
+    val ornamentsBytes: ByteArray? = null,
+    val selectedAyahs: Set<Pair<Int, Int>> = emptySet(),
+    val highlightWordKeys: Set<String> = emptySet(),
+    val highlightWordTextByKey: Map<String, String> = emptyMap()
+) {
+    init {
+        require(pageNumber in 1..604 && surahName.isNotBlank())
+        require(juzNumber in 1..30 && hizbNumber in 1..60)
+        require(pageBytes.isNotEmpty())
+    }
+}
+
+data class QuranReaderAppearance(
+    val presentationStage: Int = 0,
+    val zoomStep: Int = 0,
+    val tajweedEnabled: Boolean = false,
+    val marker3dEnabled: Boolean = true,
+    val marker3dDepth: Float = 1f,
+    val surahFramesEnabled: Boolean = true,
+    val surahHeader3dEnabled: Boolean = true,
+    val ornamentsEnabled: Boolean = true,
+    val paperColorArgb: Int = -1,
+    val ornamentStyle: String = "mushaf-hafs-madinah-kabir"
+) {
+    init {
+        require(presentationStage in 0..2 && zoomStep in 0..4)
+        require(marker3dDepth in 0.5f..1.8f)
+    }
+}
+
+/**
+ * Shared reader chrome around the verified QVP page renderer.
+ * The host supplies page data, persistence, audio, tafsir and navigation callbacks.
+ */
+@Composable
+fun QuranReaderSurface(
+    page: QuranReaderSurfacePage,
+    appearance: QuranReaderAppearance,
+    onAppearanceChange: (QuranReaderAppearance) -> Unit,
+    onBack: () -> Unit,
+    onPageSwipe: (Int) -> Unit,
+    onOpenPagePicker: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onOpenBookmarkLibrary: () -> Unit,
+    onOpenTafsir: () -> Unit,
+    onOpenRecitations: () -> Unit,
+    onOpenDownloads: () -> Unit,
+    onWordTap: ((String) -> Boolean)? = null,
+    onWordLongPress: ((String) -> Unit)? = null,
+    onEmptyPageTap: (() -> Unit)? = null,
+    onVerticalSwipe: ((Int) -> Unit)? = null,
+    modifier: Modifier = Modifier
+) {
+    var settingsOpen by remember { mutableStateOf(false) }
+    Surface(modifier = modifier.fillMaxSize(), color = Color(0xFF101512)) {
+        Column(Modifier.fillMaxSize()) {
+            Row(
+                Modifier.fillMaxWidth().background(Color(0xFF171E19)).padding(horizontal = 10.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A), fontSize = 11.sp) }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(page.surahName, color = Color(0xFFF5F0E4), fontSize = 14.sp)
+                    Text("الجزء ${page.juzNumber} • الحزب ${page.hizbNumber}", color = Color(0xFFB7B7A9), fontSize = 9.sp)
+                }
+                TextButton(onClick = onOpenSearch) { Text("بحث", color = Color(0xFFC6A66A), fontSize = 10.sp) }
+                TextButton(onClick = { settingsOpen = true }) { Text("إعدادات", color = Color(0xFFC6A66A), fontSize = 10.sp) }
+            }
+            Row(
+                Modifier.fillMaxWidth().background(Color(0xFF1B211D)).padding(horizontal = 8.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(onClick = onOpenBookmarkLibrary) { Text("المحفوظات", color = Color(0xFFE0C78F), fontSize = 10.sp) }
+                TextButton(onClick = onOpenTafsir) { Text("التفسير", color = Color(0xFFE0C78F), fontSize = 10.sp) }
+                TextButton(onClick = onOpenRecitations) { Text("القراء", color = Color(0xFFE0C78F), fontSize = 10.sp) }
+                TextButton(onClick = onOpenDownloads) { Text("التنزيلات", color = Color(0xFFE0C78F), fontSize = 10.sp) }
+            }
+            BoxedReaderPage(
+                page = page,
+                appearance = appearance,
+                onAppearanceChange = onAppearanceChange,
+                onPageSwipe = onPageSwipe,
+                onWordTap = onWordTap,
+                onWordLongPress = onWordLongPress,
+                onEmptyPageTap = onEmptyPageTap,
+                onVerticalSwipe = onVerticalSwipe,
+                modifier = Modifier.weight(1f).fillMaxWidth()
+            )
+            HorizontalDivider(color = Color(0xFF665638).copy(alpha = .6f))
+            Row(
+                Modifier.fillMaxWidth().background(Color(0xFF171E19)).padding(horizontal = 12.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("مصحف المدينة • حفص", color = Color(0xFFB7B7A9), fontSize = 9.sp)
+                TextButton(onClick = onOpenPagePicker) { Text("صفحة ${page.pageNumber} / 604", color = Color(0xFFC6A66A), fontSize = 11.sp) }
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    TextButton(onClick = { onPageSwipe(-1) }) { Text("السابق", color = Color(0xFFE0C78F), fontSize = 9.sp) }
+                    TextButton(onClick = { onPageSwipe(1) }) { Text("التالي", color = Color(0xFFE0C78F), fontSize = 9.sp) }
+                }
+            }
+        }
+    }
+
+    if (settingsOpen) {
+        AlertDialog(
+            onDismissRequest = { settingsOpen = false },
+            containerColor = Color(0xFF1B211D),
+            title = { Text("إعدادات عرض المصحف", color = Color(0xFFE0C78F)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text("مساحة الصفحة", color = Color.White, fontSize = 12.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        listOf("طبيعي", "توسيع", "تركيز").forEachIndexed { index, label ->
+                            if (appearance.presentationStage == index) {
+                                Button(onClick = { onAppearanceChange(appearance.copy(presentationStage = index)) }) { Text(label, fontSize = 10.sp) }
+                            } else {
+                                OutlinedButton(onClick = { onAppearanceChange(appearance.copy(presentationStage = index)) }) { Text(label, fontSize = 10.sp) }
+                            }
+                        }
+                    }
+                    SettingToggle("ألوان التجويد", appearance.tajweedEnabled) {
+                        onAppearanceChange(appearance.copy(tajweedEnabled = it))
+                    }
+                    SettingToggle("إطار السورة", appearance.surahFramesEnabled) {
+                        onAppearanceChange(appearance.copy(surahFramesEnabled = it))
+                    }
+                    SettingToggle("زخارف المصحف", appearance.ornamentsEnabled) {
+                        onAppearanceChange(appearance.copy(ornamentsEnabled = it))
+                    }
+                    SettingToggle("علامات الآيات ثلاثية الأبعاد", appearance.marker3dEnabled) {
+                        onAppearanceChange(appearance.copy(marker3dEnabled = it))
+                    }
+                    Text("عمق العلامة", color = Color.White, fontSize = 11.sp)
+                    Slider(
+                        value = appearance.marker3dDepth,
+                        onValueChange = { onAppearanceChange(appearance.copy(marker3dDepth = it)) },
+                        valueRange = 0.5f..1.8f
+                    )
+                }
+            },
+            confirmButton = { TextButton(onClick = { settingsOpen = false }) { Text("تم", color = Color(0xFFC6A66A)) } }
+        )
+    }
+}
+
+@Composable
+private fun BoxedReaderPage(
+    page: QuranReaderSurfacePage,
+    appearance: QuranReaderAppearance,
+    onAppearanceChange: (QuranReaderAppearance) -> Unit,
+    onPageSwipe: (Int) -> Unit,
+    onWordTap: ((String) -> Boolean)?,
+    onWordLongPress: ((String) -> Unit)?,
+    onEmptyPageTap: (() -> Unit)?,
+    onVerticalSwipe: ((Int) -> Unit)?,
+    modifier: Modifier
+) {
+    androidx.compose.foundation.layout.Box(
+        modifier = modifier
+            .background(Color(0xFF101512))
+            .padding(horizontal = if (appearance.presentationStage == 2) 0.dp else 5.dp, vertical = 4.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        if (appearance.presentationStage < 2 && appearance.surahFramesEnabled) {
+            Card(
+                modifier = Modifier.fillMaxSize(),
+                shape = RoundedCornerShape(8.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF2B3029)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A66A).copy(alpha = .75f))
+            ) {}
+        }
+        QuranWsPageSurface(
+            pageBytes = page.pageBytes,
+            letterLayerBytes = page.letterLayerBytes,
+            tajweedSchemeBytes = page.tajweedSchemeBytes,
+            tajweedEnabled = appearance.tajweedEnabled,
+            paperColorArgb = appearance.paperColorArgb,
+            modifier = Modifier.fillMaxSize().padding(if (appearance.presentationStage < 2 && appearance.surahFramesEnabled) 3.dp else 0.dp),
+            zoomStep = appearance.zoomStep,
+            presentationStage = appearance.presentationStage,
+            fillHeight = appearance.presentationStage == 2,
+            onWordTap = onWordTap,
+            onWordLongPress = onWordLongPress,
+            highlightWordKeys = page.highlightWordKeys,
+            highlightWordTextByKey = page.highlightWordTextByKey,
+            selectedAyahs = page.selectedAyahs,
+            onPageSwipe = onPageSwipe,
+            onEmptyPageTap = onEmptyPageTap,
+            onVerticalSwipe = onVerticalSwipe,
+            onPresentationPinchAtFit = { direction ->
+                onAppearanceChange(appearance.copy(presentationStage = (appearance.presentationStage + direction).coerceIn(0, 2)))
+                true
+            },
+            ayahMarker3dEnabled = appearance.marker3dEnabled,
+            ayahMarker3dDepth = appearance.marker3dDepth,
+            surahFramesEnabled = appearance.surahFramesEnabled,
+            surahHeader3dEnabled = appearance.surahHeader3dEnabled,
+            ornamentsBytes = page.ornamentsBytes,
+            ornamentsEnabled = appearance.ornamentsEnabled
+        )
+    }
+}
+
+@Composable
+private fun SettingToggle(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(checked = checked, onCheckedChange = onCheckedChange)
+        Text(label, color = Color.White, fontSize = 11.sp)
+    }
+}
