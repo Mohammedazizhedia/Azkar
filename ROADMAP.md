@@ -115,3 +115,12 @@
 - [x] Replace with API 26-compatible `Instant.atZone(...).toLocalDate()` conversion and remove unused import.
 - [ ] Pass exact-head verification (unit tests, Android test compilation, Kotlin Debug/Release, lint).
 - Reader viewport device acceptance remains pending; APK and emulator remain disabled.
+
+## Standalone Quran — expanded viewport refinement (2026-12-29)
+- [x] Preserve Normal-stage page margins and printed fit.
+- [x] Remove redundant outer page insets in Expand while retaining its frame.
+- [x] Reduce only the Expand-stage frame-to-page inset from 3dp to 1dp; Focus remains frameless and edge-to-edge.
+- [x] Keep the printed aspect ratio and native QVP geometry; no text crop or glyph stretch.
+- [ ] Pass exact-head Kotlin, unit tests, Android test compilation, and lint.
+- [ ] Measure page bounds and verify page size, aspect ratio, and touch mapping on phone and MatePad in portrait/landscape. This code change does not claim the full viewport-utilization target is met.
+- APK and emulator remain disabled unless explicitly requested.
