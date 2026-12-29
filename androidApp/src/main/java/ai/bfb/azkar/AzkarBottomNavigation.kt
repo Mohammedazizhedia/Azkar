@@ -59,7 +59,7 @@ internal fun AzkarBottomNavigation(
                 label = { Text(label) },
                 alwaysShowLabel = true,
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = Color.White,
+                    selectedIconColor = palette.onAccent,
                     selectedTextColor = palette.accent,
                     indicatorColor = palette.accent,
                     unselectedIconColor = palette.muted,
