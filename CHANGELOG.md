@@ -1,3 +1,9 @@
+## 2026-12-29 — Main Home Serenity identity and ready-made themes
+- Reorganized the home dashboard around the approved prayer/Quran/adhkar/activity/daily-plan/tools hierarchy, using live app data instead of fixed demo values.
+- Added twelve ready-made themes, including «ملاذ الزمرد» (cream, emerald, and warm gold), with persistent app-wide selection and light/dark variants.
+- Fixed the counter-row syntax error reported by the preceding verification run.
+- Exact-main verification pending; no APK or emulator.
+
 ## 2026-12-29 — Place quick completion beside the Daily Plan counter
 - The “إتمام” action for adhkar targets of 100+ now appears beside the achieved/target counter within the card.
 - Preserved the existing threshold, hidden-after-completion behavior, and direct set-to-target progress action.
