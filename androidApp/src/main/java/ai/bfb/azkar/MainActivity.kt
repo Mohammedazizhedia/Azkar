@@ -126,6 +126,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -159,6 +160,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -4470,6 +4472,8 @@ private fun AzkarApp(
                     dhikr = currentDhikr,
                     target = targets[currentDhikr.id] ?: currentDhikr.initialTarget,
                     count = progress[currentDhikr.id] ?: 0,
+                    position = currentIndex + 1,
+                    totalItems = sessionItems.size,
                     totalIncrements = session.totalIncrements,
                     onIncrement = {
                         val target = targets[currentDhikr.id] ?: currentDhikr.initialTarget
@@ -4504,6 +4508,33 @@ private fun AzkarApp(
                         refreshLinkedWidgets()
                         recordCounterEvent(currentDhikr.id, currentDhikr.canonicalDhikrId, if (next < current) -1 else 0, next, target, counterEventId)
                         persistFocusSession(session.copy(lastActivityAtEpochMillis = System.currentTimeMillis()))
+                    },
+                    onResetCounter = {
+                        val next = saveGlobalPlacementCount(currentDhikr.id, 0)
+                        progress = progress + (currentDhikr.id to next)
+                        refreshLinkedWidgets()
+                        persistFocusSession(session.copy(lastActivityAtEpochMillis = System.currentTimeMillis()))
+                    },
+                    onSetTarget = { newTarget ->
+                        val currentTarget = (targets[currentDhikr.id] ?: currentDhikr.initialTarget).coerceAtLeast(1)
+                        val currentCount = (progress[currentDhikr.id] ?: 0).coerceAtLeast(0)
+                        val safeTarget = CounterProgress(currentCount, currentTarget).changeTarget(newTarget.coerceAtLeast(1)).target
+                        val saved = prefs.edit()
+                            .putInt("target_${currentDhikr.id}", safeTarget)
+                            .putBoolean("custom_${currentDhikr.id}", true)
+                            .commit()
+                        if (saved) {
+                            targets = targets + (currentDhikr.id to safeTarget)
+                            customTargets = customTargets + (currentDhikr.id to true)
+                            val preservedCount = saveGlobalPlacementCount(currentDhikr.id, currentCount)
+                            progress = progress + (currentDhikr.id to preservedCount)
+                            refreshLinkedWidgets()
+                            persistFocusSession(session.copy(lastActivityAtEpochMillis = System.currentTimeMillis()))
+                            true
+                        } else {
+                            android.widget.Toast.makeText(context, "تعذر حفظ العدد المستهدف", android.widget.Toast.LENGTH_LONG).show()
+                            false
+                        }
                     },
                     onPrevious = {
                         val previous = sessionItems.getOrNull((currentIndex - 1).coerceAtLeast(0))
@@ -6046,9 +6077,13 @@ private fun FocusModeDialog(
     dhikr: Dhikr,
     target: Int,
     count: Int,
+    position: Int,
+    totalItems: Int,
     totalIncrements: Int,
     onIncrement: () -> Unit,
     onDecrement: () -> Unit,
+    onResetCounter: () -> Unit,
+    onSetTarget: (Int) -> Boolean,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onDismiss: () -> Unit,
@@ -6062,6 +6097,10 @@ private fun FocusModeDialog(
     val counterInteractionSource = remember(dhikr.id) { MutableInteractionSource() }
     val counterTextColor = ensureContrast(Color.White, listOf(palette.accent), minimum = 4.5)
     var chromeVisible by remember(dhikr.id) { mutableStateOf(false) }
+    var showResetConfirmation by remember(dhikr.id) { mutableStateOf(false) }
+    var showTargetDialog by remember(dhikr.id) { mutableStateOf(false) }
+    var targetInput by remember(dhikr.id, target) { mutableStateOf(target.toString()) }
+    var targetInputError by remember(dhikr.id) { mutableStateOf<String?>(null) }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -6098,7 +6137,8 @@ private fun FocusModeDialog(
                             }
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("وضع التركيز", color = palette.text, fontWeight = FontWeight.Bold)
-                                Text("إجمالي التسبيحات: $totalIncrements", color = palette.muted, fontSize = 11.sp)
+                                Text(dhikr.title, color = palette.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                Text("الذكر $position من $totalItems • إجمالي التسبيحات: $totalIncrements", color = palette.muted, fontSize = 10.sp, maxLines = 1)
                             }
                             IconButton(onClick = onFinish) {
                                 Icon(Icons.Default.Check, contentDescription = "إنهاء الجلسة", tint = palette.accent)
@@ -6190,7 +6230,7 @@ private fun FocusModeDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                TextButton(onClick = onPrevious) { Text("السابق") }
+                                TextButton(onClick = onPrevious, enabled = position > 1) { Text("السابق") }
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                     IconButton(onClick = onDecrement) {
                                         Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent)
@@ -6200,7 +6240,33 @@ private fun FocusModeDialog(
                                         Icon(Icons.Default.AddCircle, contentDescription = "زيادة", tint = palette.accent)
                                     }
                                 }
-                                TextButton(onClick = onNext) { Text("التالي") }
+                                TextButton(onClick = onNext, enabled = position < totalItems) { Text("التالي") }
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                OutlinedButton(
+                                    onClick = { showResetConfirmation = true },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(5.dp))
+                                    Text("تصفير")
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        targetInput = target.toString()
+                                        targetInputError = null
+                                        showTargetDialog = true
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(5.dp))
+                                    Text("المستهدف: $target", maxLines = 1)
+                                }
                             }
                             Button(
                                 onClick = onFinish,
@@ -6213,6 +6279,70 @@ private fun FocusModeDialog(
                 }
             }
         }
+    }
+
+    if (showResetConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showResetConfirmation = false },
+            title = { Text("تصفير عداد هذا الذكر؟", color = palette.text) },
+            text = {
+                Text(
+                    "سيعود العداد الحالي إلى صفر فقط. لن يتغير المستهدف أو إجمالي التسبيحات التراكمي أو سجل الجلسة.",
+                    color = palette.muted
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onResetCounter()
+                    showResetConfirmation = false
+                }) { Text("تصفير العداد") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetConfirmation = false }) { Text("إلغاء") }
+            },
+            containerColor = palette.surface
+        )
+    }
+
+    if (showTargetDialog) {
+        AlertDialog(
+            onDismissRequest = { showTargetDialog = false },
+            title = { Text("تعديل العدد المستهدف", color = palette.text) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = targetInput,
+                        onValueChange = {
+                            targetInput = it.filter(Char::isDigit).take(9)
+                            targetInputError = null
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("العدد المستهدف") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        isError = targetInputError != null
+                    )
+                    targetInputError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                    Text("تعديل المستهدف لا يمسح العدد المنجز الحالي.", color = palette.muted, fontSize = 11.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val parsed = targetInput.toIntOrNull()
+                    if (parsed == null || parsed !in 1..1_000_000_000) {
+                        targetInputError = "أدخل عددًا صحيحًا أكبر من صفر."
+                    } else if (onSetTarget(parsed)) {
+                        showTargetDialog = false
+                    } else {
+                        targetInputError = "تعذر حفظ المستهدف. حاول مرة أخرى."
+                    }
+                }) { Text("حفظ المستهدف") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTargetDialog = false }) { Text("إلغاء") }
+            },
+            containerColor = palette.surface
+        )
     }
 }
 
