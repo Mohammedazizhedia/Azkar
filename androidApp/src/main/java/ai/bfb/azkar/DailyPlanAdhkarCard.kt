@@ -109,7 +109,7 @@ internal fun DailyPlanAdhkarCard(
 ) {
     val corner = RoundedCornerShape(cardCornerRadius.coerceIn(8f, 30f).dp)
     val bodyColor = ensureContrast(
-        if (useCustomAdhkarTextColor) palette.adhkarText else palette.accent,
+        palette.text,
         listOf(palette.background, palette.surface),
         minimum = 4.5
     )
