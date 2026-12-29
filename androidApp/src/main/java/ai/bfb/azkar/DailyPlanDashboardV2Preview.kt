@@ -2678,6 +2678,7 @@ internal fun DailyPlanDashboardV2Content(
                                     v11ContentPackage
                                 } else officialSourcePackage,
                                 personalDhikrOptions = personalDhikrOptions,
+                                libraryDhikrOptions = adhkarOptions,
                                 selectionSession = adhkarEditorSession,
                                 initialRoutine = editingSchedule?.first?.let { it !is PlanRecurrence.Once }
                                     ?: (editing?.origin == PlanRuleOrigin.ROUTINE || (editing == null && adhkarInitialRoutine)),
@@ -2737,12 +2738,16 @@ internal fun DailyPlanDashboardV2Content(
                                                 require(groupSelections.isNotEmpty()) {
                                                     "المجموعة ${savedGroup.name} لا تحتوي على أذكار متاحة للربط."
                                                 }
+                                                val canonicalGroupOrder = savedGroup.dhikrIds.map { storedId ->
+                                                    adhkarOptions.firstOrNull { it.id == storedId || it.canonicalDhikrId == storedId }
+                                                        ?.canonicalDhikrId ?: storedId
+                                                }
                                                 val canonicalMemberIds = groupSelections.map { it.content.id }.toSet()
-                                                check(savedGroup.dhikrIds.toSet() == canonicalMemberIds) {
-                                                    "محتويات المجموعة ${savedGroup.name} غير متاحة بالكامل؛ لم يتم إنشاء رابط ناقص."
+                                                check(canonicalGroupOrder.toSet() == canonicalMemberIds) {
+                                                    "محتويات المجموعة ${savedGroup.name} غير متاحة بالكامل؛ المتاح ${canonicalMemberIds.size} من ${canonicalGroupOrder.distinct().size}، لم يتم إنشاء رابط ناقص."
                                                 }
                                                 val orderedSelections = groupSelections.sortedBy { selection ->
-                                                    savedGroup.dhikrIds.indexOf(selection.content.id)
+                                                    canonicalGroupOrder.indexOf(selection.content.id)
                                                 }
                                                 val planLinkId = UUID.randomUUID().toString()
                                                 orderedSelections.map { selection ->
