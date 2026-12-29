@@ -11,13 +11,13 @@ class DailyPlanAdhkarCardTest {
     }
 
     @Test
-    fun progressLabelShowsTargetBeforeAchievedCount() {
-        assertEquals("10 / 2", dailyPlanAdhkarProgressLabel(target = 10, achieved = 2))
+    fun progressLabelShowsAchievedBeforeTarget() {
+        assertEquals("2 / 10", dailyPlanAdhkarProgressLabel(target = 10, achieved = 2))
     }
 
     @Test
-    fun progressLabelClampsInvalidValuesWithoutChangingTheOrder() {
-        assertEquals("1 / 0", dailyPlanAdhkarProgressLabel(target = 0, achieved = -4))
+    fun progressLabelClampsInvalidValuesAndKeepsAchievedFirst() {
+        assertEquals("0 / 1", dailyPlanAdhkarProgressLabel(target = 0, achieved = -4))
     }
     @Test
     fun quickCompleteAppearsOnlyForLargeIncompleteTargets() {
