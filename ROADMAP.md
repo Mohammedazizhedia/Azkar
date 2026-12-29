@@ -1,3 +1,7 @@
+## Daily Plan multi-group link order — 2026-12-29
+- [x] Preserve unified manager ordering when multiple saved groups are linked.
+- [ ] Verify exact-main Kotlin/tests/lint and group-link persistence.
+
 ## V13 group-tree selection and Daily Plan link repair — 2026-12-29
 - Verification trigger: exact-main unit tests, Kotlin compilation, Android test compilation, and lint only; no APK/emulator.
 - [x] Keep every V13 source group collapsed by default.
