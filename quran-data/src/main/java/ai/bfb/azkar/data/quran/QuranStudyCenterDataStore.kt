@@ -184,7 +184,7 @@ class QuranStudyCenterDataStore(
         }
     }
 
-    private fun <T> decode(raw: String?): List<T> {
+    private inline fun <reified T> decode(raw: String?): List<T> {
         if (raw.isNullOrBlank()) return emptyList()
         return runCatching { json.decodeFromString(ListSerializer(serializer<T>()), raw) }
             .getOrElse { throw IllegalStateException("تعذر قراءة بيانات مركز القرآن بأمان؛ لم يتم استبدال البيانات.", it) }
