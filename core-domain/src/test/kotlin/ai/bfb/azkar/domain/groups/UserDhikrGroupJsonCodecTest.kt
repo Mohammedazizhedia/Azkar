@@ -28,7 +28,7 @@ class UserDhikrGroupJsonCodecTest {
             UserDhikrGroup("first", "الأولى", listOf("a"), 10, 10, position = 0),
             UserDhikrGroup("second", "الثانية", listOf("b"), 10, 10, position = 1)
         )))
-        val corrupted = encoded.replace("\\"position\\":1", "\\"position\\":0")
+        val corrupted = encoded.replace("\"position\":1", "\"position\":0")
         val decoded = UserDhikrGroupJsonCodec.decode(corrupted)
         assertEquals(listOf("first", "second"), decoded.groups.map { it.id })
         assertEquals(listOf(0, 1), decoded.groups.map { it.position })
