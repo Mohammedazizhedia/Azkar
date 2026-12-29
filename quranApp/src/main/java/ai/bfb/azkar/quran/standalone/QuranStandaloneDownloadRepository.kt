@@ -13,6 +13,10 @@ import ai.bfb.azkar.data.quran.QuranCatalogTrust
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogContract
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogItem
 import ai.bfb.azkar.data.quran.QuranPackageDownloadWorker
+import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
+import ai.bfb.azkar.data.quran.TafsirOfflinePackageDownloadWorker
+import ai.bfb.azkar.data.quran.QuranpediaTafsirPackageDownloadWorker
+import ai.bfb.azkar.data.quran.QuranicsWordMeaningPackageDownloadWorker
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.data.quranws.QuranWsPageStore
 import java.io.File
@@ -85,6 +89,31 @@ class QuranStandaloneDownloadRepository(context: Context) {
                     .build()
                 workManager.enqueueUniqueWork(uniqueName, ExistingWorkPolicy.KEEP, request)
             }
+            "tafsir" -> {
+                val request = if (item.packageId == TafsirOfflinePackageStore.AL_MUYASSAR_PACKAGE_ID) {
+                    OneTimeWorkRequestBuilder<TafsirOfflinePackageDownloadWorker>()
+                        .setConstraints(constraints)
+                        .addTag(TAG).addTag(uniqueName).build()
+                } else {
+                    require(item.packageId in QuranpediaTafsirPackageDownloadWorker.PACKAGES) {
+                        "معرّف حزمة التفسير غير موجود في قائمة الإصدارات المثبتة."
+                    }
+                    OneTimeWorkRequestBuilder<QuranpediaTafsirPackageDownloadWorker>()
+                        .setConstraints(constraints)
+                        .setInputData(workDataOf(QuranpediaTafsirPackageDownloadWorker.KEY_PACKAGE_ID to item.packageId))
+                        .addTag(TAG).addTag(uniqueName).build()
+                }
+                workManager.enqueueUniqueWork(uniqueName, policy, request)
+            }
+            QuranDownloadCatalogContract.CATEGORY_TAJWEED_WORD_MEANINGS -> {
+                require(item.packageId == "tanzil-hafs-uthmani-v1_1") {
+                    "معرّف حزمة معاني الكلمات غير معتمد."
+                }
+                val request = OneTimeWorkRequestBuilder<QuranicsWordMeaningPackageDownloadWorker>()
+                    .setConstraints(constraints)
+                    .addTag(TAG).addTag(uniqueName).build()
+                workManager.enqueueUniqueWork(uniqueName, policy, request)
+            }
             else -> error("هذه الحزمة تحتاج مخزنًا ومثبتًا مستقلين قبل السماح بتنزيلها.")
         }
     }
@@ -109,14 +138,18 @@ class QuranStandaloneDownloadRepository(context: Context) {
             runCatching {
                 QuranWsPageStore(File(appContext.filesDir, "quran-ws/madinah-pages-" + item.version))
             }.isSuccess
+        "tafsir" -> runCatching { TafsirOfflinePackageStore(appContext).isInstalled(item.packageId) }.getOrDefault(false)
+        QuranDownloadCatalogContract.CATEGORY_TAJWEED_WORD_MEANINGS ->
+            runCatching { QuranOfflinePackageRepository(appContext).load()?.manifest?.includesWordMeanings == true }.getOrDefault(false)
         else -> false
     }
 
     fun remove(item: QuranDownloadCatalogItem) {
-        require(item.category == QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT) {
-            "إزالة هذه الحزمة غير متاحة من هذا الإصدار."
+        when (item.category) {
+            QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT -> QuranOfflinePackageRepository(appContext).removeInstalledPackage()
+            "tafsir" -> TafsirOfflinePackageStore(appContext).remove(item.packageId)
+            else -> error("إزالة هذه الحزمة غير متاحة حتى لا تُحذف بيانات أخرى معها.")
         }
-        QuranOfflinePackageRepository(appContext).removeInstalledPackage()
     }
 
     fun availableStorageBytes(): Long = StatFs(appContext.filesDir.absolutePath).availableBytes
