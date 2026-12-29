@@ -265,3 +265,12 @@
 - Implementation follow-up commit `96b274f4406eb847d7b0b244b1e543e23cbede0e` places the collection reset handler after its widget-refresh helper and is the latest code commit for this change.
 
 - Final recovery-path cleanup: hide-item snackbars no longer offer a second restore action; they direct users to the single group `استرجاع المخفي` control. Immediate undo for a counter-completion action remains tied to undoing that counter operation. Latest source commit: `efea31149b8587541058da3530b6f5ea8facc7a3`.
+
+
+## 2026-12-29 — Unified completion undo
+- Completion rollback is exposed through one persistent `تراجع (N)` control in the adhkar reader.
+- A normal tap reverses exactly one most-recent completion; a long press reverses the remaining completion undo stack.
+- Removed per-completion snackbar prompts/actions from both hide-on-complete and advance-on-complete behaviors.
+- The undo stack remains session-scoped for Daily Plan and ordinary-group scoped otherwise. Counter history and visibility rollback continue through the existing undo handler.
+- Source commit: `7ef070b0006cd7a2a9699c8f70d5296a65890e56`.
+- Compilation, tests, lint, and device verification remain pending; no APK/emulator.
