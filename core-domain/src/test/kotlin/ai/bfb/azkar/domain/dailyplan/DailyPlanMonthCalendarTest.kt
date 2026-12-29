@@ -44,6 +44,27 @@ class DailyPlanMonthCalendarTest {
         assertNull(calendar.days[15].achievementScore)
     }
 
+    @Test fun adjustedHijriDatesRemainIdenticalToTheCanonicalCalendarAcrossTheMonth() {
+        val month = YearMonth.of(2026, 12)
+        val today = LocalDate.of(2026, 12, 15)
+        val adjustment = -1
+        val calendar = DailyPlanMonthCalendarEngine.project(
+            month, today, today, zone, hijriOffsetDays = adjustment
+        ) { date ->
+            when {
+                date < today -> CalendarDayFacts(CalendarDaySource.HISTORICAL_UNAVAILABLE, 0)
+                date == today -> CalendarDayFacts(CalendarDaySource.TODAY_LIVE, 0, 0, 0.0)
+                else -> CalendarDayFacts(CalendarDaySource.FUTURE_PLANNED, 0)
+            }
+        }
+        calendar.days.forEach { day ->
+            val canonical = IslamicCalendarEngine.dayFor(day.date, adjustment)
+            assertEquals(canonical.hijriYear, day.hijriYear)
+            assertEquals(canonical.hijriMonth, day.hijriMonth)
+            assertEquals(canonical.hijriDay, day.hijriDay)
+        }
+    }
+
     @Test fun unavailableHistoryNeverBorrowsTodaysLiveProgress() {
         val today = LocalDate.of(2026, 12, 15)
         val calendar = DailyPlanMonthCalendarEngine.project(
