@@ -194,6 +194,16 @@ class QuranStudyCenterDataStore(
         updateList<QuranTopic>(TOPICS) { old -> old.filterNot { it.id == topic.id } + topic }
     }
 
+    suspend fun deleteTopic(topicId: String) {
+        require(topicId.isNotBlank())
+        store.edit { preferences ->
+            val topics = decode<QuranTopic>(preferences[TOPICS])
+            val links = decode<QuranTopicAyahLink>(preferences[TOPIC_LINKS])
+            preferences[TOPICS] = json.encodeToString(ListSerializer(serializer<QuranTopic>()), topics.filterNot { it.id == topicId })
+            preferences[TOPIC_LINKS] = json.encodeToString(ListSerializer(serializer<QuranTopicAyahLink>()), links.filterNot { it.topicId == topicId })
+        }
+    }
+
     override suspend fun topicLinks(topicId: String): List<QuranTopicAyahLink> {
         require(topicId.isNotBlank())
         return readList<QuranTopicAyahLink>(TOPIC_LINKS).filter { it.topicId == topicId }

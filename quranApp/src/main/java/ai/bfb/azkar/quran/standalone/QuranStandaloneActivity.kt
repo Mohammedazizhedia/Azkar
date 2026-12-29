@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.weight
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.data.quran.QuranReaderLibraryStore
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogContract
@@ -128,6 +127,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var readerAppearance by remember { mutableStateOf(readerSettingsStore.load()) }
                 var readerPageNumber by remember { mutableStateOf(readerSettingsStore.lastPage()) }
                 var readerPageOpenedAtEpochMillis by remember { mutableStateOf(System.currentTimeMillis()) }
+                var readerPageOpenedAt by remember { mutableStateOf(0L) }
+                var readerCorpus by remember { mutableStateOf<List<QuranAyah>>(emptyList()) }
                 var readerPageReadConfirmed by remember { mutableStateOf(false) }
                 var showSearch by remember { mutableStateOf(false) }
                 var searchQuery by remember { mutableStateOf("") }
@@ -177,42 +178,6 @@ class QuranStandaloneActivity : ComponentActivity() {
                 }
                 val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
                     if (!granted) Toast.makeText(this, "يمكن تفعيل إشعارات الأوراد من إعدادات التطبيق.", Toast.LENGTH_LONG).show()
-                }
-
-                suspend fun recordReaderPage(pageNumber: Int) {
-                    val startedAt = readerPageOpenedAt
-                    val completedAt = System.currentTimeMillis()
-                    if (readerPageReadConfirmed && readerPageNumber == pageNumber) return
-                    if (startedAt <= 0L || completedAt - startedAt < 5_000L || readerCorpus.isEmpty()) return
-                    val pageAyahs = readerCorpus.withIndex().filter { it.value.pageNumber == pageNumber }
-                    if (pageAyahs.isEmpty()) return
-                    val activePlans = plans.filter { it.status == QuranPlanStatus.ACTIVE }
-                    val coordinator = QuranStudyCenterCoordinator(host.studyRepository, host.calendarTime, readerCorpus)
-                    val today = host.calendarTime.operationalDate(completedAt)
-                    activePlans.forEach { plan ->
-                        withContext(Dispatchers.IO) {
-                            coordinator.materializeSchedule(plan.id, today, today.plusDays(30))
-                        }
-                    }
-                    // Keep general reading history even when the user has no active plan.
-                    // Assign progress only to plans that actually have an entry scheduled today.
-                    val assignedPlanIds = withContext(Dispatchers.IO) {
-                        activePlans.filter { plan ->
-                            host.studyRepository.dailyEntries(plan.id, today, today).isNotEmpty()
-                        }.map { it.id }.toSet()
-                    }
-                    val event = QuranReadingEvent(
-                        sessionId = "standalone-page-$pageNumber-$startedAt",
-                        startedAtEpochMillis = startedAt,
-                        completedAtEpochMillis = completedAt,
-                        firstOrdinal = QuranOrdinal(pageAyahs.first().index + 1),
-                        lastOrdinal = QuranOrdinal(pageAyahs.last().index + 1),
-                        verifiedRead = true,
-                        assignedPlanIds = assignedPlanIds
-                    )
-                    withContext(Dispatchers.IO) { coordinator.recordVerifiedReading(event) }
-                    readerPageOpenedAt = 0L
-                    refreshCenterData()
                 }
 
                 suspend fun loadReaderPage(pageNumber: Int) {
@@ -298,7 +263,9 @@ class QuranStandaloneActivity : ComponentActivity() {
                     mastery = host.studyRepository.mastery()
                     attempts = host.studyRepository.tasmeeAttempts()
                     topics = host.studyRepository.topics()
-                    topicLinkCounts = topics.associate { it.id to host.studyRepository.topicLinks(it.id).size }
+                    val counts = linkedMapOf<String, Int>()
+                    topics.forEach { topic -> counts[topic.id] = host.studyRepository.topicLinks(topic.id).size }
+                    topicLinkCounts = counts
                     if (activeHifzSession == null) {
                         val resumable = plans.filter {
                             (it.kind == QuranPlanKind.HIFZ || it.kind == QuranPlanKind.MURAJAAH) &&
@@ -315,6 +282,42 @@ class QuranStandaloneActivity : ComponentActivity() {
                             }
                         }
                     }
+                }
+
+                suspend fun recordReaderPage(pageNumber: Int) {
+                    val startedAt = readerPageOpenedAt
+                    val completedAt = System.currentTimeMillis()
+                    if (readerPageReadConfirmed && readerPageNumber == pageNumber) return
+                    if (startedAt <= 0L || completedAt - startedAt < 5_000L || readerCorpus.isEmpty()) return
+                    val pageAyahs = readerCorpus.withIndex().filter { it.value.pageNumber == pageNumber }
+                    if (pageAyahs.isEmpty()) return
+                    val activePlans = plans.filter { it.status == QuranPlanStatus.ACTIVE }
+                    val coordinator = QuranStudyCenterCoordinator(host.studyRepository, host.calendarTime, readerCorpus)
+                    val today = host.calendarTime.operationalDate(completedAt)
+                    activePlans.forEach { plan ->
+                        withContext(Dispatchers.IO) {
+                            coordinator.materializeSchedule(plan.id, today, today.plusDays(30))
+                        }
+                    }
+                    // Keep general reading history even when the user has no active plan.
+                    // Assign progress only to plans that actually have an entry scheduled today.
+                    val assignedPlanIds = withContext(Dispatchers.IO) {
+                        activePlans.filter { plan ->
+                            host.studyRepository.dailyEntries(plan.id, today, today).isNotEmpty()
+                        }.map { it.id }.toSet()
+                    }
+                    val event = QuranReadingEvent(
+                        sessionId = "standalone-page-$pageNumber-$startedAt",
+                        startedAtEpochMillis = startedAt,
+                        completedAtEpochMillis = completedAt,
+                        firstOrdinal = QuranOrdinal(pageAyahs.first().index + 1),
+                        lastOrdinal = QuranOrdinal(pageAyahs.last().index + 1),
+                        verifiedRead = true,
+                        assignedPlanIds = assignedPlanIds
+                    )
+                    withContext(Dispatchers.IO) { coordinator.recordVerifiedReading(event) }
+                    readerPageOpenedAt = 0L
+                    refreshCenterData()
                 }
 
                 suspend fun startHifzSession(planId: String, reference: QuranAyahReference) {
@@ -1154,7 +1157,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                         text = { Text(upcoming.ifEmpty { listOf("لا توجد مواعيد مجدولة حاليًا.") }.joinToString("\n")) },
                         confirmButton = { TextButton(onClick = { showCalendar = false }) { Text("إغلاق") } }
                     )
-                }                if (showSearch) {
+                }
+                if (showSearch) {
                     AlertDialog(
                         onDismissRequest = { showSearch = false },
                         title = { Text("البحث في القرآن") },
@@ -1198,7 +1202,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                         },
                         confirmButton = { TextButton(onClick = { showSearch = false }) { Text("إغلاق") } }
                     )
-                }                if (bookmarkEditorOpen) {
+                }
+                if (bookmarkEditorOpen) {
                     AlertDialog(
                         onDismissRequest = { bookmarkEditorOpen = false },
                         title = { Text("حفظ موضع في مكتبتي") },
@@ -1446,4 +1451,5 @@ private fun QuranCenterDestination.toOverviewCenter(): ai.bfb.azkar.quran.ui.Qur
     QuranCenterDestination.PERSONAL_LIBRARY -> ai.bfb.azkar.quran.ui.QuranCenter.LIBRARY
     QuranCenterDestination.STATISTICS -> ai.bfb.azkar.quran.ui.QuranCenter.REPORTS
     QuranCenterDestination.SETTINGS -> ai.bfb.azkar.quran.ui.QuranCenter.SETTINGS
+    QuranCenterDestination.CALENDAR -> ai.bfb.azkar.quran.ui.QuranCenter.WIRD
 }
