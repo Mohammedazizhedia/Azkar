@@ -42,3 +42,11 @@
 
 ## Exact-head verification request
 - Queue full no-APK CI for latest audio integrity parser/worker, QVL-required installed readiness and standalone host architecture checkpoint.
+
+
+## Pass 34 — first standalone module extraction (2026-12-29)
+- Created `:quran-domain` as a pure Kotlin/JVM module and moved Quran domain models, offline package/manifest contracts, tafsir decoder/models, word-meaning models, reflection, Quran wird engine/target resolver, search library, reading settings and reader-library models out of `:core-domain`/`:androidApp` active source sets.
+- Moved the eight Quran-domain test files into `:quran-domain` and added the module test task to Android verification CI.
+- Preserved all original source/test contents in `docs/standalone-quran/archive/legacy-quran-domain/`; stable Kotlin package names retained for compatibility.
+- `:core-domain` and `:androidApp` now depend on `:quran-domain`. The Android data, renderer, reader UI and host coupling remain in `:androidApp`; standalone app module does not exist yet.
+- Exact-head CI pending. No APK/emulator/device test; `main` untouched.
