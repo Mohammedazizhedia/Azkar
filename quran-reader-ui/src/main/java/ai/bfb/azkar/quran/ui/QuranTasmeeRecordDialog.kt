@@ -1,8 +1,8 @@
 package ai.bfb.azkar.quran.ui
 
 import ai.bfb.azkar.domain.quran.QuranAyahReference
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -19,10 +19,11 @@ import androidx.compose.ui.unit.dp
 fun QuranTasmeeRecordDialog(
     surahAyahCount: (Int) -> Int,
     onDismiss: () -> Unit,
-    onStart: (QuranAyahReference) -> Unit
+    onStart: (List<QuranAyahReference>) -> Unit
 ) {
     var surah by remember { mutableStateOf("1") }
-    var ayah by remember { mutableStateOf("1") }
+    var firstAyah by remember { mutableStateOf("1") }
+    var lastAyah by remember { mutableStateOf("1") }
     var error by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -30,8 +31,9 @@ fun QuranTasmeeRecordDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(surah, { surah = it.filter(Char::isDigit); error = null }, label = { Text("رقم السورة") }, singleLine = true)
-                OutlinedTextField(ayah, { ayah = it.filter(Char::isDigit); error = null }, label = { Text("رقم الآية") }, singleLine = true)
-                Text("سيُحفظ التسجيل محليًا على هذا الجهاز فقط.",)
+                OutlinedTextField(firstAyah, { firstAyah = it.filter(Char::isDigit); error = null }, label = { Text("من الآية") }, singleLine = true)
+                OutlinedTextField(lastAyah, { lastAyah = it.filter(Char::isDigit); error = null }, label = { Text("إلى الآية") }, singleLine = true)
+                Text("يمكنك تسميع آية واحدة أو مقطعًا متتابعًا. سيُحفظ التسجيل محليًا على هذا الجهاز فقط.")
                 error?.let { Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error) }
             }
         },
@@ -39,10 +41,12 @@ fun QuranTasmeeRecordDialog(
             Button(onClick = {
                 runCatching {
                     val surahNumber = surah.toInt()
-                    val ayahNumber = ayah.toInt()
-                    require(ayahNumber in 1..surahAyahCount(surahNumber)) { "رقم الآية غير موجود في السورة." }
-                    QuranAyahReference(surahNumber, ayahNumber)
-                }.onSuccess(onStart).onFailure { error = it.message ?: "راجع رقم السورة والآية." }
+                    val first = firstAyah.toInt()
+                    val last = lastAyah.toInt()
+                    val count = surahAyahCount(surahNumber)
+                    require(first in 1..count && last in first..count) { "راجع نطاق الآيات داخل السورة." }
+                    (first..last).map { QuranAyahReference(surahNumber, it) }
+                }.onSuccess(onStart).onFailure { error = it.message ?: "راجع السورة ونطاق الآيات." }
             }) { Text("ابدأ التسجيل") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }

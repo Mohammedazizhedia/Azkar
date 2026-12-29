@@ -167,7 +167,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var showCalendar by remember { mutableStateOf(false) }
                 var showTasmeeRecorder by remember { mutableStateOf(false) }
                 var isRecording by remember { mutableStateOf(false) }
-                var pendingTasmeeReference by remember { mutableStateOf<QuranAyahReference?>(null) }
+                var pendingTasmeeReferences by remember { mutableStateOf<List<QuranAyahReference>>(emptyList()) }
                 var selectedTasmeeAttempt by remember { mutableStateOf<QuranTasmeeAttempt?>(null) }
                 val audioPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
                     if (granted && startTasmeeRecording()) isRecording = true
@@ -939,8 +939,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                     QuranTasmeeRecordDialog(
                         surahAyahCount = QuranWsHafsTextSource::surahAyahCount,
                         onDismiss = { showTasmeeRecorder = false },
-                        onStart = { reference ->
-                            pendingTasmeeReference = reference
+                        onStart = { references ->
+                            pendingTasmeeReferences = references
                             showTasmeeRecorder = false
                             if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
                                 isRecording = startTasmeeRecording()
@@ -955,13 +955,13 @@ class QuranStandaloneActivity : ComponentActivity() {
                     AlertDialog(
                         onDismissRequest = { },
                         title = { Text("التسجيل جارٍ") },
-                        text = { Text("سورة ${pendingTasmeeReference?.surah} • آية ${pendingTasmeeReference?.ayah}\nالتسجيل محفوظ محليًا ولن يُرفع.") },
+                        text = { Text("${pendingTasmeeReferences.joinToString("، ") { "سورة ${it.surah} • آية ${it.ayah}" }}\nالتسجيل محفوظ محليًا ولن يُرفع.") },
                         confirmButton = {
                             Button(onClick = {
                                 val result = stopTasmeeRecording()
                                 isRecording = false
-                                val reference = pendingTasmeeReference
-                                if (result != null && reference != null) {
+                                val references = pendingTasmeeReferences
+                                if (result != null && references.isNotEmpty()) {
                                     val (file, duration) = result
                                     val planId = plans.firstOrNull {
                                         (it.kind == QuranPlanKind.HIFZ || it.kind == QuranPlanKind.MURAJAAH) &&
@@ -971,7 +971,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         host.studyRepository.saveTasmeeAttempt(
                                             QuranTasmeeAttempt(
                                                 planId = planId,
-                                                references = listOf(reference),
+                                                references = references,
                                                 privateRecordingLocation = file.absolutePath,
                                                 durationMillis = duration,
                                                 mistakes = emptyList(),
@@ -979,7 +979,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                                 createdAtEpochMillis = System.currentTimeMillis()
                                             )
                                         )
-                                        pendingTasmeeReference = null
+                                        pendingTasmeeReferences = emptyList()
                                         refreshCenterData()
                                     }
                                 }
