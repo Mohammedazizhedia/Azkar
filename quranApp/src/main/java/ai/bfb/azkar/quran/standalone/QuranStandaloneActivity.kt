@@ -51,6 +51,7 @@ import ai.bfb.azkar.domain.quran.QuranAyahReference
 import ai.bfb.azkar.domain.quran.QuranBookmark
 import ai.bfb.azkar.domain.quran.QuranOrdinal
 import ai.bfb.azkar.domain.quran.QuranReadingEvent
+import ai.bfb.azkar.domain.quran.QuranReaderNote
 import ai.bfb.azkar.domain.quran.QuranStudyCenterCoordinator
 import ai.bfb.azkar.domain.quran.QuranHifzMastery
 import ai.bfb.azkar.domain.quran.QuranMaskMode
@@ -99,6 +100,7 @@ import ai.bfb.azkar.quran.ui.QuranWordMeaningDialog
 import ai.bfb.azkar.quranws.QuranWsHafsTextSource
 import java.io.File
 import java.time.LocalDate
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -129,6 +131,11 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var searchQuery by remember { mutableStateOf("") }
                 var searchResults by remember { mutableStateOf<List<QuranSearchHit>>(emptyList()) }
                 var searchError by remember { mutableStateOf<String?>(null) }
+                var noteEditorOpen by remember { mutableStateOf(false) }
+                var noteDraft by remember { mutableStateOf("") }
+                var noteTarget by remember { mutableStateOf<QuranAyahReference?>(null) }
+                var notePage by remember { mutableStateOf(1) }
+                var noteError by remember { mutableStateOf<String?>(null) }
                 var readerPage by remember { mutableStateOf<QuranReaderSurfacePage?>(null) }
                 var readerLoading by remember { mutableStateOf(false) }
                 var readerError by remember { mutableStateOf<String?>(null) }
@@ -440,6 +447,21 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     onOpenTafsir = { selectedCenter = QuranCenterDestination.TAFSIR },
                                     onOpenRecitations = { selectedCenter = QuranCenterDestination.RECITATIONS },
                                     onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS },
+                                    onSaveNote = {
+                                        scope.launch {
+                                            runCatching {
+                                                val corpus = withContext(Dispatchers.IO) { QuranOfflinePackageRepository(applicationContext).load() }
+                                                    ?: error("ثبّت حزمة نص القرآن لإضافة ملاحظة مرتبطة بآية.")
+                                                val ayah = corpus.page(readerPageNumber).firstOrNull()?.ayah
+                                                    ?: error("لا توجد آية في الصفحة الحالية.")
+                                                noteTarget = QuranAyahReference(ayah.surahNumber, ayah.ayahNumber)
+                                                notePage = readerPageNumber
+                                                noteDraft = ""
+                                                noteError = null
+                                                noteEditorOpen = true
+                                            }.onFailure { readerError = it.message ?: "تعذر فتح محرر الملاحظات." }
+                                        }
+                                    },
                                     onSaveBookmark = {
                                         scope.launch {
                                             runCatching {
@@ -995,6 +1017,55 @@ class QuranStandaloneActivity : ComponentActivity() {
                             }
                         },
                         confirmButton = { TextButton(onClick = { showSearch = false }) { Text("إغلاق") } }
+                    )
+                }                if (noteEditorOpen) {
+                    AlertDialog(
+                        onDismissRequest = { noteEditorOpen = false },
+                        title = { Text("ملاحظة قرآنية") },
+                        text = {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                noteTarget?.let { Text("سورة ${it.surah} • آية ${it.ayah}", color = androidx.compose.ui.graphics.Color(0xFFC6A66A)) }
+                                androidx.compose.material3.OutlinedTextField(
+                                    value = noteDraft,
+                                    onValueChange = { noteDraft = it; noteError = null },
+                                    label = { Text("اكتب ملاحظتك الخاصة") },
+                                    minLines = 4,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                noteError?.let { Text(it, color = androidx.compose.ui.graphics.Color(0xFFE6A09A)) }
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                val reference = noteTarget
+                                val body = noteDraft.trim()
+                                if (reference == null || body.isBlank()) {
+                                    noteError = "اكتب الملاحظة أولًا."
+                                } else {
+                                    val now = System.currentTimeMillis()
+                                    scope.launch {
+                                        try {
+                                            withContext(Dispatchers.IO) {
+                                                readerLibraryStore.saveNote(QuranReaderNote(
+                                                    id = UUID.randomUUID().toString(),
+                                                    surahNumber = reference.surah,
+                                                    ayahNumber = reference.ayah,
+                                                    pageNumber = notePage,
+                                                    content = body,
+                                                    createdAtEpochMillis = now,
+                                                    updatedAtEpochMillis = now
+                                                ))
+                                            }
+                                            noteEditorOpen = false
+                                            Toast.makeText(this@QuranStandaloneActivity, "تم حفظ الملاحظة في مكتبتك الخاصة.", Toast.LENGTH_SHORT).show()
+                                        } catch (failure: Exception) {
+                                            noteError = failure.message ?: "تعذر حفظ الملاحظة."
+                                        }
+                                    }
+                                }
+                            }) { Text("حفظ") }
+                        },
+                        dismissButton = { TextButton(onClick = { noteEditorOpen = false }) { Text("إلغاء") } }
                     )
                 }
             }
