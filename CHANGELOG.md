@@ -190,3 +190,10 @@
 - Kept Cover Mode separate from Focus Mode and Quran immersive mode; existing adhkar counters and persistence remain unchanged.
 - Focus/Cover transitions explicitly switch modes to prevent overlapping presentation states.
 - Verification pending: exact-main compilation, tests, lint, and device review. No APK/emulator.
+
+
+## 2026-12-29 — Adhkar staged zoom navigation
+- Replaced accidental tap-to-hide/show behavior on the adhkar reading list with staged two-finger pinch navigation: Normal → Cover → Focus on zoom-out, and Focus → Cover → Normal on zoom-in.
+- Each pinch gesture advances at most one stage. Empty-space taps no longer change presentation mode; ordinary one-finger scrolling and counter controls are preserved.
+- Source commit: `7b5477e4d4ec64dcd3bbbd49099e7226b2d14626`.
+- Verification pending; no APK/emulator/device validation.
