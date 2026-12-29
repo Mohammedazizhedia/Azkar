@@ -3,6 +3,8 @@ package ai.bfb.azkar.data.dailyplan
 import ai.bfb.azkar.domain.dailyplan.PlanAxis
 import ai.bfb.azkar.domain.dailyplan.PlanPlacement
 import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
+import ai.bfb.azkar.domain.dailyplan.RoutineTemplateRule
+import ai.bfb.azkar.domain.dailyplan.ScheduledPlanRule
 import java.time.LocalDate
 import java.util.UUID
 
