@@ -243,6 +243,21 @@ class DailyPlanDhikrProgressStore(
         }
     }
 
+    /** Sum date-scoped cumulative ledgers across all saved plan dates, without mixing active counters. */
+    fun allTimeCumulativeTotal(asOfDate: LocalDate): Long = DailyPlanMutationLock.withLock {
+        val dates = preferences.all.keys.asSequence()
+            .filter { it.startsWith(DATE_PREFIX) }
+            .mapNotNull { key -> runCatching { LocalDate.parse(key.removePrefix(DATE_PREFIX)) }.getOrNull() }
+            .filter { it <= asOfDate }
+            .distinct()
+            .toList()
+        dates.sumOf { date ->
+            val progress = load(date)
+            progress.totalCounts.values.sumOf { it.toLong() } +
+                progress.contextualTotals.values.sumOf { it.toLong() }
+        }
+    }
+
     fun rawDate(date: LocalDate): String? = DailyPlanMutationLock.withLock { preferences.getString(key(date), null) }
 
     enum class Action { INCREMENT, DECREMENT, RESET, SET }
