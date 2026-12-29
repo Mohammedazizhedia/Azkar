@@ -309,8 +309,6 @@ private fun isColorDark(color: Color): Boolean {
     return luminance < 0.48
 }
 
-private fun ThemeId.toLegacyPaletteIndex(): Int = ordinal
-
 private fun Int.toThemeId(): ThemeId = ThemeId.values()[coerceIn(0, ThemeId.values().lastIndex)]
 
 class MainActivity : ComponentActivity() {
@@ -589,9 +587,6 @@ private fun AzkarApp(
     DisposableEffect(view, showFocusMode, appSettings.keepScreenOnInFocusMode) {
         view.keepScreenOn = showFocusMode && appSettings.keepScreenOnInFocusMode
         onDispose { view.keepScreenOn = false }
-    }
-    var paletteIndex by remember(appSettings.themeId) {
-        mutableIntStateOf(appSettings.themeId.ordinal)
     }
     var fontScale by remember(appSettings.accessibility.fontScale) {
         mutableFloatStateOf(appSettings.accessibility.fontScale)
@@ -2662,17 +2657,8 @@ private fun AzkarApp(
             }
         ) {
         Box(
-            if (appSettings.themeId == ThemeId.AURORA_A || appSettings.themeId == ThemeId.EMERALD_SANCTUARY) {
-                // Emerald Sanctuary uses its opaque palette background; do not layer the
-                // legacy Aurora radial atmosphere over every screen.
-                Modifier.fillMaxSize().background(customBackground ?: palette.background)
-                    .then(if (isCoverMode) Modifier else Modifier.statusBarsPadding().navigationBarsPadding())
-            } else {
-                with(AzkarVisualTokens) {
-                    Modifier.fillMaxSize().auroraBackground(isDarkAppearance, customBackground ?: palette.background)
-                        .then(if (isCoverMode) Modifier else Modifier.statusBarsPadding().navigationBarsPadding())
-                }
-            }
+            Modifier.fillMaxSize().background(palette.background)
+                .then(if (isCoverMode) Modifier else Modifier.statusBarsPadding().navigationBarsPadding())
         ) {
             AzkarAppearanceProvider(
                 fontScale = appSettings.accessibility.fontScale,
@@ -5727,9 +5713,6 @@ private fun AppearanceSheet(
                     Icon(if ("home" in expandedStudioSections) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null, tint = palette.accent)
                 }
                 if ("home" in expandedStudioSections) {
-                    var homeBackgroundInput by remember(homeAppearance.backgroundHex) { mutableStateOf(homeAppearance.backgroundHex) }
-                    var homeSurfaceInput by remember(homeAppearance.surfaceHex) { mutableStateOf(homeAppearance.surfaceHex) }
-                    var homeAccentInput by remember(homeAppearance.accentHex) { mutableStateOf(homeAppearance.accentHex) }
                     var selectedHomeCardKey by remember { mutableStateOf("today_plan") }
                     val homeCardChoices = listOf("next_prayer" to "الصلاة القادمة", "today_plan" to "خطة اليوم", "morning" to "أذكار الصباح", "evening" to "أذكار المساء", "weekly" to "النشاط الأسبوعي", "quran" to "القرآن", "after_prayer" to "أذكار الصلاة", "favorites" to "المفضلة", "widgets" to "الودجات", "settings" to "الإعدادات")
                     val selectedCardOverride = homeAppearance.cardOverrides[selectedHomeCardKey] ?: HomeCardOverride()
@@ -8905,7 +8888,7 @@ private fun HomeDashboardScreen(
     fun cardIconScaleFor(key: String) = cardOverride(key).iconScale ?: 1f
     fun cardSurfaceFor(key: String): Color {
         val override = cardOverride(key)
-        val base = override.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: surface
+        val base = surface
         val opacity = override.opacity ?: homeCardOverrides[key]?.opacity ?: when (cardStyleFor(key)) {
             HomeCardStyle.GLASS -> homeCardOpacity
             HomeCardStyle.OUTLINED -> .18f
@@ -9541,7 +9524,7 @@ private fun DeepObsidianHomeProgressCard(
     val resolvedFontScale = override.fontScale ?: 1f
     val resolvedIconScale = iconScale * (override.iconScale ?: 1f)
     val resolvedStyle = override.style ?: cardStyle
-    val resolvedSurface = override.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.surface
+    val resolvedSurface = colors.surface
     val resolvedOpacity = override.opacity ?: if (resolvedStyle == HomeCardStyle.GLASS) globalCardOpacity else if (resolvedStyle == HomeCardStyle.OUTLINED) .18f else 1f
     val composedSurface = Color(
         red = resolvedSurface.red * resolvedOpacity + colors.background.red * (1f - resolvedOpacity),
@@ -9550,7 +9533,7 @@ private fun DeepObsidianHomeProgressCard(
     )
     val resolvedText = ensureContrast(colors.text, listOf(composedSurface))
     val resolvedMuted = ensureContrast(colors.muted, listOf(composedSurface))
-    val resolvedAccent = ensureContrast(override.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.primary, listOf(composedSurface), minimum = 3.0)
+    val resolvedAccent = ensureContrast(colors.primary, listOf(composedSurface), minimum = 3.0)
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 144.dp),
@@ -9618,11 +9601,10 @@ private fun DeepObsidianHomeActionCard(
         color = resolvedSurface.copy(alpha = resolvedOpacity),
         border = androidx.compose.foundation.BorderStroke(
             if (resolvedStyle == HomeCardStyle.OUTLINED) 1.5.dp else 0.9.dp,
-            if ((override.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.primary).isMatteGoldAccent() &&
-                colors.background.red + colors.background.green + colors.background.blue < 1.5f) {
-                matteGold3D(override.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.primary, true).brush()
+            if (colors.primary.isMatteGoldAccent() && colors.background.red + colors.background.green + colors.background.blue < 1.5f) {
+                matteGold3D(colors.primary, true).brush()
             } else {
-                val edge = (override.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.primary).copy(alpha = .28f)
+                val edge = colors.primary.copy(alpha = .28f)
                 Brush.linearGradient(listOf(edge, edge))
             }
         ),
