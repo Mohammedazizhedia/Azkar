@@ -1,0 +1,33 @@
+# Offline Tasmee — candidate and integration gate
+
+Date: 2026-12-29
+
+## Candidate
+- Model: Tilawi FastConformer Quran, ONNX, approximately 88 MB model weights.
+- Model card: https://huggingface.co/muhdur/tilawi-fastconformer-quran
+- Matching core: https://github.com/Tilawi/quran-asr
+- Model license: CC BY 4.0, with attribution to Muhammed Durakovic and upstream NVIDIA FastConformer.
+- Matching core license: MIT.
+- Canonical Quran text asset: Tanzil Project, CC BY 3.0, verbatim redistribution and attribution.
+- The published pipeline is designed for on-device recognition; audio remains on device. The matcher uses a conservative trust gate and returns no match when confidence is insufficient.
+
+## Why it is not marked complete
+- The published integration examples target Node/React Native ONNX Runtime, not this Kotlin/Compose application.
+- The current app must add an Android ONNX Runtime adapter and port or wrap the CTC decoder, verse matcher and word-level attempt judge without changing the canonical Quran text.
+- The optional model and vocabulary assets total roughly 110 MB. They must be downloaded on demand, checksum-verified, installed atomically and removable by the user.
+- Performance and thermal behavior must be profiled on the target Huawei MatePad/HarmonyOS and a phone before enabling by default.
+- Recognition must remain entirely on device; no microphone audio or transcript is uploaded. The user must explicitly start/stop recording and be able to delete local attempts.
+- App UI must clearly show uncertainty and never invent or silently auto-correct a Quranic word.
+
+## Recitation audio rights
+- MP3Quran API documentation: https://docs.mp3quran.net/ — API documentation labels the API itself “UNLICENSED”. An API license is not proof that every underlying recording may be copied into an offline app.
+- Existing recitation code validates source host, file size and published SHA-256, but those technical checks do not establish copyright permission.
+- Keep offline redistribution disabled for a recording unless the source or rights holder explicitly permits downloading and offline redistribution for that recording/edition. Streaming/linking and local caching are distinct uses.
+
+## Acceptance gates
+1. Confirm exact model and asset licenses, preserve all notices and attribution.
+2. Implement optional download, SHA-256 verification, atomic install, cancellation and deletion.
+3. Integrate ONNX inference and CTC matching; test against the upstream regression suite and a held-out Arabic recitation set.
+4. Add user-controlled local recording, transparent privacy notice, deletion and retention controls.
+5. Profile CPU, memory, storage, thermal and battery use on supported devices.
+6. Enable only after exact-head CI and device acceptance.

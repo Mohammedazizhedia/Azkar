@@ -384,3 +384,6 @@
 
 - [x] Wire difficult-word highlighting into every page load/navigation using verified package word IDs and exact source-word matching.
 - [ ] Verify exact-head CI and runtime page-navigation/highlight behavior.
+
+- Tasmee ASR candidate assessed: Tilawi FastConformer Quran model (CC BY 4.0, ~88 MB ONNX weights) with MIT-licensed on-device CTC/verse-matching core; source reports local inference and conservative no-match behavior. Integration still requires a Kotlin/ONNX runtime adapter, model/package integrity metadata, CPU/RAM/battery profiling on the target MatePad, and app-level attribution. No model shipped yet.
+- Audio offline-rights gate remains open: MP3Quran API documentation identifies the API itself as UNLICENSED; that is not a recording-specific grant for offline redistribution. Keep the existing offline audio path gated pending explicit rights confirmation for the actual recordings.

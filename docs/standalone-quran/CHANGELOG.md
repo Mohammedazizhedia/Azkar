@@ -267,3 +267,7 @@
 - Connected verified Quranics V5 word meanings to the QVP page renderer on each page load/navigation.
 - Only difficult words with exact QVP identity and unchanged source-word match are highlighted; no Quran text rewriting or fuzzy matching.
 - Added domain test for QVP key mapping and difficult-word filtering. Exact-head CI pending.
+
+## 2026-12-29 — Tasmee and audio rights assessment
+- Identified a viable optional offline ASR candidate: Tilawi FastConformer Quran (CC BY 4.0 model) and MIT-licensed matching core. No model has been integrated or downloaded; Android/Kotlin ONNX adaptation and target-device profiling remain.
+- Kept offline recitation redistribution as a rights gate; an API endpoint or audio URL alone is not treated as a per-recording redistribution license.
