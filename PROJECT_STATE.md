@@ -207,3 +207,9 @@
 - When 3D is disabled, the tiles lose the raised face, gold border, and elevation while their existing navigation actions remain available.
 - Source commit: `3262bbc1b78173767d89a0ff19fcc23883a4179a`.
 - Exact-main verification and visual acceptance remain pending. No APK or emulator.
+
+
+## Mushaf exact-main verification trigger — 2026-12-29
+- Verification target includes focus-stage viewport-width sizing and restoration plus original/3D navigation styling.
+- Source commits: `9d75e89369501415ee8422af24d87d123bcc4449` and `3262bbc1b78173767d89a0ff19fcc23883a4179a`.
+- This documentation commit requests exact-main unit tests, Android-test compilation, Kotlin compilation, and lint. APK and emulator remain disabled.
