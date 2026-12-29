@@ -266,3 +266,7 @@
 
 - [x] Fix ExperimentalFoundationApi opt-in reported by CI for completion undo long-press.
 - [ ] Re-run exact-main verification and review any remaining failures.
+
+- [x] Include hidden V13/library records in the unified group manager picker without changing hidden/visible reader state.
+- [x] Keep distinct legacy group names/IDs separate while collapsing duplicate member rules.
+- [ ] Verify Android compile/tests/lint on exact main; confirm management crash and final-item scrolling on device.
