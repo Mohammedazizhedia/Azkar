@@ -64,6 +64,7 @@ class DailyPlanGroupSourceSelectionTest {
 
     @Test
     fun dailyPlanMembershipRoundTripsThroughTheSameUserGroupController() {
+        // V13 is the sole active encyclopedia source; persisted references must round-trip unchanged.
         val source = AdhkarSourceGroupOption(
             id = "v13_morning",
             name = "أذكار الصباح",
