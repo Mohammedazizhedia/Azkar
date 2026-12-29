@@ -198,3 +198,11 @@
 - The visible-center count now reflects the active search filter rather than always showing the total catalog count.
 - This is a visibility/layout correction only; it does not mark translation installation, offline audio redistribution, automatic Tasmee comparison, or device acceptance as complete.
 - Source commit pending exact-head no-APK CI. No APK or emulator.
+
+
+## Pass 60 — standalone Quran calendar center
+- Added a dedicated dashboard destination for the independent Quran calendar, separating it from the plans-only upcoming-dates dialog.
+- Calendar shows a navigable month grid, highlights today/selected day, marks dates with scheduled entries, and lists each day's plan targets, completion state and progress.
+- Calendar reads the standalone operational date/time host and shared study repository; it materializes active plan schedules for the viewed month when the verified offline Quran text is installed.
+- Added direct navigation from calendar entries to the matching Wird, Khatmah, Hifz or Murajaah center.
+- No translation/audio/Tasmee capability is claimed by this change. No APK or emulator.

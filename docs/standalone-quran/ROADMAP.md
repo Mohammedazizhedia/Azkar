@@ -202,3 +202,13 @@
 - [x] Adapt card proportions to reduce clipped center titles/descriptions and report filtered visible-center count.
 - [ ] Exact-head no-APK CI for Passes 51–59.
 - [ ] Finish licensed translation package installer, recording-specific offline redistribution clearance, approved private Tasmee comparison, and physical phone/tablet accessibility/lifecycle acceptance.
+
+
+## Pass 60 — dedicated calendar center
+- [x] Add a first-class calendar destination to the standalone center dashboard.
+- [x] Render month navigation, week grid, today/selected-day states and per-day plan indicators.
+- [x] Show scheduled Quran targets and completion progress for the selected day.
+- [x] Reuse the standalone calendar/time host and shared plan repository; do not introduce a second time source.
+- [x] Link each calendar item back to its corresponding plan center.
+- [ ] Exact-head no-APK CI for Passes 51–60.
+- [ ] Translation installer, offline recitation rights, approved automatic Tasmee comparison and physical phone/tablet acceptance remain open.

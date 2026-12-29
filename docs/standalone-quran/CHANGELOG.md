@@ -138,3 +138,9 @@
 - Improved standalone center discoverability: phone dashboard now uses full-width rows; larger layouts use two or three columns with adaptive card proportions.
 - Search result count now reports visible centers against the total 15 destinations.
 - No APK/emulator; exact-head CI pending.
+
+
+## 2026-12-29 — Pass 60
+- Added a dedicated standalone Quran calendar center with month navigation, scheduled-day indicators, daily plan progress and direct links to the relevant plan centers.
+- Plan-center calendar actions now open the dedicated calendar instead of the limited upcoming-dates dialog.
+- Reuses the app's existing operational calendar/time source. No APK/emulator; exact-head CI pending.

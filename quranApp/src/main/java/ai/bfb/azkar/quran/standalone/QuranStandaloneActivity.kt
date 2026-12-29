@@ -565,7 +565,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 host = host,
                                 kind = QuranPlanKind.WIRD,
                                 onBack = { scope.launch { refreshCenterData(); selectedCenter = null } },
-                                onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS }
+                                onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS },
+                                onOpenCalendar = { selectedCenter = QuranCenterDestination.CALENDAR }
                             )
                         }
                         QuranCenterDestination.KHATMAH -> {
@@ -573,7 +574,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 host = host,
                                 kind = QuranPlanKind.KHATMAH,
                                 onBack = { scope.launch { refreshCenterData(); selectedCenter = null } },
-                                onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS }
+                                onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS },
+                                onOpenCalendar = { selectedCenter = QuranCenterDestination.CALENDAR }
                             )
                         }
                         QuranCenterDestination.HIFZ, QuranCenterDestination.MURAJAAH -> {
@@ -582,7 +584,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     host = host,
                                     kind = if (center == QuranCenterDestination.MURAJAAH) QuranPlanKind.MURAJAAH else QuranPlanKind.HIFZ,
                                     onBack = { scope.launch { refreshCenterData(); showHifzPlanList = false } },
-                                    onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS }
+                                    onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS },
+                                    onOpenCalendar = { selectedCenter = QuranCenterDestination.CALENDAR }
                                 )
                             } else {
                             val session = activeHifzSession
@@ -829,6 +832,20 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 onBack = { selectedCenter = null },
                                 onOpenPage = { page -> readerPageNumber = page; selectedCenter = QuranCenterDestination.MUSHAF },
                                 onSearch = { query -> searchQuery = query; selectedCenter = QuranCenterDestination.MUSHAF; showSearch = true }
+                            )
+                        }
+                        QuranCenterDestination.CALENDAR -> {
+                            QuranStandaloneCalendarScreen(
+                                host = host,
+                                onBack = { selectedCenter = null },
+                                onOpenPlanCenter = { kind ->
+                                    selectedCenter = when (kind) {
+                                        QuranPlanKind.WIRD -> QuranCenterDestination.WIRD
+                                        QuranPlanKind.KHATMAH -> QuranCenterDestination.KHATMAH
+                                        QuranPlanKind.HIFZ -> QuranCenterDestination.HIFZ
+                                        QuranPlanKind.MURAJAAH -> QuranCenterDestination.MURAJAAH
+                                    }
+                                }
                             )
                         }
                         QuranCenterDestination.STATISTICS -> {

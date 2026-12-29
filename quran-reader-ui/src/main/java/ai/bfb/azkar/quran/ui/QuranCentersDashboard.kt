@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.sp
 enum class QuranCenterDestination {
     MUSHAF, WIRD, KHATMAH, HIFZ, MURAJAAH, TASMEE,
     TAFSIR, TRANSLATIONS, WORD_MEANINGS, TOPICS, RECITATIONS,
-    DOWNLOADS, PERSONAL_LIBRARY, STATISTICS, SETTINGS
+    DOWNLOADS, PERSONAL_LIBRARY, CALENDAR, STATISTICS, SETTINGS
 }
 
 private data class CenterItem(
@@ -58,8 +58,7 @@ private val centerSections = listOf(
     ),
     "الأوراد والختمات" to listOf(
         CenterItem(QuranCenterDestination.WIRD, "مركز الأوراد", "خطط متعددة ومواعيد وإنجاز", "و"),
-        CenterItem(QuranCenterDestination.KHATMAH, "إدارة الختمات", "ختمات متوازية وتوزيع تلقائي", "خ"),
-        CenterItem(QuranCenterDestination.STATISTICS, "الإحصائيات", "الإنجاز والتقارير والسجل", "▥")
+        CenterItem(QuranCenterDestination.KHATMAH, "إدارة الختمات", "ختمات متوازية وتوزيع تلقائي", "خ")
     ),
     "الحفظ والتسميع" to listOf(
         CenterItem(QuranCenterDestination.HIFZ, "الحفظ الجديد", "إخفاء وكشف واختبارات", "ح"),
@@ -69,7 +68,11 @@ private val centerSections = listOf(
     "الصوت والمكتبة" to listOf(
         CenterItem(QuranCenterDestination.RECITATIONS, "مكتبة القراء", "الروايات والسور والتشغيل", "♫"),
         CenterItem(QuranCenterDestination.DOWNLOADS, "مركز التنزيل", "الحزم والتحديثات والمساحة", "↓"),
-        CenterItem(QuranCenterDestination.PERSONAL_LIBRARY, "مكتبتي", "العلامات والملاحظات والمحفوظات", "▤"),
+        CenterItem(QuranCenterDestination.PERSONAL_LIBRARY, "مكتبتي", "العلامات والملاحظات والمحفوظات", "▤")
+    ),
+    "المتابعة والإدارة" to listOf(
+        CenterItem(QuranCenterDestination.CALENDAR, "التقويم", "المواعيد والأهداف اليومية لكل الخطط", "▦"),
+        CenterItem(QuranCenterDestination.STATISTICS, "الإحصائيات", "الإنجاز والتقارير وسجل القراءة", "▥"),
         CenterItem(QuranCenterDestination.SETTINGS, "الإعدادات", "المظهر والخط والتنبيهات", "⚙")
     )
 )

@@ -51,7 +51,8 @@ fun QuranStandalonePlansScreen(
     host: QuranStandaloneHostServices,
     kind: QuranPlanKind,
     onBack: () -> Unit,
-    onOpenDownloads: () -> Unit
+    onOpenDownloads: () -> Unit,
+    onOpenCalendar: (() -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
     var plans by remember { mutableStateOf<List<QuranStudyPlan>>(emptyList()) }
@@ -191,7 +192,7 @@ fun QuranStandalonePlansScreen(
                             }
                         }
                     },
-                    onOpenCalendar = { calendarOpen = true },
+                    onOpenCalendar = { onOpenCalendar?.invoke() ?: run { calendarOpen = true } },
                     createLabel = when (kind) {
                         QuranPlanKind.KHATMAH -> "إنشاء ختمة"
                         QuranPlanKind.WIRD -> "إنشاء ورد"
