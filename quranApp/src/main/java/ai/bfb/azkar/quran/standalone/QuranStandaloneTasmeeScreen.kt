@@ -111,6 +111,7 @@ fun QuranStandaloneTasmeeScreen(host: QuranStandaloneHostServices, onBack: () ->
     val scope = rememberCoroutineScope()
     val recorder = remember { QuranPrivateTasmeeRecorder(context) }
     var attempts by remember { mutableStateOf<List<QuranTasmeeAttempt>>(emptyList()) }
+    var surahNames by remember { mutableStateOf<Map<Int, String>>(emptyMap()) }
     var recordDialogOpen by remember { mutableStateOf(false) }
     var pendingReference by remember { mutableStateOf<QuranAyahReference?>(null) }
     var isRecording by remember { mutableStateOf(false) }
@@ -121,7 +122,14 @@ fun QuranStandaloneTasmeeScreen(host: QuranStandaloneHostServices, onBack: () ->
         attempts = withContext(Dispatchers.IO) { host.studyRepository.tasmeeAttempts() }
     }
 
-    LaunchedEffect(host) { refresh() }
+    LaunchedEffect(host) {
+        refresh()
+        surahNames = withContext(Dispatchers.IO) {
+            host.offlineQuranPackageRepository.load()?.surahArabicNames.orEmpty()
+        }
+    }
+
+    fun surahName(number: Int): String = surahNames[number] ?: "سورة $number"
     DisposableEffect(recorder) {
         onDispose {
             recorder.cancel()
