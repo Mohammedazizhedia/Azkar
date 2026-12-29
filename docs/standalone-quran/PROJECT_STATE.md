@@ -65,3 +65,9 @@
 - Moved strict MP3Quran v4 parsing rules for reciter coverage, stable codes, trusted HTTPS audio URLs, published file size/SHA-256 and ayah timings behind the data module boundary.
 - Kept the Azkar network/cache adapter and media player in the host; its existing internal API delegates to the extracted parser, and typealiases preserve current worker/UI references.
 - No preference keys, cache format, worker names, storage paths, download behavior or playback behavior intentionally changed. Verification remains grouped until this coding batch is complete; no APK/emulator/device test; `main` untouched.
+
+
+## Pass 43 — extract pinned HTTP download primitives (2026-12-29)
+- Moved `PinnedHttpFileDownload` and `shouldRetryQuranDownloadHttpStatus` into `:quran-data` with the same package and behavior; visibility is public only where required for cross-module use.
+- Archived both original host files before removing their active copies. Existing Quran text, tafsir and word-meaning workers continue to call the same helper APIs; no URL, range/resume, progress, file naming or retry policy changes intended.
+- No tests run during this coding slice. Grouped verification follows completion of the extraction batch; no APK/emulator/device test; `main` untouched.
