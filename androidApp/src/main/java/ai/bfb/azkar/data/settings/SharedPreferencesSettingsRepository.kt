@@ -39,7 +39,7 @@ class SharedPreferencesSettingsRepository(
             preferences.getString(KEY_APPEARANCE_MODE, null),
             AppearanceMode.DARK
         )
-        // Legacy palette IDs are no longer loaded; every screen uses AzkarVisualTokens.
+        val themeId = enumOrDefault(preferences.all[KEY_THEME_ID] as? String, ThemeId.EMERALD_SANCTUARY)
         val fontScale = preferences.getFloat(KEY_FONT_SCALE, 1.0f)
             .coerceIn(AccessibilitySettings.MIN_FONT_SCALE, AccessibilitySettings.MAX_FONT_SCALE)
 
@@ -103,6 +103,7 @@ class SharedPreferencesSettingsRepository(
 
         return AppSettings(
             appearanceMode = appearance,
+            themeId = themeId,
             timeFormatPreference = enumOrDefault(preferences.getString(KEY_TIME_FORMAT, null), TimeFormatPreference.SYSTEM),
             accessibility = accessibility,
             homeAppearance = homeAppearance,
@@ -119,6 +120,7 @@ class SharedPreferencesSettingsRepository(
     override fun save(settings: AppSettings) {
         val editor = preferences.edit()
             .putString(KEY_APPEARANCE_MODE, settings.appearanceMode.name)
+            .putString(KEY_THEME_ID, settings.themeId.name)
             .putString(KEY_TIME_FORMAT, settings.timeFormatPreference.name)
             .putFloat(KEY_FONT_SCALE, settings.accessibility.fontScale)
             .putFloat(KEY_QURAN_FONT_SCALE, settings.accessibility.quranFontScale)
@@ -165,7 +167,7 @@ class SharedPreferencesSettingsRepository(
 
         // Permanently retire legacy palette and custom-color keys; preserve unrelated settings.
         listOf(
-            KEY_THEME_ID, KEY_LEGACY_PALETTE, KEY_CUSTOM_ACCENT, KEY_CUSTOM_BACKGROUND,
+            KEY_LEGACY_PALETTE, KEY_CUSTOM_ACCENT, KEY_CUSTOM_BACKGROUND,
             KEY_CUSTOM_TEXT, KEY_CUSTOM_MUTED_TEXT, KEY_CUSTOM_ADHKAR_TEXT,
             KEY_HOME_BACKGROUND, KEY_HOME_SURFACE, KEY_HOME_ACCENT, KEY_HOME_OVERLAY_HEX,
             KEY_HOME_THEME_MODE, KEY_HOME_TEXT, KEY_HOME_MUTED
