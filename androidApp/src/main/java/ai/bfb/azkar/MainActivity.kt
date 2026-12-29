@@ -1515,7 +1515,7 @@ private fun AzkarApp(
         AppearanceMode.DARK -> true
         AppearanceMode.SYSTEM -> isSystemInDarkTheme()
     }
-    val basePalette = AzkarVisualTokens.paletteFor(appSettings.themeId, isDarkAppearance)
+    val basePalette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDarkAppearance)
     // Legacy custom color preferences are intentionally isolated from the canonical palette.
     val customBackground: Color? = null
     val customSurface = customBackground?.let { backgroundColor ->
@@ -3645,7 +3645,7 @@ private fun AzkarApp(
             if (showHomeDashboard) {
                 // Home is a presentation of the global theme, not a second theme system.
                 val homeIsDark = isDarkAppearance
-                val homePalette = AzkarVisualTokens.paletteFor(appSettings.themeId, homeIsDark)
+                val homePalette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, homeIsDark)
                 AzkarAppearanceProvider(
                     fontScale = if (appSettings.homeAppearance.followGlobalTypography) appSettings.accessibility.fontScale else appSettings.homeAppearance.fontScale,
                     fontFamilyChoice = if (appSettings.homeAppearance.followGlobalTypography) appSettings.accessibility.fontFamily else appSettings.homeAppearance.fontFamily
@@ -3663,9 +3663,7 @@ private fun AzkarApp(
                     homeFontWeight = appSettings.homeAppearance.fontWeight,
                     homeLineHeightMultiplier = appSettings.homeAppearance.lineHeightMultiplier,
                     homeLetterSpacingEm = appSettings.homeAppearance.letterSpacingEm,
-                    homeCardOverrides = appSettings.homeAppearance.cardOverrides.mapValues { (_, cardOverride) ->
-                        cardOverride.copy(accentHex = null, surfaceHex = null)
-                    },
+                    homeCardOverrides = appSettings.homeAppearance.cardOverrides,
                     timeFormatPreference = appSettings.timeFormatPreference,
                     background = homePalette.background,
                     surface = homePalette.surface.copy(alpha = when (appSettings.homeAppearance.cardStyle) {
@@ -4467,7 +4465,6 @@ private fun AzkarApp(
                     fontScale = AccessibilitySettings().fontScale
                     appSettings = appSettings.copy(
                         appearanceMode = AppearanceMode.SYSTEM,
-                        themeId = ThemeId.EMERALD_SANCTUARY,
                         accessibility = AccessibilitySettings()
                     )
                     persistAppSettings(appSettings)
