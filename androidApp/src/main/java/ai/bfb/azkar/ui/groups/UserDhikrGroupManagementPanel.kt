@@ -107,6 +107,7 @@ internal fun UserDhikrGroupManagementPanel(
     var groupEditorOpen by remember { mutableStateOf(false) }
     var sourceSelections by remember { mutableStateOf<List<UserDhikrSourceSelection>>(emptyList()) }
     var expandedSourceGroupIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var expandedSourceSubgroupKeys by remember { mutableStateOf<Set<String>>(emptySet()) }
     var effectiveMemberOrder by remember { mutableStateOf<List<String>>(emptyList()) }
     var memberSelection by remember { mutableStateOf<Set<String>>(emptySet()) }
     var pendingDelete by remember { mutableStateOf<UserDhikrGroup?>(null) }
@@ -152,6 +153,72 @@ internal fun UserDhikrGroupManagementPanel(
 
     fun orderedDirectIds(): List<String> =
         memberOrder.filter { it in memberSelection } + (memberSelection - memberOrder.toSet()).toList()
+
+    fun setSourceGroupChecked(source: AdhkarSourceGroupOption, checked: Boolean) {
+        val sourceIds = source.itemIds.toSet()
+        sourceSelections = if (checked) {
+            UserDhikrSourceSelectionOperations.setSelected(
+                sourceSelections, UserDhikrSourceSelection(source.id), true
+            )
+        } else {
+            sourceSelections.filterNot { it.groupId == source.id }
+        }
+        memberSelection = if (checked) memberSelection - sourceIds else memberSelection - sourceIds
+        memberOrder = memberOrder.filterNot { it in sourceIds }
+    }
+
+    fun setSourceSubgroupChecked(
+        source: AdhkarSourceGroupOption,
+        subgroup: ai.bfb.azkar.AdhkarSourceSubgroupOption,
+        checked: Boolean
+    ) {
+        val subgroupIds = subgroup.itemIds.toSet()
+        val parentSelected = sourceSelections.any { it.groupId == source.id && it.subgroupId == null }
+        if (checked && parentSelected) {
+            // Keep the rest of the parent group selected as direct members while
+            // replacing the parent reference with the explicitly chosen subgroup.
+            val remainingParentIds = source.itemIds.filterNot { it in subgroupIds }
+            memberSelection = (memberSelection - source.itemIds.toSet()) + remainingParentIds
+            memberOrder = memberOrder.filterNot { it in source.itemIds.toSet() } + remainingParentIds
+            sourceSelections = sourceSelections.filterNot { it.groupId == source.id } +
+                UserDhikrSourceSelection(source.id, subgroup.id)
+        } else {
+            sourceSelections = if (checked) {
+                UserDhikrSourceSelectionOperations.setSelected(
+                    sourceSelections, UserDhikrSourceSelection(source.id, subgroup.id), true
+                )
+            } else {
+                sourceSelections.filterNot { it.groupId == source.id && it.subgroupId == subgroup.id }
+            }
+            memberSelection = memberSelection - subgroupIds
+            memberOrder = memberOrder.filterNot { it in subgroupIds }
+        }
+    }
+
+    fun setSourceItemChecked(
+        source: AdhkarSourceGroupOption,
+        scopeIds: List<String>,
+        itemId: String,
+        checked: Boolean
+    ) {
+        val scope = scopeIds.toSet()
+        val selectedSourceScope = sourceSelections.firstOrNull { selection ->
+            selection.groupId == source.id &&
+                (selection.subgroupId == null ||
+                    source.subgroups.any { it.id == selection.subgroupId && itemId in it.itemIds && scope == it.itemIds.toSet() })
+        }
+        if (selectedSourceScope != null) {
+            val selectedIds = if (selectedSourceScope.subgroupId == null) source.itemIds.toSet()
+                else source.subgroups.first { it.id == selectedSourceScope.subgroupId }.itemIds.toSet()
+            val remaining = selectedIds - itemId
+            sourceSelections = sourceSelections.filterNot { it == selectedSourceScope }
+            memberSelection = (memberSelection - selectedIds) + remaining + if (checked) setOf(itemId) else emptySet()
+            memberOrder = memberOrder.filterNot { it in selectedIds } + remaining + if (checked) listOf(itemId) else emptyList()
+        } else {
+            memberSelection = if (checked) memberSelection + itemId else memberSelection - itemId
+            memberOrder = if (checked) (memberOrder + itemId).distinct() else memberOrder - itemId
+        }
+    }
 
     val memberResolution = remember(sourceSelections, memberSelection, memberOrder, uniqueSourceGroups) {
         runCatching { resolveSelectedSourceIds(sourceSelections, orderedDirectIds()) }
@@ -279,7 +346,7 @@ internal fun UserDhikrGroupManagementPanel(
 
     if (groupEditorOpen) {
         AlertDialog(
-            onDismissRequest = { groupEditorOpen = false; editingGroup = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList(); sourceSelections = emptyList(); expandedSourceGroupIds = emptySet(); effectiveMemberOrder = emptyList() },
+            onDismissRequest = { groupEditorOpen = false; editingGroup = null; groupName = ""; memberSelection = emptySet(); memberOrder = emptyList(); sourceSelections = emptyList(); expandedSourceGroupIds = emptySet(); expandedSourceSubgroupKeys = emptySet(); effectiveMemberOrder = emptyList() },
             title = { Text(if (editingGroup != null) "تعديل المجموعة" else "إنشاء مجموعة") },
             text = {
                 Column(
@@ -300,8 +367,8 @@ internal fun UserDhikrGroupManagementPanel(
                     maxLines = 3
                 )
                 Text("مجموعات الموسوعة V13", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                Text("اختر مجموعة كاملة أو افتحها لاختيار مجموعات فرعية. تُحفظ المراجع فقط، ويُعرض كل ذكر مرة واحدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
-                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 190.dp)) {
+                Text("كل الشجرة مطوية افتراضيًا. افتح المجموعة ثم المجموعة الفرعية لعرض الأذكار واختيار المجموعة كاملة أو بعض الأذكار.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 280.dp)) {
                     uniqueSourceGroups.forEach { source ->
                         val wholeSelected = sourceSelections.any { it.groupId == source.id && it.subgroupId == null }
                         val sourceExpanded = source.id in expandedSourceGroupIds
@@ -309,10 +376,7 @@ internal fun UserDhikrGroupManagementPanel(
                             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(
                                     checked = wholeSelected,
-                                    onCheckedChange = { checked ->
-                                        sourceSelections = ai.bfb.azkar.domain.groups.UserDhikrSourceSelectionOperations
-                                            .setSelected(sourceSelections, UserDhikrSourceSelection(source.id), checked)
-                                    }
+                                    onCheckedChange = { checked -> setSourceGroupChecked(source, checked) }
                                 )
                                 Column(Modifier.weight(1f).clickable {
                                     expandedSourceGroupIds = if (sourceExpanded) expandedSourceGroupIds - source.id else expandedSourceGroupIds + source.id
@@ -330,28 +394,92 @@ internal fun UserDhikrGroupManagementPanel(
                                 }
                             }
                         }
-                        if (sourceExpanded) source.subgroups.distinctBy { it.id }.forEach { subgroup ->
-                            val subgroupSelected = sourceSelections.any {
-                                it.groupId == source.id && it.subgroupId == subgroup.id
-                            }
-                            item(key = "v13-subgroup:${source.id}:${subgroup.id}") {
-                                Row(
-                                    Modifier.fillMaxWidth().padding(start = 20.dp).clickable {
-                                        sourceSelections = ai.bfb.azkar.domain.groups.UserDhikrSourceSelectionOperations
-                                            .setSelected(sourceSelections, UserDhikrSourceSelection(source.id, subgroup.id), !subgroupSelected)
-                                    }.padding(vertical = 2.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Checkbox(
-                                        checked = subgroupSelected,
-                                        onCheckedChange = { checked ->
-                                            sourceSelections = ai.bfb.azkar.domain.groups.UserDhikrSourceSelectionOperations
-                                                .setSelected(sourceSelections, UserDhikrSourceSelection(source.id, subgroup.id), checked)
+                        if (sourceExpanded) {
+                            source.subgroups.distinctBy { it.id }.forEach { subgroup ->
+                                val subgroupKey = "${source.id}::${subgroup.id}"
+                                val subgroupExpanded = subgroupKey in expandedSourceSubgroupKeys
+                                val subgroupSelected = sourceSelections.any {
+                                    it.groupId == source.id && (it.subgroupId == null || it.subgroupId == subgroup.id)
+                                }
+                                item(key = "v13-subgroup:${source.id}:${subgroup.id}") {
+                                    Row(
+                                        Modifier.fillMaxWidth().padding(start = 18.dp).padding(vertical = 2.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Checkbox(
+                                            checked = subgroupSelected,
+                                            onCheckedChange = { checked -> setSourceSubgroupChecked(source, subgroup, checked) }
+                                        )
+                                        Column(Modifier.weight(1f).clickable {
+                                            expandedSourceSubgroupKeys = if (subgroupExpanded) expandedSourceSubgroupKeys - subgroupKey else expandedSourceSubgroupKeys + subgroupKey
+                                        }) {
+                                            Text(subgroup.name, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                            Text("${subgroup.itemIds.size} ذكر", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                                         }
-                                    )
-                                    Column(Modifier.weight(1f)) {
-                                        Text(subgroup.name, fontSize = 11.sp)
-                                        Text("${subgroup.itemIds.size} ذكر", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                                        IconButton(onClick = {
+                                            expandedSourceSubgroupKeys = if (subgroupExpanded) expandedSourceSubgroupKeys - subgroupKey else expandedSourceSubgroupKeys + subgroupKey
+                                        }) {
+                                            Icon(
+                                                if (subgroupExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                                contentDescription = if (subgroupExpanded) "طي المجموعة الفرعية" else "عرض أذكار المجموعة الفرعية"
+                                            )
+                                        }
+                                    }
+                                }
+                                if (subgroupExpanded) {
+                                    val subgroupOptions = dhikrOptions.filter { it.id in subgroup.itemIds }
+                                    if (subgroupOptions.isEmpty()) {
+                                        item(key = "v13-empty:$subgroupKey") {
+                                            Text("محتوى المجموعة الفرعية غير متاح في فهرس V13.", modifier = Modifier.padding(start = 62.dp, top = 3.dp, bottom = 5.dp), color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                                        }
+                                    } else {
+                                        items(subgroupOptions, key = { "v13-member:$subgroupKey:${it.id}" }) { option ->
+                                            val inheritedSelected = wholeSelected || sourceSelections.any {
+                                                it.groupId == source.id && it.subgroupId == subgroup.id
+                                            }
+                                            val checked = inheritedSelected || option.id in memberSelection
+                                            Row(
+                                                Modifier.fillMaxWidth().padding(start = 48.dp, end = 4.dp, top = 1.dp, bottom = 1.dp)
+                                                    .clickable {
+                                                        setSourceItemChecked(source, subgroup.itemIds, option.id, !checked)
+                                                    },
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Checkbox(
+                                                    checked = checked,
+                                                    onCheckedChange = { value ->
+                                                        setSourceItemChecked(source, subgroup.itemIds, option.id, value)
+                                                    }
+                                                )
+                                                Column(Modifier.weight(1f)) {
+                                                    Text(option.title, fontSize = 11.sp)
+                                                    if (option.body.isNotBlank()) Text(option.body, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            val subgroupMemberIds = source.subgroups.flatMap { it.itemIds }.toSet()
+                            val ungroupedIds = source.itemIds.filterNot { it in subgroupMemberIds }
+                            val ungroupedOptions = dhikrOptions.filter { it.id in ungroupedIds }
+                            if (ungroupedOptions.isNotEmpty()) {
+                                item(key = "v13-ungrouped-label:${source.id}") {
+                                    Text("أذكار أخرى داخل المجموعة", modifier = Modifier.padding(start = 38.dp, top = 5.dp), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                items(ungroupedOptions, key = { "v13-direct:${source.id}:${it.id}" }) { option ->
+                                    val checked = wholeSelected || option.id in memberSelection
+                                    Row(
+                                        Modifier.fillMaxWidth().padding(start = 48.dp, end = 4.dp, vertical = 1.dp).clickable {
+                                            setSourceItemChecked(source, ungroupedIds, option.id, !checked)
+                                        },
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Checkbox(checked = checked, onCheckedChange = { setSourceItemChecked(source, ungroupedIds, option.id, it) })
+                                        Column(Modifier.weight(1f)) {
+                                            Text(option.title, fontSize = 11.sp)
+                                            if (option.body.isNotBlank()) Text(option.body, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                                        }
                                     }
                                 }
                             }
