@@ -409,3 +409,5 @@
 - **Packaging rule:** optional translation, tafsir, word meanings, Tajweed, ornaments, recitations and ASR model data are excluded from the base APK and must never download automatically. Keep each package user-initiated, integrity-checked and removable where supported.
 - Stage 4 difficult-word highlighting is implemented from verified word IDs and exact source-word matching; Tajweed visual data remains an optional package, not bundled content.
 - No APK, emulator or main merge.
+
+- [verify] Exact-head no-APK gate for Pass 78: optional Tajweed/ornament assets are read from local verified cache only; explicit user confirmation is required before download. Verify Kotlin compilation, tests, Android test compilation and lint.
