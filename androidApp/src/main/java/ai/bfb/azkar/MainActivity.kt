@@ -5438,7 +5438,7 @@ private fun AppearanceSheet(
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("الثيم والألوان", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text("وضع فاتح أو داكن لنظام الأسود والذهب المطفي", color = palette.muted, fontSize = 10.sp)
+                        Text("12 ثيمًا موحدًا، لكل منها وضع فاتح وداكن متناسقان", color = palette.muted, fontSize = 10.sp)
                     }
                     Icon(if ("theme" in expandedStudioSections) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null, tint = palette.accent)
                 }
