@@ -39,6 +39,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.weight
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.data.quran.QuranReaderLibraryStore
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogContract
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogItem
 import ai.bfb.azkar.data.quranws.QuranWsMadinahPackageContract
@@ -47,6 +48,7 @@ import ai.bfb.azkar.data.quranws.QuranWsTajweedSchemeStore
 import ai.bfb.azkar.data.quranws.QuranWsOrnamentsRepository
 import ai.bfb.azkar.domain.quran.QuranAyah
 import ai.bfb.azkar.domain.quran.QuranAyahReference
+import ai.bfb.azkar.domain.quran.QuranBookmark
 import ai.bfb.azkar.domain.quran.QuranOrdinal
 import ai.bfb.azkar.domain.quran.QuranReadingEvent
 import ai.bfb.azkar.domain.quran.QuranStudyCenterCoordinator
@@ -111,6 +113,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                 val host = remember { QuranStandaloneHostServices(applicationContext) }
                 val downloadRepository = remember { QuranStandaloneDownloadRepository(applicationContext) }
                 val readerSettingsStore = remember { QuranStandaloneReaderSettingsStore(applicationContext) }
+                val readerLibraryStore = remember { QuranReaderLibraryStore(applicationContext, "quran_standalone_reader_library_v1") }
                 val scope = rememberCoroutineScope()
                 var plans by remember { mutableStateOf<List<QuranStudyPlan>>(emptyList()) }
                 var mastery by remember { mutableStateOf<List<QuranHifzMastery>>(emptyList()) }
@@ -429,6 +432,28 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     onOpenTafsir = { selectedCenter = QuranCenterDestination.TAFSIR },
                                     onOpenRecitations = { selectedCenter = QuranCenterDestination.RECITATIONS },
                                     onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS },
+                                    onSaveBookmark = {
+                                        scope.launch {
+                                            runCatching {
+                                                val corpus = withContext(Dispatchers.IO) { QuranOfflinePackageRepository(applicationContext).load() }
+                                                    ?: error("ثبّت حزمة نص القرآن لحفظ موضع دقيق.")
+                                                val ayah = corpus.page(readerPageNumber).firstOrNull()?.ayah
+                                                    ?: error("لا توجد آية في الصفحة الحالية.")
+                                                val saved = withContext(Dispatchers.IO) {
+                                                    readerLibraryStore.toggleBookmark(QuranBookmark(
+                                                        surahNumber = ayah.surahNumber,
+                                                        ayahNumber = ayah.ayahNumber,
+                                                        pageNumber = readerPageNumber,
+                                                        label = "صفحة $readerPageNumber",
+                                                        createdAtEpochMillis = System.currentTimeMillis()
+                                                    ))
+                                                }
+                                                Toast.makeText(this@QuranStandaloneActivity, if (saved) "تم حفظ موضع القراءة." else "أُزيل الموضع من المحفوظات.", Toast.LENGTH_SHORT).show()
+                                            }.onFailure {
+                                                Toast.makeText(this@QuranStandaloneActivity, it.message ?: "تعذر حفظ الموضع.", Toast.LENGTH_LONG).show()
+                                            }
+                                        }
+                                    },
                                     onMarkPageRead = if (readerPageReadConfirmed) null else ({ scope.launch { runCatching { confirmReaderPageRead(readerPageNumber, readerPageOpenedAtEpochMillis) }.onFailure { readerError = it.message ?: "تعذر تسجيل القراءة." } } }),
                                     onWordTap = { wordKey ->
                                         scope.launch {
@@ -650,6 +675,14 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 },
                                 modifier = Modifier.fillMaxSize(),
                                 onCreateTopic = { selectedTopic = null; showTopicEditor = true }
+                            )
+                        }
+                        QuranCenterDestination.PERSONAL_LIBRARY -> {
+                            QuranStandalonePersonalLibraryScreen(
+                                store = readerLibraryStore,
+                                onBack = { selectedCenter = null },
+                                onOpenPage = { page -> readerPageNumber = page; selectedCenter = QuranCenterDestination.MUSHAF },
+                                onSearch = { query -> searchQuery = query; selectedCenter = QuranCenterDestination.MUSHAF; showSearch = true }
                             )
                         }
                         else -> QuranCenterOverviewScreen(
@@ -891,6 +924,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         try {
                                             val corpus = withContext(Dispatchers.IO) { QuranOfflinePackageRepository(applicationContext).load() }
                                                 ?: error("ثبّت حزمة نص القرآن من مركز التنزيل أولًا.")
+                                            withContext(Dispatchers.IO) { readerLibraryStore.recordSearch(searchQuery) }
                                             searchResults = QuranSearchEngine.search(corpus.ayahs, searchQuery, limit = 100)
                                             searchError = if (searchResults.isEmpty()) "لا توجد نتائج مطابقة." else null
                                         } catch (failure: Exception) {
