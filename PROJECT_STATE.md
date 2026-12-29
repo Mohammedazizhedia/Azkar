@@ -1,3 +1,8 @@
+## Adhkar group header actions and Daily Plan authoring correction — 2026-12-29
+- Removed restore-hidden and counter-reset actions from the group-list/landing cards. The two actions now live in the opened collection header, scoped to the selected general group, subgroup, or user-created group; duplicate detached action row is removed from normal group browsing.
+- Daily adhkar authoring now presents schedule placement and a required time first, followed by the optional shared-calendar end date and explicit saved-group selection. The selected group list starts unchecked; merely appearing in the chooser does not create a plan link.
+- Link/save requires a selected group, a valid recurrence, and a chosen time. Exact-main compile and link-flow verification pending. No APK or emulator.
+
 ## Group header action placement correction — 2026-12-29
 - Moved restore-hidden and reset-counter controls into the actual header row of each general group, subgroup, and user-created group; removed the separate action strip below the header.
 - Controls are compact icon buttons with accessible Arabic descriptions, and keep the existing group-scoped shared operations.
