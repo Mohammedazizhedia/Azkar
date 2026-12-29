@@ -1,5 +1,5 @@
 ## 2026-12-29 — Matte 3D gold treatment (expanded; final audit open)
-- Connected the five-layer relief brush to rendered shared glass surfaces, icon tiles, primary action buttons, Daily Plan/adhkar reading cards, Home/drawer cards, appointment cards, and prayer dashboard cards.
+- Connected the five-layer relief brush to rendered shared glass surfaces, icon tiles, primary action buttons, Daily Plan/adhkar reading cards, Home/drawer cards, settings navigation and content-management cards, appointment cards, and prayer dashboard cards.
 - Removed the glass opacity/glow visibility gate for dark gold surfaces; full opacity and zero glow no longer suppress the gold edge.
 - Kept the treatment limited to dark gold-accent palettes. Light themes and non-gold themes retain their prior surfaces and accents; Quran paper/tajweed semantic colors remain separate.
 - Added regression coverage for relief brushes and gold-vs-non-gold theme gating. Remaining: audit bespoke components not using these shared paths and verify CI. No APK/emulator.
