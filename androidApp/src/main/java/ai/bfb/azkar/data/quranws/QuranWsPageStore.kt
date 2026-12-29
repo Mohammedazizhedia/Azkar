@@ -3,7 +3,9 @@ package ai.bfb.azkar.data.quranws
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.security.MessageDigest
 import java.util.Locale
+import org.json.JSONObject
 
 /**
  * Reads QVP1 page files from an already verified and atomically installed Quran.ws page package.
@@ -12,14 +14,62 @@ import java.util.Locale
  * catalog, archive digest, internal VERSION.json file digests and complete 604-page inventory
  * have been validated by the dedicated madinah_pages installer.
  */
-class QuranWsPageStore(installedPackageDirectory: File) {
+class QuranWsPageStore(
+    installedPackageDirectory: File,
+    private val requireVerifiedManifest: Boolean = true
+) {
     private val root = installedPackageDirectory.canonicalFile
+    private val expectedHashes: Map<String, String>?
 
     init {
         val installer = QuranWsMadinahPagesInstaller(root)
         if (installer.hasRecoveryCandidates()) {
             installer.recoverInterruptedInstall()
         }
+        expectedHashes = if (requireVerifiedManifest) loadExpectedHashes() else null
+    }
+
+    private fun loadExpectedHashes(): Map<String, String> {
+        val manifestFile = File(root, "VERSION.json")
+        val noticeFile = File(root, "NOTICE.txt")
+        require(manifestFile.isFile && noticeFile.isFile && noticeFile.length() > 0L) {
+            "Installed Quran page package is missing its manifest or source notice."
+        }
+        val manifest = JSONObject(manifestFile.readText(Charsets.UTF_8))
+        require(manifest.optString("name") == "quran-engine-pages-hafs-kfgqpc" &&
+            manifest.optInt("format_version", -1) == 1 &&
+            manifest.optInt("pages", -1) == PAGE_COUNT
+        ) { "Installed Quran page manifest identity or version is invalid." }
+        val files = manifest.optJSONObject("files")
+            ?: error("Installed Quran page manifest has no file digest inventory.")
+        val hashes = buildMap {
+            val names = files.names() ?: error("Installed Quran page digest inventory is empty.")
+            for (index in 0 until names.length()) {
+                val name = names.getString(index)
+                val hash = files.optString(name)
+                require(name.isNotBlank() && !name.startsWith("/") && '\\' !in name &&
+                    name.split('/').none { it.isBlank() || it == "." || it == ".." }
+                ) { "Installed Quran page manifest contains an unsafe path." }
+                require(hash.matches(SHA256)) { "Installed Quran page manifest contains an invalid digest." }
+                put(name, hash.lowercase(Locale.ROOT))
+            }
+        }
+        require((1..PAGE_COUNT).all { "%03d.qvp".format(Locale.ROOT, it) in hashes }) {
+            "Installed Quran page manifest does not cover all 604 pages."
+        }
+        require((1..PAGE_COUNT).all { "%03d.qvl".format(Locale.ROOT, it) in hashes }) {
+            "Installed Quran page manifest does not cover all 604 letter layers."
+        }
+        return hashes
+    }
+
+    private fun verifyPayloadHash(relativePath: String, bytes: ByteArray) {
+        val hashes = expectedHashes ?: return
+        val expected = hashes[relativePath]
+            ?: error("Installed Quran package manifest does not list $relativePath.")
+        val actual = MessageDigest.getInstance("SHA-256").digest(bytes)
+            .joinToString("") { "%02x".format(it) }
+        require(actual == expected) { "Installed Quran package payload checksum mismatch: $relativePath" }
     }
 
     fun readPageBytes(pageNumber: Int): ByteArray = QuranWsMadinahPagesInstaller(root).withPackageLock {
@@ -53,6 +103,7 @@ class QuranWsPageStore(installedPackageDirectory: File) {
         require((header.getShort(QVL_PAGE_NUMBER_OFFSET).toInt() and 0xffff) == pageNumber) {
             "QVL letter layer file name and embedded page number do not match."
         }
+        verifyPayloadHash(file.name, bytes)
         return bytes
     }
 
@@ -82,6 +133,7 @@ class QuranWsPageStore(installedPackageDirectory: File) {
         require(encodedPageNumber == pageNumber) {
             "QVP page file name and embedded page number do not match."
         }
+        verifyPayloadHash(file.name, bytes)
         return bytes
     }
 
@@ -95,5 +147,6 @@ class QuranWsPageStore(installedPackageDirectory: File) {
         private const val QVL_PAGE_NUMBER_OFFSET = 8
         private const val FORMAT_VERSION_OFFSET = 4
         private const val PAGE_NUMBER_OFFSET = 8
+        private val SHA256 = Regex("^[a-f0-9]{64}$")
     }
 }
