@@ -1,6 +1,6 @@
 package ai.bfb.azkar.quran.standalone
 
-import ai.bfb.azkar.data.quranws.QuranWsHafsTextSource
+import ai.bfb.azkar.quranws.QuranWsHafsTextSource
 import ai.bfb.azkar.domain.quran.QuranTopic
 import ai.bfb.azkar.domain.quran.QuranTopicAyahLink
 import ai.bfb.azkar.quran.ui.QuranTopicAyahDialog
