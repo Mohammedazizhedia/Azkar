@@ -5301,6 +5301,10 @@ private fun AppearanceSheet(
     lineSpacing: Float,
     cardCornerRadius: Float,
     adhkarCardDesign: AdhkarCardDesign,
+    palette: Palette,
+    fontScale: Float,
+    quranFontScale: Float,
+    onDismiss: () -> Unit,
     onQuranFont: (Float) -> Unit,
     onFontFamily: (FontFamilyChoice) -> Unit,
     onAdhkarFontFamily: (FontFamilyChoice) -> Unit,
@@ -5354,18 +5358,6 @@ private fun AppearanceSheet(
             Text("استوديو المظهر", color = palette.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text("تحكم في وضع العرض والخطوط وتنسيق البطاقات وإمكانية الاستخدام.", color = palette.muted, fontSize = 13.sp)
             var expandedStudioSections by remember { mutableStateOf(setOf("theme")) }
-            val savedAccentColors = remember(previewContext) {
-                androidx.compose.runtime.mutableStateListOf<String>().apply {
-                    val stored = previewContext.getSharedPreferences("azkar_appearance_presets", Context.MODE_PRIVATE)
-                        .getString("saved_accent_colors", "")
-                        .orEmpty()
-                    addAll(stored.split(",").filter { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }.distinct().take(8))
-                }
-            }
-            fun persistSavedAccentColors() {
-                previewContext.getSharedPreferences("azkar_appearance_presets", Context.MODE_PRIVATE)
-                    .edit().putString("saved_accent_colors", savedAccentColors.joinToString(",")).apply()
-            }
             fun toggleStudioSection(key: String) {
                 expandedStudioSections = if (key in expandedStudioSections) expandedStudioSections - key else expandedStudioSections + key
             }
