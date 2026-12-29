@@ -13,6 +13,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import ai.bfb.azkar.data.calendar.IslamicCalendarPreferencesStore
+import ai.bfb.azkar.domain.calendar.IslamicCalendarEngine
+import java.time.temporal.ChronoUnit
 import ai.bfb.azkar.domain.content.ContentPackage
 import ai.bfb.azkar.domain.content.DhikrContent
 import ai.bfb.azkar.domain.content.DhikrPlacement
@@ -62,6 +67,134 @@ internal fun resolveDailyPlanGroupMembership(
         sourceSelections = sourceSelections,
         directDhikrIds = selected.filterNot { it in referencedSourceIds }
     )
+    if (showUntilCalendar) {
+        DailyPlanSharedCalendarPickerDialog(
+            initialDate = until ?: activeDate,
+            minimumDate = activeDate,
+            onDismiss = { showUntilCalendar = false },
+            onSelectDate = { date ->
+                untilText = date.toString()
+                showUntilCalendar = false
+            }
+        )
+    }
+}
+
+@Composable
+private fun DailyPlanSharedCalendarPickerDialog(
+    initialDate: LocalDate,
+    minimumDate: LocalDate,
+    onDismiss: () -> Unit,
+    onSelectDate: (LocalDate) -> Unit
+) {
+    val context = LocalContext.current
+    val offsetDays = remember(context) {
+        runCatching { IslamicCalendarPreferencesStore(context).loadOffsetDays() }.getOrDefault(0)
+    }
+    var selectedDate by remember(initialDate) { mutableStateOf(initialDate) }
+    var visibleMonth by remember(initialDate, offsetDays) {
+        mutableStateOf(IslamicCalendarEngine.monthFor(initialDate, offsetDays))
+    }
+    val month = remember(visibleMonth, offsetDays) {
+        IslamicCalendarEngine.month(visibleMonth.first, visibleMonth.second, offsetDays)
+    }
+    val weekdays = listOf("سبت", "أحد", "اثن", "ثلا", "أرب", "خمي", "جمع")
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(.96f),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 6.dp
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text("تقويم التطبيق", style = MaterialTheme.typography.titleLarge)
+                Text("اختر تاريخ الانتهاء من التقويم الهجري الموحد", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    TextButton(onClick = {
+                        visibleMonth = IslamicCalendarEngine.shiftMonth(visibleMonth.first, visibleMonth.second, -1)
+                    }) { Text("‹ السابق") }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            "${IslamicCalendarEngine.monthNames[month.hijriMonth - 1]} ${month.hijriYear} هـ",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Text(
+                            month.days.first().gregorianDate.format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", Locale("ar", "EG"))),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                    TextButton(onClick = {
+                        visibleMonth = IslamicCalendarEngine.shiftMonth(visibleMonth.first, visibleMonth.second, 1)
+                    }) { Text("التالي ›") }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    weekdays.forEach { label ->
+                        Text(label, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+                val cells: List<ai.bfb.azkar.domain.calendar.IslamicCalendarDay?> =
+                    List(month.leadingEmptyCells) { null } + month.days
+                val weeks = cells.chunked(7).map { week -> week + List(7 - week.size) { null } }
+                weeks.forEach { week ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        week.forEach { day ->
+                            if (day == null) {
+                                Spacer(Modifier.weight(1f).height(48.dp))
+                            } else {
+                                val isSelected = day.gregorianDate == selectedDate
+                                val isBeforeStart = day.gregorianDate < minimumDate
+                                Column(
+                                    modifier = Modifier.weight(1f).height(48.dp)
+                                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                                        .background(
+                                            if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                                            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f)
+                                        )
+                                        .clickable(enabled = !isBeforeStart) { selectedDate = day.gregorianDate }
+                                        .padding(vertical = 3.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    Text(
+                                        day.hijriDay.toString(),
+                                        color = if (isBeforeStart) MaterialTheme.colorScheme.onSurface.copy(alpha = .28f)
+                                            else if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                    Text(
+                                        day.gregorianDate.dayOfMonth.toString(),
+                                        color = if (isBeforeStart) MaterialTheme.colorScheme.onSurface.copy(alpha = .22f)
+                                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                Text(
+                    "المحدد: ${selectedDate} • ${IslamicCalendarEngine.hijriDateLabel(selectedDate, offsetDays)}",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onDismiss) { Text("إلغاء") }
+                    TextButton(
+                        enabled = selectedDate >= minimumDate,
+                        onClick = { onSelectDate(selectedDate) }
+                    ) { Text("اختيار التاريخ") }
+                }
+            }
+        }
+    }
 }
 
 internal data class SelectedAdhkarPlacement(
@@ -198,13 +331,9 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         val initial = runCatching { LocalTime.parse(time) }.getOrDefault(LocalTime.of(7, 30))
         TimePickerDialog(context, { _, h, m -> time = "%02d:%02d".format(Locale.US, h, m) }, initial.hour, initial.minute, false).show()
     }
+    var showUntilCalendar by remember(selectionSession) { mutableStateOf(false) }
     fun pickUntilDate() {
-        val initial = until ?: activeDate
-        android.app.DatePickerDialog(
-            context,
-            { _, year, month, day -> untilText = LocalDate.of(year, month + 1, day).toString() },
-            initial.year, initial.monthValue - 1, initial.dayOfMonth
-        ).show()
+        showUntilCalendar = true
     }
     val validUntil = untilText.isBlank() || (until != null && until >= activeDate)
     AlertDialog(
@@ -224,7 +353,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         label = { Text("YYYY-MM-DD (اختياري)") },
                         singleLine = true
                     )
-                    TextButton(onClick = ::pickUntilDate) { Text("التقويم") }
+                    TextButton(onClick = ::pickUntilDate) { Text("تقويم التطبيق") }
                     if (untilText.isNotBlank()) TextButton(onClick = { untilText = "" }) { Text("مسح") }
                 }
                 Text("هذا الحقل غير إلزامي: اتركه فارغًا ليستمر التكرار دون تاريخ نهاية.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
