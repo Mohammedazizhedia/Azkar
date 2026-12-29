@@ -82,3 +82,10 @@
 - Moved the QVP word-alignment test to `:quran-reader-ui`, where the tested internal helper is defined; removed duplicate recitation catalog tests from `:androidApp` because the parser test suite is already owned by `:quran-data`.
 - Implementation commit: `8528e1c880d9496f5a6098e7220922f3a8d3f83a`. This commit requests exact-head verification; no APK or emulator.
 
+
+
+## 2026-12-29 — Standalone Quran viewport stages and compile fixes
+- Fixed the two exact compiler errors from workflow run `52524435902`: suspend memorization-session loading inside a sequence lambda, and instrumentation access to the recitation partial-file promotion method.
+- Reworked the reader stages: Normal keeps the full controls; Expand removes the secondary navigation and compacts the top/bottom bars; Focus hides reader chrome and keeps floating Back, page picker, settings, and search actions.
+- Removed `fillHeight` from Focus because it changes printed line spacing rather than enlarging the printed page. The page now receives the maximum viewport available in each stage while preserving its native aspect and layout.
+- Exact-head verification is pending. No APK or emulator.
