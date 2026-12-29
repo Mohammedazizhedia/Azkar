@@ -949,7 +949,6 @@ private fun AzkarApp(
         mutableStateOf(initialVisibilityHistoryLoad.getOrDefault(emptyList()))
     }
     var completionVisibilityOperationIds by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
-    var showVisibilityHistoryDialog by remember { mutableStateOf(false) }
     var showCollectionCounterResetDialog by remember { mutableStateOf(false) }
 
     fun persistVisibilityOperation(
@@ -1012,32 +1011,6 @@ private fun AzkarApp(
             true
         }.getOrElse {
             visibilityHistoryError = it.message ?: "تعذر التراجع عن آخر عملية"
-            false
-        }
-    }
-    fun restoreAllHiddenAdhkar(): Boolean {
-        if (!visibilityHistoryLoaded || visibilityHistoryError != null) return false
-        val knownIds = allAdhkar.map { it.id }.toSet()
-        val affected = (hiddenCompletedIds + dismissedCompletedIds).intersect(knownIds)
-        if (affected.isEmpty()) return false
-        if (persistVisibilityOperation(
-                kind = DhikrVisibilityOperationKind.SHOW_ALL,
-                placementIds = affected.toList(),
-                collectionId = "__all_collections__"
-            ) == null
-        ) return false
-        val restoredHidden = hiddenCompletedIds - affected
-        val restoredDismissed = dismissedCompletedIds - affected
-        return runCatching {
-            check(
-                prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
-                    .putStringSet(dismissedPreferenceKey, restoredDismissed).commit()
-            ) { "تعذر حفظ استعادة جميع الأذكار المخفية" }
-            hiddenCompletedIds = restoredHidden
-            dismissedCompletedIds = restoredDismissed
-            true
-        }.getOrElse {
-            visibilityHistoryError = it.message ?: "تعذرت استعادة جميع الأذكار المخفية"
             false
         }
     }
@@ -2660,7 +2633,6 @@ private fun AzkarApp(
                         CurtainActionCard("إدارة مجموعاتي", Icons.Default.FolderSpecial, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { settingsInitialSection = "groups"; showSettings = true; scope.launch { drawerState.close() } }
                         HorizontalDivider(color = palette.accent.copy(alpha = .2f))
                         Text("أدوات الأذكار", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        CurtainActionCard("سجل إخفاء الأذكار", Icons.Default.History, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { showVisibilityHistoryDialog = true; scope.launch { drawerState.close() } }
                         CurtainActionCard("سلة المحذوفات", Icons.Default.DeleteOutline, palette.accent, palette.text, palette.muted, palette.surface, showIcon = curtainPreferences.showIcons, showLabel = curtainPreferences.showLabels) { showTrashDialog = true; scope.launch { drawerState.close() } }
                         CurtainActionCard(
                             title = if (focusSessionStorageError != null) "جلسة التركيز غير متاحة" else if (focusSession == null) "بدء جلسة تركيز" else "استئناف جلسة التركيز",
