@@ -154,3 +154,9 @@
 ## 2026-12-29 — Pass 62
 - Fixed the remaining suspend reminder cancellation callable reference reported by `:quran-domain:compileKotlin` in run `52509540646`.
 - Exact-head no-APK CI requested. No APK/emulator.
+
+
+## 2026-12-29 — Pass 63
+- Made Tasmee comparison availability visible on each saved recording and in the center subtitle.
+- Improved recitation library loading/search/empty states to show why no cards are currently visible.
+- No APK/emulator; exact-head CI pending.

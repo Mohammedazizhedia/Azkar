@@ -224,3 +224,10 @@
 - [x] Replace the remaining suspend `cancelReminder` callable reference in `deletePlan` with an explicit call.
 - [ ] Exact-head CI must pass domain/data/UI/standalone host compile, tests and lint, including Passes 59–61.
 - [ ] Translation installer, offline recitation rights, automatic Tasmee comparison and physical-device acceptance remain open.
+
+
+## Pass 63 — truthful center status and empty states
+- [x] Display the saved Tasmee comparison status per attempt and explain the current manual-review workflow.
+- [x] Distinguish recitation catalogue loading, search misses and an empty catalogue.
+- [ ] Exact-head no-APK CI for responsive dashboard, calendar and center-state visibility changes.
+- [ ] Translation installer, recording-specific offline rights, approved automatic Tasmee comparison and phone/tablet acceptance remain open.

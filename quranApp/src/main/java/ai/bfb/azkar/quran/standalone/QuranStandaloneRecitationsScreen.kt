@@ -76,7 +76,6 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
     Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
         Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp)) {
             TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
-            if (loading) Text("جارٍ تحميل فهرس القراء…", color = Color(0xFFE7E0D1))
             error?.let { Text(it, color = Color(0xFFE6A09A), fontSize = 11.sp) }
             OutlinedTextField(
                 value = searchQuery,
@@ -102,7 +101,17 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
                     )
                 },
                 onOpenLibrary = { code -> selected = recitations.firstOrNull { it.code == code } },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                emptyTitle = when {
+                    loading -> "جارٍ تحميل فهرس القراء…"
+                    searchQuery.isNotBlank() -> "لا توجد نتائج مطابقة"
+                    else -> "لا توجد تلاوات متاحة"
+                },
+                emptyDescription = when {
+                    loading -> "يتم قراءة فهرس القراء والروايات."
+                    searchQuery.isNotBlank() -> "غيّر اسم القارئ أو الرواية وحاول مجددًا."
+                    else -> "لا توجد تلاوات في الفهرس الحالي."
+                }
             )
         }
     }

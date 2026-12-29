@@ -218,3 +218,9 @@
 - The latest grouped CI run (`52509540646`) reached `:quran-domain:compileKotlin` and identified one remaining suspend callable reference in `QuranStudyCenterCoordinator.deletePlan` at the reminder-cancellation loop.
 - Replaced that final callable reference with an explicit suspend invocation inside the inline loop. This is the exact compile failure reported by CI; the new exact-head verification must confirm it and compile the added calendar/dashboard screens.
 - Responsive dashboard and dedicated calendar center are included in this verification. No APK or emulator.
+
+
+## Pass 63 — expose unavailable center capabilities
+- Tasmee attempt cards now show the persisted comparison state (not run, assistive-only, or unavailable); the center heading clarifies that current use is local recording and manual mistake review, not automatic recognition.
+- Recitation library distinguishes catalogue loading, empty search results and a genuinely empty catalogue, avoiding a misleading identical empty-state message.
+- These changes expose current capability boundaries rather than implying unavailable features are complete. No APK/emulator.

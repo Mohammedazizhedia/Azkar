@@ -784,7 +784,12 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         dateLabel = LocalDate.ofInstant(java.time.Instant.ofEpochMilli(item.createdAtEpochMillis), java.time.ZoneId.systemDefault()).toString(),
                                         durationLabel = if (item.durationMillis >= 60_000) "${item.durationMillis / 60_000} دقيقة" else "${item.durationMillis / 1_000} ثانية",
                                         mistakeCount = item.mistakes.size,
-                                        hasPrivateRecording = item.privateRecordingLocation != null
+                                        hasPrivateRecording = item.privateRecordingLocation != null,
+                                        comparisonStatusLabel = when (item.textComparisonStatus) {
+                                            TextComparisonStatus.NOT_RUN -> "لم تُجرَ مقارنة"
+                                            TextComparisonStatus.ASSISTIVE_ONLY -> "مساعدة فقط دون اعتماد آلي"
+                                            TextComparisonStatus.UNAVAILABLE -> "غير متاحة في النسخة الحالية"
+                                        }
                                     )
                                 },
                                 onRecord = { showTasmeeRecorder = true },

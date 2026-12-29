@@ -61,7 +61,8 @@ data class QuranTasmeeCardState(
     val dateLabel: String,
     val durationLabel: String,
     val mistakeCount: Int,
-    val hasPrivateRecording: Boolean
+    val hasPrivateRecording: Boolean,
+    val comparisonStatusLabel: String = "غير متاح"
 ) {
     init { require(id.isNotBlank() && mistakeCount >= 0) }
 }
@@ -199,13 +200,14 @@ fun QuranTasmeeCenterScreen(
     modifier: Modifier = Modifier,
     onReview: ((String) -> Unit)? = null
 ) {
-    CenterScaffold("مركز التسميع", "تسجيلات خاصة ومراجعة الأخطاء على مواضعها", modifier) {
+    CenterScaffold("مركز التسميع", "تسجيل محلي خاص ومراجعة الأخطاء يدويًا • المقارنة الآلية غير متاحة حاليًا", modifier) {
         item { Button(onClick = onRecord) { Text("بدء جلسة تسميع") } }
         items(attempts, key = { it.id }) { attempt ->
             Card(colors = CardDefaults.cardColors(containerColor = ScreenPanel)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(attempt.title, color = Color.White, fontWeight = FontWeight.Bold)
                     Text("${attempt.dateLabel} • ${attempt.durationLabel} • ${attempt.mistakeCount} أخطاء", color = ScreenMuted, fontSize = 11.sp)
+                    Text("حالة المقارنة: ${attempt.comparisonStatusLabel}", color = ScreenGold, fontSize = 10.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (attempt.hasPrivateRecording) OutlinedButton(onClick = { onReplay(attempt.id) }) { Text("استماع") }
                         if (onReview != null) OutlinedButton(onClick = { onReview(attempt.id) }) { Text("تسجيل الأخطاء") }
@@ -297,7 +299,9 @@ fun QuranTopicsCenterScreen(
 fun QuranRecitationCenterScreen(
     recitations: List<QuranRecitationCardState>,
     onOpenLibrary: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    emptyTitle: String = "لا توجد تلاوات متاحة",
+    emptyDescription: String = "تظهر التسجيلات بعد التحقق من المصدر وحقوق الاستخدام."
 ) {
     CenterScaffold("مكتبة القراء", "التلاوات والروايات والتغطية والتنزيل دون اتصال", modifier) {
         items(recitations, key = { it.code }) { item ->
@@ -314,7 +318,7 @@ fun QuranRecitationCenterScreen(
                 }
             }
         }
-        if (recitations.isEmpty()) item { EmptyCenterState("لا توجد تلاوات متاحة", "تظهر التسجيلات بعد التحقق من المصدر وحقوق الاستخدام.") }
+        if (recitations.isEmpty()) item { EmptyCenterState(emptyTitle, emptyDescription) }
     }
 }
 
