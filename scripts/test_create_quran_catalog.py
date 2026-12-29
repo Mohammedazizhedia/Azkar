@@ -100,7 +100,7 @@ class QuranCatalogPublisherTest(unittest.TestCase):
                 )
 
     def test_reads_the_public_key_pinned_in_azkar_trust_provider(self):
-        public_key = read_pinned_public_key(Path("androidApp/src/main/java/ai/bfb/azkar/data/quran/QuranCatalogTrust.kt"))
+        public_key = read_pinned_public_key(Path("quran-data/src/main/java/ai/bfb/azkar/data/quran/QuranCatalogTrust.kt"))
         self.assertEqual(
             public_key,
             "MCowBQYDK2VwAyEAQwz5zTEhGNYF17xskvsN+bKYJtlBOa+d5nTOfhq197Q=",
