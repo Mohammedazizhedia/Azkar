@@ -446,7 +446,7 @@ class AzkarWidget : GlanceAppWidget() {
                     val elementForeground = (canvasElement?.textColorArgb?.let { Color(it) } ?: palette.foreground).copy(alpha = elementOpacity)
                     val elementAccent = (canvasElement?.textColorArgb?.let { Color(it) } ?: palette.accent).copy(alpha = elementOpacity)
                     val elementMuted = (canvasElement?.textColorArgb?.let { Color(it) } ?: palette.muted).copy(alpha = elementOpacity)
-                    val elementFontSize = canvasElement?.fontSizeSp?.coerceIn(8, 64) ?: fontSize
+                    val fontSize = canvasElement?.fontSizeSp?.coerceIn(8, 64) ?: fontSize
                     val elementBackground = canvasElement?.backgroundColorArgb?.let { Color(it).copy(alpha = elementOpacity) }
                         ?: palette.foreground.copy(alpha = 0.045f * elementOpacity)
                     Column(
@@ -461,25 +461,25 @@ class AzkarWidget : GlanceAppWidget() {
                     when (element) {
                         DashboardWidgetElement.ARABIC_WEEKDAY -> Text(
                             ArabicDashboardDate.weekday(today),
-                            style = TextStyle(color = ColorProvider(elementAccent), elementFontSize = (elementFontSize + 1).sp)
+                            style = TextStyle(color = ColorProvider(elementAccent), fontSize = (elementFontSize + 1).sp)
                         )
                         DashboardWidgetElement.CLOCK -> Text(
                             clockFormatter.format(now).withArabicDigits(useArabicDigits),
-                            style = TextStyle(color = ColorProvider(elementForeground), elementFontSize = (elementFontSize + 7).sp)
+                            style = TextStyle(color = ColorProvider(elementForeground), fontSize = (elementFontSize + 7).sp)
                         )
                         DashboardWidgetElement.GREGORIAN_DATE -> Text(
                             ArabicDashboardDate.gregorian(today, config?.useArabicDigits ?: true),
-                            style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = elementFontSize.sp)
+                            style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp)
                         )
                         DashboardWidgetElement.HIJRI_DATE -> Text(
                             runCatching {
                                 ArabicDashboardDate.hijriUmmAlQura(today, config?.hijriAdjustmentDays ?: 0)
                             }.getOrDefault("التاريخ الهجري غير متاح"),
-                            style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = elementFontSize.sp)
+                            style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp)
                         )
                         DashboardWidgetElement.PRAYER_TIMES -> {
                             if (todaySchedule == null) {
-                                Text("أكمل إعداد أوقات الصلاة من استوديو الويدجت", style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = elementFontSize.sp))
+                                Text("أكمل إعداد أوقات الصلاة من استوديو الويدجت", style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp))
                             } else {
                                 listOf(
                                     PrayerName.FAJR, PrayerName.SUNRISE, PrayerName.DHUHR,
@@ -490,44 +490,44 @@ class AzkarWidget : GlanceAppWidget() {
                                             Text(
                                                 "${name.arabicLabel} ${todaySchedule.prayerTime(name).format(prayerTimeFormatter).withArabicDigits(useArabicDigits)}",
                                                 modifier = GlanceModifier.padding(horizontal = 2.dp),
-                                                style = TextStyle(color = ColorProvider(elementForeground), elementFontSize = (elementFontSize - 1).coerceAtLeast(8).sp)
+                                                style = TextStyle(color = ColorProvider(elementForeground), fontSize = (elementFontSize - 1).coerceAtLeast(8).sp)
                                             )
                                         }
                                     }
                                 }
-                                Text(todaySchedule.sourceLabel, style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = 8.sp))
+                                Text(todaySchedule.sourceLabel, style = TextStyle(color = ColorProvider(elementMuted), fontSize = 8.sp))
                             }
                         }
                         DashboardWidgetElement.NEXT_PRAYER -> Text(
                             nextPrayer?.let { "الصلاة القادمة: ${it.name.arabicLabel}" } ?: "الصلاة القادمة: أكمل إعداد الجدول",
-                            style = TextStyle(color = ColorProvider(elementAccent), elementFontSize = elementFontSize.sp)
+                            style = TextStyle(color = ColorProvider(elementAccent), fontSize = elementFontSize.sp)
                         )
                         DashboardWidgetElement.COUNTDOWN -> Text(
                             nextPrayer?.let {
                                 val totalMinutes = it.remaining.toMinutes().coerceAtLeast(0)
                                 "المتبقي: ${(totalMinutes / 60).toString().withArabicDigits(useArabicDigits)} س ${(totalMinutes % 60).toString().withArabicDigits(useArabicDigits)} د"
                             } ?: "العدّ التنازلي غير متاح",
-                            style = TextStyle(color = ColorProvider(elementForeground), elementFontSize = elementFontSize.sp)
+                            style = TextStyle(color = ColorProvider(elementForeground), fontSize = elementFontSize.sp)
                         )
                         DashboardWidgetElement.QURAN_WIRD_PROGRESS -> {
                             when {
                                 quranWirdLoadError != null -> Text(
                                     "تعذر قراءة خطة ورد القرآن المحفوظة",
-                                    style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = elementFontSize.sp)
+                                    style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp)
                                 )
                                 quranWirdItems.isEmpty() -> Text(
                                     "لا يوجد ورد قرآني محدد في خطة اليوم",
-                                    style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = elementFontSize.sp)
+                                    style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp)
                                 )
                                 else -> {
                                     Text(
                                         "ورد القرآن اليوم",
-                                        style = TextStyle(color = ColorProvider(elementAccent), elementFontSize = elementFontSize.sp)
+                                        style = TextStyle(color = ColorProvider(elementAccent), fontSize = elementFontSize.sp)
                                     )
                                     quranWirdItems.take(3).forEach { item ->
                                         Text(
                                             item.title,
-                                            style = TextStyle(color = ColorProvider(elementForeground), elementFontSize = (elementFontSize - 1).coerceAtLeast(8).sp)
+                                            style = TextStyle(color = ColorProvider(elementForeground), fontSize = (elementFontSize - 1).coerceAtLeast(8).sp)
                                         )
                                         val progressLabel = when {
                                             item.visitedPages != null && item.totalPages != null ->
@@ -537,31 +537,31 @@ class AzkarWidget : GlanceAppWidget() {
                                         }
                                         Text(
                                             progressLabel.withArabicDigits(useArabicDigits),
-                                            style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = (elementFontSize - 2).coerceAtLeast(8).sp)
+                                            style = TextStyle(color = ColorProvider(elementMuted), fontSize = (elementFontSize - 2).coerceAtLeast(8).sp)
                                         )
                                     }
                                     if (quranWirdItems.size > 3) Text(
                                         "و ${(quranWirdItems.size - 3).toString().withArabicDigits(useArabicDigits)} مهام أخرى",
-                                        style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = 8.sp)
+                                        style = TextStyle(color = ColorProvider(elementMuted), fontSize = 8.sp)
                                     )
                                 }
                             }
                         }
                         DashboardWidgetElement.PRAYER_ACCOUNTABILITY -> {
                             if (accountabilitySummary == null) {
-                                Text("ملخص المحاسبة غير متاح", style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = elementFontSize.sp))
+                                Text("ملخص المحاسبة غير متاح", style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp))
                             } else {
                                 Text(
                                     "محاسبة اليوم • ${accountabilitySummary.recordedFards} / 5",
-                                    style = TextStyle(color = ColorProvider(elementAccent), elementFontSize = elementFontSize.sp)
+                                    style = TextStyle(color = ColorProvider(elementAccent), fontSize = elementFontSize.sp)
                                 )
                                 Text(
                                     "جماعة ${accountabilitySummary.jamaahCount} • في الوقت إجمالًا ${accountabilitySummary.onTimeCount} • لم أصل بعد ${accountabilitySummary.notYetCount} • فائت ${accountabilitySummary.missedCount}",
-                                    style = TextStyle(color = ColorProvider(elementForeground), elementFontSize = (elementFontSize - 1).coerceAtLeast(8).sp)
+                                    style = TextStyle(color = ColorProvider(elementForeground), fontSize = (elementFontSize - 1).coerceAtLeast(8).sp)
                                 )
                                 Text(
                                     "رواتب ${accountabilitySummary.rawatibCompletedRakaat} / 12 ركعة",
-                                    style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = (elementFontSize - 1).coerceAtLeast(8).sp)
+                                    style = TextStyle(color = ColorProvider(elementMuted), fontSize = (elementFontSize - 1).coerceAtLeast(8).sp)
                                 )
                             }
                         }
@@ -572,27 +572,27 @@ class AzkarWidget : GlanceAppWidget() {
                                 val bearing = QiblaBearingCalculator.bearingFrom(PrayerCoordinates(latitude, longitude))
                                 Text(
                                     "اتجاه القبلة: ${bearing.toInt()}° من الشمال الحقيقي",
-                                    style = TextStyle(color = ColorProvider(elementForeground), elementFontSize = elementFontSize.sp)
+                                    style = TextStyle(color = ColorProvider(elementForeground), fontSize = elementFontSize.sp)
                                 )
                             } else {
                                 Text(
                                     "أدخل إحداثيات الموقع في إعدادات الصلاة لعرض اتجاه القبلة",
-                                    style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = elementFontSize.sp)
+                                    style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp)
                                 )
                             }
                         }
                         DashboardWidgetElement.LINKED_COUNTER -> {
                             if (linkedDhikr == null) {
-                                Text("اختر ذكرًا من إعدادات الويدجت", style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = elementFontSize.sp))
+                                Text("اختر ذكرًا من إعدادات الويدجت", style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp))
                             } else {
-                                Text(linkedDhikr.title, style = TextStyle(color = ColorProvider(elementAccent), elementFontSize = elementFontSize.sp))
-                                Text(linkedDhikr.text, style = TextStyle(color = ColorProvider(elementForeground), elementFontSize = (elementFontSize + 1).sp))
+                                Text(linkedDhikr.title, style = TextStyle(color = ColorProvider(elementAccent), fontSize = elementFontSize.sp))
+                                Text(linkedDhikr.text, style = TextStyle(color = ColorProvider(elementForeground), fontSize = (elementFontSize + 1).sp))
                                 if (linkedDhikr.isUnverified) {
-                                    Text("محتوى غير معتمد — راجع المصدر", style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = 8.sp))
+                                    Text("محتوى غير معتمد — راجع المصدر", style = TextStyle(color = ColorProvider(elementMuted), fontSize = 8.sp))
                                 }
                                 Text(
                                     "${linkedDhikr.count} / ${linkedDhikr.target}".withArabicDigits(useArabicDigits),
-                                    style = TextStyle(color = ColorProvider(elementForeground), elementFontSize = (elementFontSize + 2).sp)
+                                    style = TextStyle(color = ColorProvider(elementForeground), fontSize = (elementFontSize + 2).sp)
                                 )
                                 Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Text(
@@ -602,7 +602,7 @@ class AzkarWidget : GlanceAppWidget() {
                                                 actionParametersOf(linkedPlacementKey to linkedDhikr.placementId, linkedTargetKey to linkedDhikr.target)
                                             )
                                         ),
-                                        style = TextStyle(color = ColorProvider(elementAccent), elementFontSize = (elementFontSize + 4).sp)
+                                        style = TextStyle(color = ColorProvider(elementAccent), fontSize = (elementFontSize + 4).sp)
                                     )
                                     Text(
                                         "+",
@@ -611,7 +611,7 @@ class AzkarWidget : GlanceAppWidget() {
                                                 actionParametersOf(linkedPlacementKey to linkedDhikr.placementId, linkedTargetKey to linkedDhikr.target)
                                             )
                                         ),
-                                        style = TextStyle(color = ColorProvider(elementAccent), elementFontSize = (elementFontSize + 4).sp)
+                                        style = TextStyle(color = ColorProvider(elementAccent), fontSize = (elementFontSize + 4).sp)
                                     )
                                 }
                             }
@@ -620,7 +620,7 @@ class AzkarWidget : GlanceAppWidget() {
                             when (canvasElement?.kind) {
                                 WidgetCanvasElementKind.DIVIDER -> Text(
                                     "━━━━━━━━━━━━━━━━",
-                                    style = TextStyle(color = ColorProvider(elementAccent), elementFontSize = 9.sp)
+                                    style = TextStyle(color = ColorProvider(elementAccent), fontSize = 9.sp)
                                 )
                                 WidgetCanvasElementKind.SPACER -> Spacer(
                                     GlanceModifier.height((canvasElement.height.coerceIn(2, 30)).dp)
@@ -628,16 +628,16 @@ class AzkarWidget : GlanceAppWidget() {
                                 WidgetCanvasElementKind.CALENDAR_MONTH -> {
                                     Text(
                                         today.month.getDisplayName(java.time.format.TextStyle.FULL, Locale("ar", "EG")),
-                                        style = TextStyle(color = ColorProvider(elementAccent), elementFontSize = (elementFontSize + 1).sp)
+                                        style = TextStyle(color = ColorProvider(elementAccent), fontSize = (elementFontSize + 1).sp)
                                     )
                                     Text(
                                         today.year.toString().withArabicDigits(useArabicDigits),
-                                        style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = elementFontSize.sp)
+                                        style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp)
                                     )
                                 }
                                 WidgetCanvasElementKind.WEATHER -> Text(
                                     "الطقس: اربط مزود الطقس عند إتاحة مصدر بيانات موثوق",
-                                    style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = elementFontSize.sp)
+                                    style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp)
                                 )
                                 WidgetCanvasElementKind.FREE_TEXT,
                                 WidgetCanvasElementKind.DHIKR_STATIC,
@@ -662,11 +662,11 @@ class AzkarWidget : GlanceAppWidget() {
                                     val body = selectedContent?.body ?: canvasElement.text
                                     if (!body.isNullOrBlank()) {
                                         selectedContent?.title?.takeIf { it.isNotBlank() }?.let {
-                                            Text(it, style = TextStyle(color = ColorProvider(elementAccent), elementFontSize = (elementFontSize - 1).coerceAtLeast(8).sp))
+                                            Text(it, style = TextStyle(color = ColorProvider(elementAccent), fontSize = (elementFontSize - 1).coerceAtLeast(8).sp))
                                         }
-                                        Text(body, style = TextStyle(color = ColorProvider(elementForeground), elementFontSize = elementFontSize.sp))
+                                        Text(body, style = TextStyle(color = ColorProvider(elementForeground), fontSize = elementFontSize.sp))
                                         selectedContent?.sourceOrReference?.let {
-                                            Text(it, style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = 8.sp))
+                                            Text(it, style = TextStyle(color = ColorProvider(elementMuted), fontSize = 8.sp))
                                         }
                                     } else {
                                         val prompt = when (canvasElement.kind) {
@@ -675,22 +675,22 @@ class AzkarWidget : GlanceAppWidget() {
                                             WidgetCanvasElementKind.QURAN_VERSE -> "اختر آية محفوظة من مكتبة المحتوى"
                                             else -> "اكتب النص في خصائص العنصر"
                                         }
-                                        Text(prompt, style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = elementFontSize.sp))
+                                        Text(prompt, style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp))
                                     }
                                 }
                                 else -> {
                                     if (selectedTexts.isEmpty()) {
-                                        Text("اختر نصًا من استوديو الويدجت", style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = elementFontSize.sp))
+                                        Text("اختر نصًا من استوديو الويدجت", style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp))
                                     } else {
                                         selectedTexts.forEach { item ->
                                             Spacer(GlanceModifier.height(3.dp))
                                             if (item.title.isNotBlank()) Text(
                                                 item.title,
-                                                style = TextStyle(color = ColorProvider(elementAccent), elementFontSize = (elementFontSize - 1).coerceAtLeast(8).sp)
+                                                style = TextStyle(color = ColorProvider(elementAccent), fontSize = (elementFontSize - 1).coerceAtLeast(8).sp)
                                             )
-                                            Text(item.body, style = TextStyle(color = ColorProvider(elementForeground), elementFontSize = elementFontSize.sp))
+                                            Text(item.body, style = TextStyle(color = ColorProvider(elementForeground), fontSize = elementFontSize.sp))
                                             item.sourceOrReference?.let {
-                                                Text(it, style = TextStyle(color = ColorProvider(elementMuted), elementFontSize = 8.sp))
+                                                Text(it, style = TextStyle(color = ColorProvider(elementMuted), fontSize = 8.sp))
                                             }
                                         }
                                     }
