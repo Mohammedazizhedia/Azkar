@@ -263,3 +263,5 @@
 - Compilation and device verification pending; no APK/emulator.
 
 - Implementation follow-up commit `96b274f4406eb847d7b0b244b1e543e23cbede0e` places the collection reset handler after its widget-refresh helper and is the latest code commit for this change.
+
+- Final recovery-path cleanup: hide-item snackbars no longer offer a second restore action; they direct users to the single group `استرجاع المخفي` control. Immediate undo for a counter-completion action remains tied to undoing that counter operation. Latest source commit: `efea31149b8587541058da3530b6f5ea8facc7a3`.
