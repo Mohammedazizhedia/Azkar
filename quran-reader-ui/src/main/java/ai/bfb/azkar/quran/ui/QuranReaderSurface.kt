@@ -1,6 +1,7 @@
 package ai.bfb.azkar.quran.ui
 
 import ai.bfb.azkar.quranws.QuranWsPageSurface
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -107,6 +108,7 @@ fun QuranReaderSurface(
             onBack()
         }
     }
+    BackHandler(enabled = appearance.presentationStage > 0) { handleReaderBack() }
     Surface(modifier = modifier.fillMaxSize(), color = Color(0xFF101512)) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
