@@ -198,7 +198,8 @@
 - [x] Remove repeated title, subtitle, member count, and focus-mode action from the progress summary.
 - [x] Retain distinct group progress measures and a compact progress bar.
 - [x] Use one responsive adhkar-card header structure across narrow and wide layouts.
-- [x] Remove repeated category/group label from each card while preserving sequence, dhikr title, completion state, management, favorite, and reorder actions.
+- [x] Remove repeated category/group label from ordinary and dedicated Daily Plan cards while preserving sequence, title, counters, and reorder actions.
+- [x] Remove duplicate edit entry from the overflow menu; keep the direct edit icon as the single edit action and retain note/trash in overflow.
 - [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
 - [ ] Review header spacing, truncation, and touch targets on phone and Huawei MatePad in portrait and landscape.
 - No APK or emulator unless explicitly requested.
