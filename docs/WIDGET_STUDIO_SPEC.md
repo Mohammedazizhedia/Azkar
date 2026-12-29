@@ -272,3 +272,15 @@ All app surfaces must reuse it for Hijri date conversion, weekday/date labels, m
 Widget Studio and launcher widgets must consume the same date/weekday facade backed by that engine. Do not add a widget-specific Hijri conversion, a second calendar preference store, or a separate date-boundary calculation. The app's existing operational-day resolver and saved prayer timezone remain the shared source for day boundaries and timezone-sensitive schedules. A feature may add presentation or progress data, never a competing calendar/time authority.
 
 Any future calendar changes must be implemented once in the domain engine, then exposed through thin adapters. Add cross-surface tests proving the same Gregorian date and Hijri adjustment produce identical Hijri year/month/day in the Islamic calendar, Daily Plan, and widgets.
+
+
+## Responsive Glance layout engine — implementation update (2026-12-29)
+
+The launcher renderer now consumes a normalized row layout from `WidgetCanvasLayoutEngine`:
+- Smart Grid groups elements by their saved row and orders cells horizontally.
+- Freeform groups vertically overlapping elements into rows, then applies normalized horizontal offsets and widths.
+- Launcher width and height are read from Glance's current widget size; the same saved composition is proportionally adapted to the actual widget bounds.
+- Hidden elements remain hidden; an intentionally empty canvas remains empty.
+- The editor displays a warning that freeform placement is an approximation because Glance maps to Android RemoteViews row/column layouts, not a fully arbitrary Compose canvas. Overlapping elements cannot be layered with exact z-order in the launcher.
+
+This closes the first responsive-layout slice only. Exact arbitrary overlap, per-element height enforcement, font-family application, motion, full month-grid rendering, weather data, and independent design-library persistence remain open.

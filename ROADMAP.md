@@ -534,3 +534,14 @@
 - [ ] Verify current-main compilation, unit tests, Android test compilation and lint after renderer integration.
 
 - [x] Add per-element HEX text/background color controls and theme reset in the canvas inspector.
+
+
+## Widget Factory — next implementation slice
+
+- [x] Add a normalized row planner for Smart Grid and Freeform.
+- [x] Consume normalized horizontal positions and widths in the Glance renderer using the current launcher widget size.
+- [x] Warn in the editor about the RemoteViews freeform approximation.
+- [ ] Validate compilation, unit tests, and lint on GitHub Actions.
+- [ ] Add independent design-library persistence and apply/copy/delete operations.
+- [ ] Complete full calendar grid and shared weather/data-source decisions.
+- [ ] Validate multiple launcher sizes and independent widget instances; no APK until explicitly requested.

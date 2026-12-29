@@ -742,6 +742,13 @@ internal fun WidgetStudioScreen(
                             FilterChip(config!!.canvasLayoutMode == WidgetCanvasLayoutMode.FREEFORM, { config = config!!.copy(canvasLayoutMode = WidgetCanvasLayoutMode.FREEFORM) }, label = { Text("تحريك حر") })
                             TextButton(onClick = { config = config!!.copy(canvasElements = emptyList()); selectedCanvasElementId = null }) { Text("فارغة") }
                         }
+                        if (config!!.canvasLayoutMode == WidgetCanvasLayoutMode.FREEFORM) {
+                            Text(
+                                "معاينة التحريك الحر تقريبية: أندرويد يعرض العناصر في صفوف وأعمدة متجاوبة، وقد تختلف المسافات عن لوحة التحرير.",
+                                color = muted,
+                                fontSize = 10.sp
+                            )
+                        }
                         WidgetFactoryCanvas(config!!.canvasElements, selectedCanvasElementId, accent, text, muted,
                             onSelect = { selectedCanvasElementId = it },
                             onMove = { id, dx, dy -> config = config!!.copy(canvasElements = config!!.canvasElements.map { e ->

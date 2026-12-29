@@ -25,6 +25,7 @@ import ai.bfb.azkar.domain.widget.DashboardWidgetLayout
 import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
 import ai.bfb.azkar.domain.widget.WidgetCanvasElement
 import ai.bfb.azkar.domain.widget.WidgetCanvasElementKind
+import ai.bfb.azkar.domain.widget.WidgetCanvasLayoutEngine
 import ai.bfb.azkar.domain.widget.WidgetContentKind
 import ai.bfb.azkar.domain.widget.PrayerCountdownCalculator
 import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
@@ -51,6 +52,7 @@ import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.GlanceModifier
+import androidx.glance.LocalSize
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.provideContent
@@ -66,6 +68,7 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
 import androidx.glance.layout.height
+import androidx.glance.layout.width
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
@@ -373,13 +376,13 @@ class AzkarWidget : GlanceAppWidget() {
         val selectedTexts = config?.selectedContentIds.orEmpty()
             .mapNotNull { selectedId -> contentItems.firstOrNull { it.id == selectedId } }
         val hasCanvasComposition = config?.canvasElements?.isNotEmpty() == true
-        val canvasElements = config?.canvasElements.orEmpty().filter { it.visible }.let { visible ->
-            if (config?.canvasLayoutMode == ai.bfb.azkar.domain.widget.WidgetCanvasLayoutMode.FREEFORM) {
-                visible.sortedWith(compareBy<WidgetCanvasElement> { it.y }.thenBy { it.x }.thenBy { it.zIndex })
-            } else {
-                visible.sortedBy { it.zIndex }
-            }
-        }
+        val canvasElements = config?.canvasElements.orEmpty().filter { it.visible }
+        val canvasLayoutRows = if (hasCanvasComposition) {
+            WidgetCanvasLayoutEngine.arrange(
+                canvasElements,
+                config?.canvasLayoutMode ?: ai.bfb.azkar.domain.widget.WidgetCanvasLayoutMode.SMART_GRID
+            )
+        } else emptyList()
         val canvasCounterPlacementId = canvasElements.firstOrNull { it.kind == WidgetCanvasElementKind.DHIKR_COUNTER }?.linkedPlacementId
         val linkedDhikr = if ((hasCanvasComposition && canvasElements.any { it.kind == WidgetCanvasElementKind.DHIKR_COUNTER }) ||
             (!hasCanvasComposition && DashboardWidgetElement.LINKED_COUNTER in elementsSafe(config))) {
@@ -426,13 +429,24 @@ class AzkarWidget : GlanceAppWidget() {
         } else null
         val quranWirdLoadError = quranWirdResult?.exceptionOrNull()
         val quranWirdItems = quranWirdResult?.getOrDefault(emptyList()).orEmpty()
+        val renderRows = if (hasCanvasComposition) {
+            canvasLayoutRows.map { row ->
+                row.elements.mapNotNull { canvas ->
+                    renderItems.firstOrNull { it.second?.id == canvas.id }
+                }
+            }
+        } else renderItems.map { listOf(it) }
 
         provideContent {
+            val availableWidgetSize = LocalSize.current
+            val outerWidgetPadding = if (config?.layout == DashboardWidgetLayout.COMPACT) 9.dp else 13.dp
+            val innerWidgetWidth = (availableWidgetSize.width - outerWidgetPadding * 2).coerceAtLeast(1.dp)
+            val innerWidgetHeight = (availableWidgetSize.height - outerWidgetPadding * 2).coerceAtLeast(1.dp)
             Column(
                 modifier = if (widgetBackgroundBitmap != null) {
                     GlanceModifier.fillMaxSize()
                         .background(ImageProvider(widgetBackgroundBitmap), ContentScale.FillBounds)
-                        .padding(if (config?.layout == DashboardWidgetLayout.COMPACT) 9.dp else 13.dp)
+                        .padding(outerWidgetPadding)
                 } else {
                     GlanceModifier.fillMaxSize()
                         .background(ColorProvider(palette.background.copy(alpha = backgroundAlpha)))
@@ -441,7 +455,25 @@ class AzkarWidget : GlanceAppWidget() {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                renderItems.forEach { (element, canvasElement) ->
+                var previousCanvasRowBottom = 0
+                renderRows.forEachIndexed { rowIndex, rowItems ->
+                    val layoutRow = canvasLayoutRows.getOrNull(rowIndex)
+                    if (layoutRow != null) {
+                        val verticalGap = (layoutRow.top - previousCanvasRowBottom).coerceAtLeast(0)
+                        if (verticalGap > 0) Spacer(GlanceModifier.height(innerWidgetHeight * (verticalGap / 100f)))
+                        previousCanvasRowBottom = maxOf(previousCanvasRowBottom, layoutRow.top + layoutRow.height)
+                    }
+                    Row(modifier = GlanceModifier.fillMaxWidth()) {
+                    var previousCanvasRight = 0
+                    rowItems.forEach { (element, canvasElement) ->
+                    val leftGap = if (canvasElement != null) (canvasElement.x - previousCanvasRight).coerceAtLeast(0) else 0
+                    if (canvasElement != null && leftGap > 0) {
+                        Spacer(GlanceModifier.width(innerWidgetWidth * (leftGap / 100f)))
+                    }
+                    val effectiveWidth = if (canvasElement != null) {
+                        canvasElement.width.coerceAtMost((100 - maxOf(previousCanvasRight, canvasElement.x)).coerceAtLeast(1))
+                    } else 100
+                    val itemWidth = if (canvasElement != null) innerWidgetWidth * (effectiveWidth / 100f) else innerWidgetWidth
                     val elementOpacity = (canvasElement?.opacityPercent ?: 100).coerceIn(0, 100) / 100f
                     val elementForeground = (canvasElement?.textColorArgb?.let { Color(it) } ?: palette.foreground).copy(alpha = elementOpacity)
                     val elementAccent = (canvasElement?.textColorArgb?.let { Color(it) } ?: palette.accent).copy(alpha = elementOpacity)
@@ -450,7 +482,7 @@ class AzkarWidget : GlanceAppWidget() {
                     val elementBackground = canvasElement?.backgroundColorArgb?.let { Color(it).copy(alpha = elementOpacity) }
                         ?: palette.foreground.copy(alpha = 0.045f * elementOpacity)
                     Column(
-                        modifier = GlanceModifier.fillMaxWidth()
+                        modifier = GlanceModifier.width(itemWidth)
                             .background(ColorProvider(elementBackground))
                             .padding(
                                 horizontal = if (config?.layout == DashboardWidgetLayout.COMPACT) 7.dp else 10.dp,
@@ -697,6 +729,12 @@ class AzkarWidget : GlanceAppWidget() {
                                 }
                             }
                         }
+                    }
+                    }
+                    if (canvasElement != null) previousCanvasRight = maxOf(previousCanvasRight, canvasElement.x + effectiveWidth)
+                    }
+                    if (hasCanvasComposition && previousCanvasRight < 100) {
+                        Spacer(GlanceModifier.width(innerWidgetWidth * ((100 - previousCanvasRight) / 100f)))
                     }
                     }
                     Spacer(GlanceModifier.height(if (config?.layout == DashboardWidgetLayout.COMPACT) 3.dp else 6.dp))

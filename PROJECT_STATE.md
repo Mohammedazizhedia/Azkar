@@ -513,3 +513,12 @@
 - Added a domain test for the minimum interval. Actual launcher refresh remains best-effort because Android/launcher scheduling may defer background work.
 
 - The selected-element inspector now accepts independent HEX text and background colors, with a one-tap reset to the widget theme. The Glance renderer applies these colors together with per-element opacity and font size.
+
+
+## Widget Factory — responsive layout slice (2026-12-29)
+
+- Added a domain-level normalized layout planner shared by Smart Grid and Freeform modes.
+- The Glance launcher renderer now maps saved x/width positions into responsive horizontal rows using the actual launcher widget size.
+- Freeform preview now carries an explicit approximation warning; exact arbitrary z-order is not promised.
+- Calendar and date display must continue to read the single shared IslamicCalendarEngine; widget date code is a presentation adapter only.
+- CI validation pending; no APK or emulator run.
