@@ -62,7 +62,7 @@ fun QuranStandalonePersonalLibraryScreen(
                         Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                             TextButton(onClick = { onOpenPage(bookmark.pageNumber) }) {
                                 Text(
-                                    bookmark.label.ifBlank { "سورة ${bookmark.surahNumber} • آية ${bookmark.ayahNumber} • صفحة ${bookmark.pageNumber}" },
+                                    "${bookmark.label.ifBlank { "موضع محفوظ" }} • سورة ${bookmark.surahNumber} • آية ${bookmark.ayahNumber} • صفحة ${bookmark.pageNumber}",
                                     color = Color(0xFFE7E0D1), fontSize = 11.sp
                                 )
                             }
