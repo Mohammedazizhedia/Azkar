@@ -1671,7 +1671,13 @@ internal fun DailyPlanDashboardV2Content(
 
                                         if (directAdhkarItems.isNotEmpty()) {
                                             val directGroups = directAdhkarItems.groupBy {
-                                                Triple(it.placement, it.item.adhkarProgressContextId, it.origin)
+                                                listOf(
+                                                    it.placement.name,
+                                                    it.item.adhkarProgressContextId.orEmpty(),
+                                                    it.origin.name,
+                                                    it.item.adhkarGroupId.orEmpty(),
+                                                    it.item.adhkarGroupName.orEmpty().trim()
+                                                ).joinToString("|")
                                             }
                                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                                 directGroups.values.forEach { rawEntries ->
@@ -1691,7 +1697,7 @@ internal fun DailyPlanDashboardV2Content(
                                                     if (memberIds.isNotEmpty()) {
                                                         val first = entries.first()
                                                         val groupTitle = first.item.adhkarGroupName ?: placementLabel(first.placement)
-                                                        val legacyGroupKey = "legacy|${first.placement}|${first.item.adhkarProgressContextId.orEmpty()}|${first.origin}"
+                                                        val legacyGroupKey = "legacy|${directGroups.entries.firstOrNull { it.value === rawEntries }?.key.orEmpty()}"
                                                         val isExpanded = expandedPlanAdhkarGroups[legacyGroupKey] == true
                                                         val targetMap = entries.mapNotNull { projected ->
                                                             projected.item.canonicalContentId?.let { it to projected.item.target.coerceAtLeast(1) }
