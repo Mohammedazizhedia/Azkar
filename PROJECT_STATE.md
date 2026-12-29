@@ -1,4 +1,6 @@
 ## Unified theme color system — 2026-12-29
+- Final audit removed unused duplicate Aurora/Deep Obsidian color tables; legacy helper accessors derive from the canonical palette resolver. The custom-accent swatch check now uses a contrast-safe foreground.
+
 - Centralized theme selection in `AzkarVisualTokens.paletteFor(themeId, isDark)`; the saved ThemeId and Light/Dark/System appearance now resolve through one palette resolver.
 - Kept all existing theme IDs and their light/dark palette values intact; this is a source-of-truth consolidation, not a forced reset of user-selected themes.
 - Added shared palette-derived roles for readable foreground-on-accent, success, and success-container colors.
