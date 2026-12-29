@@ -152,6 +152,7 @@ internal fun AdhkarLandingScreen(
                         ),
                         shadowElevation = 0.dp
                     ) {
+                        Column {
                         Row(
                             Modifier.fillMaxWidth().clickable { onOpenCollection(collection.id) }
                                 .padding(start = 15.dp, end = 7.dp, top = 14.dp, bottom = 14.dp),
@@ -181,13 +182,15 @@ internal fun AdhkarLandingScreen(
                                 }
                             }
                         }
+                        }
+                        GroupHeaderActions(
+                            hiddenCount = collection.hiddenCount,
+                            accentColor = accentColor,
+                            onRestore = { onRestoreHidden(collection.id, null) },
+                            onReset = { onResetCounters(collection.id, null) }
+                        )
+                        }
                     }
-                    GroupHeaderActions(
-                        hiddenCount = collection.hiddenCount,
-                        accentColor = accentColor,
-                        onRestore = { onRestoreHidden(collection.id, null) },
-                        onReset = { onResetCounters(collection.id, null) }
-                    )
                     if (expanded && collection.subgroups.isNotEmpty()) {
                         Surface(
                             Modifier.fillMaxWidth().padding(start = 13.dp),

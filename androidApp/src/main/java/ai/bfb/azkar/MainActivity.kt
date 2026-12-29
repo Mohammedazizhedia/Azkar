@@ -2863,15 +2863,7 @@ private fun AzkarApp(
                                         planSessionHiddenIds = planSessionHiddenIds - hiddenInCurrentCollection
                                         planSessionDismissedIds = planSessionDismissedIds - hiddenInCurrentCollection
                                     } else {
-                                        val affected = hiddenInCurrentCollection.toList()
-                                        if (persistVisibilityOperation(DhikrVisibilityOperationKind.SHOW_ALL, affected) != null) {
-                                            val restoredHidden = hiddenCompletedIds - affected.toSet()
-                                            val restoredDismissed = dismissedCompletedIds - affected.toSet()
-                                            check(prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
-                                                .putStringSet(dismissedPreferenceKey, restoredDismissed).commit())
-                                            hiddenCompletedIds = restoredHidden
-                                            dismissedCompletedIds = restoredDismissed
-                                        }
+                                        restoreHiddenForCollection(selectedCollection, selectedSubgroupId)
                                     }
                                 },
                                 enabled = dailyPlanSessionDhikrIds != null || (visibilityHistoryLoaded && visibilityHistoryError == null),
