@@ -70,7 +70,8 @@ internal fun AdhkarCounterSection(
     targetFirst: Boolean = false,
     stopAtTarget: Boolean = false,
     showTasbeehButton: Boolean = true,
-    compactCounterWidth: Boolean = false
+    compactCounterWidth: Boolean = false,
+    quickCompleteAction: (@Composable () -> Unit)? = null
 ) {
     var confirmCounterReset by remember(itemKey) { mutableStateOf(false) }
     var showCountOptions by remember(itemKey) { mutableStateOf(false) }
@@ -124,14 +125,19 @@ internal fun AdhkarCounterSection(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(palette.accent.copy(alpha = .14f))
-                    .border(1.dp, palette.accent.copy(alpha = .28f), RoundedCornerShape(14.dp))
-                    .padding(horizontal = 4.dp, vertical = 1.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(3.dp)
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
+                Row(
+                    modifier = Modifier.weight(1f)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(palette.accent.copy(alpha = .14f))
+                        .border(1.dp, palette.accent.copy(alpha = .28f), RoundedCornerShape(14.dp))
+                        .padding(horizontal = 4.dp, vertical = 1.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
                 androidx.compose.runtime.CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     IconButton(onClick = onDecrement, modifier = Modifier.size(36.dp)) {
                         Icon(Icons.Default.RemoveCircleOutline, contentDescription = "إنقاص", tint = palette.accent)
@@ -156,6 +162,7 @@ internal fun AdhkarCounterSection(
                         Icon(Icons.Default.RestartAlt, contentDescription = "تصفير العداد", tint = palette.muted)
                     }
                 }
+                quickCompleteAction?.invoke()
             }
             LinearProgressIndicator(
                 progress = { fraction },
