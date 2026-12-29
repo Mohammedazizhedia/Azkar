@@ -1523,8 +1523,8 @@ private fun AzkarApp(
         AppearanceMode.SYSTEM -> isSystemInDarkTheme()
     }
     val basePalette = AzkarVisualTokens.paletteFor(appSettings.themeId, isDarkAppearance)
-    val customBackground = appSettings.accessibility.customBackgroundHex.takeIf { it.isNotBlank() }
-        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
+    // Legacy custom color preferences are intentionally isolated from the canonical palette.
+    val customBackground: Color? = null
     val customSurface = customBackground?.let { backgroundColor ->
         val target = if (isColorDark(backgroundColor)) Color.White else Color.Black
         val amount = 0.07f
@@ -1550,20 +1550,15 @@ private fun AzkarApp(
         green = (customBackground ?: basePalette.background).green * (1f - glassSurface.alpha) + glassSurface.green * glassSurface.alpha,
         blue = (customBackground ?: basePalette.background).blue * (1f - glassSurface.alpha) + glassSurface.blue * glassSurface.alpha
     )
+    // One source of truth for all app colors. Legacy custom HEX values are retained
+    // in storage for backward compatibility, but cannot fork the active visual system.
     val requestedPalette = basePalette.copy(
-        accent = appSettings.accessibility.customAccentHex.takeIf { it.isNotBlank() }
-            ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: basePalette.accent,
-        text = appSettings.accessibility.customTextHex.takeIf { it.isNotBlank() }
-            ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: basePalette.text,
-        muted = appSettings.accessibility.customMutedHex.takeIf { it.isNotBlank() }
-            ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: basePalette.muted,
-        adhkarText = appSettings.accessibility.customAdhkarTextHex.takeIf { it.isNotBlank() }
-            ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: basePalette.accent,
-        background = customBackground ?: basePalette.background,
-        // Never expose a translucent theme surface to ordinary Compose cards: that lets
-        // parent content bleed through and looks like a shadow across unrelated screens.
-        // Keep the glass preference as an opaque color blend; dedicated glass components
-        // still receive effectiveGlassOpacity for their controlled tint treatment.
+        accent = basePalette.accent,
+        text = basePalette.text,
+        muted = basePalette.muted,
+        adhkarText = basePalette.adhkarText,
+        background = basePalette.background,
+        // Material preferences may adjust opacity, never the canonical color family.
         surface = effectiveGlassSurface
     )
     // Keep custom page/card surfaces in the same luminance family so one readable text role works on both.
@@ -3664,11 +3659,8 @@ private fun AzkarApp(
                 }
             }
             if (showHomeDashboard) {
-                val homeIsDark = when (appSettings.homeAppearance.themeMode) {
-                    HomeThemeMode.DARK -> true
-                    HomeThemeMode.LIGHT -> false
-                    HomeThemeMode.FOLLOW_GLOBAL -> isDarkAppearance
-                }
+                // Home is a presentation of the global theme, not a second theme system.
+                val homeIsDark = isDarkAppearance
                 val homePalette = AzkarVisualTokens.paletteFor(appSettings.themeId, homeIsDark)
                 AzkarAppearanceProvider(
                     fontScale = if (appSettings.homeAppearance.followGlobalTypography) appSettings.accessibility.fontScale else appSettings.homeAppearance.fontScale,
@@ -3681,27 +3673,25 @@ private fun AzkarApp(
                     homeBackgroundPositionY = appSettings.homeAppearance.backgroundPositionY,
                     homeOverlayHex = appSettings.homeAppearance.overlayHex,
                     homeOverlayOpacity = appSettings.homeAppearance.overlayOpacity,
-                    homeThemeMode = appSettings.homeAppearance.themeMode,
-                    homeTextHex = appSettings.homeAppearance.textHex,
-                    homeMutedHex = appSettings.homeAppearance.mutedHex,
+                    homeThemeMode = HomeThemeMode.FOLLOW_GLOBAL,
+                    homeTextHex = "",
+                    homeMutedHex = "",
                     homeFontWeight = appSettings.homeAppearance.fontWeight,
                     homeLineHeightMultiplier = appSettings.homeAppearance.lineHeightMultiplier,
                     homeLetterSpacingEm = appSettings.homeAppearance.letterSpacingEm,
-                    homeCardOverrides = appSettings.homeAppearance.cardOverrides,
+                    homeCardOverrides = appSettings.homeAppearance.cardOverrides.mapValues { (_, override) ->
+                        override.copy(accentHex = null, surfaceHex = null)
+                    },
                     timeFormatPreference = appSettings.timeFormatPreference,
-                    background = appSettings.homeAppearance.backgroundHex.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: homePalette.background,
-                    surface = (appSettings.homeAppearance.surfaceHex.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: homePalette.surface)
-                        .copy(alpha = when (appSettings.homeAppearance.cardStyle) {
-                            HomeCardStyle.GLASS -> appSettings.homeAppearance.cardOpacity
-                            HomeCardStyle.OUTLINED -> 0.18f
-                            HomeCardStyle.SOLID, HomeCardStyle.ELEVATED -> 1f
-                        }),
-                    accent = appSettings.homeAppearance.accentHex.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: homePalette.accent,
-                    text = appSettings.homeAppearance.textHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: homePalette.text,
-                    muted = appSettings.homeAppearance.mutedHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: homePalette.muted,
+                    background = homePalette.background,
+                    surface = homePalette.surface.copy(alpha = when (appSettings.homeAppearance.cardStyle) {
+                        HomeCardStyle.GLASS -> appSettings.homeAppearance.cardOpacity
+                        HomeCardStyle.OUTLINED -> 0.18f
+                        HomeCardStyle.SOLID, HomeCardStyle.ELEVATED -> 1f
+                    }),
+                    accent = homePalette.accent,
+                    text = homePalette.text,
+                    muted = homePalette.muted,
                     glassIconScale = appSettings.homeAppearance.iconScale,
                     homeCardCornerRadius = appSettings.homeAppearance.cardCornerRadius,
                     homeCardPadding = appSettings.homeAppearance.cardPaddingDp,
@@ -5467,34 +5457,28 @@ private fun AppearanceSheet(
                         FilterChip(selected = appearanceMode == AppearanceMode.LIGHT, onClick = { onAppearanceMode(AppearanceMode.LIGHT) }, label = { Text("فاتح") })
                         FilterChip(selected = appearanceMode == AppearanceMode.DARK, onClick = { onAppearanceMode(AppearanceMode.DARK) }, label = { Text("داكن") })
                     }
-                    Text("كل الاتجاهات الهادئة", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        palettes.chunked(2).forEachIndexed { rowIndex, rowItems ->
-                            if (rowIndex == 8) Text("Modern Islamic Digital", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            if (rowIndex == 11) Text("Soft Glass Digital", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                                rowItems.forEachIndexed { columnIndex, item ->
-                                    val index = rowIndex * 2 + columnIndex
-                                    Column(Modifier.weight(1f).clip(RoundedCornerShape(13.dp)).background(item.background).border(if (selected == index) 2.dp else 1.dp, if (selected == index) item.accent else item.accent.copy(alpha = .25f), RoundedCornerShape(13.dp)).clickable { onPalette(index) }.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Row(Modifier.fillMaxWidth().height(34.dp).clip(RoundedCornerShape(8.dp)).background(item.surface).padding(5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                                            Text("أذكار", color = item.text, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                            Box(Modifier.size(17.dp).clip(CircleShape).background(item.accent))
-                                        }
-                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                            Text(item.name, color = item.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                                            if (selected == index) Icon(Icons.Default.CheckCircle, contentDescription = null, tint = item.accent, modifier = Modifier.size(15.dp))
-                                        }
-                                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            Box(Modifier.weight(1f).height(4.dp).clip(CircleShape).background(item.accent))
-                                            Box(Modifier.weight(1f).height(4.dp).clip(CircleShape).background(darkPalettes[index].accent))
-                                            Text("فاتح/داكن", color = item.muted, fontSize = 8.sp)
-                                        }
-                                    }
+                    Text("الثيم الموحد: الأسود والذهب المطفي", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val lightPreview = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, false)
+                        val darkPreview = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, true)
+                        listOf("فاتح" to lightPreview, "داكن" to darkPreview).forEach { (label, preview) ->
+                            Column(
+                                Modifier.weight(1f).clip(RoundedCornerShape(13.dp))
+                                    .background(preview.background)
+                                    .border(1.dp, preview.accent.copy(alpha = 0.55f), RoundedCornerShape(13.dp))
+                                    .padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(label, color = preview.text, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Box(Modifier.fillMaxWidth().height(24.dp).clip(RoundedCornerShape(7.dp)).background(preview.surface).border(1.dp, preview.accent.copy(alpha = 0.5f), RoundedCornerShape(7.dp)))
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Box(Modifier.size(12.dp).clip(CircleShape).background(preview.accent))
+                                    Text("ذهب مطفي + أسود", color = preview.text, fontSize = 9.sp)
                                 }
-                                if (rowItems.size == 1) Spacer(Modifier.weight(1f))
                             }
                         }
                     }
+                    Text("تم توحيد ألوان الشاشات على هذا النظام. التخصيصات اللونية القديمة محفوظة للتوافق فقط ولا تغيّر ألوان التطبيق.", color = palette.muted, fontSize = 10.sp)
                 }
             }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.surface).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
