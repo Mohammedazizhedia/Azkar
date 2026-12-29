@@ -99,7 +99,6 @@ import ai.bfb.azkar.quran.ui.QuranWirdCenterScreen
 import ai.bfb.azkar.quran.ui.QuranWordMeaningDialog
 import ai.bfb.azkar.quranws.QuranWsHafsTextSource
 import java.io.File
-import java.time.LocalDate
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -826,7 +825,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     QuranTasmeeCardState(
                                         id = item.id,
                                         title = item.references.joinToString { "سورة ${it.surah} • آية ${it.ayah}" },
-                                        dateLabel = LocalDate.ofInstant(java.time.Instant.ofEpochMilli(item.createdAtEpochMillis), java.time.ZoneId.systemDefault()).toString(),
+                                        dateLabel = java.time.Instant.ofEpochMilli(item.createdAtEpochMillis).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString(),
                                         durationLabel = if (item.durationMillis >= 60_000) "${item.durationMillis / 60_000} دقيقة" else "${item.durationMillis / 1_000} ثانية",
                                         mistakeCount = item.mistakes.size,
                                         hasPrivateRecording = item.privateRecordingLocation != null,
