@@ -289,7 +289,10 @@ private fun BoxedReaderPage(
             modifier = Modifier.fillMaxSize().padding(if (appearance.presentationStage < 2 && appearance.surahFramesEnabled) 3.dp else 0.dp),
             zoomStep = appearance.zoomStep,
             presentationStage = appearance.presentationStage,
-            fillHeight = false,
+            // Stage 1 uses QVP's native fill-height layout: open line leading to the available
+            // viewport while keeping the printed glyph size and page proportions intact.
+            // Stage 0 stays at the exact printed fit; Stage 2 removes chrome and the frame.
+            fillHeight = appearance.presentationStage == 1,
             onWordTap = onWordTap,
             onWordLongPress = onWordLongPress,
             highlightWordKeys = page.highlightWordKeys,
