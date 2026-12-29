@@ -392,7 +392,9 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                             title = content.titleAr,
                                             body = content.bodyAr,
                                             sectionTitle = placement.sectionTitleAr ?: "أذكار متنوعة",
-                                            subgroupTitle = placement.subgroupTitleAr ?: "بدون مجموعة فرعية"
+                                            subgroupTitle = placement.subgroupTitleAr ?: "بدون مجموعة فرعية",
+                                            sectionId = placement.sectionId ?: "miscellaneous",
+                                            subgroupId = placement.subgroupIds.firstOrNull() ?: "ungrouped"
                                         )
                                     }
                                 },
