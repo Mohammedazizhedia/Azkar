@@ -201,7 +201,7 @@ fun QuranReaderSurface(
                         .padding(horizontal = 3.dp, vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFE0C78F), fontSize = 10.sp) }
+                    TextButton(onClick = handleReaderBack) { Text("رجوع", color = Color(0xFFE0C78F), fontSize = 10.sp) }
                     TextButton(onClick = onOpenPagePicker) { Text("${page.pageNumber}/604", color = Color(0xFFE0C78F), fontSize = 10.sp) }
                     TextButton(onClick = { settingsOpen = true }) { Text("إعدادات", color = Color(0xFFE0C78F), fontSize = 10.sp) }
                     TextButton(onClick = onOpenSearch) { Text("بحث", color = Color(0xFFE0C78F), fontSize = 10.sp) }
