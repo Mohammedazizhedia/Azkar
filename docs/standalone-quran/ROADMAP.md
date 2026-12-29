@@ -268,3 +268,9 @@
 - [x] Keep dashboard-origin calendar navigation returning to the dashboard.
 - [x] Calendar day actions continue to open the matching plan center.
 - [ ] Exact-head no-APK CI for all center visibility and navigation changes.
+
+
+## Pass 70 — CI compile corrections
+- [x] Specify `readList<QuranStudyPlan>` for plan decoding to avoid ambiguous generic inference.
+- [x] Remove invalid explicit Compose `layout.weight` imports; keep weight usage within RowScope/ColumnScope.
+- [ ] Re-run exact-head no-APK CI for all standalone center changes.

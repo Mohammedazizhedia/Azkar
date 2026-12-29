@@ -252,3 +252,9 @@
 
 ## Pass 69 — preserve calendar return navigation
 - Opening the dedicated calendar from Wird, Khatmah, Hifz or Murajaah now returns to the originating plan center when Back is pressed. Opening it from the dashboard still returns to the dashboard; opening a plan from a calendar day switches to that plan center.
+
+
+## Pass 70 — exact CI compile fixes
+- The grouped CI run `52511111875` passed Quran source/catalog/QVP/Tajweed validation and then found two Kotlin compilation issues: missing generic type inference for the plans list decoder and an invalid explicit Compose `weight` import.
+- Added the explicit `QuranStudyPlan` type argument and removed explicit `layout.weight` imports from the reader and standalone plan/calendar screens; RowScope/ColumnScope provide the modifier extension in those layout scopes.
+- A new exact-head no-APK CI run is required to verify these fixes plus the latest package/visibility changes.

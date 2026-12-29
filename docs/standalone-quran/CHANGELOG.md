@@ -187,3 +187,8 @@
 
 ## 2026-12-29 — Pass 69
 - Preserved the originating plan center when navigating to the dedicated calendar and returning; calendar day links still open the relevant plan center.
+
+
+## 2026-12-29 — Pass 70
+- Fixed two Kotlin compile errors reported by CI: explicit plan decoder type argument and invalid Compose weight imports in reader/plan/calendar screens.
+- No APK/emulator; exact-head CI pending.
