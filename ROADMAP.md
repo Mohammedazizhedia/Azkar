@@ -182,3 +182,12 @@
 - [ ] Pass exact-main unit tests, Android-test compilation, Kotlin compilation, and lint (run `52455846383`).
 - [ ] Verify width, vertical pan, page navigation, and page transitions on phone and Huawei MatePad in portrait and landscape.
 - No APK or emulator unless explicitly requested.
+
+
+## Milestone 10 — Mushaf original and 3D navigation styles
+- [x] Make the global 3D switch remove raised styling from Juz/Hizb navigation surfaces.
+- [x] Make the page-number tile follow the page-card 3D setting and the Surah tile follow the Surah-card setting.
+- [x] Keep Juz, Hizb, page, and Surah navigation actions active when 3D styling is disabled.
+- [ ] Pass exact-main unit tests, Android-test compilation, Kotlin compilation, and lint.
+- [ ] Visually verify original/3D styles on phone and Huawei MatePad in portrait and landscape.
+- No APK or emulator unless explicitly requested.
