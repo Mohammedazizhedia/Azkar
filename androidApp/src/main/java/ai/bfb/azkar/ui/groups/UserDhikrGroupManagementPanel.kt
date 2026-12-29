@@ -477,7 +477,7 @@ internal fun UserDhikrGroupManagementPanel(
                                 items(ungroupedOptions, key = { "v13-direct:${source.id}:${it.id}" }) { option ->
                                     val checked = wholeSelected || option.id in memberSelection
                                     Row(
-                                        Modifier.fillMaxWidth().padding(start = 48.dp, end = 4.dp, vertical = 1.dp).clickable {
+                                        Modifier.fillMaxWidth().padding(start = 48.dp, end = 4.dp, top = 1.dp, bottom = 1.dp).clickable {
                                             setSourceItemChecked(source, ungroupedIds, option.id, !checked)
                                         },
                                         verticalAlignment = Alignment.CenterVertically
