@@ -108,3 +108,8 @@
 ## 2026-12-29 — Pass 53
 - Added a dashboard-wide search and visible center count so users can find centers without relying only on scrolling.
 - Commit: `fc54978`; no APK/emulator. Exact-HEAD CI pending.
+
+
+## 2026-12-29 — Pass 54
+- Random Hifz test is now disabled until saved mastery data exists.
+- Commit: `1071aaa`; no APK/emulator; exact-HEAD CI pending.

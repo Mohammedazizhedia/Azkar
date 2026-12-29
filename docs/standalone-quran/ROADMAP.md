@@ -162,3 +162,9 @@
 - [x] Add dashboard search across all center titles/descriptions and display total center count.
 - [ ] Exact-HEAD no-APK CI for Passes 51–53.
 - [ ] Translation package installer; offline recitation rights; automated Tasmee comparison; physical-device accessibility and responsive acceptance remain open.
+
+
+## Pass 54 — hifz action completeness
+- [x] Disable random memorization test until a mastery record exists; no more visible no-op action.
+- [ ] Exact-HEAD no-APK CI for Passes 51–54.
+- [ ] Remaining translation, offline recitation rights, automated Tasmee and device acceptance gates remain open.

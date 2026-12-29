@@ -163,3 +163,8 @@
 - Added a dashboard search across every center title and description, plus a visible total center count. This makes centers discoverable without manually scrolling all category groups.
 - Combined with Pass 51–52: one-scroll personal library, saved-ayah collections, distinct Hifz/Murajaah identity, and searchable topics/reciters.
 - Source commit: `fc549788b27870e21c3342c8b2ba981f8e6c967e`. Exact-HEAD no-APK CI is being requested; no APK/emulator.
+
+
+## Pass 54 — hifz action safety (2026-12-29)
+- Disabled the random-test action until at least one mastery record exists; it previously appeared enabled while having no possible target and silently did nothing.
+- Source commit: `1071aaa59767123a21becd90565172ec943295a0`. Exact-HEAD no-APK CI requested after this update.
