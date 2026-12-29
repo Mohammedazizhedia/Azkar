@@ -20,8 +20,6 @@ import ai.bfb.azkar.domain.quran.QuranRecurrence
 import ai.bfb.azkar.domain.quran.QuranScheduleRule
 import ai.bfb.azkar.domain.quran.QuranStudyPlan
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
-import ai.bfb.azkar.data.quranws.QuranWsMadinahPackageContract
-import ai.bfb.azkar.data.quranws.QuranWsPageStore
 import java.io.File
 import java.time.Duration
 import java.time.Instant
@@ -41,10 +39,7 @@ class QuranStandaloneHostServices(context: Context) {
         context.applicationContext,
         File(context.filesDir, "quran")
     )
-    fun pageStore(): QuranWsPageStore = QuranWsPageStore(
-        File(context.filesDir, "quran-ws/madinah-pages-" + QuranWsMadinahPackageContract.VERSION)
-    )
-    val readerSettingsStore = QuranStandaloneReaderSettingsStore(context.applicationContext)
+
 }
 
 /** One unique work chain per plan. Each firing schedules only the next occurrence. */
