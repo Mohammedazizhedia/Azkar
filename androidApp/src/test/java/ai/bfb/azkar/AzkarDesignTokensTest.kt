@@ -81,6 +81,51 @@ class AzkarDesignTokensTest {
     }
 
     @Test
+    fun contrastResolverMeetsAaAcrossMultipleDarkCardSurfaces() {
+        val surfaces = listOf(Color(0xFF101A16), Color(0xFF263B32), Color(0xFF3C5147))
+        val resolved = ensureContrast(Color(0xFFD6B36B), surfaces, minimum = 4.5)
+
+        assertEquals(1f, resolved.alpha, 0f)
+        surfaces.forEach { surface ->
+            val ratio = contrastRatioForTest(resolved, surface)
+            assertTrue("Expected AA contrast on $surface but got $ratio", ratio >= 4.5)
+        }
+    }
+
+    @Test
+    fun contrastResolverCompositesTranslucentForegroundBeforeEvaluatingIt() {
+        val surface = Color(0xFF555555)
+        val translucentWhite = Color(0x80FFFFFF)
+        val resolved = ensureContrast(translucentWhite, listOf(surface), minimum = 4.5)
+
+        assertEquals(1f, resolved.alpha, 0f)
+        assertTrue(contrastRatioForTest(resolved, surface) >= 4.5)
+    }
+
+    @Test
+    fun contrastResolverChoosesBestWorstCaseWhenSurfacesCannotShareAaForeground() {
+        val surfaces = listOf(Color.Black, Color.White)
+        val resolved = ensureContrast(Color(0xFF777777), surfaces, minimum = 4.5)
+        val resolvedWorst = surfaces.minOf { contrastRatioForTest(resolved, it) }
+        val blackWorst = surfaces.minOf { contrastRatioForTest(Color.Black, it) }
+        val whiteWorst = surfaces.minOf { contrastRatioForTest(Color.White, it) }
+
+        assertTrue(resolvedWorst >= maxOf(blackWorst, whiteWorst))
+        assertEquals(1f, resolved.alpha, 0f)
+    }
+
+    private fun contrastRatioForTest(first: Color, second: Color): Double {
+        fun luminance(color: Color): Double {
+            fun linear(channel: Float): Double =
+                if (channel <= 0.04045f) channel / 12.92 else Math.pow(((channel + 0.055f) / 1.055f).toDouble(), 2.4)
+            return 0.2126 * linear(color.red) + 0.7152 * linear(color.green) + 0.0722 * linear(color.blue)
+        }
+        val a = luminance(first)
+        val b = luminance(second)
+        return (maxOf(a, b) + 0.05) / (minOf(a, b) + 0.05)
+    }
+
+    @Test
     fun matteGoldReliefKeepsDistinctDepthStopsForBothAppearanceModes() {
         listOf(false, true).forEach { isDark ->
             val palette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDark)
