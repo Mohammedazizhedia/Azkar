@@ -78,9 +78,11 @@ class QuranStudyCenterDataStore(
             val plans = decode<QuranStudyPlan>(preferences[PLANS])
             val entries = decode<QuranDailyPlanEntry>(preferences[DAILY_ENTRIES])
             val sessions = decode<QuranMemorizationSession>(preferences[MEMORIZATION_SESSIONS])
+            val events = decode<QuranReadingEvent>(preferences[READING_EVENTS])
             preferences[PLANS] = json.encodeToString(ListSerializer(serializer<QuranStudyPlan>()), plans.filterNot { it.id == planId })
             preferences[DAILY_ENTRIES] = json.encodeToString(ListSerializer(serializer<QuranDailyPlanEntry>()), entries.filterNot { it.planId == planId })
             preferences[MEMORIZATION_SESSIONS] = json.encodeToString(ListSerializer(serializer<QuranMemorizationSession>()), sessions.filterNot { it.planId == planId })
+            preferences[READING_EVENTS] = json.encodeToString(ListSerializer(serializer<QuranReadingEvent>()), events.map { it.copy(assignedPlanIds = it.assignedPlanIds - planId) })
         }
     }
 
