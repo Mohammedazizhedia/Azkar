@@ -15,6 +15,7 @@ import ai.bfb.azkar.domain.settings.HomeCardOverride
 import ai.bfb.azkar.domain.settings.HomeIconFamily
 import ai.bfb.azkar.domain.settings.HomeDensity
 import ai.bfb.azkar.domain.settings.HomeBackgroundFit
+import ai.bfb.azkar.domain.settings.ThemeId
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -43,8 +44,9 @@ class SharedPreferencesSettingsRepositoryTest {
     }
 
     @Test
-    fun legacyPaletteIsIgnoredAndUnifiedThemeIsAlwaysSelected() {
+    fun selectedThemeIsLoadedWhileLegacyPaletteIndexIsIgnored() {
         preferences.edit().putInt("palette", 0).putString("theme_id", "MOONLIT_INDIGO").commit()
+        assertEquals(ThemeId.MOONLIT_INDIGO, repository.load().themeId)
     }
 
     @Test
@@ -96,9 +98,9 @@ class SharedPreferencesSettingsRepositoryTest {
         repository.save(expected)
 
         assertEquals(expected, repository.load())
-        // Legacy palette storage is retired on every save.
+        // The selected theme is retained; only the obsolete numeric palette key is retired.
         org.junit.Assert.assertFalse(preferences.contains("palette"))
-        org.junit.Assert.assertFalse(preferences.contains("theme_id"))
+        assertEquals(expected.themeId.name, preferences.getString("theme_id", null))
     }
 
     @Test
@@ -195,5 +197,6 @@ class SharedPreferencesSettingsRepositoryTest {
 
         assertEquals(AppearanceMode.DARK, settings.appearanceMode)
         assertEquals(CompletionBehavior.KEEP_VISIBLE, settings.completionBehavior)
+        assertEquals(ThemeId.EMERALD_SANCTUARY, settings.themeId)
     }
 }
