@@ -115,6 +115,26 @@ class QuranStudyCenterDataStore(
         }
     }
 
+    override suspend fun memorizationSessions(planId: String): List<QuranMemorizationSession> {
+        require(planId.isNotBlank())
+        return readList<QuranMemorizationSession>(MEMORIZATION_SESSIONS)
+            .filter { it.planId == planId }
+            .sortedByDescending { it.startedAtEpochMillis }
+    }
+
+    override suspend fun saveMemorizationSession(session: QuranMemorizationSession) {
+        updateList<QuranMemorizationSession>(MEMORIZATION_SESSIONS) { old ->
+            old.filterNot { it.id == session.id } + session
+        }
+    }
+
+    override suspend fun deleteMemorizationSession(sessionId: String) {
+        require(sessionId.isNotBlank())
+        updateList<QuranMemorizationSession>(MEMORIZATION_SESSIONS) { old ->
+            old.filterNot { it.id == sessionId }
+        }
+    }
+
     override suspend fun mastery(): List<QuranHifzMastery> =
         readList<QuranHifzMastery>(MASTERY).sortedWith(
             compareBy<QuranHifzMastery> { it.nextReviewAtEpochMillis ?: Long.MAX_VALUE }
@@ -207,6 +227,7 @@ class QuranStudyCenterDataStore(
         val PLANS = stringPreferencesKey("plans_v1")
         val READING_EVENTS = stringPreferencesKey("reading_events_v1")
         val DAILY_ENTRIES = stringPreferencesKey("daily_entries_v1")
+        val MEMORIZATION_SESSIONS = stringPreferencesKey("memorization_sessions_v1")
         val MASTERY = stringPreferencesKey("hifz_mastery_v1")
         val TASMEE_ATTEMPTS = stringPreferencesKey("tasmee_attempts_v1")
         val TOPICS = stringPreferencesKey("topics_v1")
