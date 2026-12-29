@@ -1,3 +1,8 @@
+## 2026-12-29 — Adhkar group header and daily-plan linking correction
+- Removed the group actions from the group-list cards and moved them to the header of the opened group; removed the duplicate action strip below the header.
+- Reordered daily adhkar setup: required schedule time first, optional end date second, saved-group selection after. A saved group is not linked unless explicitly checked and confirmed.
+- Save now requires a selected time and valid group selection. Exact-main verification pending; no APK or emulator.
+
 ## 2026-12-29 — Correct group action placement
 - Moved restore-hidden and reset-counter controls into the header row itself for general groups, subgroups, and user-created groups; removed the detached action row beneath each group header.
 - Kept the shared group-scoped operations and existing confirmation behavior. Exact-main compilation/layout verification pending; no APK or emulator.
