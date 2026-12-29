@@ -946,6 +946,7 @@ private fun AzkarApp(
     }
     var completionVisibilityOperationIds by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var showCollectionCounterResetDialog by remember { mutableStateOf(false) }
+    var pendingGroupCounterReset by remember { mutableStateOf<Pair<String, String?>?>(null) }
 
     fun persistVisibilityOperation(
         kind: DhikrVisibilityOperationKind,
@@ -1391,44 +1392,32 @@ private fun AzkarApp(
         else completedDhikrCount.toFloat() / collectionItemsForProgress.size.toFloat()
 
     var collectionsLeftSinceLastVisit by remember { mutableStateOf<Set<String>>(emptySet()) }
-    fun restoreHiddenForCollection(collectionId: String) {
-        val placementIds = when {
-            collectionId == "favorites" -> allAdhkar.filter { it.id in favoriteIds }.map { it.id }.toSet()
+    fun placementIdsForCollection(collectionId: String, subgroupId: String? = null): Set<String> {
+        return when {
+            collectionId == "favorites" -> allAdhkar.filter { it.id in favoriteIds && it.id !in hiddenDhikrIds }.map { it.id }.toSet()
             collectionId.startsWith("usergroup:") -> {
                 val groupId = collectionId.removePrefix("usergroup:")
                 userDhikrGroupTree?.let { tree ->
-                    val canonicalIds = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(
-                        tree,
-                        setOf(groupId),
-                        canonicalIdFor = { memberId -> allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId }
-                    ).toSet()
-                    allAdhkar.filter { it.canonicalDhikrId in canonicalIds }
-                        .map { it.id }
-                        .distinct()
+                    val canonicalIds = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(groupId), canonicalIdFor = { memberId -> allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId }).toSet()
+                    allAdhkar.filter { it.canonicalDhikrId in canonicalIds && it.id !in hiddenDhikrIds }.map { it.id }.toSet()
                 }.orEmpty()
             }
-            else -> allAdhkar.filter { it.categoryId == collectionId }.map { it.id }.toSet()
+            else -> allAdhkar.filter { it.categoryId == collectionId && (subgroupId == null || it.belongsToSubgroup(subgroupId)) && it.id !in hiddenDhikrIds }.map { it.id }.toSet()
         }
+    }
+
+    fun restoreHiddenForCollection(collectionId: String, subgroupId: String? = null) {
+        val placementIds = placementIdsForCollection(collectionId, subgroupId)
         val affected = (hiddenCompletedIds + dismissedCompletedIds).intersect(placementIds)
         if (affected.isEmpty()) return
-        if (persistVisibilityOperation(
-                kind = DhikrVisibilityOperationKind.RESTORE,
-                placementIds = affected.toList(),
-                collectionId = collectionId
-            ) == null
-        ) return
+        if (persistVisibilityOperation(DhikrVisibilityOperationKind.RESTORE, affected.toList(), collectionId) == null) return
         val restoredHidden = hiddenCompletedIds - affected
         val restoredDismissed = dismissedCompletedIds - affected
         runCatching {
-            check(
-                prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
-                    .putStringSet(dismissedPreferenceKey, restoredDismissed).commit()
-            ) { "تعذر حفظ استعادة أذكار المجموعة" }
+            check(prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden).putStringSet(dismissedPreferenceKey, restoredDismissed).commit()) { "تعذر حفظ استعادة أذكار المجموعة" }
             hiddenCompletedIds = restoredHidden
             dismissedCompletedIds = restoredDismissed
-        }.onFailure {
-            visibilityHistoryError = it.message ?: "تعذرت استعادة أذكار المجموعة"
-        }
+        }.onFailure { visibilityHistoryError = it.message ?: "تعذرت استعادة أذكار المجموعة" }
     }
     val completedListResetPendingPreferenceKey = "adhkar_completed_list_reset_pending_v1"
     fun completedListResetKey(collectionId: String, subgroupId: String? = null): String =
@@ -1702,27 +1691,21 @@ private fun AzkarApp(
             }
         }
     }
-    fun resetCurrentCollectionCounters() {
-        if (dailyPlanSessionDhikrIds != null || prayerSessionDhikrIds != null) return
-        val ids = currentCollectionPlacementIds
+    fun resetCollectionCounters(collectionId: String, subgroupId: String? = null) {
+        val ids = placementIdsForCollection(collectionId, subgroupId)
         if (ids.isEmpty()) return
         runCatching {
             counterProgressRepository.saveAll(ids.associateWith { 0 })
             progress = progress + ids.associateWith { 0 }
             completionUndoStack = emptyList()
             refreshLinkedWidgets()
-            android.widget.Toast.makeText(
-                context,
-                "تم تصفير عدادات المجموعة مع الحفاظ على الأهداف والمحتوى",
-                android.widget.Toast.LENGTH_SHORT
-            ).show()
-        }.onFailure { failure ->
-            android.widget.Toast.makeText(
-                context,
-                failure.message ?: "تعذر تصفير عدادات المجموعة",
-                android.widget.Toast.LENGTH_LONG
-            ).show()
-        }
+            android.widget.Toast.makeText(context, "تم تصفير عدادات المجموعة مع الحفاظ على الأهداف والمحتوى", android.widget.Toast.LENGTH_SHORT).show()
+        }.onFailure { failure -> android.widget.Toast.makeText(context, failure.message ?: "تعذر تصفير عدادات المجموعة", android.widget.Toast.LENGTH_LONG).show() }
+    }
+
+    fun resetCurrentCollectionCounters() {
+        if (dailyPlanSessionDhikrIds != null || prayerSessionDhikrIds != null) return
+        resetCollectionCounters(selectedCollection, selectedSubgroupId)
     }
 
     fun applyPendingCompletedListResetOnEntry() {
@@ -2901,7 +2884,7 @@ private fun AzkarApp(
                         }
                         Spacer(Modifier.weight(1f))
                         TextButton(
-                            onClick = { showCollectionCounterResetDialog = true },
+                            onClick = { pendingGroupCounterReset = selectedCollection to selectedSubgroupId; showCollectionCounterResetDialog = true },
                             enabled = dailyPlanSessionDhikrIds == null && prayerSessionDhikrIds == null && currentCollectionPlacementIds.isNotEmpty(),
                             contentPadding = PaddingValues(horizontal = 9.dp, vertical = 5.dp)
                         ) {
@@ -3220,12 +3203,13 @@ private fun AzkarApp(
                     }
                     if (adhkarBrowseLevel == 0) {
                         item(key = "adhkar-redesigned-landing") {
+val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                             val landingCollections = rootCategories.map { (categoryId, categoryLabel, count) ->
                                 val subgroups = allAdhkar.filter { it.categoryId == categoryId }
                                     .flatMap { it.subgroupMemberships() }
                                     .groupBy { it.first }
                                     .map { (id, memberships) ->
-                                        AdhkarLandingSubgroup(id, memberships.first().second, memberships.size, adhkarGroupIcons[id] ?: "📿")
+                                        AdhkarLandingSubgroup(id, memberships.first().second, memberships.size, adhkarGroupIcons[id] ?: "📿", hiddenPlacementIds.intersect(allAdhkar.filter { it.categoryId == categoryId && it.belongsToSubgroup(id) }.map { it.id }.toSet()).size)
                                     }
                                     .let { values ->
                                         val saved = prefs.getString("adhkar_subgroup_order_$categoryId", null)
@@ -3233,7 +3217,7 @@ private fun AzkarApp(
                                         val rank = saved.withIndex().associate { it.value to it.index }
                                         values.sortedBy { subgroup -> rank[subgroup.id] ?: Int.MAX_VALUE }
                                     }
-                                AdhkarLandingCollection(categoryId, categoryLabel, count, adhkarGroupIcons[categoryId] ?: "📿", subgroups)
+                                AdhkarLandingCollection(categoryId, categoryLabel, count, adhkarGroupIcons[categoryId] ?: "📿", subgroups, hiddenPlacementIds.intersect(allAdhkar.filter { it.categoryId == categoryId }.map { it.id }.toSet()).size)
                             }
                             AdhkarLandingScreen(
                                 collections = landingCollections,
@@ -3243,6 +3227,7 @@ private fun AzkarApp(
                                             id = group.id,
                                             title = group.name,
                                             count = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(group.id)) { memberId -> allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId }.size,
+                                            hiddenCount = hiddenPlacementIds.intersect(placementIdsForCollection("usergroup:" + group.id)).size,
                                         )
                                     }
                                 }.orEmpty(),
@@ -3296,7 +3281,9 @@ private fun AzkarApp(
                                     returnToHomeDashboardAfterReader = false
                                     adhkarBrowseLevel = 2
                                 },
-                                onReorder = { draggedId, targetId ->
+onRestoreHidden = { collectionId, subgroupId -> restoreHiddenForCollection(collectionId, subgroupId) },
+                                onResetCounters = { collectionId, subgroupId -> pendingGroupCounterReset = collectionId to subgroupId; showCollectionCounterResetDialog = true },
+                                                                onReorder = { draggedId, targetId ->
                                     when {
                                         draggedId.startsWith("subgroup:") && targetId.startsWith("subgroup:") -> {
                                             val draggedParts = draggedId.removePrefix("subgroup:").split(":", limit = 2)
@@ -4638,13 +4625,16 @@ private fun AzkarApp(
 
         if (showCollectionCounterResetDialog) {
             AlertDialog(
-                onDismissRequest = { showCollectionCounterResetDialog = false },
+                onDismissRequest = { showCollectionCounterResetDialog = false; pendingGroupCounterReset = null },
                 title = { Text("تصفير عدادات المجموعة") },
                 text = { Text("سيتم جعل عداد كل ذكر في المجموعة صفرًا. ستظل الأهداف والنصوص والترتيب وحالات الإخفاء كما هي.") },
                 confirmButton = {
                     TextButton(onClick = {
                         showCollectionCounterResetDialog = false
-                        resetCurrentCollectionCounters()
+                        val requestedScope = pendingGroupCounterReset
+                        pendingGroupCounterReset = null
+                        if (requestedScope == null) resetCurrentCollectionCounters()
+                        else resetCollectionCounters(requestedScope.first, requestedScope.second)
                     }) { Text("تصفير") }
                 },
                 dismissButton = {

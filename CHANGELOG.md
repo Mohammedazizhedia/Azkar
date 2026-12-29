@@ -1,3 +1,10 @@
+## 2026-12-29 — Unified group recovery and counter reset
+- Added the same two group-scoped actions to general, subgroup, and user-created group headers.
+- Centralized placement resolution and counter reset so landing headers and the reader toolbar use one operation path.
+- Restoring hidden items is limited to the selected group; resetting counters preserves targets, content, ordering, hidden state, and cumulative history.
+- Existing automatic restoration preferences remain the only automatic policy; no parallel settings system was added.
+- Exact-main verification pending. No APK or emulator.
+
 ## 2026-12-29 — Daily Plan shared-calendar end date
 - Replaced the Android system date picker with an in-app date picker powered by the same Islamic calendar engine and saved Hijri adjustment used by the app's unified calendar.
 - Displayed Hijri and Gregorian dates together and disabled dates earlier than the plan start date.

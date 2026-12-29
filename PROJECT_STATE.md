@@ -1,3 +1,10 @@
+## Unified group recovery and counter reset — 2026-12-29
+- One application-wide scope resolver now identifies the exact placements for general groups, subgroups, and user-created groups.
+- Each group header exposes the same two actions: restore hidden/completed-dismissed adhkar within that group, and confirmed counter reset within that group.
+- The reader toolbar reuses the same reset operation; no parallel settings store or new reset preference was introduced. Existing automatic restoration settings remain the sole automatic policy.
+- Reset preserves targets, text, group membership, ordering, hidden state, and cumulative history. Trash restoration remains separate.
+- Exact-main verification pending. No APK or emulator.
+
 ## Daily Plan shared-calendar end date — 2026-12-29
 - Replaced the Android system date picker in the Daily Plan adhkar rule editor with an in-app picker backed by the same `IslamicCalendarEngine` and saved Hijri offset (`IslamicCalendarPreferencesStore`) used by the unified Islamic calendar.
 - The picker displays Hijri and Gregorian dates, follows the app calendar's Saturday-first month layout, and disables dates before the plan start date.

@@ -1,3 +1,10 @@
+## Unified group recovery and counter reset — 2026-12-29
+- [x] Use one application-wide group-scope resolver for general groups, subgroups, and user-created groups.
+- [x] Put restore-hidden and confirmed reset-counter actions on each corresponding group header.
+- [x] Reuse the same counter reset operation from the reader toolbar; preserve existing automatic restoration settings without duplicate preferences.
+- [ ] Pass exact-main unit tests, Android compilation, and lint.
+- [ ] Review the group-header layout on phone and tablet; no APK or emulator until explicitly requested.
+
 ## Daily Plan end-date calendar integration — 2026-12-29
 - [x] Keep the repeat end date optional; blank means no end date.
 - [x] Replace the Android system date picker with the app's shared Islamic calendar engine and persisted Hijri offset.

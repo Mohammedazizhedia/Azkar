@@ -30,6 +30,9 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.SubdirectoryArrowLeft
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -47,20 +50,23 @@ internal data class AdhkarLandingCollection(
     val title: String,
     val count: Int,
     val icon: String,
-    val subgroups: List<AdhkarLandingSubgroup>
+    val subgroups: List<AdhkarLandingSubgroup>,
+    val hiddenCount: Int = 0
 )
 
 internal data class AdhkarLandingSubgroup(
     val id: String,
     val title: String,
     val count: Int,
-    val icon: String
+    val icon: String,
+    val hiddenCount: Int = 0
 )
 
 internal data class AdhkarLandingUserGroup(
     val id: String,
     val title: String,
-    val count: Int
+    val count: Int,
+    val hiddenCount: Int = 0
 )
 
 /** Navigation and persisted state stay in MainActivity; this is the single redesigned entry surface. */
@@ -80,6 +86,8 @@ internal fun AdhkarLandingScreen(
     onOpenUserGroup: (String) -> Unit,
     onToggleExpanded: (String) -> Unit,
     onOpenSubgroup: (String, String) -> Unit,
+    onRestoreHidden: (String, String?) -> Unit,
+    onResetCounters: (String, String?) -> Unit,
     onReorder: (String, String) -> Unit
 ) {
     val rowCenters = remember { mutableStateMapOf<String, Float>() }
@@ -174,6 +182,12 @@ internal fun AdhkarLandingScreen(
                             }
                         }
                     }
+                    GroupHeaderActions(
+                        hiddenCount = collection.hiddenCount,
+                        accentColor = accentColor,
+                        onRestore = { onRestoreHidden(collection.id, null) },
+                        onReset = { onResetCounters(collection.id, null) }
+                    )
                     if (expanded && collection.subgroups.isNotEmpty()) {
                         Surface(
                             Modifier.fillMaxWidth().padding(start = 13.dp),
@@ -209,6 +223,12 @@ internal fun AdhkarLandingScreen(
                                         Spacer(Modifier.size(8.dp))
                                         Icon(Icons.Default.ArrowForwardIos, contentDescription = null, tint = mutedColor, modifier = Modifier.size(11.dp))
                                     }
+                                    GroupHeaderActions(
+                                        hiddenCount = subgroup.hiddenCount,
+                                        accentColor = accentColor,
+                                        onRestore = { onRestoreHidden(collection.id, subgroup.id) },
+                                        onReset = { onResetCounters(collection.id, subgroup.id) }
+                                    )
                                 }
                             }
                         }
@@ -246,8 +266,40 @@ internal fun AdhkarLandingScreen(
                         Spacer(Modifier.size(8.dp))
                         Icon(Icons.Default.ArrowForwardIos, contentDescription = null, tint = accentColor, modifier = Modifier.size(12.dp).clickable { onOpenUserGroup(group.id) })
                     }
+                    GroupHeaderActions(
+                        hiddenCount = group.hiddenCount,
+                        accentColor = accentColor,
+                        onRestore = { onRestoreHidden("usergroup:" + group.id, null) },
+                        onReset = { onResetCounters("usergroup:" + group.id, null) }
+                    )
                 }
             }
+        }
+    }
+}
+
+
+@Composable
+private fun GroupHeaderActions(
+    hiddenCount: Int,
+    accentColor: Color,
+    onRestore: () -> Unit,
+    onReset: () -> Unit
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 42.dp, end = 8.dp, bottom = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        TextButton(onClick = onRestore, enabled = hiddenCount > 0) {
+            Icon(Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(15.dp), tint = accentColor)
+            Spacer(Modifier.size(3.dp))
+            Text(if (hiddenCount > 0) "استعادة المخفي ($hiddenCount)" else "استعادة المخفي", fontSize = 10.sp)
+        }
+        TextButton(onClick = onReset) {
+            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(15.dp), tint = accentColor)
+            Spacer(Modifier.size(3.dp))
+            Text("تصفير العدادات", fontSize = 10.sp)
         }
     }
 }
