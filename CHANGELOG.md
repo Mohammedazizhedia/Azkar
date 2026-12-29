@@ -299,3 +299,5 @@
 - Legacy stored color keys are retired on save without affecting unrelated user preferences.
 - Arabic adhkar card text now uses a readable high-contrast body color with restrained, contrast-safe gold emphasis for divine-name occurrences and separate metadata/reference roles.
 - Restored the missing font-scale callback in AppearanceSheet.
+
+- Widgets now inherit the app-wide light/dark palette; their independent theme selector has been removed. Quran navigation cards now use canonical app colors while Mushaf paper and Tajweed/selection colors remain semantic.
