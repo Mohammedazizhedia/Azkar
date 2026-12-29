@@ -209,3 +209,5 @@
 - Build/tests/device verification pending; no APK/emulator.
 
 - Follow-up code commit: `96b274f4406eb847d7b0b244b1e543e23cbede0e` (reset handler ordering cleanup).
+
+- Final follow-up: removed snackbar undo for hide-only actions so hidden content is restored through the single group recovery control; counter-completion undo remains a separate rollback of the counter action. Latest source commit: `efea31149b8587541058da3530b6f5ea8facc7a3`.
