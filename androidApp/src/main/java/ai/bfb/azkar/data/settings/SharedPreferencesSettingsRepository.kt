@@ -21,6 +21,8 @@ import org.json.JSONObject
 import ai.bfb.azkar.domain.settings.CompletionBehavior
 import ai.bfb.azkar.domain.settings.SettingsRepository
 import ai.bfb.azkar.domain.settings.ThemeId
+import ai.bfb.azkar.domain.settings.ThemePaletteColors
+import ai.bfb.azkar.domain.settings.ThemePaletteCustomization
 
 /**
  * Backward-compatible adapter for the current SharedPreferences store.
@@ -104,6 +106,7 @@ class SharedPreferencesSettingsRepository(
         return AppSettings(
             appearanceMode = appearance,
             themeId = themeId,
+            themePaletteCustomizations = decodeThemePaletteCustomizations(preferences.getString(KEY_THEME_PALETTE_CUSTOMIZATIONS, null)),
             timeFormatPreference = enumOrDefault(preferences.getString(KEY_TIME_FORMAT, null), TimeFormatPreference.SYSTEM),
             accessibility = accessibility,
             homeAppearance = homeAppearance,
@@ -121,6 +124,7 @@ class SharedPreferencesSettingsRepository(
         val editor = preferences.edit()
             .putString(KEY_APPEARANCE_MODE, settings.appearanceMode.name)
             .putString(KEY_THEME_ID, settings.themeId.name)
+            .putString(KEY_THEME_PALETTE_CUSTOMIZATIONS, encodeThemePaletteCustomizations(settings.themePaletteCustomizations))
             .putString(KEY_TIME_FORMAT, settings.timeFormatPreference.name)
             .putFloat(KEY_FONT_SCALE, settings.accessibility.fontScale)
             .putFloat(KEY_QURAN_FONT_SCALE, settings.accessibility.quranFontScale)
@@ -174,6 +178,42 @@ class SharedPreferencesSettingsRepository(
         ).forEach(editor::remove)
         check(editor.commit()) { "Unable to persist Azkar settings" }
     }
+
+    private fun encodeThemePaletteCustomizations(values: Map<ThemeId, ThemePaletteCustomization>): String {
+        val root = JSONObject()
+        values.entries.take(12).forEach { (theme, customization) ->
+            val item = JSONObject()
+            fun encodeVariant(colors: ThemePaletteColors?): JSONObject? = colors?.let {
+                JSONObject().put("background", it.background).put("surface", it.surface).put("accent", it.accent).put("text", it.text).put("muted", it.muted)
+            }
+            encodeVariant(customization.light)?.let { item.put("light", it) }
+            encodeVariant(customization.dark)?.let { item.put("dark", it) }
+            root.put(theme.name, item)
+        }
+        return root.toString()
+    }
+
+    private fun decodeThemePaletteCustomizations(raw: String?): Map<ThemeId, ThemePaletteCustomization> = runCatching {
+        val root = JSONObject(raw ?: "{}")
+        val result = linkedMapOf<ThemeId, ThemePaletteCustomization>()
+        val keys = root.keys()
+        fun decodeVariant(item: JSONObject?): ThemePaletteColors? = item?.let {
+            runCatching { ThemePaletteColors(it.getString("background"), it.getString("surface"), it.getString("accent"), it.getString("text"), it.getString("muted")) }.getOrNull()
+        }
+        while (keys.hasNext() && result.size < 12) {
+            val themeName = keys.next()
+            val theme = runCatching { ThemeId.valueOf(themeName) }.getOrNull() ?: continue
+            if (theme !in ThemeId.values().take(12)) continue
+            val item = root.optJSONObject(themeName) ?: continue
+            val customization = runCatching {
+                val light = decodeVariant(item.optJSONObject("light"))
+                val dark = decodeVariant(item.optJSONObject("dark"))
+                if (light == null && dark == null) null else ThemePaletteCustomization(light, dark)
+            }.getOrNull() ?: continue
+            result[theme] = customization
+        }
+        result
+    }.getOrDefault(emptyMap())
 
     private fun encodeStringList(values: List<String>): String =
         JSONArray().apply { values.distinct().take(12).forEach(::put) }.toString()
@@ -243,6 +283,7 @@ class SharedPreferencesSettingsRepository(
 
         private const val KEY_APPEARANCE_MODE = "appearance_mode"
         private const val KEY_THEME_ID = "theme_id"
+        private const val KEY_THEME_PALETTE_CUSTOMIZATIONS = "theme_palette_customizations_v1"
         private const val KEY_FONT_SCALE = "font_scale"
         private const val KEY_QURAN_FONT_SCALE = "quran_font_scale"
         private const val KEY_FONT_FAMILY = "font_family"
