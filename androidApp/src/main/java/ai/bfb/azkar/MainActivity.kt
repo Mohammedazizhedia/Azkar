@@ -2854,8 +2854,9 @@ private fun AzkarApp(
                                 enabled = adhkarBrowseLevel == 2,
                                 onClick = {
                                     showDhikrToolsMenu = false
-                                    focusMode = !focusMode
-                                    if (focusMode) isCoverMode = false
+                                    val enteringFocusMode = !focusMode
+                                    focusMode = enteringFocusMode
+                                    if (enteringFocusMode) isCoverMode = false
                                     adhkarChromeVisible = true
                                     focusIndex = 0
                                 }
