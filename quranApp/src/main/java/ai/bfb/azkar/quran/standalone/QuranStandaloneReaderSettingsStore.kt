@@ -7,6 +7,13 @@ import ai.bfb.azkar.quran.ui.QuranReaderAppearance
 class QuranStandaloneReaderSettingsStore(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
 
+    fun lastPage(): Int = preferences.getInt(KEY_LAST_PAGE, 1).coerceIn(1, 604)
+
+    fun saveLastPage(page: Int) {
+        require(page in 1..604)
+        check(preferences.edit().putInt(KEY_LAST_PAGE, page).commit()) { "تعذر حفظ موضع القراءة." }
+    }
+
     fun load(): QuranReaderAppearance = QuranReaderAppearance(
         presentationStage = preferences.getInt(KEY_STAGE, 0).coerceIn(0, 2),
         zoomStep = preferences.getInt(KEY_ZOOM, 0).coerceIn(0, 4),
@@ -37,6 +44,7 @@ class QuranStandaloneReaderSettingsStore(context: Context) {
 
     private companion object {
         const val PREFERENCES = "quran_standalone_reader_settings_v1"
+        const val KEY_LAST_PAGE = "last_page"
         const val KEY_STAGE = "presentation_stage"
         const val KEY_ZOOM = "zoom_step"
         const val KEY_TAJWEED = "tajweed_enabled"
