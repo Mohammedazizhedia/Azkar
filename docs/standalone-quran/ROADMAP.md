@@ -44,3 +44,13 @@
 
 ## Standalone extraction architecture
 See [ARCHITECTURE_EXTRACTION_PLAN.md](ARCHITECTURE_EXTRACTION_PLAN.md) for the verified current Gradle graph, host-specific coupling, target shared-engine modules, Azkar/standalone host adapters, data-preservation constraints and closed extraction sequence. No standalone app module exists yet; do not mistake the architecture plan for implementation completion.
+
+
+## Standalone extraction — first module complete in source (2026-12-29)
+- [x] Extract pure Quran domain models, package contracts, wird/search/settings/reader-library types into `:quran-domain`.
+- [x] Move and preserve the eight domain test files; run them as a dedicated `:quran-domain:test` CI task.
+- [x] Archive original source/test paths before removing them from active source sets.
+- [ ] Pass exact-head CI for the new module/dependency graph.
+- [ ] Extract Android data, signed downloads, QVP/QVL stores and audio into `:quran-data`.
+- [ ] Extract reusable Compose reader and study centers into `:quran-reader-ui`.
+- [ ] Implement Azkar host adapter and independent standalone `:quranApp` host.
