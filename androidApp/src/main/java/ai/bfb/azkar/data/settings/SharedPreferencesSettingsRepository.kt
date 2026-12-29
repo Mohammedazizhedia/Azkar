@@ -39,13 +39,8 @@ class SharedPreferencesSettingsRepository(
             preferences.getString(KEY_APPEARANCE_MODE, null),
             AppearanceMode.DARK
         )
-        val theme = preferences.getString(KEY_THEME_ID, null)
-            ?.let { value -> runCatching { ThemeId.valueOf(value) }.getOrNull() }
-            ?: if (preferences.contains(KEY_LEGACY_PALETTE)) {
-                legacyTheme(preferences.getInt(KEY_LEGACY_PALETTE, 0))
-            } else {
-                ThemeId.OBSIDIAN_HALO
-            }
+        // Legacy palette IDs are no longer loaded; every screen uses AzkarVisualTokens.
+        val theme = ThemeId.OBSIDIAN_HALO
 
         val fontScale = preferences.getFloat(KEY_FONT_SCALE, 1.0f)
             .coerceIn(AccessibilitySettings.MIN_FONT_SCALE, AccessibilitySettings.MAX_FONT_SCALE)
@@ -59,11 +54,6 @@ class SharedPreferencesSettingsRepository(
             lineSpacing = preferences.getFloat(KEY_LINE_SPACING, 1.0f).coerceIn(0.85f, 1.6f),
             cardCornerRadius = preferences.getFloat(KEY_CARD_RADIUS, 18f).coerceIn(8f, 30f),
             adhkarCardDesign = enumOrDefault(preferences.getString(KEY_ADHKAR_CARD_DESIGN, null), AdhkarCardDesign.NEW),
-            customAccentHex = preferences.getString(KEY_CUSTOM_ACCENT, "").orEmpty(),
-            customBackgroundHex = preferences.getString(KEY_CUSTOM_BACKGROUND, "").orEmpty(),
-            customTextHex = preferences.getString(KEY_CUSTOM_TEXT, "").orEmpty(),
-            customMutedHex = preferences.getString(KEY_CUSTOM_MUTED_TEXT, "").orEmpty(),
-            customAdhkarTextHex = preferences.getString(KEY_CUSTOM_ADHKAR_TEXT, "").orEmpty(),
             reduceMotion = preferences.getBoolean(KEY_REDUCE_MOTION, false),
             hapticsEnabled = preferences.getBoolean(KEY_HAPTICS, true),
             soundEnabled = preferences.getBoolean(KEY_SOUND, false),
@@ -75,9 +65,6 @@ class SharedPreferencesSettingsRepository(
         )
 
         val homeAppearance = HomeAppearanceSettings(
-            backgroundHex = preferences.getString(KEY_HOME_BACKGROUND, "").orEmpty(),
-            surfaceHex = preferences.getString(KEY_HOME_SURFACE, "").orEmpty(),
-            accentHex = preferences.getString(KEY_HOME_ACCENT, "").orEmpty(),
             cardStyle = enumOrDefault(preferences.getString(KEY_HOME_CARD_STYLE, null), HomeCardStyle.SOLID),
             cardOpacity = preferences.getFloat(KEY_HOME_CARD_OPACITY, 0.92f).coerceIn(0.35f, 1.0f),
             cardCornerRadius = preferences.getFloat(KEY_HOME_CARD_RADIUS, 20f).coerceIn(10f, 32f),
@@ -94,11 +81,7 @@ class SharedPreferencesSettingsRepository(
             backgroundPositionX = preferences.getFloat(KEY_HOME_IMAGE_POSITION_X, 0.5f).coerceIn(0f, 1f),
             backgroundPositionY = preferences.getFloat(KEY_HOME_IMAGE_POSITION_Y, 0.5f).coerceIn(0f, 1f),
             backgroundFit = enumOrDefault(preferences.getString(KEY_HOME_IMAGE_FIT, null), HomeBackgroundFit.CROP),
-            overlayHex = preferences.getString(KEY_HOME_OVERLAY_HEX, "#0A100E").orEmpty().takeIf { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) } ?: "#0A100E",
             overlayOpacity = preferences.getFloat(KEY_HOME_OVERLAY_OPACITY, 0.38f).coerceIn(0.25f, 0.85f),
-            themeMode = enumOrDefault(preferences.getString(KEY_HOME_THEME_MODE, null), HomeThemeMode.FOLLOW_GLOBAL),
-            textHex = preferences.getString(KEY_HOME_TEXT, "").orEmpty().takeIf { it.isEmpty() || it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }.orEmpty(),
-            mutedHex = preferences.getString(KEY_HOME_MUTED, "").orEmpty().takeIf { it.isEmpty() || it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }.orEmpty(),
             fontWeight = preferences.getInt(KEY_HOME_FONT_WEIGHT, 700).coerceIn(400, 900).let { it - (it % 100) },
             lineHeightMultiplier = preferences.getFloat(KEY_HOME_LINE_HEIGHT, 1.12f).coerceIn(0.9f, 1.6f),
             letterSpacingEm = preferences.getFloat(KEY_HOME_LETTER_SPACING, 0f).coerceIn(-0.02f, 0.12f),
@@ -140,7 +123,6 @@ class SharedPreferencesSettingsRepository(
         val editor = preferences.edit()
             .putString(KEY_APPEARANCE_MODE, settings.appearanceMode.name)
             .putString(KEY_TIME_FORMAT, settings.timeFormatPreference.name)
-            .putString(KEY_THEME_ID, settings.themeId.name)
             .putFloat(KEY_FONT_SCALE, settings.accessibility.fontScale)
             .putFloat(KEY_QURAN_FONT_SCALE, settings.accessibility.quranFontScale)
             .putString(KEY_FONT_FAMILY, settings.accessibility.fontFamily.name)
@@ -149,11 +131,6 @@ class SharedPreferencesSettingsRepository(
             .putFloat(KEY_LINE_SPACING, settings.accessibility.lineSpacing)
             .putFloat(KEY_CARD_RADIUS, settings.accessibility.cardCornerRadius)
             .putString(KEY_ADHKAR_CARD_DESIGN, settings.accessibility.adhkarCardDesign.name)
-            .putString(KEY_CUSTOM_ACCENT, settings.accessibility.customAccentHex)
-            .putString(KEY_CUSTOM_BACKGROUND, settings.accessibility.customBackgroundHex)
-            .putString(KEY_CUSTOM_TEXT, settings.accessibility.customTextHex)
-            .putString(KEY_CUSTOM_MUTED_TEXT, settings.accessibility.customMutedHex)
-            .putString(KEY_CUSTOM_ADHKAR_TEXT, settings.accessibility.customAdhkarTextHex)
             .putBoolean(KEY_REDUCE_MOTION, settings.accessibility.reduceMotion)
             .putBoolean(KEY_HAPTICS, settings.accessibility.hapticsEnabled)
             .putBoolean(KEY_SOUND, settings.accessibility.soundEnabled)
@@ -167,9 +144,6 @@ class SharedPreferencesSettingsRepository(
             .putString(KEY_COMPLETION_BEHAVIOR, settings.completionBehavior.name)
             .putBoolean(KEY_KEEP_SCREEN_ON, settings.keepScreenOnInFocusMode)
             .putBoolean(KEY_USE_IJTIHADI_COUNTS, settings.useIjtihadiCounts)
-            .putString(KEY_HOME_BACKGROUND, settings.homeAppearance.backgroundHex)
-            .putString(KEY_HOME_SURFACE, settings.homeAppearance.surfaceHex)
-            .putString(KEY_HOME_ACCENT, settings.homeAppearance.accentHex)
             .putString(KEY_HOME_CARD_STYLE, settings.homeAppearance.cardStyle.name)
             .putFloat(KEY_HOME_CARD_OPACITY, settings.homeAppearance.cardOpacity)
             .putFloat(KEY_HOME_CARD_RADIUS, settings.homeAppearance.cardCornerRadius)
@@ -186,20 +160,19 @@ class SharedPreferencesSettingsRepository(
             .putFloat(KEY_HOME_IMAGE_POSITION_X, settings.homeAppearance.backgroundPositionX)
             .putFloat(KEY_HOME_IMAGE_POSITION_Y, settings.homeAppearance.backgroundPositionY)
             .putString(KEY_HOME_IMAGE_FIT, settings.homeAppearance.backgroundFit.name)
-            .putString(KEY_HOME_OVERLAY_HEX, settings.homeAppearance.overlayHex)
             .putFloat(KEY_HOME_OVERLAY_OPACITY, settings.homeAppearance.overlayOpacity)
-            .putString(KEY_HOME_THEME_MODE, settings.homeAppearance.themeMode.name)
-            .putString(KEY_HOME_TEXT, settings.homeAppearance.textHex)
-            .putString(KEY_HOME_MUTED, settings.homeAppearance.mutedHex)
             .putInt(KEY_HOME_FONT_WEIGHT, settings.homeAppearance.fontWeight)
             .putFloat(KEY_HOME_LINE_HEIGHT, settings.homeAppearance.lineHeightMultiplier)
             .putFloat(KEY_HOME_LETTER_SPACING, settings.homeAppearance.letterSpacingEm)
             .putString(KEY_HOME_CARD_OVERRIDES, encodeCardOverrides(settings.homeAppearance.cardOverrides))
 
-        // Keep the legacy four-palette UI selection synchronized only for known
-        // legacy equivalents; never collapse an unrepresented theme into another.
-        legacyPaletteIndex(settings.themeId)?.let { editor.putInt(KEY_LEGACY_PALETTE, it) }
-
+        // Permanently retire legacy palette and custom-color keys; preserve unrelated settings.
+        listOf(
+            KEY_THEME_ID, KEY_LEGACY_PALETTE, KEY_CUSTOM_ACCENT, KEY_CUSTOM_BACKGROUND,
+            KEY_CUSTOM_TEXT, KEY_CUSTOM_MUTED_TEXT, KEY_CUSTOM_ADHKAR_TEXT,
+            KEY_HOME_BACKGROUND, KEY_HOME_SURFACE, KEY_HOME_ACCENT, KEY_HOME_OVERLAY_HEX,
+            KEY_HOME_THEME_MODE, KEY_HOME_TEXT, KEY_HOME_MUTED
+        ).forEach(editor::remove)
         check(editor.commit()) { "Unable to persist Azkar settings" }
     }
 
@@ -220,8 +193,6 @@ class SharedPreferencesSettingsRepository(
             value.cornerRadius?.let { item.put("radius", it.toDouble()) }
             value.paddingDp?.let { item.put("padding", it.toDouble()) }
             value.sectionSpacingDp?.let { item.put("spacing", it.toDouble()) }
-            value.accentHex?.let { item.put("accent", it) }
-            value.surfaceHex?.let { item.put("surface", it) }
             value.fontScale?.let { item.put("fontScale", it.toDouble()) }
             value.iconScale?.let { item.put("iconScale", it.toDouble()) }
             root.put(key, item)
@@ -244,8 +215,6 @@ class SharedPreferencesSettingsRepository(
                 cornerRadius = item.optDouble("radius", Double.NaN).takeIf { it.isFinite() && it in 10.0..32.0 }?.toFloat(),
                 paddingDp = item.optDouble("padding", Double.NaN).takeIf { it.isFinite() && it in 8.0..24.0 }?.toFloat(),
                 sectionSpacingDp = item.optDouble("spacing", Double.NaN).takeIf { it.isFinite() && it in 6.0..24.0 }?.toFloat(),
-                accentHex = item.optString("accent").takeIf { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) },
-                surfaceHex = item.optString("surface").takeIf { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) },
                 fontScale = item.optDouble("fontScale", Double.NaN).takeIf { it.isFinite() }?.toFloat()?.coerceIn(.8f, 1.5f),
                 iconScale = item.optDouble("iconScale", Double.NaN).takeIf { it.isFinite() }?.toFloat()?.coerceIn(.75f, 1.6f)
             )
