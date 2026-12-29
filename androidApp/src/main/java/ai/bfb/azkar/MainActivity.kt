@@ -309,8 +309,6 @@ private fun isColorDark(color: Color): Boolean {
     return luminance < 0.48
 }
 
-private fun Int.toThemeId(): ThemeId = ThemeId.values()[coerceIn(0, ThemeId.values().lastIndex)]
-
 class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
@@ -4342,7 +4340,6 @@ private fun AzkarApp(
             ) {
             AppearanceSheet(
                 palette = palette,
-                selected = paletteIndex,
                 fontScale = fontScale,
                 quranFontScale = appSettings.accessibility.quranFontScale,
                 fontFamily = appSettings.accessibility.fontFamily,
@@ -4351,11 +4348,6 @@ private fun AzkarApp(
                 lineSpacing = appSettings.accessibility.lineSpacing,
                 cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                 adhkarCardDesign = appSettings.accessibility.adhkarCardDesign,
-                customAccentHex = appSettings.accessibility.customAccentHex,
-                customBackgroundHex = appSettings.accessibility.customBackgroundHex,
-                customTextHex = appSettings.accessibility.customTextHex,
-                customMutedHex = appSettings.accessibility.customMutedHex,
-                customAdhkarTextHex = appSettings.accessibility.customAdhkarTextHex,
                 appearanceMode = appSettings.appearanceMode,
                 reduceMotion = appSettings.accessibility.reduceMotion,
                 hapticsEnabled = appSettings.accessibility.hapticsEnabled,
@@ -4389,9 +4381,6 @@ private fun AzkarApp(
                         .onFailure { appSettingsLoadError = it.message ?: "تعذر حفظ إعدادات الصفحة الرئيسية" }
                 },
                 onHomeCancel = { homeImageImportGeneration += 1; homePendingImportedImages.forEach { deleteHomeBackgroundImage(context, it) }; homePendingImportedImages = emptySet(); homeAppearanceDraft = appSettings.homeAppearance; showAppearance = false },
-                onHomeBackground = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(backgroundHex = value) },
-                onHomeSurface = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(surfaceHex = value) },
-                onHomeAccent = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(accentHex = value) },
                 onHomeCardStyle = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(cardStyle = value) },
                 onHomeCardOpacity = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(cardOpacity = value) },
                 onHomeCardRadius = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(cardCornerRadius = value) },
@@ -4439,11 +4428,6 @@ private fun AzkarApp(
                     appSettings = appSettings.copy(appearanceMode = mode)
                     persistAppSettings(appSettings)
                 },
-                onPalette = {
-                    paletteIndex = it
-                    appSettings = appSettings.copy(themeId = it.toThemeId())
-                    persistAppSettings(appSettings)
-                },
                 onQuranFont = { value ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(quranFontScale = value))
                     persistAppSettings(appSettings)
@@ -4472,26 +4456,6 @@ private fun AzkarApp(
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(adhkarCardDesign = value))
                     persistAppSettings(appSettings)
                 },
-                onCustomAccent = { value ->
-                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(customAccentHex = value))
-                    persistAppSettings(appSettings)
-                },
-                onCustomBackground = { value ->
-                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(customBackgroundHex = value))
-                    persistAppSettings(appSettings)
-                },
-                onCustomText = { value ->
-                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(customTextHex = value))
-                    persistAppSettings(appSettings)
-                },
-                onCustomMutedText = { value ->
-                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(customMutedHex = value))
-                    persistAppSettings(appSettings)
-                },
-                onCustomAdhkarText = { value ->
-                    appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(customAdhkarTextHex = value))
-                    persistAppSettings(appSettings)
-                },
                 onFont = {
                     fontScale = it
                     appSettings = appSettings.copy(
@@ -4501,7 +4465,6 @@ private fun AzkarApp(
                 },
                 onResetAppearance = {
                     fontScale = AccessibilitySettings().fontScale
-                    paletteIndex = ThemeId.EMERALD_SANCTUARY.ordinal
                     appSettings = appSettings.copy(
                         appearanceMode = AppearanceMode.SYSTEM,
                         themeId = ThemeId.EMERALD_SANCTUARY,
@@ -5332,18 +5295,12 @@ internal fun DailyPlanAdhkarReadingCard(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AppearanceSheet(
-    palette: Palette, selected: Int, fontScale: Float, quranFontScale: Float,
     fontFamily: FontFamilyChoice,
     adhkarFontFamily: FontFamilyChoice,
     adhkarLetterSpacing: Float,
     lineSpacing: Float,
     cardCornerRadius: Float,
     adhkarCardDesign: AdhkarCardDesign,
-    customAccentHex: String,
-    customBackgroundHex: String,
-    customTextHex: String,
-    customMutedHex: String,
-    customAdhkarTextHex: String,
     onQuranFont: (Float) -> Unit,
     onFontFamily: (FontFamilyChoice) -> Unit,
     onAdhkarFontFamily: (FontFamilyChoice) -> Unit,
@@ -5351,11 +5308,6 @@ private fun AppearanceSheet(
     onLineSpacing: (Float) -> Unit,
     onCardCornerRadius: (Float) -> Unit,
     onAdhkarCardDesign: (AdhkarCardDesign) -> Unit,
-    onCustomAccent: (String) -> Unit,
-    onCustomBackground: (String) -> Unit,
-    onCustomText: (String) -> Unit,
-    onCustomMutedText: (String) -> Unit,
-    onCustomAdhkarText: (String) -> Unit,
     onResetAppearance: () -> Unit,
     appearanceMode: AppearanceMode,
     reduceMotion: Boolean,
@@ -5374,9 +5326,6 @@ private fun AppearanceSheet(
     onHomePatch: (ai.bfb.azkar.domain.settings.HomeAppearanceSettings) -> Unit,
     onHomeSelectImage: (String) -> Unit,
     onHomeRemoveImage: (String) -> Unit,
-    onHomeBackground: (String) -> Unit,
-    onHomeSurface: (String) -> Unit,
-    onHomeAccent: (String) -> Unit,
     onHomeCardStyle: (HomeCardStyle) -> Unit,
     onHomeCardOpacity: (Float) -> Unit,
     onHomeCardRadius: (Float) -> Unit,
@@ -5397,7 +5346,6 @@ private fun AppearanceSheet(
     onHaptics: (Boolean) -> Unit,
     onSound: (Boolean) -> Unit,
     onAppearanceMode: (AppearanceMode) -> Unit,
-    onPalette: (Int) -> Unit, onFont: (Float) -> Unit, onDismiss: () -> Unit
 ) {
     val previewContext = LocalContext.current
     var showResetConfirmation by remember { mutableStateOf(false) }
