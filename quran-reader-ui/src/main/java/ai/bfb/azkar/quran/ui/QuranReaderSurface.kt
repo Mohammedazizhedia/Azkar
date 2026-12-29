@@ -90,6 +90,7 @@ fun QuranReaderSurface(
     onOpenRecitations: () -> Unit,
     onOpenDownloads: () -> Unit,
     onMarkPageRead: (() -> Unit)? = null,
+    onSaveBookmark: (() -> Unit)? = null,
     statusMessage: String? = null,
     onWordTap: ((String) -> Boolean)? = null,
     onWordLongPress: ((String) -> Unit)? = null,
@@ -150,6 +151,9 @@ fun QuranReaderSurface(
             ) {
                 Text("مصحف المدينة • حفص", color = Color(0xFFB7B7A9), fontSize = 9.sp)
                 TextButton(onClick = onOpenPagePicker) { Text("صفحة ${page.pageNumber} / 604", color = Color(0xFFC6A66A), fontSize = 11.sp) }
+                if (onSaveBookmark != null) {
+                    TextButton(onClick = onSaveBookmark) { Text("حفظ موضع", color = Color(0xFFE0C78F), fontSize = 9.sp) }
+                }
                 if (onMarkPageRead != null) {
                     TextButton(onClick = onMarkPageRead) { Text("اعتماد القراءة", color = Color(0xFFB8D1A2), fontSize = 9.sp) }
                 }
