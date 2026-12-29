@@ -227,6 +227,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     TextButton(onClick = ::pickUntilDate) { Text("التقويم") }
                     if (untilText.isNotBlank()) TextButton(onClick = { untilText = "" }) { Text("مسح") }
                 }
+                Text("هذا الحقل غير إلزامي: اتركه فارغًا ليستمر التكرار دون تاريخ نهاية.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 if (!validUntil) Text("تاريخ النهاية يجب أن يكون صحيحًا ولا يسبق تاريخ البداية.", color = MaterialTheme.colorScheme.error)
                 if (choosingSavedGroup) {
                     Text("اختر مجموعة أو أكثر من إدارة المجموعات والأذكار. الخطة اليومية تربط المجموعات فقط ولا تنشئ محتوى جديدًا.")
