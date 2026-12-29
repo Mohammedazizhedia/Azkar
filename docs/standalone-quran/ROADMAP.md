@@ -10,7 +10,7 @@
 ## Next milestone — extract `:quran-data` safely (2026-12-29)
 - [x] Pass exact-head no-APK CI after the extracted-domain test repair (run #7366).
 - [x] Inventory all 17 active Quran data files and inspect Gradle/module boundaries.
-- [ ] Define an injected Quran data configuration for the pinned Ed25519 public key; remove all reads of app `BuildConfig` from extracted code.
+- [x] Define a host-provided Quran catalog trust contract; repository and worker now use the same Azkar provider, with no app `BuildConfig` key dependency.
 - [ ] Separate recitation catalogue/audio contracts from app-owned classes and make QVP/QVL integration an explicit interface/module dependency.
 - [ ] Add isolated tests for catalog parsing/signature verification, HTTP policy, package validation and storage recovery before moving production files.
 - [ ] Create Android library `:quran-data`; migrate in small batches with archive-before-move and preserve Azkar storage/work identifiers.
@@ -41,5 +41,5 @@
 - [x] Replace parser dependencies on app-owned repository constants with a module-owned contract.
 - [x] Archive old active sources and add parser validation tests.
 - [ ] Pass exact-head no-APK CI for parser/model and signature verifier extraction.
-- [ ] Inject the pinned public-key trust configuration into download workers/repositories.
+- [x] Inject the pinned public-key trust configuration into the repository and route the worker through the same host provider.
 - [ ] Extract host-neutral HTTP and catalog fetch seams before moving WorkManager orchestration.
