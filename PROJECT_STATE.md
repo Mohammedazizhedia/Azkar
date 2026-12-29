@@ -360,3 +360,10 @@
 - No APK build or emulator run. Final CI and repository-wide color audit remain pending.
 
 - Follow-up cross-surface pass: widget appearance now ignores saved widget-specific theme selectors and follows the app's global light/dark setting; Widget Studio no longer exposes an independent theme selector. Quran chrome cards for Juz/Surah now use the app palette, while Mushaf paper, Tajweed rules and ayah selection colors remain purpose-specific semantic reading colors.
+
+
+## In-card semantic text colors — 2026-12-29
+- Reused the existing `AdhkarTextSurface` multi-tone design; no new text-color system or settings were invented.
+- The existing roles remain: high-contrast Arabic body, dedicated `palette.adhkarText` emphasis for Allah's name, accent for basmala/reference, and muted tone for leading metadata.
+- Connected `palette.adhkarText` to the shared reading surface for both ordinary adhkar and Daily Plan cards.
+- Added contrast enforcement (4.5:1 target) against the reading surface for body, emphasis, accent labels, and muted metadata in light/dark modes.
