@@ -1,3 +1,6 @@
+## 2026-12-29 — V13 source selection terminology
+- Updated source-selection documentation and validation messages to refer to the active V13 catalog, not V12. Updated the daily-plan source-selection test fixture.
+
 ## 2026-12-29 — Stable multi-group link ordering
 - Daily Plan now links multiple selected groups in their saved unified-manager order.
 
