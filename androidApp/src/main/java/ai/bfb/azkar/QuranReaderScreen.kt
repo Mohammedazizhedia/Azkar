@@ -994,7 +994,7 @@ internal fun QuranReaderScreen(
                     .quran3dLayer(effective3dDepth, textCard3dEnabled),
                 shape = if (textCard3dEnabled) RoundedCornerShape(18.dp) else RoundedCornerShape(0.dp),
                 colors = CardDefaults.cardColors(containerColor = if (textCard3dEnabled) Color.White else Color.Transparent),
-                border = if (textCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
+                border = if (textCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, accent) else null,
                 elevation = CardDefaults.cardElevation(defaultElevation = if (textCard3dEnabled) (9f * effective3dDepth).dp else 0.dp)
             ) {
             Column(Modifier.fillMaxSize()) {
@@ -1064,7 +1064,7 @@ internal fun QuranReaderScreen(
                 modifier = Modifier.quran3dLayer(effective3dDepth, cardsEnabled)
                     .clickable(enabled = activePackage != null || madinahPagesInstalled) { showJuzPicker = true },
                 shape = if (cardsEnabled) RoundedCornerShape(9.dp) else RoundedCornerShape(0.dp),
-                colors = CardDefaults.cardColors(containerColor = if (cardsEnabled) Color(0xFFFFFEFA) else Color.Transparent),
+                colors = CardDefaults.cardColors(containerColor = if (cardsEnabled) surface else Color.Transparent),
                 border = if (cardsEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
                 elevation = CardDefaults.cardElevation(defaultElevation = if (cardsEnabled) (4f * effective3dDepth).dp else 0.dp)
             ) {
@@ -1073,7 +1073,7 @@ internal fun QuranReaderScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
-                    Text("الجزء $currentJuzNumber", color = Color(0xFF123D32), fontWeight = FontWeight.Bold, fontSize = 9.sp)
+                    Text("الجزء $currentJuzNumber", color = text, fontWeight = FontWeight.Bold, fontSize = 9.sp)
                 }
             }
             Spacer(Modifier.weight(1f))
@@ -1081,14 +1081,14 @@ internal fun QuranReaderScreen(
                 modifier = Modifier.quran3dLayer(effective3dDepth, surahCard3dEnabled)
                     .clickable(enabled = activePackage != null || madinahPagesInstalled) { showSurahPicker = true },
                 shape = if (surahCard3dEnabled) RoundedCornerShape(12.dp) else RoundedCornerShape(0.dp),
-                colors = CardDefaults.cardColors(containerColor = if (surahCard3dEnabled) Color(0xFFFFFEFA) else Color.Transparent),
+                colors = CardDefaults.cardColors(containerColor = if (surahCard3dEnabled) surface else Color.Transparent),
                 border = if (surahCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
                 elevation = CardDefaults.cardElevation(defaultElevation = if (surahCard3dEnabled) (6f * effective3dDepth).dp else 0.dp)
             ) {
                 Text(
                     "سورة ${madinahSurahNames[currentSurahNumber]}",
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                    color = if (surahCard3dEnabled) Color(0xFF123D32) else text,
+                    color = text,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 10.sp
                 )
