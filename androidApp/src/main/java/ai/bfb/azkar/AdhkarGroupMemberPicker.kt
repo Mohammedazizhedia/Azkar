@@ -79,7 +79,8 @@ internal data class AdhkarGroupMemberOption(
     val sectionTitle: String = "أذكار متنوعة",
     val subgroupTitle: String = "بدون مجموعة فرعية",
     val sectionId: String = sectionTitle,
-    val subgroupId: String = subgroupTitle
+    val subgroupId: String = subgroupTitle,
+    val selectionId: String = id
 )
 
 /**
@@ -144,7 +145,7 @@ internal fun AdhkarGroupMemberPicker(
             ) {
                 sections.forEach { (sectionKey, sectionOptions) ->
                     val section = sectionOptions.first().sectionTitle.ifBlank { "أذكار متنوعة" }
-                    val sectionIds = sectionOptions.map { it.id }.toSet()
+                    val sectionIds = sectionOptions.map { it.selectionId }.toSet()
                     item(key = "section:$sectionKey") {
                         Row(
                             Modifier.fillMaxWidth().clickable {
@@ -167,8 +168,8 @@ internal fun AdhkarGroupMemberPicker(
                                     expandedSections = if (sectionKey in expandedSections) expandedSections - sectionKey else expandedSections + sectionKey
                                 }) {
                                     Icon(
-                                        if (section in expandedSections || search.isNotBlank()) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                        contentDescription = if (section in expandedSections) "طي المجموعة" else "فتح المجموعة"
+                                        if (sectionKey in expandedSections || search.isNotBlank()) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                        contentDescription = if (sectionKey in expandedSections) "طي المجموعة" else "فتح المجموعة"
                                     )
                                 }
                             }
@@ -178,7 +179,7 @@ internal fun AdhkarGroupMemberPicker(
                     if (sectionIsExpanded) sectionOptions.groupBy { it.subgroupId.ifBlank { it.subgroupTitle.ifBlank { "بدون مجموعة فرعية" } } }
                         .forEach { (subgroupId, subgroupOptions) ->
                             val subgroup = subgroupOptions.first().subgroupTitle.ifBlank { "بدون مجموعة فرعية" }
-                            val subgroupIds = subgroupOptions.map { it.id }.toSet()
+                            val subgroupIds = subgroupOptions.map { it.selectionId }.toSet()
                             val subgroupKey = "$sectionKey:$subgroupId"
                             item(key = "subgroup:$subgroupKey") {
                                 Row(
@@ -222,17 +223,17 @@ internal fun AdhkarGroupMemberPicker(
                                         }
                                         .clickable {
                                             onSelectionChange(
-                                                if (option.id in selectedIds) selectedIds - option.id
-                                                else selectedIds + option.id
+                                                if (option.selectionId in selectedIds) selectedIds - option.selectionId
+                                                else selectedIds + option.selectionId
                                             )
                                         }.padding(start = 28.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Checkbox(
-                                        checked = option.id in selectedIds,
+                                        checked = option.selectionId in selectedIds,
                                         onCheckedChange = { checked ->
                                             onSelectionChange(
-                                                if (checked) selectedIds + option.id else selectedIds - option.id
+                                                if (checked) selectedIds + option.selectionId else selectedIds - option.selectionId
                                             )
                                         }
                                     )
@@ -247,7 +248,7 @@ internal fun AdhkarGroupMemberPicker(
                                             )
                                         }
                                     }
-                                    if (option.id in selectedIds && onReorder != null) {
+                                    if (option.selectionId in selectedIds && onReorder != null) {
                                         val ordered = orderedSelectedIds.filter { it in selectedIds }
                                         Icon(
                                             Icons.Default.DragHandle,
