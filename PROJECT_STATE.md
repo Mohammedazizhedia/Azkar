@@ -1,3 +1,7 @@
+## V13 terminology and exact-main verification — 2026-12-29
+- Source group resolver and user-facing error terminology now consistently identify V13 as the active source. Updated the Daily Plan source-selection test fixture accordingly.
+- Latest code includes the expanded V13 tree, member-level selection, saved-group content preview, canonical ID normalization, and ordered multi-group linking. No APK or emulator.
+
 ## Daily Plan multi-group link order — 2026-12-29
 - Multiple selected user groups are linked in the exact saved order from the unified group manager, using the already-loaded repository snapshot. No extra store or repeated reads.
 
