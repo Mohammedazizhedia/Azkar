@@ -34,3 +34,11 @@
 - Wired `:androidApp` to depend on the new library; no existing Quran data source files, preference keys, files, or work identifiers were moved or changed.
 - Extended the no-APK CI gate to run `:quran-data:testDebugUnitTest` and `:quran-data:lintDebug`, while Android host compilation checks the module dependency graph.
 - Exact-head verification is required before moving any production implementation. No APK/emulator/device test; `main` untouched.
+
+
+## Pass 39 — first production data helper extracted (2026-12-29)
+- Moved `QuranCatalogSignatureVerifier` from `:androidApp` to `:quran-data`, retaining package and call-site API compatibility.
+- Archived the original file before deleting its active host copy.
+- Added `:quran-data` unit tests covering successful Ed25519 verification and rejection of modified catalog bytes.
+- Exact-head CI for the moved verifier and tests is pending. The earlier module-scaffold CI run is separate and does not verify this later change.
+- The app still supplies the pinned key through its existing BuildConfig; do not move parser/repository/worker code until the key is injected through a host-neutral configuration.
