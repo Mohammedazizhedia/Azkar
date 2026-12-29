@@ -1,6 +1,6 @@
 # Standalone Quran Encyclopedia — Product Scope and Acceptance
 
-**Status:** approved scope baseline; features below are not presumed implemented.  
+**Status:** consolidated scope baseline from the project discussions; features below are not presumed implemented and remain subject to user review.  
 **Implementation branch:** standalone-quran-app  
 **Architecture rule:** one Quran engine, two hosts (Azkar-integrated and standalone).  
 **No APK, emulator, device run or merge to main without explicit user approval.**
