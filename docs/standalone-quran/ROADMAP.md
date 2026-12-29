@@ -62,3 +62,33 @@
 
 - [x] Added a shared Mushaf reading surface with page chrome, page navigation, 3-stage width/focus presentation, reader settings, and host callbacks for bookmarks, search, tafsir, recitations and downloads.
 - [ ] Connect the shared reader surface to the host page store, settings persistence and real standalone navigation.
+
+
+## Authoritative product implementation status — 2026-12-29 (supersedes earlier pending-stage notes)
+
+### Implemented on `:standalone-quran-app`
+- [x] Standalone Android host `:quranApp` with its own application ID, settings namespace, private storage, calendar/time and reminder WorkManager chain.
+- [x] Shared reader surface integrated with the Madinah QVP/QVL pages, Tajweed scheme and ornament stores, appearance settings and persisted last-page position.
+- [x] Offline full-text search over the installed verified Hafs corpus, search history, private bookmarks and direct return to saved pages.
+- [x] Signed download center for Quran text, Madinah page/letter packages, supported tafsir packages and word-meaning packages; package-specific workers and install stores are host-isolated.
+- [x] Tafsir study center backed by installed, verified editions; word-meaning lookup and translation display when a compatible translation payload is installed.
+- [x] Reciter library with catalogue validation and streaming playback. Offline audio download remains disabled until the rights/redistribution status of each recording is cleared.
+- [x] Wird and khatmah centers connected to `QuranStudyCenterCoordinator`: plan creation, recurrence materialization, calendar entries, pause/resume, progress, missed-item rescheduling and reminder scheduling.
+- [x] Reader progress events: explicit page confirmation, plus automatic confirmation when leaving a page after the minimum reading dwell; events are intersected with active daily plan targets.
+- [x] Hifz and murajaah center with progressive word masking, saved sessions, mastery tracking and spaced-review scheduling.
+- [x] Tasmee center with private local audio recording, playback and deletion. Automatic speech-to-text/recitation comparison is not yet implemented; attempts remain explicitly marked as not compared.
+- [x] Quran topics center with topic descriptions and linked ayah references.
+- [x] Private personal library for bookmarks and recent searches.
+
+### Remaining product work
+- [ ] Finish the detailed global settings and statistics centers; the reader appearance settings are already persisted separately.
+- [ ] Add a licensed translation-package downloader/installer; translation display currently activates only when a compatible payload is present.
+- [ ] Enable offline recitation downloads only after per-reciter/per-recording rights and redistribution permissions are verified.
+- [ ] Add private study notes and richer personal-library organization.
+- [ ] Complete accessibility, tablet/phone layout and lifecycle review.
+- [ ] Add automated tasmee comparison only after selecting an offline-capable, licensed recognition approach and defining its accuracy/consent requirements.
+
+### Verification gate
+- [ ] One grouped exact-HEAD CI run must compile and lint `:quranApp`, `:quran-reader-ui`, `:quran-data`, and the Azkar host, and run the relevant unit tests.
+- CI is no-APK. No APK, emulator or device test has been started. `main` remains untouched.
+- The workflow now includes `:quranApp:compileDebugKotlin` and `:quranApp:lintDebug`; run the grouped gate after this coherent coding batch.
