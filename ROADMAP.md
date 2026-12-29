@@ -1,4 +1,5 @@
 ## V13 group-tree selection and Daily Plan link repair — 2026-12-29
+- Verification trigger: exact-main unit tests, Kotlin compilation, Android test compilation, and lint only; no APK/emulator.
 - [x] Keep every V13 source group collapsed by default.
 - [x] Expand a parent group to show its subgroups; expand each subgroup to show the actual adhkar content.
 - [x] Allow selecting a full group, subgroup, or individual adhkar while preserving sibling selections.
