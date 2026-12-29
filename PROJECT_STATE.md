@@ -358,3 +358,5 @@
 - AppearanceSheet font-scale callback contract restored after CI identified unresolved `onFont` references.
 - Reading cards now use high-contrast theme text for the Arabic body; divine-name occurrences receive restrained accent emphasis, while basmala/reference/metadata retain their semantic accent/muted roles. Accent emphasis is contrast-checked against the reading surface.
 - No APK build or emulator run. Final CI and repository-wide color audit remain pending.
+
+- Follow-up cross-surface pass: widget appearance now ignores saved widget-specific theme selectors and follows the app's global light/dark setting; Widget Studio no longer exposes an independent theme selector. Quran chrome cards for Juz/Surah now use the app palette, while Mushaf paper, Tajweed rules and ayah selection colors remain purpose-specific semantic reading colors.
