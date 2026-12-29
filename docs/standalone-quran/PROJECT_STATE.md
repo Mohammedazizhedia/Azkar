@@ -105,3 +105,6 @@
 
 ## Final compile gate — 2026-12-29
 - Run grouped exact-HEAD compile/tests/lint after the download-center, named-bookmark and standalone-audio isolation changes. APK and emulator/device work remain excluded.
+
+- Recitation center remains streaming-first. Offline recording downloads are gated in the standalone UI until recording-specific redistribution rights are verified; the shared worker retains a validated host-private storage-root seam for a future permitted release.
+- Catalog entries for translations/recitations without a compatible verified installer are shown as unavailable and cannot be queued accidentally.
