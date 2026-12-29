@@ -26,7 +26,7 @@ class DailyPlanAdhkarRuleRepository(
         updateSchedule: Boolean = false
     ) = mutateOpenDate(date) { bundle ->
         require(replacement.axis == PlanAxis.ADHKAR && !replacement.canonicalContentId.isNullOrBlank() &&
-            !replacement.sourcePlacementId.isNullOrBlank()) { "تعديل الذكر يحتاج سجل V11 وموضعًا أصليًا موثقًا." }
+            !replacement.sourcePlacementId.isNullOrBlank()) { "تعديل الذكر يحتاج سجل V13 وموضعًا أصليًا موثقًا." }
 
         fun validatePlacement(placement: PlanPlacement) {
             require(placement in setOf(
