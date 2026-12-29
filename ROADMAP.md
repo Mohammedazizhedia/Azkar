@@ -1,3 +1,13 @@
+## Milestone 23 — Daily adhkar group linking and manager reliability
+- [x] Move the optional repeat end date to the first step of Daily Plan group linking.
+- [x] Provide date picker, direct ISO date entry, and clear action.
+- [x] Refresh the saved-group list from Daily Plan after changes in the unified manager.
+- [x] Make group color swatches visibly selectable and reliably clickable.
+- [x] Show resolved group membership and prevent saving empty groups in the UI and domain layer.
+- [x] Add regression coverage for empty-group rejection.
+- [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
+- [ ] Produce the review APK after source verification; no emulator/device run.
+
 ## Milestone 22 — One matte black + gold theme
 - [x] Replace all active ThemeId palette selection with one canonical light/dark pair.
 - [x] Use matte black and matte gold accents in both modes; retain warm ivory/light reading surfaces and accessible text contrast.
