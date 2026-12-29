@@ -258,3 +258,8 @@
 - [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
 - [ ] Verify single-step and long-press-all behavior on phone and Huawei MatePad.
 - No APK or emulator unless explicitly requested.
+
+- [x] Correct the Daily Plan compile errors found by CI and preserve legacy adhkar across separate progress contexts.
+- [x] Make legacy direct-group cards collapsed by default and expandable.
+- [ ] Confirm unified group manager runtime crash using device stack trace and verify the last item is reachable on tablet.
+- [ ] Pass exact-main Kotlin tests/compilation/lint; no APK/emulator.
