@@ -1,0 +1,55 @@
+package ai.bfb.azkar.domain.quran
+
+import java.time.LocalDate
+import java.time.LocalTime
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class QuranStudyCenterSerializationTest {
+    private val json = Json { encodeDefaults = true; explicitNulls = false }
+
+    @Test fun planRoundTripsDateTimeAndTargetMetadata() {
+        val original = QuranStudyPlan(
+            id = "wird-1",
+            title = "ورد الفجر",
+            kind = QuranPlanKind.WIRD,
+            target = QuranTargetRange(QuranTargetUnit.PAGE, 10, 20),
+            schedule = QuranScheduleRule(
+                recurrence = QuranRecurrence.WEEKLY,
+                startDate = LocalDate.parse("2026-12-29"),
+                endDate = LocalDate.parse("2027-02-01"),
+                weekdays = setOf(2, 4, 6),
+                preferredTime = LocalTime.parse("05:15"),
+                reminderEnabled = true
+            ),
+            createdAtEpochMillis = 100L
+        )
+        val restored = json.decodeFromString<QuranStudyPlan>(json.encodeToString(original))
+        assertEquals(original, restored)
+    }
+
+    @Test fun tasmeeAttemptPreservesPrivateRecordingReferenceAndMistakes() {
+        val original = QuranTasmeeAttempt(
+            id = "attempt-1",
+            planId = "hifz-1",
+            references = listOf(QuranAyahReference(2, 255)),
+            privateRecordingLocation = "content://private/recording/1",
+            durationMillis = 18_000,
+            mistakes = listOf(
+                QuranMemorizationMistake(
+                    id = "mistake-1",
+                    reference = QuranAyahReference(2, 255),
+                    kind = QuranMistakeKind.OMISSION,
+                    note = "موضع يحتاج مراجعة",
+                    occurredAtEpochMillis = 200L
+                )
+            ),
+            textComparisonStatus = TextComparisonStatus.ASSISTIVE_ONLY,
+            createdAtEpochMillis = 150L
+        )
+        assertEquals(original, json.decodeFromString<QuranTasmeeAttempt>(json.encodeToString(original)))
+    }
+}
