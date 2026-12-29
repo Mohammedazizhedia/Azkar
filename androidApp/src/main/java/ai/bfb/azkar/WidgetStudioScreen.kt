@@ -19,6 +19,9 @@ import ai.bfb.azkar.domain.widget.DashboardWidgetBackground
 import ai.bfb.azkar.domain.widget.DashboardWidgetElement
 import ai.bfb.azkar.domain.widget.DashboardWidgetLayout
 import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
+import ai.bfb.azkar.domain.widget.WidgetCanvasLayoutMode
+import ai.bfb.azkar.domain.widget.WidgetCanvasElement
+import ai.bfb.azkar.domain.widget.WidgetCanvasElementKind
 import ai.bfb.azkar.domain.widget.AsrJuristicMethod
 import ai.bfb.azkar.domain.widget.HighLatitudeRule
 import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
