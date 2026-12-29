@@ -1,5 +1,14 @@
 # Project State — 2026-12-28
 
+## Daily Plan adhkar legacy cleanup — 2026-12-29
+- Legacy standalone adhkar rules sharing the same placement, progress context, and origin are consolidated into one collapsed group card; distinct progress contexts remain separate.
+- Member title/cumulative preview rows stay hidden while a saved group is collapsed. The group starts collapsed on entering View.
+- The empty-state message now checks both linked saved groups and legacy/direct adhkar rules, preventing a false “no groups” message while cards are visible.
+- A legacy/direct group card has a guarded “حذف المجموعة القديمة” action. It removes only the represented adhkar items from open Daily Plan rules; it does not delete V13 records or closed-day archives.
+- Unified group editor source lists de-duplicate repeated V13 group/subgroup IDs before composing LazyColumn items, avoiding duplicate-key crashes.
+- V5 group decoding repairs duplicate display positions deterministically while preserving every group and membership. Duplicate group IDs or invalid content still fail closed; no data is silently dropped.
+- Regression coverage added for duplicate-position recovery. Not yet compiled or run; no APK/emulator validation.
+
 ## Source of truth
 - Repository: `Mohammedazizhedia/Azkar`
 - Active branch: `main`
