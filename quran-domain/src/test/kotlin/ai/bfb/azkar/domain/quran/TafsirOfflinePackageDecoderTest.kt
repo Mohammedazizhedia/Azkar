@@ -29,7 +29,7 @@ class TafsirOfflinePackageDecoderTest {
     @Test fun rejectsTamperedContent() {
         val entries = """{"entries":[{"surahNumber":1,"ayahNumber":1,"commentary":"نص"}]}""".toByteArray()
         assertThrows(IllegalArgumentException::class.java) {
-            TafsirOfflinePackageDecoder.decode(manifest(entries), (entries + 32).toByteArray())
+            TafsirOfflinePackageDecoder.decode(manifest(entries), entries + byteArrayOf(32))
         }
     }
 
