@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -66,6 +67,9 @@ internal fun AdhkarReadingCard(
 ) {
     var swipeDistance by remember(dhikr.id) { mutableFloatStateOf(0f) }
     val verificationColor = editorialStatusColor(dhikr.editorialStatus)
+    val darkGoldRelief = palette.background.red + palette.background.green + palette.background.blue < 1.5f &&
+        palette.accent.isMatteGoldAccent()
+    val goldRelief = matteGold3D(palette.accent, darkGoldRelief)
     // Give the actual Arabic body its own theme-derived color instead of leaving all card content monochrome.
     val readingContentColor = ensureContrast(
         if (useCustomAdhkarTextColor) palette.adhkarText else palette.accent,
@@ -128,10 +132,16 @@ internal fun AdhkarReadingCard(
             .clip(RoundedCornerShape(cardCornerRadius.dp))
             .background(palette.surface)
             .border(
-                if (isReorderTarget) 2.5.dp else if (showVerificationColors && verificationColorStyle == "BORDER") 1.5.dp else 1.dp,
-                if (isReorderTarget) palette.accent.copy(alpha = .95f)
-                else if (showVerificationColors && verificationColorStyle == "BORDER") verificationColor.copy(alpha = .82f)
-                else palette.accent.copy(alpha = .58f),
+                BorderStroke(
+                    if (isReorderTarget) 2.5.dp else if (showVerificationColors && verificationColorStyle == "BORDER") 1.5.dp else 1.dp,
+                    when {
+                        isReorderTarget && darkGoldRelief -> goldRelief.brush()
+                        isReorderTarget -> SolidColor(palette.accent.copy(alpha = .95f))
+                        showVerificationColors && verificationColorStyle == "BORDER" -> SolidColor(verificationColor.copy(alpha = .82f))
+                        darkGoldRelief -> goldRelief.brush()
+                        else -> SolidColor(palette.accent.copy(alpha = .58f))
+                    }
+                ),
                 RoundedCornerShape(cardCornerRadius.dp)
             )
             .drawWithContent {
@@ -139,20 +149,20 @@ internal fun AdhkarReadingCard(
                 if (threeDimensionalStyle) {
                     val inset = 3.dp.toPx()
                     drawRoundRect(
-                        color = palette.accent.copy(alpha = .48f),
+                        brush = if (darkGoldRelief) goldRelief.brush() else Brush.linearGradient(listOf(palette.accent.copy(alpha = .48f), palette.accent.copy(alpha = .48f))),
                         topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
                         size = androidx.compose.ui.geometry.Size(size.width - inset * 2, size.height - inset * 2),
                         cornerRadius = androidx.compose.ui.geometry.CornerRadius((cardCornerRadius - 2f).coerceAtLeast(4f).dp.toPx()),
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.4.dp.toPx())
                     )
                     drawLine(
-                        color = palette.accent.copy(alpha = .72f),
+                        color = if (darkGoldRelief) goldRelief.deepShade.copy(alpha = .92f) else palette.accent.copy(alpha = .72f),
                         start = androidx.compose.ui.geometry.Offset(8.dp.toPx(), size.height - 2.dp.toPx()),
                         end = androidx.compose.ui.geometry.Offset(size.width - 8.dp.toPx(), size.height - 2.dp.toPx()),
                         strokeWidth = 2.dp.toPx()
                     )
                     drawLine(
-                        color = palette.accent.copy(alpha = .42f),
+                        color = if (darkGoldRelief) goldRelief.shade.copy(alpha = .86f) else palette.accent.copy(alpha = .42f),
                         start = androidx.compose.ui.geometry.Offset(size.width - 2.dp.toPx(), 8.dp.toPx()),
                         end = androidx.compose.ui.geometry.Offset(size.width - 2.dp.toPx(), size.height - 8.dp.toPx()),
                         strokeWidth = 2.dp.toPx()
