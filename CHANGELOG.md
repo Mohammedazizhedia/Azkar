@@ -1,3 +1,11 @@
+## 2026-12-29 — Single matte black + gold theme
+- Replaced the active multi-palette resolver with one canonical light/dark palette pair: warm ivory + near-black + matte gold for light mode, deep matte black + warm text + the same matte gold family for dark mode.
+- All legacy ThemeIds now resolve to the same pair; persisted IDs and old custom HEX preferences are retained for compatibility but isolated from rendered colors.
+- Home now inherits the global mode and palette. Removed independent home theme/color controls and app custom-color controls; retained non-color layout, typography, density, and image presentation settings.
+- Extended matte 3D gold relief to shared glass surfaces, icon tiles, and primary action buttons in both appearance modes.
+- Added tests for identical palette resolution across all legacy ThemeIds and gold-relief availability in both modes.
+- Quran paper/tajweed/ayah selection, editorial verification, and warning/error semantics remain intentionally independent.
+- Exact-main CI and bespoke UI color audit pending. No APK or emulator.
 ## 2026-12-29 — Matte 3D gold treatment (expanded; final audit open)
 - Connected the five-layer relief brush to rendered shared glass surfaces, icon tiles, primary action buttons, Daily Plan/adhkar reading cards, Home/drawer cards, settings navigation and content-management cards, appointment cards, and prayer dashboard cards.
 - Removed the glass opacity/glow visibility gate for dark gold surfaces; full opacity and zero glow no longer suppress the gold edge.
