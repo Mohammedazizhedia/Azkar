@@ -1,7 +1,8 @@
-## 2026-12-29 — Matte 3D gold treatment (partial; follow-up in progress)
-- Added layered matte-gold tokens and regression coverage, but the first pass did not connect the token brush to rendered UI elements.
-- Found and fixed a visibility gate that suppressed gold edging when glass opacity was full and glow was zero; added a restrained gold-tinted surface gradient to shared semantic icon tiles.
-- Remaining: audit custom surfaces/buttons/text/icon paths that bypass shared glass components, then wire the 3D treatment only to intended gold-accent elements. CI for the visibility fix is queued. No APK/emulator.
+## 2026-12-29 — Matte 3D gold treatment (expanded; final audit open)
+- Connected the five-layer relief brush to rendered shared glass surfaces, icon tiles, primary action buttons, Daily Plan/adhkar reading cards, Home/drawer cards, appointment cards, and prayer dashboard cards.
+- Removed the glass opacity/glow visibility gate for dark gold surfaces; full opacity and zero glow no longer suppress the gold edge.
+- Kept the treatment limited to dark gold-accent palettes. Light themes and non-gold themes retain their prior surfaces and accents; Quran paper/tajweed semantic colors remain separate.
+- Added regression coverage for relief brushes and gold-vs-non-gold theme gating. Remaining: audit bespoke components not using these shared paths and verify CI. No APK/emulator.
 
 ## 2026-12-29 — Home theme inheritance correction
 - Home now resolves its selected Light/Dark/Follow-global mode through the same saved ThemeId palette as the rest of the app; previously it silently substituted a separate hardcoded black/gold palette.
