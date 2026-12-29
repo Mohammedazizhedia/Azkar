@@ -1643,8 +1643,16 @@ private fun AzkarApp(
     }
     var selectionMode by remember { mutableStateOf(false) }
     var focusMode by remember { mutableStateOf(false) }
+    var isCoverMode by remember { mutableStateOf(false) }
     var adhkarChromeVisible by remember { mutableStateOf(true) }
-    LaunchedEffect(isAdhkarExperienceRoute) { if (isAdhkarExperienceRoute) adhkarChromeVisible = true }
+    LaunchedEffect(isAdhkarExperienceRoute) {
+        if (isAdhkarExperienceRoute) {
+            adhkarChromeVisible = true
+        } else {
+            isCoverMode = false
+            adhkarChromeVisible = true
+        }
+    }
     // Plan sessions open as an immersive reading surface on phones; a tap restores the chrome.
     LaunchedEffect(dailyPlanSessionDhikrIds) {
         adhkarChromeVisible = dailyPlanSessionDhikrIds == null
@@ -2153,6 +2161,10 @@ private fun AzkarApp(
             }
         }
     }
+    BackHandler(enabled = isCoverMode) {
+        isCoverMode = false
+        adhkarChromeVisible = true
+    }
     SideEffect {
         // Keep the Mushaf portrait without forcing every other app screen into portrait.
         activity?.requestedOrientation = if (showQuranReader) {
@@ -2164,7 +2176,7 @@ private fun AzkarApp(
             window.statusBarColor = palette.background.toArgb()
             window.navigationBarColor = palette.background.toArgb()
             @Suppress("DEPRECATION")
-            window.decorView.systemUiVisibility = if (isQuranImmersiveMode) {
+            window.decorView.systemUiVisibility = if (isQuranImmersiveMode || isCoverMode) {
                 android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or
                     android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
                     android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
@@ -2653,9 +2665,13 @@ private fun AzkarApp(
             if (appSettings.themeId == ThemeId.AURORA_A || appSettings.themeId == ThemeId.EMERALD_SANCTUARY) {
                 // Emerald Sanctuary uses its opaque palette background; do not layer the
                 // legacy Aurora radial atmosphere over every screen.
-                Modifier.fillMaxSize().background(customBackground ?: palette.background).statusBarsPadding().navigationBarsPadding()
+                Modifier.fillMaxSize().background(customBackground ?: palette.background)
+                    .then(if (isCoverMode) Modifier else Modifier.statusBarsPadding().navigationBarsPadding())
             } else {
-                with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, customBackground ?: palette.background).statusBarsPadding().navigationBarsPadding() }
+                with(AzkarVisualTokens) {
+                    Modifier.fillMaxSize().auroraBackground(isDarkAppearance, customBackground ?: palette.background)
+                        .then(if (isCoverMode) Modifier else Modifier.statusBarsPadding().navigationBarsPadding())
+                }
             }
         ) {
             AzkarAppearanceProvider(
@@ -2836,7 +2852,29 @@ private fun AzkarApp(
                                 text = { Text(if (focusMode) "إنهاء وضع التركيز" else "وضع التركيز") },
                                 leadingIcon = { Icon(Icons.Default.CenterFocusStrong, contentDescription = null) },
                                 enabled = adhkarBrowseLevel == 2,
-                                onClick = { showDhikrToolsMenu = false; focusMode = !focusMode; adhkarChromeVisible = true; focusIndex = 0 }
+                                onClick = {
+                                    showDhikrToolsMenu = false
+                                    focusMode = !focusMode
+                                    if (focusMode) isCoverMode = false
+                                    adhkarChromeVisible = true
+                                    focusIndex = 0
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(if (isCoverMode) "إنهاء وضع الغلاف" else "وضع الغلاف") },
+                                leadingIcon = { Icon(Icons.Default.AutoStories, contentDescription = null) },
+                                enabled = adhkarBrowseLevel == 2 && (isCoverMode || !focusMode),
+                                onClick = {
+                                    showDhikrToolsMenu = false
+                                    if (isCoverMode) {
+                                        isCoverMode = false
+                                        adhkarChromeVisible = true
+                                    } else {
+                                        focusMode = false
+                                        isCoverMode = true
+                                        adhkarChromeVisible = false
+                                    }
+                                }
                             )
                         }
                     }
@@ -4193,6 +4231,22 @@ private fun AzkarApp(
                         onBack = { showWidgetStudio = false; when { returnToPrayerAfterWidgetStudio -> { returnToPrayerAfterWidgetStudio = false; showPrayerDashboard = true }; returnToSettingsAfterWidgetStudio -> { returnToSettingsAfterWidgetStudio = false; showSettings = true }; else -> showHomeDashboard = true } },
                         isDarkAppearance = isDarkAppearance
                     )
+                }
+            }
+            if (isCoverMode && !adhkarChromeVisible) {
+                Surface(
+                    modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(42.dp),
+                    shape = CircleShape,
+                    color = palette.surface.copy(alpha = .88f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent.copy(alpha = .38f)),
+                    shadowElevation = 4.dp
+                ) {
+                    IconButton(
+                        onClick = { isCoverMode = false; adhkarChromeVisible = true },
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        Icon(Icons.Default.Close, contentDescription = "إنهاء وضع الغلاف", tint = palette.accent)
+                    }
                 }
             }
             if (!isQuranImmersiveMode && (!isAdhkarExperienceRoute || adhkarChromeVisible)) {
