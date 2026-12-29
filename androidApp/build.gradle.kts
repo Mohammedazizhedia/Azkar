@@ -105,8 +105,6 @@ dependencies {
     implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     // Safe streaming TAR.GZ parsing for the independently signed Madinah page package.
     implementation("org.apache.commons:commons-compress:1.27.1")
-    // Quran.ws source-verified Hafs text and native vector Mushaf page renderer.
-    implementation("ws.quran:quran-text:0.1.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
