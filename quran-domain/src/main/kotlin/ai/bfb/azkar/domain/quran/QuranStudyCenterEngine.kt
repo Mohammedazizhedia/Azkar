@@ -34,6 +34,50 @@ object QuranStudyCenterEngine {
             .toSet()
     }
 
+    /** Resolve a user target to the exact contiguous range in the verified canonical ayah index. */
+    fun resolveTargetOrdinals(target: QuranTargetRange, corpus: List<QuranAyah>): IntRange {
+        require(corpus.size == 6_236) { "يجب استخدام فهرس المصحف الكامل الموثق." }
+        require(corpus.first().surahNumber == 1 && corpus.first().ayahNumber == 1)
+        require(corpus.zipWithNext().all { (a, b) ->
+            (b.surahNumber == a.surahNumber && b.ayahNumber == a.ayahNumber + 1) ||
+                (b.surahNumber == a.surahNumber + 1 && b.ayahNumber == 1)
+        }) { "فهرس الآيات غير مرتب ترتيبًا مصحفيًا صحيحًا." }
+        if (target.unit == QuranTargetUnit.AYAH) return target.start..target.endInclusive
+        val matches = corpus.mapIndexedNotNull { index, ayah ->
+            val selected = when (target.unit) {
+                QuranTargetUnit.AYAH -> false
+                QuranTargetUnit.PAGE -> ayah.pageNumber in target.start..target.endInclusive
+                QuranTargetUnit.SURAH -> ayah.surahNumber in target.start..target.endInclusive
+                QuranTargetUnit.JUZ -> ayah.juzNumber in target.start..target.endInclusive
+                QuranTargetUnit.HIZB -> ayah.hizbQuarter in ((target.start - 1) * 4 + 1)..(target.endInclusive * 4)
+            }
+            if (selected) index + 1 else null
+        }
+        require(matches.isNotEmpty()) { "النطاق المحدد غير موجود في فهرس المصحف." }
+        return matches.first()..matches.last()
+    }
+
+    /** Sequential plans distribute the complete target once across their scheduled dates. */
+    fun allocateSequentialRanges(
+        target: IntRange,
+        dates: List<LocalDate>
+    ): Map<LocalDate, IntRange> {
+        require(!target.isEmpty() && target.first in 1..6_236 && target.last in target.first..6_236)
+        require(dates.isNotEmpty() && dates.distinct().size == dates.size)
+        val orderedDates = dates.sorted()
+        val itemCount = target.last - target.first + 1
+        val activeDays = minOf(orderedDates.size, itemCount)
+        val base = itemCount / activeDays
+        val extra = itemCount % activeDays
+        var cursor = target.first
+        return orderedDates.take(activeDays).mapIndexed { index, date ->
+            val count = base + if (index < extra) 1 else 0
+            val range = cursor..(cursor + count - 1)
+            cursor += count
+            date to range
+        }.toMap()
+    }
+
     fun progressPercent(targetCount: Int, completedCount: Int): Int {
         require(targetCount > 0 && completedCount >= 0)
         return ((completedCount.coerceAtMost(targetCount) * 100.0) / targetCount).toInt()
