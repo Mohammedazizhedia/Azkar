@@ -78,7 +78,7 @@
 - [x] Hifz and murajaah center with progressive word masking, saved sessions, mastery tracking and spaced-review scheduling.
 - [x] Tasmee center with private local audio recording, playback and deletion. Automatic speech-to-text/recitation comparison is not yet implemented; attempts remain explicitly marked as not compared.
 - [x] Quran topics center with topic descriptions and linked ayah references.
-- [x] Private personal library for bookmarks and recent searches.
+- [x] Private personal library for bookmarks, ayah notes and recent searches.
 - [x] Standalone statistics and settings centers, notification permission handling, persisted reader appearance and private ayah notes.
 
 ### Remaining product work
