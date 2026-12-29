@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.weight
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogContract
 import ai.bfb.azkar.data.quran.QuranDownloadCatalogItem
+import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
 import ai.bfb.azkar.data.quranws.QuranWsMadinahPackageContract
 import ai.bfb.azkar.data.quranws.QuranWsPageStore
 import ai.bfb.azkar.data.quranws.QuranWsTajweedSchemeStore
@@ -67,6 +68,8 @@ import ai.bfb.azkar.quran.ui.QuranReviewCardState
 import ai.bfb.azkar.quran.ui.QuranTasmeeCardState
 import ai.bfb.azkar.quran.ui.QuranTasmeeRecordDialog
 import ai.bfb.azkar.quran.ui.QuranTasmeeCenterScreen
+import ai.bfb.azkar.quran.ui.QuranTafsirEditionOption
+import ai.bfb.azkar.quran.ui.QuranTafsirStudyScreen
 import ai.bfb.azkar.quran.ui.QuranTopicsCenterScreen
 import ai.bfb.azkar.quran.ui.QuranTopicEditorDialog
 import ai.bfb.azkar.quran.ui.QuranTopicAyahDialog
@@ -95,6 +98,11 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var downloadCatalog by remember { mutableStateOf<List<QuranDownloadCatalogItem>>(emptyList()) }
                 var installedPackages by remember { mutableStateOf<Map<String, Boolean>>(emptyMap()) }
                 var downloadCatalogError by remember { mutableStateOf<String?>(null) }
+                var selectedTafsirId by remember { mutableStateOf<String?>(null) }
+                var tafsirSurahNumber by remember { mutableStateOf("1") }
+                var tafsirAyahNumber by remember { mutableStateOf("1") }
+                var tafsirCommentary by remember { mutableStateOf<String?>(null) }
+                var tafsirError by remember { mutableStateOf<String?>(null) }
                 var readerAppearance by remember { mutableStateOf(readerSettingsStore.load()) }
                 var readerPageNumber by remember { mutableStateOf(1) }
                 var readerPage by remember { mutableStateOf<QuranReaderSurfacePage?>(null) }
@@ -174,6 +182,9 @@ class QuranStandaloneActivity : ComponentActivity() {
                         }
                         downloadCatalog = items
                         installedPackages = installed
+                        if (selectedTafsirId == null || installed[selectedTafsirId] != true) {
+                            selectedTafsirId = items.firstOrNull { it.category == "tafsir" && installed[it.packageId] == true }?.packageId
+                        }
                         downloadCatalogError = null
                     } catch (error: Exception) {
                         downloadCatalogError = error.message ?: "تعذر تحميل كتالوج التنزيل."
@@ -414,17 +425,51 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 )
                             }
                         }
-                        QuranCenterDestination.DOWNLOADS, QuranCenterDestination.TAFSIR,
-                        QuranCenterDestination.TRANSLATIONS, QuranCenterDestination.WORD_MEANINGS -> {
+                        QuranCenterDestination.TAFSIR -> {
+                            val editions = downloadCatalog.filter { it.category == "tafsir" && installedPackages[it.packageId] == true }
+                                .map { QuranTafsirEditionOption(it.packageId, it.title) }
+                            val selectedEdition = editions.firstOrNull { it.id == selectedTafsirId }
+                            QuranTafsirStudyScreen(
+                                editions = editions,
+                                selectedEditionId = selectedEdition?.id,
+                                surahNumber = tafsirSurahNumber,
+                                ayahNumber = tafsirAyahNumber,
+                                commentary = tafsirCommentary,
+                                editionLabel = selectedEdition?.label ?: "",
+                                errorMessage = tafsirError,
+                                onSelectEdition = { selectedTafsirId = it; tafsirCommentary = null; tafsirError = null },
+                                onSurahChange = { tafsirSurahNumber = it.filter(Char::isDigit).take(3); tafsirError = null },
+                                onAyahChange = { tafsirAyahNumber = it.filter(Char::isDigit).take(3); tafsirError = null },
+                                onLookup = {
+                                    val surah = tafsirSurahNumber.toIntOrNull()
+                                    val ayah = tafsirAyahNumber.toIntOrNull()
+                                    val editionId = selectedEdition?.id
+                                    if (surah == null || surah !in 1..114 || ayah == null || ayah !in 1..QuranWsHafsTextSource.surahAyahCount(surah)) {
+                                        tafsirError = "راجع رقم السورة والآية."
+                                    } else if (editionId == null) {
+                                        tafsirError = "نزّل تفسيرًا أولًا."
+                                    } else scope.launch {
+                                        tafsirError = null
+                                        tafsirCommentary = withContext(Dispatchers.IO) {
+                                            TafsirOfflinePackageStore(applicationContext).commentaryFor(editionId, surah, ayah)
+                                        }
+                                        if (tafsirCommentary == null) tafsirError = "لا يتوفر تفسير لهذا الموضع في النسخة المثبتة."
+                                    }
+                                },
+                                onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS },
+                                onBack = { selectedCenter = null },
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                        QuranCenterDestination.DOWNLOADS, QuranCenterDestination.TRANSLATIONS,
+                        QuranCenterDestination.WORD_MEANINGS -> {
                             val filtered = when (center) {
-                                QuranCenterDestination.TAFSIR -> downloadCatalog.filter { it.category == "tafsir" }
                                 QuranCenterDestination.TRANSLATIONS -> downloadCatalog.filter { it.category == "translation" }
                                 QuranCenterDestination.WORD_MEANINGS -> downloadCatalog.filter { it.category == QuranDownloadCatalogContract.CATEGORY_TAJWEED_WORD_MEANINGS }
                                 else -> downloadCatalog
                             }
                             QuranContentCenterScreen(
                                 title = when (center) {
-                                    QuranCenterDestination.TAFSIR -> "مكتبة التفسير"
                                     QuranCenterDestination.TRANSLATIONS -> "مكتبة الترجمات"
                                     QuranCenterDestination.WORD_MEANINGS -> "معاني الكلمات"
                                     else -> "مركز التنزيل"
@@ -438,11 +483,11 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     QuranContentCardState(
                                         id = item.packageId,
                                         title = item.title,
-                                        sourceEdition = "\${item.sourceName} • \${item.edition.ifBlank { item.version }} • \${item.licenseName}",
+                                        sourceEdition = "${item.sourceName} • ${item.edition.ifBlank { item.version }} • ${item.licenseName}",
                                         coverageLabel = item.description.ifBlank { item.riwaya.ifBlank { "التغطية حسب وصف المصدر" } },
                                         sizeLabel = "%.1f MB".format(item.sizeBytes / (1024.0 * 1024.0)),
                                         statusLabel = when {
-                                            installed -> "مثبتة • الإصدار \${item.version}"
+                                            installed -> "مثبتة • الإصدار ${item.version}"
                                             supported -> "متاحة للتنزيل"
                                             else -> "لم يكتمل مثبت هذه الحزمة بعد"
                                         },
