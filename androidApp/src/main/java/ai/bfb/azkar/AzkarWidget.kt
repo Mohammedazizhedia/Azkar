@@ -343,24 +343,16 @@ class AzkarWidget : GlanceAppWidget() {
         }
         val selectedThemeId = selectedWidgetTheme.toThemeId() ?: appSettings?.themeId ?: ThemeId.EMERALD_SANCTUARY
         val followsApp = selectedWidgetTheme == DashboardWidgetTheme.FOLLOW_APP
-        val sharedPalette = when (selectedWidgetTheme) {
-            DashboardWidgetTheme.AURORA_A -> AzkarVisualTokens.run { paletteA(isDarkTheme) }
-            DashboardWidgetTheme.AURORA_B, DashboardWidgetTheme.FOLLOW_APP -> AzkarVisualTokens.palette(isDarkTheme)
-            else -> (if (isDarkTheme) darkPalettes else palettes)[selectedThemeId.ordinal]
-        }
-        val requestedBackground = if (followsApp) appSettings?.accessibility?.customBackgroundHex
-            ?.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
-            ?: sharedPalette.background else sharedPalette.background
-        val requestedAccent = if (followsApp) appSettings?.accessibility?.customAccentHex
-            ?.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
-            ?: sharedPalette.accent else sharedPalette.accent
+        // Widget theme selectors are retained for saved-layout compatibility only.
+        // Every widget now uses the same app-wide matte black + gold palette.
+        val sharedPalette = AzkarVisualTokens.paletteFor(selectedThemeId, isDarkTheme)
         val rawPalette = WidgetPalette(
-            background = requestedBackground,
+            background = sharedPalette.background,
             foreground = sharedPalette.text,
-            accent = requestedAccent,
+            accent = sharedPalette.accent,
             muted = sharedPalette.muted
         )
-        // The widget consumes the same 28 light/dark palettes and custom HEX values as the app.
+        // Keep widget text contrast safe against the canonical app palette.
         val palette = rawPalette.copy(
             foreground = widgetSafeForeground(rawPalette.foreground, rawPalette.background),
             accent = widgetSafeForeground(rawPalette.accent, rawPalette.background),
