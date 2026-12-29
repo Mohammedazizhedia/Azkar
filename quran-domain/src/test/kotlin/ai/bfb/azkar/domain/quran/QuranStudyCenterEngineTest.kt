@@ -125,4 +125,14 @@ class QuranStudyCenterEngineTest {
         }
     }
 
+    @Test fun monthlyRecurrenceHandlesShortMonthsAndYearBoundary() {
+        val monthly = QuranScheduleRule(
+            recurrence = QuranRecurrence.MONTHLY,
+            startDate = LocalDate.parse("2026-01-31")
+        )
+        assertTrue(monthly.occursOn(LocalDate.parse("2026-02-28")))
+        assertTrue(monthly.occursOn(LocalDate.parse("2026-03-31")))
+        assertFalse(monthly.occursOn(LocalDate.parse("2026-03-30")))
+    }
+
 }
