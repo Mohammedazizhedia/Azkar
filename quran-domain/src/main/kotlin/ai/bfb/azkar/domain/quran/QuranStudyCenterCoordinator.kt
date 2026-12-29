@@ -94,9 +94,6 @@ class QuranStudyCenterCoordinator(
                 completed.isNotEmpty() -> QuranDailyState.PARTIAL
                 else -> QuranDailyState.PLANNED
             }
-            if (state == QuranDailyState.COMPLETED && entry.reminderId != null) {
-                calendarTime.cancelReminder(entry.reminderId)
-            }
             repository.saveDailyEntry(
                 entry.copy(
                     completedOrdinals = completed,
@@ -144,9 +141,19 @@ class QuranStudyCenterCoordinator(
         repository.updatePlanStatus(planId, status, updatedAtEpochMillis)
         if (status == QuranPlanStatus.ACTIVE) {
             val today = calendarTime.operationalDate(updatedAtEpochMillis)
-            if (!throughDate.isBefore(today)) materializeSchedule(planId, today, throughDate)
+            if (!throughDate.isBefore(today)) {
+                materializeSchedule(planId, today, throughDate)
+                if (plan.schedule.reminderEnabled) {
+                    val nextDate = scheduledDatesFrom(plan, today, throughDate).firstOrNull()
+                    if (nextDate != null) calendarTime.scheduleReminder(plan, nextDate)
+                }
+            }
         }
     }
+
+
+    private fun scheduledDatesFrom(plan: QuranStudyPlan, from: LocalDate, through: LocalDate): List<LocalDate> =
+        QuranStudyCenterEngine.scheduledDates(plan, from, through)
 
     suspend fun deletePlan(planId: String, throughDate: LocalDate) {
         val plan = repository.plans(includeArchived = true).firstOrNull { it.id == planId } ?: return
