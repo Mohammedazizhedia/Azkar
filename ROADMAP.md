@@ -1,3 +1,11 @@
+## Daily Plan end-date calendar integration — 2026-12-29
+- [x] Keep the repeat end date optional; blank means no end date.
+- [x] Replace the Android system date picker with the app's shared Islamic calendar engine and persisted Hijri offset.
+- [x] Show both Hijri and Gregorian dates; prevent choosing a date before the plan start.
+- [x] Retain direct ISO entry and the clear action.
+- [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
+- [ ] User review on phone and tablet after an explicitly requested APK; no emulator/device run.
+
 ## Milestone 23 — Daily adhkar group linking and manager reliability
 - [x] Make both Daily Plan and group-manager dialogs vertically scrollable on phones and narrow screens.
 - [x] Keep end date first, before saved-group selection; report saved-group loading failures explicitly.
