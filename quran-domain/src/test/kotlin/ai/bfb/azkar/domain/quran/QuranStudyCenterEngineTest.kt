@@ -73,4 +73,15 @@ class QuranStudyCenterEngineTest {
         assertEquals(0, snapshot.hifzMasteryAverage)
         assertTrue(snapshot.activePlans == 1)
     }
+    @Test fun planProgressRequiresExplicitEventAssignment() {
+        val event = QuranReadingEvent(
+            id = "shared-read", sessionId = "reader-session",
+            startedAtEpochMillis = 10, completedAtEpochMillis = 20,
+            firstOrdinal = QuranOrdinal(20), lastOrdinal = QuranOrdinal(24),
+            verifiedRead = true, assignedPlanIds = setOf("wird-a")
+        )
+        assertEquals(emptySet<Int>(), QuranStudyCenterEngine.completedOrdinals(20, 24, listOf(event), planId = "wird-b"))
+        assertEquals((20..24).toSet(), QuranStudyCenterEngine.completedOrdinals(20, 24, listOf(event), planId = "wird-a"))
+    }
+
 }
