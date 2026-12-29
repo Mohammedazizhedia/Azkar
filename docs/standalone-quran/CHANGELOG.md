@@ -45,3 +45,9 @@
 - Moved the resumable SHA-pinned HTTP downloader and transient HTTP retry policy into `:quran-data`.
 - Archived the original Android-host files; existing download workers retain their call sites and package references.
 - Verification deferred until the coding batch is complete; no APK, emulator/device run or main merge.
+
+
+## 2026-12-29 — Isolate Quran.ws QVP/QVL integration
+- Added a reusable Madinah-pages integration contract and moved Azkar-specific QVP/QVL validation, WorkManager scheduling and page-store readiness into a host adapter.
+- Download-center repository no longer directly imports Quran.ws worker/store classes; persisted identifiers and storage behavior are preserved.
+- Verification deferred until the coding batch is complete; no APK, emulator/device run or main merge.
