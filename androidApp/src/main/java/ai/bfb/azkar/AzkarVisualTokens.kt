@@ -236,10 +236,38 @@ internal object AzkarVisualTokens {
         val gold: Color
     )
 
-    /** The sole resolver for saved theme IDs and appearance mode. */
+    /**
+     * Canonical app-wide palette. Legacy ThemeId values remain readable for saved settings,
+     * but they no longer select independent color systems.
+     *
+     * Light: warm ivory canvas, near-black typography, matte gold accents.
+     * Dark: deep matte black canvas/surfaces, warm light typography, the same matte gold.
+     */
+    private val unifiedLightPalette = Palette(
+        name = "الأسود والذهب المطفي",
+        background = Color(0xFFF4F1E8),
+        surface = Color(0xFFFFFEFA),
+        accent = Color(0xFF8B6B35),
+        text = Color(0xFF171613),
+        muted = Color(0xFF625B4E),
+        glassGlow = 0f,
+        adhkarText = Color(0xFF8B6B35)
+    )
+
+    private val unifiedDarkPalette = Palette(
+        name = "الأسود والذهب المطفي",
+        background = Color(0xFF080909),
+        surface = Color(0xFF151615),
+        accent = Color(0xFFC6A15B),
+        text = Color(0xFFF4F0E6),
+        muted = Color(0xFFB5A98F),
+        glassGlow = 0f,
+        adhkarText = Color(0xFFE0C17D)
+    )
+
+    /** The only active resolver for every screen and every saved legacy theme ID. */
     fun paletteFor(themeId: ThemeId, isDark: Boolean): Palette =
-        (if (isDark) darkPalettes else palettes)
-            .getOrElse(themeId.ordinal) { if (isDark) darkPalettes.first() else palettes.first() }
+        if (isDark) unifiedDarkPalette else unifiedLightPalette
 
     private fun Palette.toColors(): Colors = Colors(
         background = background,
