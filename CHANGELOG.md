@@ -365,3 +365,10 @@
 - [verify] Validate restored HomeThemeMode compatibility and unified palette integration on main; no APK or emulator.\n\n- Adhkar details: replaced the final hard-coded presentation warning color with the canonical palette accent. Preserved Quran-specific tajweed and reading semantics.\n
 
 - 2026-12-29: Daily Plan adhkar recurrence end date is optional. Empty means no end date; a supplied date is validated against the start date. Group linking and selection flow remains unchanged.
+
+
+## 2026-12-29 — Align design-token tests with the unified palette
+- Replaced obsolete tests that referenced removed `palettes` and `darkPalettes` collections and legacy per-theme identities.
+- Tests now cover canonical palette parity for every legacy theme ID in light/dark modes, font-scale bounds, semantic foreground/success roles, and current matte-gold relief tokens.
+- Source commit: `6b46bd0fda2bc94b7d4c49d1cb117b1051043eb5`.
+- Exact-main verification pending; no APK/emulator.
