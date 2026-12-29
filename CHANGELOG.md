@@ -1,5 +1,6 @@
 ## 2026-12-29 — Daily adhkar group linking and manager reliability
 - Moved the optional repeat end date ahead of saved-group selection in Daily Plan and added a calendar picker, ISO entry, and clear action.
+- Daily Plan can now link multiple saved groups together; shared dhikr remain separate per-group entries and counters.
 - Added an in-dialog refresh for saved groups so newly created or edited groups can be selected without stale data.
 - Reworked group color swatches with a clear selected outline and direct click target.
 - Group manager now displays the resolved member count and prevents empty groups from being saved.
