@@ -430,6 +430,99 @@ class QuranStandaloneActivity : ComponentActivity() {
             }
         }
     }
+    private var mediaRecorder: MediaRecorder? = null
+    private var recordingFile: File? = null
+    private var recordingStartedAt: Long = 0L
+    private var mediaPlayer: MediaPlayer? = null
+
+    private fun startTasmeeRecording(): Boolean {
+        if (mediaRecorder != null) return false
+        val directory = File(filesDir, "quran-tasmee-recordings")
+        if (!directory.exists() && !directory.mkdirs()) return false
+        val output = File(directory, "tasmee-${System.currentTimeMillis()}.m4a")
+        var recorder: MediaRecorder? = null
+        return try {
+            recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(this) else MediaRecorder()
+            recorder.setAudioSource(MediaRecorder.AudioSource.MIC)
+            recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+            recorder.setAudioEncodingBitRate(128_000)
+            recorder.setAudioSamplingRate(44_100)
+            recorder.setOutputFile(output.absolutePath)
+            recorder.prepare()
+            recorder.start()
+            mediaRecorder = recorder
+            recordingFile = output
+            recordingStartedAt = System.currentTimeMillis()
+            true
+        } catch (error: Exception) {
+            runCatching { recorder?.release() }
+            output.delete()
+            Toast.makeText(this, "تعذر بدء التسجيل: ${error.localizedMessage ?: "خطأ غير معروف"}", Toast.LENGTH_LONG).show()
+            false
+        }
+    }
+
+    private fun stopTasmeeRecording(): Pair<File, Long>? {
+        val recorder = mediaRecorder ?: return null
+        val file = recordingFile
+        val duration = (System.currentTimeMillis() - recordingStartedAt).coerceAtLeast(0L)
+        val stopped = runCatching { recorder.stop() }.isSuccess
+        runCatching { recorder.reset() }
+        runCatching { recorder.release() }
+        mediaRecorder = null
+        recordingFile = null
+        recordingStartedAt = 0L
+        if (!stopped || file == null || !file.isFile || file.length() == 0L) {
+            file?.delete()
+            Toast.makeText(this, "التسجيل قصير جدًا أو لم يُحفظ.", Toast.LENGTH_SHORT).show()
+            return null
+        }
+        return file to duration
+    }
+
+    private fun playTasmeeRecording(location: String) {
+        runCatching {
+            mediaPlayer?.release()
+            val uri = if (location.startsWith("content://")) Uri.parse(location) else Uri.fromFile(File(location))
+            val player = MediaPlayer()
+            player.setDataSource(this, uri)
+            player.setOnPreparedListener { it.start() }
+            player.setOnCompletionListener {
+                it.release()
+                if (mediaPlayer === it) mediaPlayer = null
+            }
+            player.setOnErrorListener { current, _, _ ->
+                current.release()
+                if (mediaPlayer === current) mediaPlayer = null
+                true
+            }
+            mediaPlayer = player
+            player.prepareAsync()
+        }.onFailure {
+            Toast.makeText(this, "تعذر تشغيل التسجيل.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun deleteTasmeeRecordingFile(location: String) {
+        runCatching {
+            if (location.startsWith("content://")) contentResolver.delete(Uri.parse(location), null, null)
+            else File(location).delete()
+        }
+    }
+
+    override fun onDestroy() {
+        mediaRecorder?.let { recorder ->
+            runCatching { recorder.stop() }
+            runCatching { recorder.release() }
+            recordingFile?.delete()
+        }
+        mediaRecorder = null
+        mediaPlayer?.release()
+        mediaPlayer = null
+        super.onDestroy()
+    }
+
 }
 
 private fun toPlanCardState(plan: QuranStudyPlan): QuranPlanCardState {
