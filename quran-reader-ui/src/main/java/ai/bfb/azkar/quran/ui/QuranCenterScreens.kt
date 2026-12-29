@@ -143,6 +143,9 @@ fun QuranWirdCenterScreen(
 @Composable
 fun QuranHifzCenterScreen(
     dueReviews: List<QuranReviewCardState>,
+    title: String = "الحفظ والمراجعة",
+    subtitle: String = "حفظ جديد، تثبيت، ومراجعة مبنية على مواضع الضعف",
+    plansButtonLabel: String = "خطط الحفظ",
     overallMasteryPercent: Int,
     onStartNewMemorization: () -> Unit,
     onStartReview: (String) -> Unit,
@@ -150,7 +153,7 @@ fun QuranHifzCenterScreen(
     modifier: Modifier = Modifier,
     onOpenPlans: (() -> Unit)? = null
 ) {
-    CenterScaffold("الحفظ والمراجعة", "حفظ جديد، تثبيت، ومراجعة مبنية على مواضع الضعف", modifier) {
+    CenterScaffold(title, subtitle, modifier) {
         item {
             Card(colors = CardDefaults.cardColors(containerColor = ScreenPanel)) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -160,7 +163,7 @@ fun QuranHifzCenterScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = onStartNewMemorization) { Text("حفظ جديد") }
                         OutlinedButton(onClick = onStartRandomTest) { Text("اختبار عشوائي") }
-                        if (onOpenPlans != null) OutlinedButton(onClick = onOpenPlans) { Text("خطط الحفظ") }
+                        if (onOpenPlans != null) OutlinedButton(onClick = onOpenPlans) { Text(plansButtonLabel) }
                     }
                 }
             }

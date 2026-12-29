@@ -649,7 +649,11 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         }
                                     },
                                     modifier = Modifier.fillMaxSize(),
-                                    onOpenPlans = { showHifzPlanList = true }
+                                    onOpenPlans = { showHifzPlanList = true },
+                                    title = if (center == QuranCenterDestination.MURAJAAH) "مركز المراجعة" else "مركز الحفظ الجديد",
+                                    subtitle = if (center == QuranCenterDestination.MURAJAAH)
+                                        "مراجعة المواضع المستحقة وتثبيت الحفظ" else "حفظ جديد وإتقان تدريجي للآيات",
+                                    plansButtonLabel = if (center == QuranCenterDestination.MURAJAAH) "خطط المراجعة" else "خطط الحفظ"
                                 )
                             }
                             }

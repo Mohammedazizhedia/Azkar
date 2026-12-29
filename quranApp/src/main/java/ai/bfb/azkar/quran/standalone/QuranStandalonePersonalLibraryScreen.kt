@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -53,17 +55,36 @@ fun QuranStandalonePersonalLibraryScreen(
     LaunchedEffect(store) { refresh() }
 
     Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)) {
-            TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
-            Text("مكتبتي القرآنية", color = Color(0xFFC6A66A), fontSize = 22.sp)
-            Text("المواضع المحفوظة", color = Color(0xFFE7E0D1), fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp))
+        LazyColumn(
+            Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            item(key = "library-header") {
+                Column(Modifier.fillMaxWidth()) {
+                    TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
+                    Text("مكتبتي القرآنية", color = Color(0xFFC6A66A), fontSize = 22.sp)
+                    Text("كل محفوظاتك وملاحظاتك وسجل البحث في قائمة واحدة.", color = Color(0xFFB8B7AB), fontSize = 11.sp)
+                }
+            }
+
+            item(key = "bookmarks-heading") {
+                SectionHeading("المواضع المحفوظة", bookmarks.size)
+            }
             if (bookmarks.isEmpty()) {
-                Text("لم تحفظ مواضع بعد. استخدم «حفظ موضع» من المصحف.", color = Color(0xFFB8B7AB), fontSize = 11.sp)
+                item(key = "bookmarks-empty") {
+                    EmptyLibrarySection("لم تحفظ مواضع بعد. استخدم «حفظ موضع» من المصحف.")
+                }
             } else {
-                LazyColumn(Modifier.weight(1f)) {
-                    items(bookmarks, key = { it.key }) { bookmark ->
-                        Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                            TextButton(onClick = { onOpenPage(bookmark.pageNumber) }) {
+                items(bookmarks, key = { "bookmark-${it.key}" }) { bookmark ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1B241E))
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            TextButton(onClick = { onOpenPage(bookmark.pageNumber) }, modifier = Modifier.weight(1f)) {
                                 Text(
                                     "${bookmark.label.ifBlank { "موضع محفوظ" }} • سورة ${bookmark.surahNumber} • آية ${bookmark.ayahNumber} • صفحة ${bookmark.pageNumber}",
                                     color = Color(0xFFE7E0D1), fontSize = 11.sp
@@ -79,13 +100,21 @@ fun QuranStandalonePersonalLibraryScreen(
                     }
                 }
             }
-            Text("ملاحظات الدراسة", color = Color(0xFFE7E0D1), fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))
+
+            item(key = "notes-heading") {
+                SectionHeading("ملاحظات الدراسة", notes.size)
+            }
             if (notes.isEmpty()) {
-                Text("لا توجد ملاحظات محفوظة. أضف ملاحظة من شريط المصحف.", color = Color(0xFFB8B7AB), fontSize = 11.sp)
+                item(key = "notes-empty") {
+                    EmptyLibrarySection("لا توجد ملاحظات محفوظة. أضف ملاحظة من شريط المصحف.")
+                }
             } else {
-                LazyColumn(Modifier.weight(1f)) {
-                    items(notes, key = { it.id }) { note ->
-                        Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+                items(notes, key = { "note-${it.id}" }) { note ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1B241E))
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text("سورة ${note.surahNumber} • آية ${note.ayahNumber} • صفحة ${note.pageNumber}", color = Color(0xFFE0C78F), fontSize = 10.sp)
                             Text(note.content, color = Color(0xFFE7E0D1), fontSize = 12.sp)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -101,24 +130,41 @@ fun QuranStandalonePersonalLibraryScreen(
                     }
                 }
             }
-            Text("عمليات البحث الأخيرة", color = Color(0xFFE7E0D1), fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))
-            if (history.isEmpty()) {
-                Text("لا يوجد سجل بحث.", color = Color(0xFFB8B7AB), fontSize = 11.sp)
-            } else {
-                LazyColumn(Modifier.weight(1f)) {
-                    items(history, key = { it }) { query ->
-                        TextButton(onClick = { onSearch(query) }) {
-                            Text(query, color = Color(0xFFE0C78F), fontSize = 11.sp)
-                        }
+
+            item(key = "history-heading") {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    SectionHeading("عمليات البحث الأخيرة", history.size)
+                    if (history.isNotEmpty()) {
+                        TextButton(onClick = {
+                            scope.launch {
+                                withContext(Dispatchers.IO) { store.clearSearchHistory() }
+                                refresh()
+                            }
+                        }) { Text("مسح السجل", color = Color(0xFFE6A09A), fontSize = 10.sp) }
                     }
                 }
-                TextButton(onClick = {
-                    scope.launch {
-                        withContext(Dispatchers.IO) { store.clearSearchHistory() }
-                        refresh()
+            }
+            if (history.isEmpty()) {
+                item(key = "history-empty") {
+                    EmptyLibrarySection("لا يوجد سجل بحث.")
+                }
+            } else {
+                items(history, key = { "search-${it}" }) { query ->
+                    TextButton(onClick = { onSearch(query) }, modifier = Modifier.fillMaxWidth()) {
+                        Text(query, color = Color(0xFFE0C78F), fontSize = 11.sp)
                     }
-                }) { Text("مسح سجل البحث", color = Color(0xFFE6A09A), fontSize = 10.sp) }
+                }
             }
         }
     }
+}
+
+@Composable
+private fun SectionHeading(title: String, count: Int) {
+    Text("$title • $count", color = Color(0xFFE7E0D1), fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))
+}
+
+@Composable
+private fun EmptyLibrarySection(message: String) {
+    Text(message, color = Color(0xFFB8B7AB), fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
 }
