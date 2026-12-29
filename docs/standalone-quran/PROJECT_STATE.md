@@ -38,3 +38,39 @@
 
 - Added a shared reader surface around the verified QVP renderer: page header/footer, 3-stage normal/expanded/focus presentation, pinch-stage transitions, page navigation callbacks, search/bookmark/tafsir/recitation/download entry points and a focused appearance panel. Hosts supply page bytes and all persistence/content/player actions.
 - The standalone reader is now a reusable surface, but the standalone navigation host and data wiring are still pending; no placeholder reader data is presented as Quran text.
+
+
+## Standalone product implementation batch — 2026-12-29
+
+### Host and reader
+- Added the standalone `:quranApp` launcher host with an independent application ID, private settings/storage, its own calendar/time provider and reminder worker chain. No Google services are required.
+- Connected the shared reader surface to the Madinah QVP/QVL page and letter-layer stores, Tajweed scheme and ornaments repositories, persisted reader appearance and last-page position.
+- Added offline full-text search against the verified installed Hafs corpus. Search results open the corresponding Mushaf page.
+- Added explicit bookmark saving from the reader and a private personal library for saved positions and recent searches. The extracted `QuranReaderLibraryStore` accepts a host-specific preferences namespace; the Azkar default key remains unchanged.
+
+### Study centers
+- Wird/khatmah routes now use `QuranStudyCenterCoordinator` for schedule materialization, daily entries, progress, pause/resume, reminder scheduling and rescheduling missed work.
+- Reader page progress is recorded as a `QuranReadingEvent`: the reader offers explicit confirmation and automatically confirms when the user leaves a page after the minimum dwell period. The event is mapped to canonical ayah ordinals and intersected with active daily plan targets.
+- Hifz/murajaah remains in the standalone Activity flow, with progressive masking, persisted memorization sessions, mastery updates and due-review selection.
+- Tasmee records audio privately in app storage, saves attempt metadata, supports replay and deletes the associated recording with the attempt. Automated voice recognition and ayah-by-ayah comparison are not implemented; the attempt status remains un-compared.
+- Topics center supports topic creation/editing and ayah links.
+- Added direct word-meaning lookup and translation display screens when their respective payloads are installed.
+
+### Content, downloads and audio
+- Standalone download repository now supports signed Quran text and QVP/QVL page packages, pinned tafsir packages and the verified word-meaning package, each using its own unique WorkManager identity.
+- Tafsir study center reads only installed verified packages and shows attribution/license details.
+- Reciter library loads the validated recitation catalogue and streams available surahs. Offline audio downloads remain disabled pending a per-recording rights check.
+- The app manifest declares Internet/network access, notification permission and runtime microphone permission for Tasmee.
+
+### Cleanup and compatibility
+- Moved `QuranReaderLibraryStore` into `:quran-data` with an injectable preferences namespace; archived the previous source first and preserved the Azkar default preference name.
+- Removed duplicate active recitation and tafsir worker/store source copies after their shared-module versions were established; archived original sources as recorded in the earlier extraction passes.
+- Superseded draft standalone screens were archived and removed after routing the app through the existing integrated Activity and shared UI components.
+- No changes to `main`; no APK, emulator or device tests.
+
+### Current remaining work
+- Global statistics/settings and private study notes.
+- Licensed translation-package installation.
+- Offline recitation download only after rights/redistribution verification.
+- Automated Tasmee comparison only after choosing a licensed, offline-capable recognition solution.
+- Grouped exact-HEAD no-APK CI for `:quranApp`, `:quran-reader-ui`, `:quran-data` and `:androidApp` is pending.
