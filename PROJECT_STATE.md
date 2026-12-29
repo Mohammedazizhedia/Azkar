@@ -186,6 +186,7 @@
 ## Focus-mode Adhkar audit — 2026-12-29
 - Audited both focus presentations: the inline focused reader counter in `AdhkarCounterSection` and the separate full-screen recoverable session in `MainActivity.FocusModeDialog`. The earlier press-effect patch covered only the inline reader; the full-screen session had its own clickable counter and still showed the default Material ripple.
 - Removed the pressed/ripple overlay from the full-screen counter as well. Its button role remains accessible, it no longer accepts increments after reaching the target, and its foreground text now selects a contrast-safe color against the accent fill.
+- The full-screen reading area now scrolls long adhkar on short screens, is capped at 760dp for comfortable tablet line length, and uses the saved adhkar font family and accessibility font scale. The full circular counter (including its ring) is the ripple-free tap target.
 - Clarified the session metric label as «إجمالي التسبيحات» because it records successful increments, not decrements or every raw touch.
 - Source review confirmed counter changes still use the existing global placement progress, successful increments update the recoverable session total, previous/next navigation persists the active placement, dismissing retains the active session, and finishing archives the session summary.
 - Verification is source-level only. Exact-main compilation/tests/lint and visual review on phone and MatePad remain pending. No APK or emulator.
