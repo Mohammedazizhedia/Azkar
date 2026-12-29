@@ -18,7 +18,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.weight
+import ai.bfb.azkar.domain.quran.QuranAyahReference
 import ai.bfb.azkar.domain.quran.QuranHifzMastery
+import ai.bfb.azkar.domain.quran.QuranMaskMode
+import ai.bfb.azkar.domain.quran.QuranMemorizationSession
+import ai.bfb.azkar.domain.quran.QuranWordMask
 import ai.bfb.azkar.domain.quran.QuranPlanKind
 import ai.bfb.azkar.domain.quran.QuranPlanStatus
 import ai.bfb.azkar.domain.quran.QuranProgressSnapshot
@@ -31,6 +35,8 @@ import ai.bfb.azkar.quran.ui.QuranCenterOverviewScreen
 import ai.bfb.azkar.quran.ui.QuranCentersDashboard
 import ai.bfb.azkar.quran.ui.QuranContentCenterScreen
 import ai.bfb.azkar.quran.ui.QuranHifzCenterScreen
+import ai.bfb.azkar.quran.ui.QuranHifzEntryDialog
+import ai.bfb.azkar.quran.ui.QuranHifzPracticeScreen
 import ai.bfb.azkar.quran.ui.QuranPlanCardState
 import ai.bfb.azkar.quran.ui.QuranPlanEditorDialog
 import ai.bfb.azkar.quran.ui.QuranReviewCardState
@@ -39,6 +45,7 @@ import ai.bfb.azkar.quran.ui.QuranTasmeeCenterScreen
 import ai.bfb.azkar.quran.ui.QuranTopicsCenterScreen
 import ai.bfb.azkar.quran.ui.QuranTopicCardState
 import ai.bfb.azkar.quran.ui.QuranWirdCenterScreen
+import ai.bfb.azkar.quranws.QuranWsHafsTextSource
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
@@ -57,7 +64,12 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var selectedCenter by remember { mutableStateOf<QuranCenterDestination?>(null) }
                 var editorKind by remember { mutableStateOf<QuranPlanKind?>(null) }
                 var selectedPlan by remember { mutableStateOf<QuranStudyPlan?>(null) }
-                var selectedReview by remember { mutableStateOf<QuranHifzMastery?>(null) }
+                var pendingHifzPlanId by remember { mutableStateOf<String?>(null) }
+                var pendingHifzReference by remember { mutableStateOf<QuranAyahReference?>(null) }
+                var showHifzEntry by remember { mutableStateOf(false) }
+                var activeHifzSession by remember { mutableStateOf<QuranMemorizationSession?>(null) }
+                var activeHifzReference by remember { mutableStateOf<QuranAyahReference?>(null) }
+                var activeHifzText by remember { mutableStateOf("") }
                 var showCalendar by remember { mutableStateOf(false) }
 
                 suspend fun refreshCenterData() {
@@ -65,6 +77,24 @@ class QuranStandaloneActivity : ComponentActivity() {
                     mastery = host.studyRepository.mastery()
                     attempts = host.studyRepository.tasmeeAttempts()
                     topics = host.studyRepository.topics()
+                }
+
+                suspend fun startHifzSession(planId: String, reference: QuranAyahReference) {
+                    val text = QuranWsHafsTextSource.ayahText(reference.surah, reference.ayah)
+                    val wordCount = text.trim().split(Regex("\\s+")).count(String::isNotBlank)
+                    val existing = host.studyRepository.memorizationSessions(planId)
+                        .firstOrNull { reference in it.references }
+                    val session = existing ?: QuranMemorizationSession(
+                        planId = planId,
+                        mode = QuranMaskMode.PROGRESSIVE,
+                        references = listOf(reference),
+                        wordMasks = listOf(QuranWordMask(reference, (0 until wordCount).toSet())),
+                        startedAtEpochMillis = System.currentTimeMillis()
+                    )
+                    host.studyRepository.saveMemorizationSession(session)
+                    activeHifzSession = session
+                    activeHifzReference = reference
+                    activeHifzText = text
                 }
 
                 suspend fun schedulePlanReminder(plan: QuranStudyPlan) {
@@ -79,9 +109,10 @@ class QuranStandaloneActivity : ComponentActivity() {
                 LaunchedEffect(host) { refreshCenterData() }
                 BackHandler(enabled = editorKind != null) { editorKind = null }
                 BackHandler(enabled = selectedPlan != null) { selectedPlan = null }
-                BackHandler(enabled = selectedReview != null) { selectedReview = null }
+                BackHandler(enabled = showHifzEntry) { showHifzEntry = false }
+                BackHandler(enabled = activeHifzSession != null) { activeHifzSession = null; activeHifzReference = null }
                 BackHandler(enabled = showCalendar) { showCalendar = false }
-                BackHandler(enabled = editorKind == null && selectedPlan == null && selectedReview == null && !showCalendar && selectedCenter != null) {
+                BackHandler(enabled = editorKind == null && selectedPlan == null && activeHifzSession == null && !showHifzEntry && !showCalendar && selectedCenter != null) {
                     selectedCenter = null
                 }
 
@@ -124,29 +155,72 @@ class QuranStandaloneActivity : ComponentActivity() {
                             }
                         }
                         QuranCenterDestination.HIFZ, QuranCenterDestination.MURAJAAH -> {
-                            val now = System.currentTimeMillis()
-                            val due = mastery.filter { it.nextReviewAtEpochMillis?.let { time -> time <= now } == true }
-                            val average = if (mastery.isEmpty()) 0 else mastery.sumOf { it.masteryPercent } / mastery.size
-                            QuranHifzCenterScreen(
-                                dueReviews = due.map { item ->
-                                    QuranReviewCardState(
-                                        key = "${item.reference.surah}:${item.reference.ayah}",
-                                        referenceLabel = "سورة ${item.reference.surah} • آية ${item.reference.ayah}",
-                                        masteryPercent = item.masteryPercent,
-                                        dueLabel = "مستحقة الآن"
-                                    )
-                                },
-                                overallMasteryPercent = average,
-                                onStartNewMemorization = { editorKind = if (center == QuranCenterDestination.MURAJAAH) QuranPlanKind.MURAJAAH else QuranPlanKind.HIFZ },
-                                onStartReview = { key ->
-                                    val parts = key.split(":")
-                                    val surah = parts.getOrNull(0)?.toIntOrNull()
-                                    val ayah = parts.getOrNull(1)?.toIntOrNull()
-                                    selectedReview = mastery.firstOrNull { it.reference.surah == surah && it.reference.ayah == ayah }
-                                },
-                                onStartRandomTest = { selectedReview = mastery.minByOrNull { it.masteryPercent } },
-                                modifier = Modifier.fillMaxSize()
-                            )
+                            val session = activeHifzSession
+                            val reference = activeHifzReference
+                            if (session != null && reference != null) {
+                                QuranHifzPracticeScreen(
+                                    reference = reference,
+                                    ayahText = activeHifzText,
+                                    session = session,
+                                    onSessionChange = { updated ->
+                                        activeHifzSession = updated
+                                        scope.launch { host.studyRepository.saveMemorizationSession(updated) }
+                                    },
+                                    onMarkResult = { successful ->
+                                        scope.launch {
+                                            val current = mastery.firstOrNull { it.reference == reference } ?: QuranHifzMastery(reference)
+                                            host.studyRepository.saveMastery(QuranStudyCenterEngine.recordReview(current, successful, System.currentTimeMillis()))
+                                            host.studyRepository.deleteMemorizationSession(session.id)
+                                            activeHifzSession = null
+                                            activeHifzReference = null
+                                            refreshCenterData()
+                                        }
+                                    },
+                                    onBack = { activeHifzSession = null; activeHifzReference = null },
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                val now = System.currentTimeMillis()
+                                val due = mastery.filter { it.nextReviewAtEpochMillis?.let { time -> time <= now } == true }
+                                val average = if (mastery.isEmpty()) 0 else mastery.sumOf { it.masteryPercent } / mastery.size
+                                QuranHifzCenterScreen(
+                                    dueReviews = due.map { item ->
+                                        QuranReviewCardState(
+                                            key = "${item.reference.surah}:${item.reference.ayah}",
+                                            referenceLabel = "سورة ${item.reference.surah} • آية ${item.reference.ayah}",
+                                            masteryPercent = item.masteryPercent,
+                                            dueLabel = "مستحقة الآن"
+                                        )
+                                    },
+                                    overallMasteryPercent = average,
+                                    onStartNewMemorization = {
+                                        val kind = if (center == QuranCenterDestination.MURAJAAH) QuranPlanKind.MURAJAAH else QuranPlanKind.HIFZ
+                                        val activePlan = plans.firstOrNull { it.kind == kind && it.status == QuranPlanStatus.ACTIVE }
+                                        if (activePlan == null) editorKind = kind
+                                        else { pendingHifzPlanId = activePlan.id; showHifzEntry = true }
+                                    },
+                                    onStartReview = { key ->
+                                        val parts = key.split(":")
+                                        val reference = QuranAyahReference(parts[0].toInt(), parts[1].toInt())
+                                        val kind = if (center == QuranCenterDestination.MURAJAAH) QuranPlanKind.MURAJAAH else QuranPlanKind.HIFZ
+                                        val activePlan = plans.firstOrNull { it.kind == kind && it.status == QuranPlanStatus.ACTIVE }
+                                        if (activePlan == null) {
+                                            pendingHifzReference = reference
+                                            editorKind = kind
+                                        } else scope.launch { startHifzSession(activePlan.id, reference) }
+                                    },
+                                    onStartRandomTest = {
+                                        val weakest = mastery.minByOrNull { it.masteryPercent }
+                                        if (weakest != null) {
+                                            val kind = if (center == QuranCenterDestination.MURAJAAH) QuranPlanKind.MURAJAAH else QuranPlanKind.HIFZ
+                                            val activePlan = plans.firstOrNull { it.kind == kind && it.status == QuranPlanStatus.ACTIVE }
+                                            if (activePlan == null) { pendingHifzReference = weakest.reference; editorKind = kind }
+                                            else scope.launch { startHifzSession(activePlan.id, weakest.reference) }
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
                         }
                         QuranCenterDestination.TASMEE -> {
                             QuranTasmeeCenterScreen(
@@ -160,7 +234,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         hasPrivateRecording = item.privateRecordingLocation != null
                                     )
                                 },
-                                onRecord = { editorKind = QuranPlanKind.HIFZ },
+                                onRecord = { showTasmeeRecorder = true },
                                 onReplay = {},
                                 onDelete = { id ->
                                     scope.launch {
@@ -209,6 +283,14 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 schedulePlanReminder(plan)
                                 refreshCenterData()
                                 editorKind = null
+                                if (kind == QuranPlanKind.HIFZ || kind == QuranPlanKind.MURAJAAH) {
+                                    pendingHifzPlanId = plan.id
+                                    val pendingReference = pendingHifzReference
+                                    if (pendingReference != null) {
+                                        pendingHifzReference = null
+                                        startHifzSession(plan.id, pendingReference)
+                                    } else showHifzEntry = true
+                                }
                             }
                         }
                     )
@@ -235,28 +317,21 @@ class QuranStandaloneActivity : ComponentActivity() {
                     )
                 }
 
-                selectedReview?.let { item ->
-                    AlertDialog(
-                        onDismissRequest = { selectedReview = null },
-                        title = { Text("مراجعة الموضع") },
-                        text = { Text("سورة ${item.reference.surah} • آية ${item.reference.ayah}\nمستوى الإتقان: ${item.masteryPercent}%") },
-                        confirmButton = {
-                            Button(onClick = {
-                                scope.launch {
-                                    host.studyRepository.saveMastery(QuranStudyCenterEngine.recordReview(item, true, System.currentTimeMillis()))
-                                    selectedReview = null
-                                    refreshCenterData()
-                                }
-                            }) { Text("إتقان") }
-                        },
-                        dismissButton = {
-                            TextButton(onClick = {
-                                scope.launch {
-                                    host.studyRepository.saveMastery(QuranStudyCenterEngine.recordReview(item, false, System.currentTimeMillis()))
-                                    selectedReview = null
-                                    refreshCenterData()
-                                }
-                            }) { Text("يحتاج مراجعة") }
+
+
+                if (showHifzEntry) {
+                    QuranHifzEntryDialog(
+                        surahAyahCount = QuranWsHafsTextSource::surahAyahCount,
+                        onDismiss = { showHifzEntry = false },
+                        onStart = { reference ->
+                            val planId = pendingHifzPlanId ?: plans.firstOrNull {
+                                (it.kind == QuranPlanKind.HIFZ || it.kind == QuranPlanKind.MURAJAAH) &&
+                                    it.status == QuranPlanStatus.ACTIVE
+                            }?.id
+                            if (planId != null) {
+                                showHifzEntry = false
+                                scope.launch { startHifzSession(planId, reference) }
+                            }
                         }
                     )
                 }
