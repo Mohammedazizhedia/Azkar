@@ -349,3 +349,12 @@
 - Per-card custom accent/surface overrides are no longer serialized or restored.
 - The AppearanceSheet contract was repaired (palette, font scale, Quran font scale, dismiss callback) after the prior CI run exposed unresolved references.
 - Remaining work: complete a repository-wide Compose color-literal audit and ensure every screen/card consumes the canonical palette; validate with CI. No APK or emulator run.
+
+
+## Unified palette + multitone card typography — 2026-12-29
+- Removed legacy custom HEX fields, legacy Home theme mode/color fields, and per-card accent/surface color overrides from the domain settings model.
+- Removed the old `AppSettings.themeId` setting. The app now resolves every screen through the canonical matte-black/matte-gold palette and the global light/dark mode.
+- Settings repository no longer hydrates or writes the retired appearance settings; it clears legacy persisted keys during settings save while preserving non-color typography, image, layout, and accessibility preferences.
+- AppearanceSheet font-scale callback contract restored after CI identified unresolved `onFont` references.
+- Reading cards now use high-contrast theme text for the Arabic body; divine-name occurrences receive restrained accent emphasis, while basmala/reference/metadata retain their semantic accent/muted roles. Accent emphasis is contrast-checked against the reading surface.
+- No APK build or emulator run. Final CI and repository-wide color audit remain pending.
