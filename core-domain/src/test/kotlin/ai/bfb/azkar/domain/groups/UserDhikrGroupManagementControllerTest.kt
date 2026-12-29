@@ -12,7 +12,7 @@ class UserDhikrGroupManagementControllerTest {
         override fun saveTree(tree: UserDhikrGroupTree) { this.tree = tree; saves++ }
     }
 
-    @Test fun createsAndEditsOneV12BackedGroupAtomically() {
+    @Test fun createsAndEditsOneV13BackedGroupAtomically() {
         val repository = InMemoryRepository()
         val controller = UserDhikrGroupManagementController(repository)
         val selections = listOf(UserDhikrSourceSelection("group_003"),
@@ -20,25 +20,25 @@ class UserDhikrGroupManagementControllerTest {
         val created = controller.saveGroup(
             groupId = null, newGroupId = "g1", name = "أوراد الصباح",
             description = "وصف", colorHex = "#3976B8",
-            orderedDhikrIds = listOf("v12-a", "v12-b", "personal-1"),
+            orderedDhikrIds = listOf("v13-a", "v13-b", "personal-1"),
             nowEpochMillis = 10, directDhikrIds = listOf("personal-1"),
             sourceSelections = selections
         )
         assertEquals(1, repository.saves)
         val group = created.groups.single()
-        assertEquals(listOf("v12-a", "v12-b", "personal-1"), group.dhikrIds)
+        assertEquals(listOf("v13-a", "v13-b", "personal-1"), group.dhikrIds)
         assertEquals(listOf("personal-1"), group.directDhikrIds)
         assertEquals(selections, group.sourceSelections)
 
         val updated = controller.saveGroup(
             groupId = "g1", newGroupId = "unused", name = "أورادي",
             description = "محدث", colorHex = "#568A62",
-            orderedDhikrIds = listOf("personal-1", "v12-b"),
+            orderedDhikrIds = listOf("personal-1", "v13-b"),
             nowEpochMillis = 11, directDhikrIds = listOf("personal-1"),
             sourceSelections = listOf(UserDhikrSourceSelection("group_001", "group_001_sub_02"))
         )
         assertEquals(2, repository.saves)
-        assertEquals(listOf("personal-1", "v12-b"), updated.groups.single().dhikrIds)
+        assertEquals(listOf("personal-1", "v13-b"), updated.groups.single().dhikrIds)
         assertEquals("أورادي", updated.groups.single().name)
     }
 
