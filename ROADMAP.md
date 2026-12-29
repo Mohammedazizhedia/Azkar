@@ -607,3 +607,6 @@
 - [x] Add separate, functional header shortcuts for notifications (existing Prayer settings section) and general settings.
 - [ ] Pass unit tests, Android test compilation, Kotlin compilation, and lint on exact main.
 - [ ] Review phone and tablet layouts on user device; no APK or emulator unless explicitly requested.
+
+
+<!-- [verify] Home dashboard unified palette + header actions; no APK or emulator -->
