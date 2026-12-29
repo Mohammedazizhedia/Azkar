@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -164,6 +165,8 @@ fun QuranCenterOverviewScreen(
     center: QuranCenter,
     onBack: () -> Unit,
     statusSummary: String? = null,
+    savedPlans: List<String> = emptyList(),
+    onCreatePlan: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -179,6 +182,23 @@ fun QuranCenterOverviewScreen(
                     Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(top = 8.dp))
                 }
                 Spacer(Modifier.height(18.dp))
+                onCreatePlan?.let { create ->
+                    Button(onClick = create, modifier = Modifier.fillMaxWidth()) { Text("إنشاء خطة جديدة") }
+                }
+                if (savedPlans.isNotEmpty()) {
+                    Text("الخطط المحفوظة", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    savedPlans.forEach { planTitle ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(planTitle, modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
                 Text("نطاق المركز", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Spacer(Modifier.height(8.dp))
                 center.capabilities.forEachIndexed { index, capability ->
