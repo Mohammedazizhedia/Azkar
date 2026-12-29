@@ -47,6 +47,8 @@ import ai.bfb.azkar.domain.quran.QuranPlanStatus
 import ai.bfb.azkar.domain.quran.QuranProgressSnapshot
 import ai.bfb.azkar.domain.quran.QuranStudyCenterEngine
 import ai.bfb.azkar.domain.quran.QuranStudyPlan
+import ai.bfb.azkar.domain.quran.QuranSearchEngine
+import ai.bfb.azkar.domain.quran.QuranSearchHit
 import ai.bfb.azkar.domain.quran.QuranTopic
 import ai.bfb.azkar.domain.quran.QuranTopicAyahLink
 import ai.bfb.azkar.domain.quran.QuranTasmeeAttempt
@@ -109,7 +111,11 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var tafsirCommentary by remember { mutableStateOf<String?>(null) }
                 var tafsirError by remember { mutableStateOf<String?>(null) }
                 var readerAppearance by remember { mutableStateOf(readerSettingsStore.load()) }
-                var readerPageNumber by remember { mutableStateOf(1) }
+                var readerPageNumber by remember { mutableStateOf(readerSettingsStore.lastPage()) }
+                var showSearch by remember { mutableStateOf(false) }
+                var searchQuery by remember { mutableStateOf("") }
+                var searchResults by remember { mutableStateOf<List<QuranSearchHit>>(emptyList()) }
+                var searchError by remember { mutableStateOf<String?>(null) }
                 var readerPage by remember { mutableStateOf<QuranReaderSurfacePage?>(null) }
                 var readerLoading by remember { mutableStateOf(false) }
                 var readerError by remember { mutableStateOf<String?>(null) }
@@ -265,7 +271,14 @@ class QuranStandaloneActivity : ComponentActivity() {
                     if (next != null) host.calendarTime.scheduleReminder(plan, next)
                 }
 
-                LaunchedEffect(host) { refreshCenterData(); refreshDownloadCatalog() }
+                LaunchedEffect(host, selectedCenter) {
+                    refreshCenterData()
+                    if (selectedCenter == null || selectedCenter in setOf(
+                        QuranCenterDestination.DOWNLOADS, QuranCenterDestination.TAFSIR,
+                        QuranCenterDestination.TRANSLATIONS, QuranCenterDestination.WORD_MEANINGS
+                    )) refreshDownloadCatalog()
+                }
+                LaunchedEffect(readerPageNumber) { readerSettingsStore.saveLastPage(readerPageNumber) }
                 LaunchedEffect(selectedCenter, downloadCatalog) {
                     if (selectedCenter in setOf(QuranCenterDestination.DOWNLOADS, QuranCenterDestination.TAFSIR, QuranCenterDestination.TRANSLATIONS, QuranCenterDestination.WORD_MEANINGS)) {
                         while (true) { refreshDownloadWorkInfo(); delay(1_200) }
@@ -313,7 +326,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     onBack = { selectedCenter = null },
                                     onPageSwipe = { delta -> readerPageNumber = (readerPageNumber + delta).coerceIn(1, 604) },
                                     onOpenPagePicker = { pagePickerText = readerPageNumber.toString(); showPagePicker = true },
-                                    onOpenSearch = { readerError = "سيُربط البحث النصي بفهرس المصحف في مركز البحث." },
+                                    onOpenSearch = { showSearch = true; searchError = null },
                                     onOpenBookmarkLibrary = { selectedCenter = QuranCenterDestination.PERSONAL_LIBRARY },
                                     onOpenTafsir = { selectedCenter = QuranCenterDestination.TAFSIR },
                                     onOpenRecitations = { selectedCenter = QuranCenterDestination.RECITATIONS },
@@ -379,33 +392,12 @@ class QuranStandaloneActivity : ComponentActivity() {
                             }
                         }
                         QuranCenterDestination.WIRD, QuranCenterDestination.KHATMAH -> {
-                            val kind = if (center == QuranCenterDestination.KHATMAH) QuranPlanKind.KHATMAH else QuranPlanKind.WIRD
-                            val visiblePlans = plans.filter {
-                                it.kind == kind && it.status in setOf(QuranPlanStatus.ACTIVE, QuranPlanStatus.PAUSED)
-                            }
-                            Column(Modifier.fillMaxSize()) {
-                                TextButton(onClick = { selectedCenter = null }) { Text("‹ رجوع") }
-                                QuranWirdCenterScreen(
-                                    plans = visiblePlans.map(::toPlanCardState),
-                                    onCreate = { editorKind = kind },
-                                    onOpenPlan = { id -> selectedPlan = visiblePlans.firstOrNull { it.id == id } },
-                                    onTogglePause = { id ->
-                                        val plan = visiblePlans.firstOrNull { it.id == id } ?: return@QuranWirdCenterScreen
-                                        scope.launch {
-                                            val nextStatus = if (plan.status == QuranPlanStatus.PAUSED) QuranPlanStatus.ACTIVE else QuranPlanStatus.PAUSED
-                                            if (nextStatus == QuranPlanStatus.PAUSED) {
-                                                host.calendarTime.cancelReminder(StandaloneQuranCalendarTimeHost.reminderWorkName(plan.id))
-                                            }
-                                            host.studyRepository.updatePlanStatus(plan.id, nextStatus, System.currentTimeMillis())
-                                            if (nextStatus == QuranPlanStatus.ACTIVE) schedulePlanReminder(plan.copy(status = QuranPlanStatus.ACTIVE))
-                                            refreshCenterData()
-                                        }
-                                    },
-                                    onOpenCalendar = { showCalendar = true },
-                                    modifier = Modifier.weight(1f),
-                                    createLabel = if (kind == QuranPlanKind.KHATMAH) "إنشاء ختمة" else "إنشاء ورد"
-                                )
-                            }
+                            QuranStandalonePlansScreen(
+                                host = host,
+                                kind = if (center == QuranCenterDestination.KHATMAH) QuranPlanKind.KHATMAH else QuranPlanKind.WIRD,
+                                onBack = { selectedCenter = null },
+                                onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS }
+                            )
                         }
                         QuranCenterDestination.HIFZ, QuranCenterDestination.MURAJAAH -> {
                             val session = activeHifzSession
@@ -511,119 +503,19 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxSize()
                             )
                         }
-                        QuranCenterDestination.DOWNLOADS, QuranCenterDestination.TRANSLATIONS,
-                        QuranCenterDestination.WORD_MEANINGS -> {
-                            val filtered = when (center) {
-                                QuranCenterDestination.TRANSLATIONS -> downloadCatalog.filter { it.category == "translation" }
-                                QuranCenterDestination.WORD_MEANINGS -> downloadCatalog.filter { it.category == QuranDownloadCatalogContract.CATEGORY_TAJWEED_WORD_MEANINGS }
-                                else -> downloadCatalog
-                            }
-                            val pinned = when (center) {
-                                QuranCenterDestination.DOWNLOADS -> downloadRepository.pinnedContentPackages()
-                                QuranCenterDestination.WORD_MEANINGS -> downloadRepository.pinnedContentPackages().filter {
-                                    it.category == QuranDownloadCatalogContract.CATEGORY_TAJWEED_WORD_MEANINGS
-                                }
-                                else -> emptyList()
-                            }
-                            val signedCards = filtered.map { item ->
-                                val supported = item.category == QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT ||
-                                    item.category == QuranWsMadinahPackageContract.CATEGORY ||
-                                    item.category == QuranDownloadCatalogContract.CATEGORY_TAJWEED_WORD_MEANINGS
-                                val installed = installedPackages[item.packageId] == true
-                                val work = downloadWorkInfos[item.packageId]
-                                val percent = work?.progress?.getInt("download_progress", -1)?.takeIf { it in 0..100 }
-                                val activeWork = work?.state in setOf(WorkInfo.State.ENQUEUED, WorkInfo.State.RUNNING, WorkInfo.State.BLOCKED)
-                                val workStatus = when {
-                                    work?.state == WorkInfo.State.FAILED -> work.outputData.getString("download_error") ?: "فشل التنزيل"
-                                    work?.state == WorkInfo.State.CANCELLED -> "التنزيل متوقف ويمكن استئنافه"
-                                    activeWork -> "جارٍ التنزيل ${percent ?: 0}%"
-                                    else -> null
-                                }
-                                QuranContentCardState(
-                                    id = item.packageId,
-                                    title = item.title,
-                                    sourceEdition = "${item.sourceName} • ${item.edition.ifBlank { item.version }} • ${item.licenseName}",
-                                    coverageLabel = item.description.ifBlank { item.riwaya.ifBlank { "التغطية حسب وصف المصدر" } },
-                                    sizeLabel = "%.1f MB".format(item.sizeBytes / (1024.0 * 1024.0)),
-                                    statusLabel = when {
-                                        installed -> "مثبتة • الإصدار ${item.version}"
-                                        workStatus != null -> workStatus
-                                        supported -> "متاحة للتنزيل"
-                                        else -> "لم يكتمل مثبت هذه الحزمة بعد"
-                                    },
-                                    progress = if (activeWork && percent != null) percent / 100f else null,
-                                    canDownload = supported && !installed && !activeWork,
-                                    canRemove = installed && item.category == QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT
-                                )
-                            }
-                            val pinnedCards = pinned.map { item ->
-                                val installed = installedPackages[item.packageId] == true
-                                val work = downloadWorkInfos[item.packageId]
-                                val percent = work?.progress?.getInt("download_progress", -1)?.takeIf { it in 0..100 }
-                                val activeWork = work?.state in setOf(WorkInfo.State.ENQUEUED, WorkInfo.State.RUNNING, WorkInfo.State.BLOCKED)
-                                val workStatus = when {
-                                    work?.state == WorkInfo.State.FAILED -> work.outputData.getString("download_error") ?: "فشل التنزيل"
-                                    work?.state == WorkInfo.State.CANCELLED -> "التنزيل متوقف ويمكن استئنافه"
-                                    activeWork -> "جارٍ التنزيل ${percent ?: 0}%"
-                                    else -> null
-                                }
-                                QuranContentCardState(
-                                    id = item.packageId,
-                                    title = item.title,
-                                    sourceEdition = item.sourceEdition + " • التحقق من الترخيص داخل manifest",
-                                    coverageLabel = item.coverageLabel,
-                                    sizeLabel = "%.1f MB".format(item.sizeBytes / (1024.0 * 1024.0)),
-                                    statusLabel = when {
-                                        installed -> "مثبتة • الإصدار ${item.version}"
-                                        workStatus != null -> workStatus
-                                        else -> "متاحة • تنزيل آمن ببصمة مثبتة"
-                                    },
-                                    progress = if (activeWork && percent != null) percent / 100f else null,
-                                    canDownload = !installed && !activeWork,
-                                    canRemove = installed && item.category == "tafsir"
-                                )
-                            }
-                            QuranContentCenterScreen(
-                                title = when (center) {
-                                    QuranCenterDestination.TRANSLATIONS -> "مكتبة الترجمات"
-                                    QuranCenterDestination.WORD_MEANINGS -> "معاني الكلمات"
-                                    else -> "مركز التنزيل"
-                                },
-                                packages = signedCards + pinnedCards,
-                                onDownload = { packageId ->
-                                    val pinnedItem = pinned.firstOrNull { it.packageId == packageId }
-                                    if (pinnedItem != null) scope.launch(Dispatchers.IO) {
-                                        runCatching { downloadRepository.enqueuePinnedContent(packageId) }
-                                            .onFailure { downloadCatalogError = it.message }
-                                        refreshDownloadCatalog()
-                                    } else {
-                                        val item = filtered.firstOrNull { it.packageId == packageId }
-                                        if (item != null) scope.launch(Dispatchers.IO) {
-                                            runCatching { downloadRepository.enqueue(item) }
-                                                .onFailure { downloadCatalogError = it.message }
-                                            refreshDownloadCatalog()
-                                        }
-                                    }
-                                },
-                                onRemove = { packageId ->
-                                    val pinnedItem = pinned.firstOrNull { it.packageId == packageId }
-                                    if (pinnedItem != null) scope.launch(Dispatchers.IO) {
-                                        runCatching { downloadRepository.removePinnedTafsir(packageId) }
-                                            .onFailure { downloadCatalogError = it.message }
-                                        refreshDownloadCatalog()
-                                    } else {
-                                        val item = filtered.firstOrNull { it.packageId == packageId }
-                                        if (item != null) scope.launch(Dispatchers.IO) {
-                                            runCatching { downloadRepository.remove(item) }
-                                                .onFailure { downloadCatalogError = it.message }
-                                            refreshDownloadCatalog()
-                                        }
-                                    }
-                                },
-                                modifier = Modifier.fillMaxSize(),
-                                errorMessage = downloadCatalogError
+                        QuranCenterDestination.TRANSLATIONS -> {
+                            QuranStandaloneTranslationsScreen(
+                                onBack = { selectedCenter = null },
+                                onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS }
                             )
                         }
+                        QuranCenterDestination.WORD_MEANINGS -> {
+                            QuranStandaloneWordMeaningsScreen(
+                                onBack = { selectedCenter = null },
+                                onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS }
+                            )
+                        }
+                        QuranCenterDestination.DOWNLOADS -> {
                         QuranCenterDestination.TASMEE -> {
                             QuranTasmeeCenterScreen(
                                 attempts = attempts.map { item ->
