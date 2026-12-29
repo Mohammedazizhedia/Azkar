@@ -26,3 +26,11 @@
 - Identified host coupling that must be removed before extraction: `BuildConfig.QURAN_CATALOG_PUBLIC_KEY_X509`, app-owned recitation catalogue/audio models, and the download-center repository's direct QVP/QVL app package integration.
 - Extraction must preserve the existing Azkar package names, preference keys, work names, installed files and user data. Public trust anchor must be injected as configuration; no module may read an application BuildConfig.
 - No data files moved in this pass; extraction starts only after these dependency seams are made explicit and tests are added.
+
+
+## Pass 38 — create reusable Android Quran data module (2026-12-29)
+- Added `:quran-data` as an Android library (namespace `ai.bfb.azkar.quran.data`, minSdk 26, JDK 17), depending on `:quran-domain`.
+- Added required data-layer runtime dependencies: WorkManager 2.10.0, BouncyCastle 1.87 and Commons Compress 1.27.1.
+- Wired `:androidApp` to depend on the new library; no existing Quran data source files, preference keys, files, or work identifiers were moved or changed.
+- Extended the no-APK CI gate to run `:quran-data:testDebugUnitTest` and `:quran-data:lintDebug`, while Android host compilation checks the module dependency graph.
+- Exact-head verification is required before moving any production implementation. No APK/emulator/device test; `main` untouched.
