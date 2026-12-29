@@ -658,6 +658,96 @@ class QuranStandaloneActivity : ComponentActivity() {
                             )
                         }
                         QuranCenterDestination.DOWNLOADS -> {
+                            val pinnedPackages = downloadRepository.pinnedContentPackages()
+                            val entries = buildList {
+                                downloadCatalog.forEach { item ->
+                                    val work = downloadWorkInfos[item.packageId]
+                                    val state = work?.state
+                                    val installed = installedPackages[item.packageId] == true
+                                    val downloading = state in setOf(WorkInfo.State.ENQUEUED, WorkInfo.State.RUNNING, WorkInfo.State.BLOCKED)
+                                    val progressValue = work?.progress?.getInt("download_progress", -1)?.takeIf { it >= 0 }
+                                    add(QuranStandaloneDownloadEntry(
+                                        id = item.packageId,
+                                        title = item.title,
+                                        source = "${item.sourceName} • ${item.edition.ifBlank { item.version }} • ${item.licenseName}",
+                                        coverage = item.description,
+                                        sizeLabel = "%.1f MB".format(item.sizeBytes / (1024.0 * 1024.0)),
+                                        status = when {
+                                            installed -> "مثبتة • ${item.version}"
+                                            downloading -> "جارٍ التنزيل ${progressValue ?: 0}%"
+                                            state == WorkInfo.State.FAILED -> "فشل التنزيل — يمكن إعادة المحاولة"
+                                            state == WorkInfo.State.CANCELLED -> "أُلغي التنزيل"
+                                            else -> "غير مثبتة"
+                                        },
+                                        progress = progressValue?.div(100f),
+                                        installed = installed,
+                                        downloading = downloading,
+                                        canRemove = item.category == QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT || item.category == "tafsir",
+                                        pinned = false
+                                    ))
+                                }
+                                pinnedPackages.filterNot { pinned -> downloadCatalog.any { it.packageId == pinned.packageId } }.forEach { item ->
+                                    val work = downloadWorkInfos[item.packageId]
+                                    val state = work?.state
+                                    val installed = installedPackages[item.packageId] == true
+                                    val downloading = state in setOf(WorkInfo.State.ENQUEUED, WorkInfo.State.RUNNING, WorkInfo.State.BLOCKED)
+                                    val progressValue = work?.progress?.getInt("download_progress", -1)?.takeIf { it >= 0 }
+                                    add(QuranStandaloneDownloadEntry(
+                                        id = item.packageId,
+                                        title = item.title,
+                                        source = item.sourceEdition,
+                                        coverage = item.coverageLabel,
+                                        sizeLabel = "%.1f MB".format(item.sizeBytes / (1024.0 * 1024.0)),
+                                        status = when {
+                                            installed -> "مثبتة • ${item.version}"
+                                            downloading -> "جارٍ التنزيل ${progressValue ?: 0}%"
+                                            state == WorkInfo.State.FAILED -> "فشل التنزيل — يمكن إعادة المحاولة"
+                                            state == WorkInfo.State.CANCELLED -> "أُلغي التنزيل"
+                                            else -> "غير مثبتة"
+                                        },
+                                        progress = progressValue?.div(100f),
+                                        installed = installed,
+                                        downloading = downloading,
+                                        canRemove = item.category == "tafsir",
+                                        pinned = true
+                                    ))
+                                }
+                            }
+                            QuranStandaloneDownloadsScreen(
+                                entries = entries,
+                                catalogError = downloadCatalogError,
+                                availableStorageLabel = "%.1f MB".format(downloadRepository.availableStorageBytes() / (1024.0 * 1024.0)),
+                                onBack = { selectedCenter = null },
+                                onDownload = { entry ->
+                                    scope.launch(Dispatchers.IO) {
+                                        runCatching {
+                                            if (entry.pinned) downloadRepository.enqueuePinnedContent(entry.id)
+                                            else downloadCatalog.firstOrNull { it.packageId == entry.id }?.let(downloadRepository::enqueue)
+                                                ?: error("الحزمة لم تعد موجودة في الكتالوج الحالي.")
+                                        }.onFailure { downloadCatalogError = it.message ?: "تعذر بدء التنزيل." }
+                                        refreshDownloadCatalog()
+                                        refreshDownloadWorkInfo()
+                                    }
+                                },
+                                onCancel = { entry ->
+                                    scope.launch(Dispatchers.IO) {
+                                        if (entry.pinned) downloadRepository.cancelPinnedContent(entry.id)
+                                        else downloadCatalog.firstOrNull { it.packageId == entry.id }?.let(downloadRepository::cancel)
+                                        refreshDownloadWorkInfo()
+                                    }
+                                },
+                                onRemove = { entry ->
+                                    scope.launch(Dispatchers.IO) {
+                                        runCatching {
+                                            if (entry.pinned) downloadRepository.removePinnedTafsir(entry.id)
+                                            else downloadCatalog.firstOrNull { it.packageId == entry.id }?.let(downloadRepository::remove)
+                                                ?: error("الحزمة لم تعد موجودة في الكتالوج الحالي.")
+                                        }.onFailure { downloadCatalogError = it.message ?: "تعذرت إزالة الحزمة." }
+                                        refreshDownloadCatalog()
+                                    }
+                                }
+                            )
+                        }
                         QuranCenterDestination.TASMEE -> {
                             QuranTasmeeCenterScreen(
                                 attempts = attempts.map { item ->
