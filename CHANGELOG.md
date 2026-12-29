@@ -1,3 +1,7 @@
+## 2026-12-29 — Complete group source visibility and legacy identity
+- Removed the hidden-item exclusion from the unified group manager's direct library picker; all V13 and personal-library records are available for grouping without changing their reader visibility.
+- Refined legacy Daily Plan grouping identity so distinct adhkar group IDs/names remain separate while duplicate per-dhikr legacy rules for the same group collapse together.
+
 ## 2026-12-29 — CI compile correction
 - Opted the AzkarApp composable into ExperimentalFoundationApi for the long-press completion undo control after CI identified the missing opt-in. Reverification pending.
 
