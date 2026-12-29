@@ -2718,7 +2718,9 @@ internal fun DailyPlanDashboardV2Content(
                                                 replacement, schedulePlacement, recurrence, activeUntil, updateSchedule = true
                                             )
                                         } else {
-                                            val selectedIds = linkedGroupIds.distinct()
+                                            val selectedIds = linkedGroupIds.distinct().sortedBy { id ->
+                                                groupController.load().groups.firstOrNull { it.id == id }?.position ?: Int.MAX_VALUE
+                                            }
                                             require(selectedIds.isNotEmpty()) {
                                                 "اختر مجموعة واحدة على الأقل من إدارة المجموعات والأذكار."
                                             }
