@@ -103,3 +103,27 @@ class DashboardWidgetConfigTest {
         }
     }
 }
+
+
+class WidgetDesignModelTest {
+    @Test fun designIsIndependentFromInstalledWidgetIds() {
+        val design = WidgetDesign(
+            id = "design-1", name = "لوحة الصباح",
+            config = DashboardWidgetConfig(appWidgetId = 0, canvasElements = listOf(
+                WidgetCanvasElement("clock", WidgetCanvasElementKind.CLOCK)
+            ))
+        )
+        assertEquals(0, design.config.appWidgetId)
+        assertEquals("لوحة الصباح", design.name)
+    }
+
+    @Test fun designRejectsInvalidIdentityNameAndBoundWidgetConfig() {
+        val valid = DashboardWidgetConfig(appWidgetId = 0)
+        assertThrows(IllegalArgumentException::class.java) { WidgetDesign("", "تصميم", valid) }
+        assertThrows(IllegalArgumentException::class.java) { WidgetDesign("id", " ", valid) }
+        assertThrows(IllegalArgumentException::class.java) { WidgetDesign("id", "x".repeat(61), valid) }
+        assertThrows(IllegalArgumentException::class.java) {
+            WidgetDesign("id", "تصميم", valid.copy(appWidgetId = 42))
+        }
+    }
+}

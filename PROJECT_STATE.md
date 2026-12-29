@@ -522,3 +522,12 @@
 - Freeform preview now carries an explicit approximation warning; exact arbitrary z-order is not promised.
 - Calendar and date display must continue to read the single shared IslamicCalendarEngine; widget date code is a presentation adapter only.
 - CI validation pending; no APK or emulator run.
+
+
+## Widget Factory — independent design library
+
+- [x] Add reusable designs separate from installed AppWidget IDs.
+- [x] Reuse the existing dashboard widget configuration codec; no parallel JSON schema.
+- [x] Add save, apply, duplicate, update-from-current, and delete actions in Widget Studio.
+- [ ] Verify repository persistence and UI compilation with GitHub Actions.
+- [ ] Add explicit export/pin flow for multiple widget instances and validate on target launchers.

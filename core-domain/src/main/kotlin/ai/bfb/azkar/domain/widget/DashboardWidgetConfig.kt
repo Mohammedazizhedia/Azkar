@@ -123,3 +123,24 @@ interface DashboardWidgetConfigRepository {
     fun save(config: DashboardWidgetConfig)
     fun delete(appWidgetId: Int)
 }
+
+
+/** A reusable design independent from any installed Android AppWidget instance. */
+data class WidgetDesign(
+    val id: String,
+    val name: String,
+    /** appWidgetId is always the neutral sentinel 0 while a design is in the library. */
+    val config: DashboardWidgetConfig
+) {
+    init {
+        require(id.isNotBlank()) { "design id must not be blank" }
+        require(name.isNotBlank() && name.length <= 60) { "design name must contain 1..60 characters" }
+        require(config.appWidgetId == 0) { "library designs must not own a launcher AppWidget ID" }
+    }
+}
+
+interface WidgetDesignRepository {
+    fun loadAll(): List<WidgetDesign>
+    fun save(design: WidgetDesign)
+    fun delete(id: String)
+}

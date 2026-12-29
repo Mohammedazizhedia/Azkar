@@ -284,3 +284,8 @@ The launcher renderer now consumes a normalized row layout from `WidgetCanvasLay
 - The editor displays a warning that freeform placement is an approximation because Glance maps to Android RemoteViews row/column layouts, not a fully arbitrary Compose canvas. Overlapping elements cannot be layered with exact z-order in the launcher.
 
 This closes the first responsive-layout slice only. Exact arbitrary overlap, per-element height enforcement, font-family application, motion, full month-grid rendering, weather data, and independent design-library persistence remain open.
+
+
+## Independent design library (2026-12-29)
+
+Widget designs are persisted in a dedicated design-library preference store, separate from Android launcher instance IDs. Each saved design reuses the exact existing widget-configuration serializer through a separate repository instance, rather than introducing a second configuration format. Users can save the current composition, apply it to an installed widget, duplicate it, update it from the current editor state, or delete it. Applying a design changes the editor's pending configuration; the normal widget save/update action remains the commit to that launcher instance.

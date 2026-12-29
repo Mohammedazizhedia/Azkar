@@ -545,3 +545,11 @@
 - [ ] Add independent design-library persistence and apply/copy/delete operations.
 - [ ] Complete full calendar grid and shared weather/data-source decisions.
 - [ ] Validate multiple launcher sizes and independent widget instances; no APK until explicitly requested.
+
+
+## Widget Factory — design library slice
+
+- Added a dedicated persisted design library independent of launcher widget instances.
+- Reuses the established widget configuration repository/codec via an isolated preferences store, preventing duplicated serialization logic.
+- Widget Studio now supports save, apply, duplicate, update, and delete. Applying a design targets the selected installed widget instance; the instance is only changed after the existing save action.
+- Verification pending; no APK or emulator run.

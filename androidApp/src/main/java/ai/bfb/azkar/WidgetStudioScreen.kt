@@ -12,9 +12,11 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Looper
 import ai.bfb.azkar.data.widget.SharedPreferencesDashboardWidgetConfigRepository
+import ai.bfb.azkar.data.widget.SharedPreferencesWidgetDesignRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesWidgetContentLibrary
 import ai.bfb.azkar.domain.widget.DashboardWidgetConfig
+import ai.bfb.azkar.domain.widget.WidgetDesign
 import ai.bfb.azkar.domain.widget.DashboardWidgetBackground
 import ai.bfb.azkar.domain.widget.DashboardWidgetElement
 import ai.bfb.azkar.domain.widget.DashboardWidgetLayout
@@ -100,6 +102,10 @@ internal fun WidgetStudioScreen(
     BackHandler(onBack = onBack)
     val library = remember(context) { SharedPreferencesWidgetContentLibrary(context.applicationContext) }
     val configs = remember(context) { SharedPreferencesDashboardWidgetConfigRepository(context.applicationContext) }
+    val designRepository = remember(context) { SharedPreferencesWidgetDesignRepository(context.applicationContext) }
+    var savedDesigns by remember(designRepository) { mutableStateOf(runCatching { designRepository.loadAll() }.getOrDefault(emptyList())) }
+    var designNameDraft by remember { mutableStateOf("تصميم جديد") }
+    var designLibraryError by remember { mutableStateOf<String?>(null) }
     val widgetTemplates = remember(context) { runCatching { WidgetTemplateCatalog.load(context) }.getOrDefault(emptyList()) }
     var selectedTemplateCategory by remember { mutableStateOf("all") }
     var selectedTemplateId by remember { mutableStateOf<String?>("today-board") }
@@ -898,6 +904,82 @@ internal fun WidgetStudioScreen(
                         }
                         OutlinedTextField(config!!.arabicFontFamily.orEmpty(), { config = config!!.copy(arabicFontFamily = it.take(80).ifBlank { null }) }, label = { Text("الخط العربي الافتراضي") }, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(config!!.latinFontFamily.orEmpty(), { config = config!!.copy(latinFontFamily = it.take(80).ifBlank { null }) }, label = { Text("الخط الإنجليزي الافتراضي") }, modifier = Modifier.fillMaxWidth())
+                    }
+                }
+                item {
+                    StudioCard(surface, accent) {
+                        Text("مكتبة التصميمات المستقلة", color = text, fontWeight = FontWeight.Bold)
+                        Text("احفظ التصميم مرة واحدة، ثم طبّقه على أي ويدجت مثبّت. المكتبة منفصلة عن معرّفات الويدجتات.", color = muted, fontSize = 11.sp)
+                        OutlinedTextField(
+                            value = designNameDraft,
+                            onValueChange = { designNameDraft = it.take(60) },
+                            label = { Text("اسم التصميم") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Button(
+                            onClick = {
+                                runCatching {
+                                    val current = config ?: error("لا توجد لوحة حالية للحفظ")
+                                    val design = WidgetDesign(
+                                        id = UUID.randomUUID().toString(),
+                                        name = designNameDraft.trim(),
+                                        config = current.copy(appWidgetId = 0)
+                                    )
+                                    designRepository.save(design)
+                                    savedDesigns = designRepository.loadAll()
+                                    designLibraryError = null
+                                }.onFailure { designLibraryError = it.message ?: "تعذر حفظ التصميم" }
+                            },
+                            enabled = config != null && designNameDraft.isNotBlank(),
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("حفظ التصميم الحالي") }
+                        designLibraryError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
+                        if (savedDesigns.isEmpty()) {
+                            Text("لا توجد تصميمات محفوظة بعد.", color = muted, fontSize = 11.sp)
+                        } else {
+                            savedDesigns.forEach { design ->
+                                Divider(color = muted.copy(alpha = 0.2f))
+                                Text(design.name, color = text, fontWeight = FontWeight.SemiBold)
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    TextButton(
+                                        onClick = {
+                                            val targetId = selectedWidgetId
+                                            if (targetId != null) {
+                                                config = design.config.copy(appWidgetId = targetId)
+                                                selectedCanvasElementId = null
+                                                designLibraryError = null
+                                            } else designLibraryError = "أضف ويدجت إلى الشاشة الرئيسية أولًا لتطبيق التصميم."
+                                        },
+                                        enabled = selectedWidgetId != null
+                                    ) { Text("تطبيق") }
+                                    TextButton(onClick = {
+                                        runCatching {
+                                            designRepository.save(
+                                                design.copy(id = UUID.randomUUID().toString(), name = "${design.name} - نسخة")
+                                            )
+                                            savedDesigns = designRepository.loadAll()
+                                            designLibraryError = null
+                                        }.onFailure { designLibraryError = it.message ?: "تعذر تكرار التصميم" }
+                                    }) { Text("تكرار") }
+                                    TextButton(onClick = {
+                                        runCatching {
+                                            val current = config ?: error("لا توجد لوحة حالية")
+                                            designRepository.save(design.copy(config = current.copy(appWidgetId = 0)))
+                                            savedDesigns = designRepository.loadAll()
+                                            designLibraryError = null
+                                        }.onFailure { designLibraryError = it.message ?: "تعذر تحديث التصميم" }
+                                    }, enabled = config != null) { Text("تحديث من الحالي") }
+                                    TextButton(onClick = {
+                                        runCatching {
+                                            designRepository.delete(design.id)
+                                            savedDesigns = designRepository.loadAll()
+                                            designLibraryError = null
+                                        }.onFailure { designLibraryError = it.message ?: "تعذر حذف التصميم" }
+                                    }) { Text("حذف") }
+                                }
+                            }
+                        }
                     }
                 }
                 item {
