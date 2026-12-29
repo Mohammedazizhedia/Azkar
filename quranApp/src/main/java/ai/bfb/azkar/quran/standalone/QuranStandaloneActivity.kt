@@ -373,7 +373,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                                 host.calendarTime.cancelReminder(StandaloneQuranCalendarTimeHost.reminderWorkName(plan.id))
                                             }
                                             host.studyRepository.updatePlanStatus(plan.id, nextStatus, System.currentTimeMillis())
-                                            if (nextStatus == QuranPlanStatus.ACTIVE) schedulePlanReminder(plan)
+                                            if (nextStatus == QuranPlanStatus.ACTIVE) schedulePlanReminder(plan.copy(status = QuranPlanStatus.ACTIVE))
                                             refreshCenterData()
                                         }
                                     },
