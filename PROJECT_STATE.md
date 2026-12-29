@@ -214,3 +214,12 @@
 - Verification target includes focus-stage viewport-width sizing and restoration plus original/3D navigation styling.
 - Source commits: `9d75e89369501415ee8422af24d87d123bcc4449` and `3262bbc1b78173767d89a0ff19fcc23883a4179a`.
 - This documentation commit requests exact-main unit tests, Android-test compilation, Kotlin compilation, and lint. APK and emulator remain disabled.
+
+
+## Adhkar group and reading-card headers — 2026-12-29
+- Removed repeated group identity from the progress summary: the screen toolbar remains the single owner of the group title, member count, and focus-mode entry point.
+- Reduced the group summary to two non-duplicated progress measures: completed adhkar / total adhkar and completed repetitions / target repetitions, with one compact progress bar.
+- Removed the second focus-mode action from the summary; the existing toolbar action remains the only entry/exit control.
+- Unified adhkar-card header structure across narrow and wide layouts: metadata/actions on the first row, completion state on the second. Removed the repeated category/group label from every card; kept sequence number, dhikr title, management actions, favorite, and reorder handle.
+- Source commits: `cd22d7e4d64cb73c085f2682a631a3da29231874`, `8602165518db2a823ef74dbc11a8f811844d947e`, `142d27fa8736ec92fae6e9a21bdc71783ad96c09`.
+- Source-level review only. Exact-main Kotlin compilation, tests, lint, and phone/MatePad visual acceptance remain pending. No APK or emulator.
