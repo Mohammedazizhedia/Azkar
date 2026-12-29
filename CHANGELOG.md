@@ -102,3 +102,8 @@
 - Fix commit: `5174d4fa5821d30e3ce6cf1441c786f230553db3`. Exact-head verification pending. No APK or emulator.
 
 - Exact-head verification trigger for the API 26 lint repair above; Kotlin/tests/lint only, no APK or emulator.
+
+## 2026-12-29 — [fix] Expand-stage Mushaf viewport insets
+- Reclaimed the available viewport in the expanded reader stage by removing redundant outer horizontal/vertical padding and reducing the retained frame inset from 3dp to 1dp.
+- Normal-stage margins and Focus-stage edge-to-edge behavior remain unchanged. The printed page aspect ratio, Quran text, glyph proportions, and QVP line geometry are preserved.
+- Implementation commit: `495e75cd8ff978d94eaca1207f731427610e7bd8`. Exact-head `[verify]` CI is requested by the following documentation checkpoint. No APK or emulator.
