@@ -135,6 +135,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var pendingHifzPlanId by remember { mutableStateOf<String?>(null) }
                 var pendingHifzReference by remember { mutableStateOf<QuranAyahReference?>(null) }
                 var showHifzEntry by remember { mutableStateOf(false) }
+                var showHifzPlanList by remember { mutableStateOf(false) }
                 var activeHifzSession by remember { mutableStateOf<QuranMemorizationSession?>(null) }
                 var activeHifzReference by remember { mutableStateOf<QuranAyahReference?>(null) }
                 var activeHifzText by remember { mutableStateOf("") }
@@ -292,12 +293,13 @@ class QuranStandaloneActivity : ComponentActivity() {
                 BackHandler(enabled = selectedTopic != null) { selectedTopic = null }
                 BackHandler(enabled = showTasmeeRecorder) { showTasmeeRecorder = false }
                 BackHandler(enabled = isRecording) { }
+                BackHandler(enabled = showHifzPlanList) { showHifzPlanList = false }
                 BackHandler(enabled = showHifzEntry) { showHifzEntry = false }
                 BackHandler(enabled = activeHifzSession != null) { activeHifzSession = null; activeHifzReference = null }
                 BackHandler(enabled = selectedWordMeaning != null) { selectedWordMeaning = null }
                 BackHandler(enabled = showPagePicker) { showPagePicker = false }
                 BackHandler(enabled = showCalendar) { showCalendar = false }
-                BackHandler(enabled = editorKind == null && selectedPlan == null && activeHifzSession == null && !showHifzEntry && !showCalendar && selectedCenter != null) {
+                BackHandler(enabled = editorKind == null && selectedPlan == null && activeHifzSession == null && !showHifzEntry && !showHifzPlanList && !showCalendar && selectedCenter != null) {
                     selectedCenter = null
                 }
 
@@ -406,6 +408,14 @@ class QuranStandaloneActivity : ComponentActivity() {
                             )
                         }
                         QuranCenterDestination.HIFZ, QuranCenterDestination.MURAJAAH -> {
+                            if (showHifzPlanList) {
+                                QuranStandalonePlansScreen(
+                                    host = host,
+                                    kind = if (center == QuranCenterDestination.MURAJAAH) QuranPlanKind.MURAJAAH else QuranPlanKind.HIFZ,
+                                    onBack = { showHifzPlanList = false },
+                                    onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS }
+                                )
+                            } else {
                             val session = activeHifzSession
                             val reference = activeHifzReference
                             if (session != null && reference != null) {
@@ -469,8 +479,10 @@ class QuranStandaloneActivity : ComponentActivity() {
                                             else scope.launch { startHifzSession(activePlan.id, weakest.reference) }
                                         }
                                     },
-                                    modifier = Modifier.fillMaxSize()
+                                    modifier = Modifier.fillMaxSize(),
+                                    onOpenPlans = { showHifzPlanList = true }
                                 )
+                            }
                             }
                         }
                         QuranCenterDestination.TAFSIR -> {
