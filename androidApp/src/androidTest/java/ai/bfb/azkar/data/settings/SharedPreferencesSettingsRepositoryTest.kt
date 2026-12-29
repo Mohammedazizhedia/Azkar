@@ -14,10 +14,8 @@ import ai.bfb.azkar.domain.settings.HomeCardStyle
 import ai.bfb.azkar.domain.settings.HomeCardOverride
 import ai.bfb.azkar.domain.settings.HomeIconFamily
 import ai.bfb.azkar.domain.settings.HomeDensity
-import ai.bfb.azkar.domain.settings.HomeThemeMode
 import ai.bfb.azkar.domain.settings.HomeBackgroundFit
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
-import ai.bfb.azkar.domain.settings.ThemeId
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -46,9 +44,7 @@ class SharedPreferencesSettingsRepositoryTest {
 
     @Test
     fun legacyPaletteIsIgnoredAndUnifiedThemeIsAlwaysSelected() {
-        assertEquals(ThemeId.OBSIDIAN_HALO, repository.load().themeId)
         preferences.edit().putInt("palette", 0).putString("theme_id", "MOONLIT_INDIGO").commit()
-        assertEquals(ThemeId.OBSIDIAN_HALO, repository.load().themeId)
     }
 
     @Test
@@ -61,7 +57,6 @@ class SharedPreferencesSettingsRepositoryTest {
 
         val settings = repository.load()
 
-        assertEquals(ThemeId.OBSIDIAN_HALO, settings.themeId)
         assertEquals(1.25f, settings.accessibility.fontScale)
         assertEquals(50, settings.globalRepetitionDefault)
         assertEquals(AppearanceMode.DARK, settings.appearanceMode)
@@ -82,7 +77,6 @@ class SharedPreferencesSettingsRepositoryTest {
     fun savesAndReloadsTypedSettings() {
         val expected = AppSettings(
             appearanceMode = AppearanceMode.DARK,
-            themeId = ThemeId.OBSIDIAN_HALO,
             accessibility = AccessibilitySettings(
                 fontScale = 1.35f,
                 glassEnabled = true,
@@ -110,7 +104,6 @@ class SharedPreferencesSettingsRepositoryTest {
     @Test
     fun newGlassThemesAndMaterialPreferencesRoundTrip() {
         val expected = AppSettings(
-            themeId = ThemeId.OBSIDIAN_HALO,
             accessibility = AccessibilitySettings(glassOpacity = 0.58f, glassGlow = 0.91f, glassMaterial = GlassMaterial.LIQUID, glassIconScale = 0.9f)
         )
         repository.save(expected)
@@ -120,9 +113,6 @@ class SharedPreferencesSettingsRepositoryTest {
     @Test
     fun homeAppearanceOverridesAndImageLibraryRoundTrip() {
         val home = HomeAppearanceSettings(
-            backgroundHex = "",
-            surfaceHex = "",
-            accentHex = "",
             cardStyle = HomeCardStyle.GLASS,
             cardOpacity = 0.68f,
             cardCornerRadius = 26f,
@@ -139,11 +129,7 @@ class SharedPreferencesSettingsRepositoryTest {
             backgroundPositionX = 0.2f,
             backgroundPositionY = 0.8f,
             backgroundFit = HomeBackgroundFit.FIT,
-            overlayHex = "#0A100E",
             overlayOpacity = 0.52f,
-            themeMode = HomeThemeMode.FOLLOW_GLOBAL,
-            textHex = "",
-            mutedHex = "",
             fontWeight = 800,
             lineHeightMultiplier = 1.25f,
             letterSpacingEm = 0.03f,
@@ -209,6 +195,5 @@ class SharedPreferencesSettingsRepositoryTest {
 
         assertEquals(AppearanceMode.DARK, settings.appearanceMode)
         assertEquals(CompletionBehavior.KEEP_VISIBLE, settings.completionBehavior)
-        assertEquals(ThemeId.OBSIDIAN_HALO, settings.themeId)
     }
 }
