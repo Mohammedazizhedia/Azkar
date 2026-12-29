@@ -66,8 +66,7 @@ internal object WidgetTemplateCanvasRenderer {
     ): Bitmap {
         val bitmap = renderBackground(theme, isDark, widthPx, heightPx)
         val canvas = Canvas(bitmap)
-        val colors = if (theme == DashboardWidgetTheme.AURORA_A) AzkarVisualTokens.colorsA(isDark)
-            else AzkarVisualTokens.colors(isDark)
+        val colors = AzkarVisualTokens.colors(isDark)
         val horizontalPadding = widthPx * 0.07f
         val contentWidth = widthPx - horizontalPadding * 2
         val types = template.elementTypes
