@@ -90,3 +90,5 @@
 - Fixed two `:quran-domain:compileKotlin` errors found by run `52505961687`: nullable serializer descriptor extension and suspend reminder cancellation callable references.
 - Commit: `5a78ff44b077b7e9cca5faac707087ddb4804495`.
 - No APK/emulator. CI for the fix commit is still pending visibility in Actions.
+
+- Verification gate requested after Pass 50 compile repairs; no APK/emulator.

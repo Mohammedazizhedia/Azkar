@@ -136,3 +136,5 @@
 - [ ] Complete phone/tablet layout, lifecycle and accessibility acceptance.
 - [ ] Licensed translation installer; keep unsupported packages unavailable until source, license and installer are approved.
 - [ ] Offline audio download rights verification and privacy/licensing design for automatic Tasmee comparison.
+
+- [ ] Verify Pass 50 fixes in grouped exact-HEAD no-APK CI. The `[verify]` gate is compile/test/lint only; APK and emulator remain excluded.
