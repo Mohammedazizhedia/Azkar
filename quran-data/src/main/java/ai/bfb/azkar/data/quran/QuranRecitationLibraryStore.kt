@@ -149,7 +149,7 @@ class QuranRecitationLibraryStore(
         return complete
     }
 
-    internal fun promotePartial(recitationCode: String, surahNumber: Int): File {
+    fun promotePartial(recitationCode: String, surahNumber: Int): File {
         val partial = partialFileFor(recitationCode, surahNumber)
         require(partial.isFile && partial.length() in MIN_VALID_MP3_BYTES..MAX_AUDIO_BYTES && hasMp3Header(partial)) {
             "ملف التلاوة غير مكتمل أو ليس بصيغة MP3."
