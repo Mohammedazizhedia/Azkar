@@ -93,7 +93,12 @@ fun QuranStandalonePlansScreen(
         QuranPlanCardState(
             id = plan.id,
             title = plan.title,
-            kindLabel = if (plan.kind == QuranPlanKind.KHATMAH) "ختمة" else "ورد",
+            kindLabel = when (plan.kind) {
+                QuranPlanKind.KHATMAH -> "ختمة"
+                QuranPlanKind.WIRD -> "ورد"
+                QuranPlanKind.HIFZ -> "حفظ"
+                QuranPlanKind.MURAJAAH -> "مراجعة"
+            },
             targetLabel = targetLabel(plan.target.unit, plan.target.start, plan.target.endInclusive),
             scheduleLabel = scheduleLabel(plan),
             progressPercent = progress,
@@ -173,7 +178,19 @@ fun QuranStandalonePlansScreen(
                         }
                     },
                     onOpenCalendar = { calendarOpen = true },
-                    createLabel = if (kind == QuranPlanKind.KHATMAH) "إنشاء ختمة" else "إنشاء ورد",
+                    createLabel = when (kind) {
+                        QuranPlanKind.KHATMAH -> "إنشاء ختمة"
+                        QuranPlanKind.WIRD -> "إنشاء ورد"
+                        QuranPlanKind.HIFZ -> "إنشاء خطة حفظ"
+                        QuranPlanKind.MURAJAAH -> "إنشاء خطة مراجعة"
+                    },
+                    title = when (kind) {
+                        QuranPlanKind.KHATMAH -> "مركز الختمات"
+                        QuranPlanKind.WIRD -> "مركز الأوراد"
+                        QuranPlanKind.HIFZ -> "خطط الحفظ"
+                        QuranPlanKind.MURAJAAH -> "خطط المراجعة"
+                    },
+                    subtitle = "خطط مستقلة ومتوازية، وتقدم محسوب من القراءة الفعلية",
                     modifier = Modifier.weight(1f)
                 )
             }
