@@ -96,7 +96,7 @@ internal fun WidgetStudioScreen(
     val widgetTemplates = remember(context) { runCatching { WidgetTemplateCatalog.load(context) }.getOrDefault(emptyList()) }
     var selectedTemplateCategory by remember { mutableStateOf("all") }
     var selectedTemplateId by remember { mutableStateOf<String?>("today-board") }
-    var widgetThemeVariant by remember { mutableStateOf(DashboardWidgetTheme.AURORA_B) }
+    var widgetThemeVariant by remember { mutableStateOf(DashboardWidgetTheme.FOLLOW_APP) }
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     val initialPrayerSettingsLoad = remember(prayerRepository) { runCatching { prayerRepository.load() } }
     val savedPrayerSettings = initialPrayerSettingsLoad.getOrNull()
@@ -318,10 +318,7 @@ internal fun WidgetStudioScreen(
                             )
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        FilterChip(selected = widgetThemeVariant == DashboardWidgetTheme.AURORA_A, onClick = { widgetThemeVariant = DashboardWidgetTheme.AURORA_A }, label = { Text("Aurora A") })
-                        FilterChip(selected = widgetThemeVariant == DashboardWidgetTheme.AURORA_B, onClick = { widgetThemeVariant = DashboardWidgetTheme.AURORA_B }, label = { Text("Aurora B") })
-                    }
+                    Text("ألوان القالب موحّدة مع نظام الأسود والذهب المطفي.", color = muted, fontSize = 10.sp)
                     widgetTemplates.firstOrNull { it.id == selectedTemplateId }?.let { preview ->
                         WidgetTemplatePreview(preview, widgetThemeVariant, isDarkAppearance, Modifier.fillMaxWidth())
                     }
@@ -711,7 +708,7 @@ internal fun WidgetStudioScreen(
                                 Text("المظهر: ${themeLabel(config!!.theme)}", color = text)
                             }
                             DropdownMenu(expanded = showThemeMenu, onDismissRequest = { showThemeMenu = false }) {
-                                DashboardWidgetTheme.values().forEach { theme ->
+                                listOf(DashboardWidgetTheme.FOLLOW_APP, DashboardWidgetTheme.LIGHT, DashboardWidgetTheme.DARK).forEach { theme ->
                                     DropdownMenuItem(
                                         text = { Text(themeLabel(theme)) },
                                         onClick = {
@@ -1088,38 +1085,9 @@ private fun kindLabel(kind: WidgetContentKind): String = when (kind) {
 
 private fun themeLabel(theme: DashboardWidgetTheme): String = when (theme) {
     DashboardWidgetTheme.FOLLOW_APP -> "اتباع مظهر التطبيق"
-    DashboardWidgetTheme.LIGHT -> "فاتح"
-    DashboardWidgetTheme.DARK -> "داكن"
-    DashboardWidgetTheme.AURORA_A -> "Aurora A"
-    DashboardWidgetTheme.AURORA_B -> "Aurora B"
-    DashboardWidgetTheme.EMERALD_SANCTUARY -> "ملاذ الزمرد"
-    DashboardWidgetTheme.MOONLIT_INDIGO -> "نيلي قمري"
-    DashboardWidgetTheme.DAWN_SANDSTONE -> "رمال الفجر"
-    DashboardWidgetTheme.JADE_HORIZON -> "أفق اليشم"
-    DashboardWidgetTheme.OBSIDIAN_HALO -> "هالة السبج"
-    DashboardWidgetTheme.PEARL_SAGE -> "لؤلؤ ومريمية"
-    DashboardWidgetTheme.TWILIGHT_PLUM -> "برقوق الشفق"
-    DashboardWidgetTheme.DESERT_NIGHT -> "ليل الصحراء"
-    DashboardWidgetTheme.SAGE_HARMONY -> "تناغم المريمية"
-    DashboardWidgetTheme.EVENING_ROSE -> "وردة المساء"
-    DashboardWidgetTheme.SERENE_GRAY -> "رمادي هادئ"
-    DashboardWidgetTheme.SOFT_BEIGE -> "بيج ناعم"
-    DashboardWidgetTheme.TWILIGHT_LAVENDER -> "لافندر الشفق"
-    DashboardWidgetTheme.DUSTY_ROSE -> "وردي غباري"
-    DashboardWidgetTheme.DUNE_WARMTH -> "دفء الكثبان"
-    DashboardWidgetTheme.MIST_AQUA -> "ضباب مائي"
-    DashboardWidgetTheme.EMERALD_DIGITAL -> "زمرد رقمي"
-    DashboardWidgetTheme.SKY_DIGITAL -> "سماء رقمية"
-    DashboardWidgetTheme.GOLD_DIGITAL -> "ذهب رقمي"
-    DashboardWidgetTheme.VIOLET_DIGITAL -> "بنفسج رقمي"
-    DashboardWidgetTheme.NATURE_DIGITAL -> "طبيعة رقمية"
-    DashboardWidgetTheme.NIGHT_DIGITAL -> "ليل رقمي"
-    DashboardWidgetTheme.MINT_GLASS -> "زجاج النعناع"
-    DashboardWidgetTheme.SKY_GLASS -> "زجاج السماء"
-    DashboardWidgetTheme.LAVENDER_GLASS -> "زجاج اللافندر"
-    DashboardWidgetTheme.PEARL_GLASS -> "زجاج اللؤلؤ"
-    DashboardWidgetTheme.SAGE_GLASS -> "زجاج المريمية"
-    DashboardWidgetTheme.SMOKE_GLASS -> "زجاج الدخان"
+    DashboardWidgetTheme.LIGHT -> "فاتح — الأسود والذهب المطفي"
+    DashboardWidgetTheme.DARK -> "داكن — الأسود والذهب المطفي"
+    else -> "الأسود والذهب المطفي"
 }
 
 @Suppress("MissingPermission")
