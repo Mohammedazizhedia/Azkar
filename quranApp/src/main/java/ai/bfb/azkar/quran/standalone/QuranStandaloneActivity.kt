@@ -572,6 +572,9 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxSize()
                             )
                         }
+                        QuranCenterDestination.RECITATIONS -> {
+                            QuranStandaloneRecitationsScreen(onBack = { selectedCenter = null })
+                        }
                         QuranCenterDestination.TOPICS -> {
                             QuranTopicsCenterScreen(
                                 topics = topics.map { topic ->
