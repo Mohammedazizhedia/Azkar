@@ -25,6 +25,21 @@ class AppSettingsTest {
     }
 
     @Test
+    fun themePaletteCustomizationDefaultsToOneCanonicalSourceAndValidatesHex() {
+        assertEquals(emptyMap<ThemeId, ThemePaletteCustomization>(), AppSettings().themePaletteCustomizations)
+        assertThrows(IllegalArgumentException::class.java) {
+            ThemePaletteColors("F6F4EF", "#FFFFFF", "#C2933B", "#17231D", "#5C6863")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            AppSettings(themePaletteCustomizations = mapOf(
+                ThemeId.TWILIGHT_LAVENDER to ThemePaletteCustomization(
+                    light = ThemePaletteColors("#FFFFFF", "#FFFFFF", "#000000", "#000000", "#444444")
+                )
+            ))
+        }
+    }
+
+    @Test
     fun allThirtyThemeDirectionsAreRepresented() {
         assertEquals(30, ThemeId.entries.size)
         assertEquals(ThemeId.EMERALD_DIGITAL, ThemeId.entries[16])
