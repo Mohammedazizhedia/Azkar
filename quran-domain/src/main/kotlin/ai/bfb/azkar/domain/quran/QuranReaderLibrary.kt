@@ -40,6 +40,24 @@ data class QuranBookmark(
     val key: String get() = "$surahNumber:$ayahNumber"
 }
 
+data class QuranReaderNote(
+    val id: String,
+    val surahNumber: Int,
+    val ayahNumber: Int,
+    val pageNumber: Int,
+    val content: String,
+    val createdAtEpochMillis: Long,
+    val updatedAtEpochMillis: Long
+) {
+    init {
+        require(id.isNotBlank())
+        require(surahNumber in 1..114)
+        require(ayahNumber > 0)
+        require(pageNumber in 1..604)
+        require(content.isNotBlank() && content.length <= 10_000)
+        require(createdAtEpochMillis > 0 && updatedAtEpochMillis >= createdAtEpochMillis)
+    }
+}
 object QuranSearchEngine {
     /**
      * Search-only normalization. The returned hit always contains the original,
