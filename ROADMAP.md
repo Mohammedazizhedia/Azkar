@@ -66,3 +66,13 @@
 - [ ] Device-check page 531 and other pages in portrait/landscape; do not infer final width/fit from source alone.
 - APK and emulator remain disabled unless explicitly requested.
 
+
+
+## Standalone Quran app — center visibility and integration
+- [x] Audit the 16 dashboard destinations against standalone activity routing; all have a screen or explicit overview fallback.
+- [x] Make dashboard search include section names and stabilize section list keys.
+- [x] Remove duplicate import in standalone downloads screen.
+- [ ] Pass exact-head `[verify]` workflow (Kotlin, tests, lint; no APK).
+- [ ] Device-check dashboard visibility and navigation on phone/tablet, portrait/landscape.
+- [ ] Complete licensed translation installer, rights-cleared recitation downloads, and privacy-preserving automatic Tasmee comparison.
+- APK and emulator remain disabled unless explicitly requested.

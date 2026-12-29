@@ -59,3 +59,10 @@
 - Mushaf: the tablet study split is shown only when a verified text package exists and the pane is actually active; otherwise the page uses the full viewport and study details fall back to a dialog.
 - Mushaf: Back now unwinds selection, focus, and presentation stages before leaving the reader; explicit exit controls restore the normal reader.
 - No encyclopedia V13 content, taxonomy, or memberships were changed. No APK or emulator run was requested or started.
+
+
+## 2026-12-29 — Standalone Quran center discoverability
+- Audited all 16 dashboard destinations against standalone navigation and confirmed each has a dedicated screen or explicit overview fallback.
+- Dashboard search now matches section headings in addition to center titles/descriptions; section rows use stable keys.
+- Removed a duplicate Material3 TextButton import from the standalone downloads screen.
+- Exact-head CI is pending a dedicated `[verify]` commit. No APK or emulator.

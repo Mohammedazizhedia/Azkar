@@ -101,6 +101,7 @@ fun QuranCentersDashboard(
     val visibleSections = centerSections.mapNotNull { section ->
         val matches = section.second.filter { item ->
             centerQuery.isBlank() ||
+                section.first.contains(centerQuery.trim(), ignoreCase = true) ||
                 item.title.contains(centerQuery.trim(), ignoreCase = true) ||
                 item.subtitle.contains(centerQuery.trim(), ignoreCase = true)
         }
@@ -143,7 +144,7 @@ fun QuranCentersDashboard(
                         onValueChange = { centerQuery = it },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        label = { Text("ابحث عن مركز أو وظيفة") }
+                        label = { Text("ابحث عن مركز أو وظيفة أو قسم") }
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -181,7 +182,7 @@ fun QuranCentersDashboard(
                     }
                 }
             }
-            items(visibleSections) { section ->
+            items(visibleSections, key = { it.first }) { section ->
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(section.first, color = Gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     val rows = section.second.chunked(columns)

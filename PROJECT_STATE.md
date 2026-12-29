@@ -83,3 +83,12 @@
 - The latest CI failure exposed a Daily Plan `LaunchedEffect` key referencing `presentation.date` before `presentation` exists in scope. It has been corrected to key only on `selectedWorkspace`; exact-main verification is pending.
 - No Quran content, V13 data, APK, or emulator state was changed.
 
+
+
+## Standalone Quran app — center discoverability pass (2026-12-29)
+- Scope remains the `standalone-quran-app` branch; this state does not describe or authorize changes to `main`.
+- Audited all 16 dashboard destinations against the standalone activity routing; each destination has a concrete screen or an explicit overview fallback.
+- Dashboard search now matches section headings as well as center names and descriptions, so searching by a category such as «الصوت والمكتبة» no longer hides its centers. Section list items now have stable keys.
+- Removed a duplicate Material3 `TextButton` import in the standalone downloads screen.
+- Exact-head CI must run with the `[verify]` commit marker; no APK or emulator is authorized.
+- Remaining acceptance: inspect dashboard visibility/navigation on phone and tablet; licensed translation installer, redistribution-cleared recitation downloads, automatic Tasmee comparison, and device acceptance remain open.
