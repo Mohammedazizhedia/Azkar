@@ -70,3 +70,8 @@ The source-validation script now reads the trust-provider public key, and the QV
 - Completed entries cancel their host reminder. Pause/completion/archive and plan deletion cancel associated reminders. Resume materializes missing future entries without rewriting history.
 - Missed/partial entries can be moved to a free date while retaining the original date as rescheduled history; collisions are rejected rather than merged into ambiguous ranges.
 - Monthly/yearly recurrence handles month-end and leap-day boundaries deterministically.
+
+
+## Verification request — current coding batch
+
+Includes host-isolated DataStore persistence, coordinator lifecycle, reusable center UI, extracted QVP page surface/QTD1 adapter, and updated trust-provider catalog scripts. Verification only: no APK and no emulator.
