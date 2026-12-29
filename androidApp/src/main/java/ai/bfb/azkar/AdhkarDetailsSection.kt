@@ -75,7 +75,7 @@ internal fun AdhkarDetailsSection(
                 if (repetitionNeedsReview) {
                     Text(
                         "العدد يحتاج مراجعة؛ القيمة الحالية للعداد الشخصي وليست اعتمادًا للعدد.",
-                        color = Color(0xFF9A6419),
+                        color = accentColor,
                         fontSize = (10 * fontScale).sp,
                         lineHeight = (15 * fontScale).sp
                     )
