@@ -211,3 +211,9 @@
 - Follow-up code commit: `96b274f4406eb847d7b0b244b1e543e23cbede0e` (reset handler ordering cleanup).
 
 - Final follow-up: removed snackbar undo for hide-only actions so hidden content is restored through the single group recovery control; counter-completion undo remains a separate rollback of the counter action. Latest source commit: `efea31149b8587541058da3530b6f5ea8facc7a3`.
+
+
+## 2026-12-29
+- Replaced repeated completion snackbar undo prompts with one persistent undo control: tap = undo one completion; long press = undo all available completion steps.
+- Kept the existing completion undo stack and its visibility/counter rollback behavior.
+- Source commit: `7ef070b0006cd7a2a9699c8f70d5296a65890e56`.
