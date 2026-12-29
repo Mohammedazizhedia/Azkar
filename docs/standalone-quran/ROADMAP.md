@@ -334,3 +334,5 @@
 - [ ] Verify this fix with exact-head CI.
 - [ ] Continue P0 reader audit: full 604 QVP/QVL inventory and per-page pairing, canonical text/word mapping, gesture boundaries, and crash paths.
 - [ ] Physical phone/MatePad acceptance remains required for viewport, touch alignment, RTL, accessibility and lifecycle. No APK/emulator unless explicitly requested.
+
+- [x] Route Android system Back through the same staged handler while the reader is in Expand/Focus.
