@@ -191,3 +191,14 @@
 - [ ] Pass exact-main unit tests, Android-test compilation, Kotlin compilation, and lint.
 - [ ] Visually verify original/3D styles on phone and Huawei MatePad in portrait and landscape.
 - No APK or emulator unless explicitly requested.
+
+
+## Milestone 16 — Adhkar group and card header deduplication
+- [x] Keep group title/member count in the screen toolbar as the single source of group identity.
+- [x] Remove repeated title, subtitle, member count, and focus-mode action from the progress summary.
+- [x] Retain distinct group progress measures and a compact progress bar.
+- [x] Use one responsive adhkar-card header structure across narrow and wide layouts.
+- [x] Remove repeated category/group label from each card while preserving sequence, dhikr title, completion state, management, favorite, and reorder actions.
+- [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
+- [ ] Review header spacing, truncation, and touch targets on phone and Huawei MatePad in portrait and landscape.
+- No APK or emulator unless explicitly requested.
