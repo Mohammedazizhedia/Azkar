@@ -5,6 +5,7 @@ import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream
 import org.apache.commons.compress.compressors.gzip.GzipCompressorOutputStream
 import org.json.JSONObject
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -36,6 +37,34 @@ class QuranWsMadinahPagesInstallerTest {
         assertTrue(QuranWsPageStore(installed).readLetterLayerBytes(1).isNotEmpty())
         assertTrue(File(installed, "VERSION.json").isFile)
         assertTrue(File(installed, "NOTICE.txt").isFile)
+    }
+
+    @Test
+    fun rejectsQvpAndQvlPayloadChangesAfterInstallation() {
+        val archive = createValidArchive()
+        val output = File(temp.root, "installed/pages")
+        val hash = sha256(archive)
+        val installed = QuranWsMadinahPagesInstaller(
+            output,
+            expectedReleaseSizeBytes = archive.length(),
+            expectedReleaseSha256 = hash
+        ).install(archive, archive.length(), hash)
+        val store = QuranWsPageStore(installed)
+
+        val pageFile = File(installed, "001.qvp")
+        val originalPage = pageFile.readBytes()
+        pageFile.writeBytes(originalPage.copyOf().also {
+            it[it.lastIndex] = (it.last().toInt() xor 1).toByte()
+        })
+        assertThrows(IllegalArgumentException::class.java) { store.readPageBytes(1) }
+        pageFile.writeBytes(originalPage)
+
+        val letterFile = File(installed, "001.qvl")
+        val originalLetter = letterFile.readBytes()
+        letterFile.writeBytes(originalLetter.copyOf().also {
+            it[it.lastIndex] = (it.last().toInt() xor 1).toByte()
+        })
+        assertThrows(IllegalArgumentException::class.java) { store.readLetterLayerBytes(1) }
     }
 
     @Test
