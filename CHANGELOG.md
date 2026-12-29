@@ -177,3 +177,9 @@
 - Standardized each adhkar card header across phone/tablet widths, removed the repeated category label, and retained the dhikr title, sequence, completion status, favorite/edit/tools, and reorder actions.
 - Source commits: `cd22d7e4d64cb73c085f2682a631a3da29231874`, `8602165518db2a823ef74dbc11a8f811844d947e`, `142d27fa8736ec92fae6e9a21bdc71783ad96c09`.
 - Verification pending; no APK or emulator.
+
+
+## 2026-12-29 — Daily Plan header deduplication follow-up
+- Removed the repeated category/group label from the dedicated Daily Plan adhkar card header; the sequence marker and dhikr title remain.
+- Removed the duplicate edit command from the overflow menu. The direct edit icon remains the only edit entry point; notes and trash remain in the overflow menu.
+- Exact-main verification and phone/MatePad visual review remain pending. No APK or emulator.
