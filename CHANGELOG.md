@@ -291,3 +291,11 @@
 - Removed per-card accent/surface override persistence and old saved accent palette storage.
 - Kept typography, layout, image selection, accessibility and semantic Quran/status colors separate from the app-wide palette.
 - Fixed the AppearanceSheet parameter contract identified by CI.
+
+
+## 2026-12-29 — Appearance system cleanup and card typography
+- Deleted legacy theme/color settings from the domain model, including independent Home and per-card color overrides.
+- Removed `AppSettings.themeId`; global light/dark mode and the canonical palette now drive app-wide colors.
+- Legacy stored color keys are retired on save without affecting unrelated user preferences.
+- Arabic adhkar card text now uses a readable high-contrast body color with restrained, contrast-safe gold emphasis for divine-name occurrences and separate metadata/reference roles.
+- Restored the missing font-scale callback in AppearanceSheet.
