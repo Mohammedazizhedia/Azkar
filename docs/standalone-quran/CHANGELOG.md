@@ -243,3 +243,5 @@
 - Added a reader-scoped Android system BackHandler for Expand/Focus, preventing the Activity's generic center-exit handler from bypassing stage unwinding. Commit `c32a85ba865df02176fad698564d35a1e6267a3e`; exact-head CI pending.
 
 - Exact-head verification trigger for visible and system Back stage-unwinding fixes; Kotlin/tests/lint and Quran package validation only. No APK/emulator.
+
+- The earlier verification attempt for commit `f79ff2b` was cancelled when the branch advanced to include the system BackHandler. This commit requests a fresh exact-HEAD verification of both visible and system Back fixes.
