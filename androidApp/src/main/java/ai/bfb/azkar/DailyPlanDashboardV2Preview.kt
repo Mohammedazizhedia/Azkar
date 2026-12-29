@@ -2729,7 +2729,10 @@ internal fun DailyPlanDashboardV2Content(
                                             val groupId = linkedGroupId ?: UUID.randomUUID().toString()
                                             try {
                                                 val savedGroup = if (createdGroup) {
-                                                    require(directDhikrIds.all { it in uniqueSelections.map { item -> item.content.id }.toSet() }) {
+                                                    val canonicalAliases = adhkarOptions.associate { it.id to it.canonicalDhikrId } +
+                                                        adhkarOptions.associate { it.canonicalDhikrId to it.canonicalDhikrId }
+                                                    val normalizedDirectIds = directDhikrIds.map { canonicalAliases[it] ?: it }.distinct()
+                                                    require(normalizedDirectIds.all { it in uniqueSelections.map { item -> item.content.id }.toSet() }) {
                                                         "توجد عضوية مباشرة خارج محتويات المجموعة المختارة."
                                                     }
                                                     groupController.saveGroup(
@@ -2739,7 +2742,7 @@ internal fun DailyPlanDashboardV2Content(
                                                         description = "",
                                                         colorHex = "#2F8F78",
                                                         orderedDhikrIds = uniqueSelections.map { it.content.id },
-                                                        directDhikrIds = directDhikrIds.distinct(),
+                                                        directDhikrIds = normalizedDirectIds,
                                                         sourceSelections = sourceSelections,
                                                         nowEpochMillis = System.currentTimeMillis()
                                                     )
@@ -2749,12 +2752,16 @@ internal fun DailyPlanDashboardV2Content(
                                                     groupController.load().groups.singleOrNull { it.id == groupId }
                                                         ?: error("المجموعة المحفوظة لم تعد موجودة؛ حدّث إدارة المجموعات ثم أعد المحاولة.")
                                                 }
+                                                val canonicalAliases = adhkarOptions.associate { it.id to it.canonicalDhikrId } +
+                                                    adhkarOptions.associate { it.canonicalDhikrId to it.canonicalDhikrId }
+                                                fun canonicalMemberId(id: String): String = canonicalAliases[id] ?: id
                                                 val canonicalMemberIds = uniqueSelections.map { it.content.id }.toSet()
-                                                check(savedGroup.dhikrIds.distinct().toSet() == canonicalMemberIds) {
+                                                val savedMemberIds = savedGroup.dhikrIds.map(::canonicalMemberId)
+                                                check(savedMemberIds.distinct().toSet() == canonicalMemberIds) {
                                                     "محتويات المجموعة المحفوظة لا تطابق الأذكار المختارة؛ لم يتم إنشاء رابط ناقص."
                                                 }
                                                 val orderedSelections = uniqueSelections.sortedBy { selection ->
-                                                    savedGroup.dhikrIds.indexOf(selection.content.id).let { if (it < 0) Int.MAX_VALUE else it }
+                                                    savedMemberIds.indexOf(selection.content.id).let { if (it < 0) Int.MAX_VALUE else it }
                                                 }
                                                 val planLinkId = UUID.randomUUID().toString()
                                                 val ruleRecurrence = recurrence?.takeUnless { it is PlanRecurrence.Once }
