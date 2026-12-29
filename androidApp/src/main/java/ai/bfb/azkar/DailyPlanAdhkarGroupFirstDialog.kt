@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 import android.app.TimePickerDialog
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -10,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -17,7 +19,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import ai.bfb.azkar.data.calendar.IslamicCalendarPreferencesStore
 import ai.bfb.azkar.domain.calendar.IslamicCalendarEngine
-import java.time.temporal.ChronoUnit
 import ai.bfb.azkar.domain.content.ContentPackage
 import ai.bfb.azkar.domain.content.DhikrContent
 import ai.bfb.azkar.domain.content.DhikrPlacement
