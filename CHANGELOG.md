@@ -1,3 +1,9 @@
+## 2026-12-29 — Daily Plan shared-calendar end date
+- Replaced the Android system date picker with an in-app date picker powered by the same Islamic calendar engine and saved Hijri adjustment used by the app's unified calendar.
+- Displayed Hijri and Gregorian dates together and disabled dates earlier than the plan start date.
+- Preserved optional end-date behavior, manual ISO entry, and clearing the date for open-ended recurrence.
+- Exact-main verification pending; no APK or emulator.
+
 ## 2026-12-29 — Daily plan and group manager UI reliability follow-up
 - Made the Daily Plan end-date/group-link flow scrollable so its date, saved-group selection, schedule options, and save action remain reachable on smaller screens.
 - Made the unified group editor scrollable and the color palette horizontally scrollable with larger touch targets and selected-state feedback.
