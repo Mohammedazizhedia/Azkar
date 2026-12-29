@@ -113,3 +113,5 @@
 ## Final validation request — 2026-12-29
 - Verify the standalone download-center UI, package install guards, bookmark labels, notes, audio rights gate, both host Gradle references, shared modules and Azkar compatibility in one grouped no-APK CI run.
 - Do not build APKs or run emulator/device tests.
+
+- Added an explicit removal confirmation in the standalone download center, with a warning that removing the Quran text package may also remove bundled meanings/content.
