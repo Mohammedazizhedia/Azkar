@@ -3679,8 +3679,8 @@ private fun AzkarApp(
                     homeFontWeight = appSettings.homeAppearance.fontWeight,
                     homeLineHeightMultiplier = appSettings.homeAppearance.lineHeightMultiplier,
                     homeLetterSpacingEm = appSettings.homeAppearance.letterSpacingEm,
-                    homeCardOverrides = appSettings.homeAppearance.cardOverrides.mapValues { (_, override) ->
-                        override.copy(accentHex = null, surfaceHex = null)
+                    homeCardOverrides = appSettings.homeAppearance.cardOverrides.mapValues { (_, cardOverride) ->
+                        cardOverride.copy(accentHex = null, surfaceHex = null)
                     },
                     timeFormatPreference = appSettings.timeFormatPreference,
                     background = homePalette.background,
