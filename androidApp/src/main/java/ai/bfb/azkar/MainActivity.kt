@@ -950,6 +950,7 @@ private fun AzkarApp(
     }
     var completionVisibilityOperationIds by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var showVisibilityHistoryDialog by remember { mutableStateOf(false) }
+    var showCollectionCounterResetDialog by remember { mutableStateOf(false) }
 
     fun persistVisibilityOperation(
         kind: DhikrVisibilityOperationKind,
@@ -1327,6 +1328,29 @@ private fun AzkarApp(
     val hiddenInCurrentCollection = if (dailyPlanSessionDhikrIds != null) {
         (planSessionHiddenIds + planSessionDismissedIds).intersect(currentCollectionPlacementIds)
     } else (hiddenCompletedIds + dismissedCompletedIds).intersect(currentCollectionPlacementIds)
+
+    fun resetCurrentCollectionCounters() {
+        if (dailyPlanSessionDhikrIds != null || prayerSessionDhikrIds != null) return
+        val ids = currentCollectionPlacementIds
+        if (ids.isEmpty()) return
+        runCatching {
+            counterProgressRepository.saveAll(ids.associateWith { 0 })
+            progress = progress + ids.associateWith { 0 }
+            completionUndoStack = emptyList()
+            refreshLinkedWidgets()
+            android.widget.Toast.makeText(
+                context,
+                "تم تصفير عدادات المجموعة مع الحفاظ على الأهداف والمحتوى",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }.onFailure { failure ->
+            android.widget.Toast.makeText(
+                context,
+                failure.message ?: "تعذر تصفير عدادات المجموعة",
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+        }
+    }
 
     var globalTarget by remember(appSettings.globalRepetitionDefault) { mutableIntStateOf(appSettings.globalRepetitionDefault) }
     var categoryTargets by remember {
@@ -2887,48 +2911,43 @@ private fun AzkarApp(
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 3.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         if (hiddenInCurrentCollection.isNotEmpty()) {
                             TextButton(
                                 onClick = {
-                                    val affected = hiddenInCurrentCollection.toList()
-                                    if (persistVisibilityOperation(DhikrVisibilityOperationKind.SHOW_ALL, affected) != null) {
-                                        val restoredHidden = hiddenCompletedIds - affected.toSet()
-                                        val restoredDismissed = dismissedCompletedIds - affected.toSet()
-                                        prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
-                                            .putStringSet(dismissedPreferenceKey, restoredDismissed).apply()
-                                        hiddenCompletedIds = restoredHidden
-                                        dismissedCompletedIds = restoredDismissed
+                                    if (dailyPlanSessionDhikrIds != null) {
+                                        planSessionHiddenIds = planSessionHiddenIds - hiddenInCurrentCollection
+                                        planSessionDismissedIds = planSessionDismissedIds - hiddenInCurrentCollection
+                                    } else {
+                                        val affected = hiddenInCurrentCollection.toList()
+                                        if (persistVisibilityOperation(DhikrVisibilityOperationKind.SHOW_ALL, affected) != null) {
+                                            val restoredHidden = hiddenCompletedIds - affected.toSet()
+                                            val restoredDismissed = dismissedCompletedIds - affected.toSet()
+                                            check(prefs.edit().putStringSet(hiddenPreferenceKey, restoredHidden)
+                                                .putStringSet(dismissedPreferenceKey, restoredDismissed).commit())
+                                            hiddenCompletedIds = restoredHidden
+                                            dismissedCompletedIds = restoredDismissed
+                                        }
                                     }
                                 },
-                                contentPadding = PaddingValues(horizontal = 7.dp, vertical = 4.dp)
+                                enabled = dailyPlanSessionDhikrIds != null || (visibilityHistoryLoaded && visibilityHistoryError == null),
+                                contentPadding = PaddingValues(horizontal = 9.dp, vertical = 5.dp)
                             ) {
                                 Icon(Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("إظهار الكل (" + hiddenInCurrentCollection.size + ")", fontSize = 10.sp)
+                                Text("استرجاع المخفي (${hiddenInCurrentCollection.size})", fontSize = 10.sp)
                             }
                         }
-                        TextButton(
-                            onClick = { undoLatestVisibilityChange() },
-                            modifier = Modifier.pointerInput(visibilityHistoryLoaded, hiddenCompletedIds, dismissedCompletedIds) {
-                                detectTapGestures(onLongPress = { restoreAllHiddenAdhkar() })
-                            },
-                            enabled = visibilityHistoryLoaded && visibilityHistoryError == null &&
-                                visibilityHistory.any { it.undoneAtEpochMillis == null },
-                            contentPadding = PaddingValues(horizontal = 7.dp, vertical = 4.dp)
-                        ) {
-                            Icon(Icons.Default.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(3.dp))
-                            Text("تراجع خطوة", fontSize = 10.sp)
-                        }
                         Spacer(Modifier.weight(1f))
-                        IconButton(
-                            onClick = { showVisibilityHistoryDialog = true },
-                            enabled = visibilityHistoryLoaded,
-                            modifier = Modifier.size(34.dp)
+                        TextButton(
+                            onClick = { showCollectionCounterResetDialog = true },
+                            enabled = dailyPlanSessionDhikrIds == null && prayerSessionDhikrIds == null && currentCollectionPlacementIds.isNotEmpty(),
+                            contentPadding = PaddingValues(horizontal = 9.dp, vertical = 5.dp)
                         ) {
-                            Icon(Icons.Default.History, contentDescription = "سجل الإخفاء والاستعادة", tint = palette.accent, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("تصفير العدادات", fontSize = 10.sp)
                         }
                     }
                 }
@@ -4713,12 +4732,21 @@ private fun AzkarApp(
                 }
             )
         }
-        if (showVisibilityHistoryDialog) {
-            DhikrVisibilityHistoryDialog(
-                history = visibilityHistory,
-                titlesById = allAdhkar.associate { it.id to it.title },
-                onUndoLatest = { undoLatestVisibilityChange() },
-                onDismiss = { showVisibilityHistoryDialog = false }
+
+        if (showCollectionCounterResetDialog) {
+            AlertDialog(
+                onDismissRequest = { showCollectionCounterResetDialog = false },
+                title = { Text("تصفير عدادات المجموعة") },
+                text = { Text("سيتم جعل عداد كل ذكر في المجموعة صفرًا. ستظل الأهداف والنصوص والترتيب وحالات الإخفاء كما هي.") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        showCollectionCounterResetDialog = false
+                        resetCurrentCollectionCounters()
+                    }) { Text("تصفير") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showCollectionCounterResetDialog = false }) { Text("إلغاء") }
+                }
             )
         }
         if (showTrashDialog && !showContentManagement && !showWidgetStudio) {
