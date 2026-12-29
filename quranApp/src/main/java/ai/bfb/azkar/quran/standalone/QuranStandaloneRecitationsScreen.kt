@@ -177,35 +177,11 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
                                     )
                                 }
                                 if (!downloaded) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        TextButton(onClick = {
-                                            val request = OneTimeWorkRequestBuilder<QuranRecitationDownloadWorker>()
-                                                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build())
-                                                .setInputData(workDataOf(
-                                                    QuranRecitationDownloadWorker.KEY_READ_CODE to recitation.code,
-                                                    QuranRecitationDownloadWorker.KEY_SURAH to surah,
-                                                    QuranRecitationDownloadWorker.KEY_STORAGE_DIRECTORY to "quran-standalone/recitations"
-                                                ))
-                                                .addTag(QuranRecitationDownloadWorker.tagName(recitation.code, surah))
-                                                .build()
-                                            val policy = if (work?.state in setOf(WorkInfo.State.FAILED, WorkInfo.State.CANCELLED, WorkInfo.State.SUCCEEDED)) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP
-                                            WorkManager.getInstance(context).enqueueUniqueWork(workName, policy, request)
-                                        }) {
-                                            Text(
-                                                when (work?.state) {
-                                                    WorkInfo.State.RUNNING, WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> "جارٍ التنزيل $progress%"
-                                                    WorkInfo.State.FAILED -> "إعادة التنزيل"
-                                                    else -> "تنزيل دون اتصال"
-                                                },
-                                                color = Color(0xFF9B7B42), fontSize = 10.sp
-                                            )
-                                        }
-                                        if (work?.state == WorkInfo.State.RUNNING || work?.state == WorkInfo.State.ENQUEUED) {
-                                            TextButton(onClick = { WorkManager.getInstance(context).cancelUniqueWork(workName) }) {
-                                                Text("إيقاف", color = Color(0xFF9B7B42), fontSize = 10.sp)
-                                            }
-                                        }
-                                    }
+                                    Text(
+                                        "التنزيل دون اتصال متوقف مؤقتًا حتى توثيق حقوق إعادة توزيع هذا التسجيل.",
+                                        color = Color(0xFFB8B7AB),
+                                        fontSize = 10.sp
+                                    )
                                 }
                             }
                         }
