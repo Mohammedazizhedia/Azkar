@@ -174,14 +174,14 @@ internal fun UserDhikrGroupManagementPanel(
     ) {
         val subgroupIds = subgroup.itemIds.toSet()
         val parentSelected = sourceSelections.any { it.groupId == source.id && it.subgroupId == null }
-        if (checked && parentSelected) {
-            // Keep the rest of the parent group selected as direct members while
-            // replacing the parent reference with the explicitly chosen subgroup.
+        if (parentSelected) {
+            // Convert the parent reference into explicit remaining members so the
+            // user can include or exclude one child subgroup without losing siblings.
             val remainingParentIds = source.itemIds.filterNot { it in subgroupIds }
             memberSelection = (memberSelection - source.itemIds.toSet()) + remainingParentIds
             memberOrder = memberOrder.filterNot { it in source.itemIds.toSet() } + remainingParentIds
             sourceSelections = sourceSelections.filterNot { it.groupId == source.id } +
-                UserDhikrSourceSelection(source.id, subgroup.id)
+                if (checked) listOf(UserDhikrSourceSelection(source.id, subgroup.id)) else emptyList()
         } else {
             sourceSelections = if (checked) {
                 UserDhikrSourceSelectionOperations.setSelected(
