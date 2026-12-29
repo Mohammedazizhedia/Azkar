@@ -6133,7 +6133,7 @@ private fun FocusModeDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             IconButton(onClick = onDismiss) {
-                                Icon(Icons.Default.Close, contentDescription = "إخفاء وضع التركيز", tint = palette.accent)
+                                Icon(Icons.Default.Close, contentDescription = "إخفاء مؤقتًا", tint = palette.accent)
                             }
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("وضع التركيز", color = palette.text, fontWeight = FontWeight.Bold)
@@ -6313,7 +6313,7 @@ private fun FocusModeDialog(
                     OutlinedTextField(
                         value = targetInput,
                         onValueChange = {
-                            targetInput = it.filter(Char::isDigit).take(9)
+                            targetInput = it.filter { char -> char.isDigit() }.take(10)
                             targetInputError = null
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -6328,7 +6328,14 @@ private fun FocusModeDialog(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    val parsed = targetInput.toIntOrNull()
+                    val normalizedTarget = targetInput.map { char ->
+                        when (char) {
+                            in '٠'..'٩' -> '0' + (char - '٠')
+                            in '۰'..'۹' -> '0' + (char - '۰')
+                            else -> char
+                        }
+                    }.joinToString("")
+                    val parsed = normalizedTarget.toIntOrNull()
                     if (parsed == null || parsed !in 1..1_000_000_000) {
                         targetInputError = "أدخل عددًا صحيحًا أكبر من صفر."
                     } else if (onSetTarget(parsed)) {
