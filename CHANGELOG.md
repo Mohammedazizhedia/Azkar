@@ -1,3 +1,8 @@
+## 2026-12-29 — Matte 3D gold treatment
+- Added layered matte-gold tokens (highlight, midtone, body, shade, deep shade) for the dark/gold identity.
+- Shared glass surfaces and semantic icon tiles now use a restrained metallic gradient edge when their active accent is gold, preserving non-gold theme accents and matte card fills.
+- Added a regression test for the Deep Obsidian dark palette's gold layers. No APK/emulator.
+
 ## 2026-12-29 — Home theme inheritance correction
 - Home now resolves its selected Light/Dark/Follow-global mode through the same saved ThemeId palette as the rest of the app; previously it silently substituted a separate hardcoded black/gold palette.
 - Explicit Home background, surface, accent, text, muted, image, overlay, and per-card overrides remain supported.
