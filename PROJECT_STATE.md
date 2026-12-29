@@ -1,3 +1,10 @@
+## UI reliability follow-up — 2026-12-29
+- Made the unified group editor vertically scrollable so source groups, direct library picker, color choices, member ordering, and Save remain reachable in a constrained dialog.
+- Made the color palette horizontally scrollable with larger circular hit targets and a visible selected check/ring; fixed member-resolution failures being silently swallowed and exposed the underlying message.
+- Added a manager refresh action and show the actual group-storage error instead of a generic message.
+- Made the Daily Plan date/group-link dialog vertically scrollable; the end date remains the first step, before choosing saved groups. Saved-group read failures are now shown explicitly instead of appearing as an empty group list.
+- Verification and APK build are pending for this exact `main` commit. No emulator run.
+
 ## Daily adhkar group linking and management repair — 2026-12-29
 - Daily Plan now places the optional repeat end date before the saved-group selection, with ISO date entry plus a calendar picker and clear action.
 - Daily Plan now supports selecting and linking multiple saved groups in one operation. The same canonical dhikr may appear in more than one linked group and remains independently tracked under each group context.
