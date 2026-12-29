@@ -1,4 +1,5 @@
 ## V13 terminology and exact-main verification — 2026-12-29
+- Verification trigger: exact-main unit tests, Android test compilation, Kotlin compilation, and lint only; no APK/emulator.
 - [x] Use V13 terminology for all source group selections and validation errors.
 - [ ] Verify latest main: unit tests, Android test compilation, Kotlin compilation, and lint.
 - [ ] Confirm daily-plan group links persist and reopen with the same members, schedule time, recurrence, and optional end date.
