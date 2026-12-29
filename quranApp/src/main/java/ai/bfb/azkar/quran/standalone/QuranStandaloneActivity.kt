@@ -113,15 +113,17 @@ class QuranStandaloneActivity : ComponentActivity() {
                 }
 
                 suspend fun refreshDownloadCatalog() {
-                    runCatching { withContext(Dispatchers.IO) { downloadRepository.loadCatalog() } }
-                        .onSuccess { items ->
-                            downloadCatalog = items
-                            installedPackages = withContext(Dispatchers.IO) {
-                                items.associate { it.packageId to downloadRepository.isInstalled(it) }
-                            }
-                            downloadCatalogError = null
+                    try {
+                        val items = withContext(Dispatchers.IO) { downloadRepository.loadCatalog() }
+                        val installed = withContext(Dispatchers.IO) {
+                            items.associate { it.packageId to downloadRepository.isInstalled(it) }
                         }
-                        .onFailure { downloadCatalogError = it.message ?: "تعذر تحميل كتالوج التنزيل." }
+                        downloadCatalog = items
+                        installedPackages = installed
+                        downloadCatalogError = null
+                    } catch (error: Exception) {
+                        downloadCatalogError = error.message ?: "تعذر تحميل كتالوج التنزيل."
+                    }
                 }
 
                 suspend fun refreshCenterData() {
