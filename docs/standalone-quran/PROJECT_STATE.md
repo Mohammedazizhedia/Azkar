@@ -38,3 +38,7 @@
 - The reader directly constructs Quran stores/services and MainActivity supplies Azkar-only theme, daily-plan page progress, immersive orientation and ayah-to-personal-dhikr export. Extraction must use one shared engine with explicit host adapters, not a copied reader.
 - Defined target boundaries for pure Quran domain, Android data/download/rendering, reusable Compose UI and two hosts (Azkar + standalone), including host-specific calendar/time/notifications, isolated standalone data, preserved Azkar preferences and WorkManager namespaces.
 - MP3Quran stream URL parsing remains compatible when optional download integrity fields are absent; offline installation alone requires the published byte count and SHA-256. Exact-head CI is still required for the latest audio/QVL code.
+
+
+## Exact-head verification request
+- Queue full no-APK CI for latest audio integrity parser/worker, QVL-required installed readiness and standalone host architecture checkpoint.
