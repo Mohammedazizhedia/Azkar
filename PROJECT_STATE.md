@@ -552,3 +552,9 @@
 - [x] Add save, apply, duplicate, update-from-current, and delete actions in Widget Studio.
 - [ ] Verify repository persistence and UI compilation with GitHub Actions.
 - [ ] Add explicit export/pin flow for multiple widget instances and validate on target launchers.
+
+
+## Widget Factory — Hijri month grid increment (2026-12-30)
+- The `CALENDAR_MONTH` canvas element now renders a complete Hijri month grid using the shared `IslamicCalendarEngine`; no widget-specific date conversion was introduced.
+- The grid follows the engine's Saturday-first alignment, displays Hijri month/year, highlights the current Gregorian day, and accents Friday and canonical Islamic event days. The current day's event label is shown when applicable.
+- The widget honors the existing per-instance Hijri adjustment and Arabic/Latin digit preference. This remains subject to launcher-size visual validation; no APK or emulator was run.

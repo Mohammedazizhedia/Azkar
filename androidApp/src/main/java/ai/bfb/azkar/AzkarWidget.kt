@@ -18,6 +18,7 @@ import ai.bfb.azkar.domain.content.ContentPackageJsonCodec
 import ai.bfb.azkar.domain.settings.AppearanceMode
 import ai.bfb.azkar.domain.settings.ThemeId
 import ai.bfb.azkar.domain.widget.ArabicDashboardDate
+import ai.bfb.azkar.domain.calendar.IslamicCalendarEngine
 import ai.bfb.azkar.domain.widget.DashboardWidgetConfig
 import ai.bfb.azkar.domain.widget.DashboardWidgetBackground
 import ai.bfb.azkar.domain.widget.DashboardWidgetElement
@@ -658,14 +659,70 @@ class AzkarWidget : GlanceAppWidget() {
                                     GlanceModifier.height((canvasElement.height.coerceIn(2, 30)).dp)
                                 )
                                 WidgetCanvasElementKind.CALENDAR_MONTH -> {
-                                    Text(
-                                        today.month.getDisplayName(java.time.format.TextStyle.FULL, Locale("ar", "EG")),
-                                        style = TextStyle(color = ColorProvider(elementAccent), fontSize = (elementFontSize + 1).sp)
-                                    )
-                                    Text(
-                                        today.year.toString().withArabicDigits(useArabicDigits),
-                                        style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp)
-                                    )
+                                    val hijriMonthKey = runCatching {
+                                        IslamicCalendarEngine.monthFor(today, config?.hijriAdjustmentDays ?: 0)
+                                    }.getOrNull()
+                                    val hijriMonth = hijriMonthKey?.let { (year, month) ->
+                                        runCatching {
+                                            IslamicCalendarEngine.month(year, month, config?.hijriAdjustmentDays ?: 0)
+                                        }.getOrNull()
+                                    }
+                                    if (hijriMonth == null) {
+                                        Text(
+                                            "التقويم الهجري غير متاح",
+                                            style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp)
+                                        )
+                                    } else {
+                                        Text(
+                                            "${IslamicCalendarEngine.monthNames[hijriMonth.hijriMonth - 1]} ${hijriMonth.hijriYear.toString().withArabicDigits(useArabicDigits)} هـ",
+                                            style = TextStyle(color = ColorProvider(elementAccent), fontSize = (elementFontSize + 1).sp)
+                                        )
+                                        val weekdayHeaders = listOf("س", "ح", "ن", "ث", "ر", "خ", "ج")
+                                        val cells = List<ai.bfb.azkar.domain.calendar.IslamicCalendarDay?>(hijriMonth.leadingEmptyCells) { null } +
+                                            hijriMonth.days.map { it }
+                                        val paddedCells = cells + List((7 - cells.size % 7) % 7) { null }
+                                        val cellWidth = itemWidth / 7f
+                                        Row(modifier = GlanceModifier.fillMaxWidth()) {
+                                            weekdayHeaders.forEach { label ->
+                                                Text(
+                                                    label,
+                                                    modifier = GlanceModifier.width(cellWidth),
+                                                    style = TextStyle(color = ColorProvider(elementMuted), fontSize = (elementFontSize - 2).coerceAtLeast(8).sp)
+                                                )
+                                            }
+                                        }
+                                        paddedCells.chunked(7).forEach { week ->
+                                            Row(modifier = GlanceModifier.fillMaxWidth()) {
+                                                week.forEach { day ->
+                                                    if (day == null) {
+                                                        Spacer(GlanceModifier.width(cellWidth).height(20.dp))
+                                                    } else {
+                                                        val isToday = day.gregorianDate == today
+                                                        val dayColor = when {
+                                                            isToday -> elementAccent
+                                                            day.event != ai.bfb.azkar.domain.calendar.IslamicCalendarEvent.NONE -> elementAccent
+                                                            day.isFriday -> elementAccent
+                                                            else -> elementForeground
+                                                        }
+                                                        Text(
+                                                            day.hijriDay.toString().withArabicDigits(useArabicDigits),
+                                                            modifier = GlanceModifier.width(cellWidth).padding(vertical = 2.dp),
+                                                            style = TextStyle(color = ColorProvider(dayColor), fontSize = (elementFontSize - 2).coerceAtLeast(8).sp)
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        val todayEvent = runCatching {
+                                            IslamicCalendarEngine.dayFor(today, config?.hijriAdjustmentDays ?: 0).event
+                                        }.getOrNull()
+                                        if (todayEvent != null && todayEvent != ai.bfb.azkar.domain.calendar.IslamicCalendarEvent.NONE) {
+                                            Text(
+                                                todayEvent.arabicLabel,
+                                                style = TextStyle(color = ColorProvider(elementAccent), fontSize = (elementFontSize - 2).coerceAtLeast(8).sp)
+                                            )
+                                        }
+                                    }
                                 }
                                 WidgetCanvasElementKind.WEATHER -> Text(
                                     "الطقس: اربط مزود الطقس عند إتاحة مصدر بيانات موثوق",

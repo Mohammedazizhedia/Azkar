@@ -425,3 +425,8 @@
 - Fixed missing imports for RoutineTemplateRule and ScheduledPlanRule exposed by the previous exact-main CI run.
 - Source commits: 50ac73fd47fa9c5b9a81e37b3457efa7ace9a78a, 8f31ea8d62a61e87d9faccec87c085fbe2032134, 364a5e007f9ffc16066220725d32a548875fd9bd.
 - Verification pending; no APK or emulator.
+
+
+## 2026-12-30 — Widget Factory Hijri calendar
+- Added a full Saturday-first Hijri month grid to the widget canvas calendar element, reusing the canonical Islamic calendar engine and its per-widget adjustment setting.
+- Added current-day, Friday, and Islamic-event visual emphasis plus the current event label where applicable.

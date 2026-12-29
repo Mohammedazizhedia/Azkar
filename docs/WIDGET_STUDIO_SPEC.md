@@ -289,3 +289,9 @@ This closes the first responsive-layout slice only. Exact arbitrary overlap, per
 ## Independent design library (2026-12-29)
 
 Widget designs are persisted in a dedicated design-library preference store, separate from Android launcher instance IDs. Each saved design reuses the exact existing widget-configuration serializer through a separate repository instance, rather than introducing a second configuration format. Users can save the current composition, apply it to an installed widget, duplicate it, update it from the current editor state, or delete it. Applying a design changes the editor's pending configuration; the normal widget save/update action remains the commit to that launcher instance.
+
+
+### Hijri month grid renderer — 2026-12-30
+- `CALENDAR_MONTH` renders the complete Hijri month rather than a Gregorian month/year placeholder.
+- Month selection, Hijri dates, weekday alignment, and Islamic event markers come exclusively from `IslamicCalendarEngine`.
+- The grid is Saturday-first, uses the widget's existing Hijri adjustment and digit preference, and highlights today's date. Launcher-size legibility still requires device validation.

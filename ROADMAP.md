@@ -590,3 +590,12 @@
 - Reuses the established widget configuration repository/codec via an isolated preferences store, preventing duplicated serialization logic.
 - Widget Studio now supports save, apply, duplicate, update, and delete. Applying a design targets the selected installed widget instance; the instance is only changed after the existing save action.
 - Verification pending; no APK or emulator run.
+
+
+## Widget Factory next increments
+- [x] Replace Hijri month/year summary with a complete Hijri month grid sourced from `IslamicCalendarEngine`.
+- [ ] Verify grid legibility across compact/standard/expanded launcher sizes and portrait/tablet layouts.
+- [ ] Apply supported Arabic/Latin font choices in the Glance renderer, or clearly limit/remove unsupported controls.
+- [ ] Connect weather to an explicit reliable provider/cache; keep unavailable state honest.
+- [ ] Bind Quran verse display to the canonical offline Quran source rather than user-entered saved text.
+- [ ] Validate independent design-library persistence and multiple installed widget instances.
