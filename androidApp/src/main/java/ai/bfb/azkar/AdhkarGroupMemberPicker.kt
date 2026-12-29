@@ -148,12 +148,7 @@ internal fun AdhkarGroupMemberPicker(
                     val sectionIds = sectionOptions.map { it.selectionId }.toSet()
                     item(key = "section:$sectionKey") {
                         Row(
-                            Modifier.fillMaxWidth().clickable {
-                                onSelectionChange(
-                                    if (sectionIds.all { it in selectedIds }) selectedIds - sectionIds
-                                    else selectedIds + sectionIds
-                                )
-                            }.padding(vertical = 5.dp),
+                            Modifier.fillMaxWidth().padding(vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Checkbox(
@@ -162,7 +157,7 @@ internal fun AdhkarGroupMemberPicker(
                                     onSelectionChange(if (checked) selectedIds + sectionIds else selectedIds - sectionIds)
                                 }
                             )
-                            Text(section, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                            Text(section, modifier = Modifier.weight(1f).clickable { expandedSections = if (sectionKey in expandedSections) expandedSections - sectionKey else expandedSections + sectionKey }, style = MaterialTheme.typography.titleSmall)
                             if (collapsibleTree) {
                                 IconButton(onClick = {
                                     expandedSections = if (sectionKey in expandedSections) expandedSections - sectionKey else expandedSections + sectionKey
@@ -184,12 +179,7 @@ internal fun AdhkarGroupMemberPicker(
                             val isUngrouped = subgroupId == "ungrouped"
                             if (!collapsibleTree || !isUngrouped) item(key = "subgroup:$subgroupKey") {
                                 Row(
-                                    Modifier.fillMaxWidth().padding(start = 13.dp).clickable {
-                                        onSelectionChange(
-                                            if (subgroupIds.all { it in selectedIds }) selectedIds - subgroupIds
-                                            else selectedIds + subgroupIds
-                                        )
-                                    }.padding(vertical = 3.dp),
+                                    Modifier.fillMaxWidth().padding(start = 13.dp, top = 3.dp, bottom = 3.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Checkbox(
@@ -198,7 +188,7 @@ internal fun AdhkarGroupMemberPicker(
                                             onSelectionChange(if (checked) selectedIds + subgroupIds else selectedIds - subgroupIds)
                                         }
                                     )
-                                    Text(subgroup, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                                    Text(subgroup, modifier = Modifier.weight(1f).clickable { expandedSubgroups = if (subgroupKey in expandedSubgroups) expandedSubgroups - subgroupKey else expandedSubgroups + subgroupKey }, style = MaterialTheme.typography.labelLarge)
                                     if (collapsibleTree) {
                                         IconButton(onClick = {
                                             expandedSubgroups = if (subgroupKey in expandedSubgroups) expandedSubgroups - subgroupKey else expandedSubgroups + subgroupKey
