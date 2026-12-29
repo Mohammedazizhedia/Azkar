@@ -2765,6 +2765,17 @@ private fun AzkarApp(
                             fontWeight = FontWeight.Medium
                         )
                     }
+                    if (adhkarBrowseLevel == 2 && dailyPlanSessionDhikrIds == null && selectedCollection != "favorites") {
+                        AdhkarGroupHeaderActions(
+                            hiddenCount = hiddenInCurrentCollection.size,
+                            accentColor = palette.accent,
+                            onRestore = { restoreHiddenForCollection(selectedCollection, selectedSubgroupId) },
+                            onReset = {
+                                pendingGroupCounterReset = selectedCollection to selectedSubgroupId
+                                showCollectionCounterResetDialog = true
+                            }
+                        )
+                    }
                     Box {
                         Surface(
                             modifier = Modifier.size(38.dp),
@@ -3263,8 +3274,6 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                                     returnToHomeDashboardAfterReader = false
                                     adhkarBrowseLevel = 2
                                 },
-onRestoreHidden = { collectionId, subgroupId -> restoreHiddenForCollection(collectionId, subgroupId) },
-                                onResetCounters = { collectionId, subgroupId -> pendingGroupCounterReset = collectionId to subgroupId; showCollectionCounterResetDialog = true },
                                                                 onReorder = { draggedId, targetId ->
                                     when {
                                         draggedId.startsWith("subgroup:") && targetId.startsWith("subgroup:") -> {
