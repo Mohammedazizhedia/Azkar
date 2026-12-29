@@ -183,3 +183,8 @@
 - [x] Persist the full selected reference list with the local private recording.
 - [ ] Verify multi-ayah recording and all center changes in exact-HEAD CI.
 - [ ] Automatic recognition/comparison remains blocked on a licensed, offline-capable and privacy-reviewed approach.
+
+
+## Pass 57 — picker API compatibility
+- [x] Add Material 3 experimental API opt-in for the native date/time picker components.
+- [ ] Verify native picker APIs and all Pass 51–56 work in exact-HEAD no-APK CI.

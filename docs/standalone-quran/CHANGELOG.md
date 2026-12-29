@@ -123,3 +123,7 @@
 ## 2026-12-29 — Pass 56
 - Tasmee recording supports a selected ayah range within one surah and stores all selected references with the private local recording.
 - Commit: `ff241f5`; no APK/emulator; CI pending.
+
+
+## 2026-12-29 — Pass 57
+- Added required Material 3 opt-in for native plan date/time pickers. Commit: `2a55877`.
