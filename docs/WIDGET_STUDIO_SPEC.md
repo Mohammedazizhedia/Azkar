@@ -218,3 +218,23 @@ The existing `AzkarWidget.kt` remains a static hard-coded widget. These models a
 - The widget configuration repository reads older records with safe defaults (solid, 78% opacity) and persists new appearance fields per AppWidget ID.
 - New unit and instrumentation assertions cover background mode/opacity; sources are authored only until the current HEAD build and test run completes.
 - Do not claim glass blur, per-minute countdown, resize compatibility, or S25 Ultra/tablet validation until verified on the actual launchers/devices.
+
+
+## Widget Factory direction — approved 2026-12-29
+
+The user approved a single Widget Factory model with these decisions:
+- Element placement supports both a smart grid and a freeform canvas; smart grid is the default.
+- Editing combines direct visual manipulation with a detailed properties panel.
+- The first delivery target is native Android home-screen widgets (Jetpack Glance); a per-design installable package is not the initial export target.
+- Each widget instance remains independently configured. A widget is a composition of reusable elements, not a fixed template type.
+- The component library is intended to cover prayer times/current-next/countdown, Hijri and Gregorian calendar/date/week/day, static and rotating adhkar, linked interactive counters, Quran, qibla, weather, free text, separators, and spacers.
+- Styling must be independently configurable: Arabic and Latin fonts, per-element colors, opacity, background, theme, and motion.
+- Every component uses normalized canvas coordinates so the design is independent of launcher density. Launcher resize bounds remain authoritative; user-selected nominal sizes are defaults, not promises that override launcher constraints.
+- Templates remain starter compositions. Users may create new designs from a full-size blank canvas and save copies without changing the originals.
+
+### Factory foundation status
+- Added a version-compatible domain model for grid/freeform composition and reusable canvas elements.
+- Added per-element visibility, normalized geometry, z-order, content/counter bindings, typography, colors, opacity, and rotating-content interval settings.
+- Added backward-compatible per-instance persistence: old widget configurations load with smart-grid defaults and no canvas elements.
+- Added domain tests for normalized bounds, unique component IDs, freeform mode, and element settings.
+- Not yet complete: visual drag/resize editor, component palette, real-time Glance rendering of arbitrary canvas elements, all-component data adapters, theme/font controls, and export validation. Do not call the factory complete until these are implemented and verified.

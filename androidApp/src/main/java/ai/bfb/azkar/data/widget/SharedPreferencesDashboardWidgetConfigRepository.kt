@@ -8,6 +8,9 @@ import ai.bfb.azkar.domain.widget.DashboardWidgetConfigRepository
 import ai.bfb.azkar.domain.widget.DashboardWidgetElement
 import ai.bfb.azkar.domain.widget.DashboardWidgetLayout
 import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
+import ai.bfb.azkar.domain.widget.WidgetCanvasLayoutMode
+import ai.bfb.azkar.domain.widget.WidgetCanvasElement
+import ai.bfb.azkar.domain.widget.WidgetCanvasElementKind
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -62,7 +65,31 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                             linkedDhikrPlacementId = if (json.has("linkedDhikrPlacementId") && !json.isNull("linkedDhikrPlacementId")) json.getString("linkedDhikrPlacementId") else null,
                             backgroundStyle = runCatching { DashboardWidgetBackground.valueOf(json.optString("backgroundStyle", DashboardWidgetBackground.SOLID.name)) }.getOrDefault(DashboardWidgetBackground.SOLID),
                             backgroundOpacityPercent = json.optInt("backgroundOpacityPercent", 78).coerceIn(20, 100),
-                            templateId = json.optString("templateId").takeIf { it.isNotBlank() && it != "null" }
+                            templateId = json.optString("templateId").takeIf { it.isNotBlank() && it != "null" },
+                            canvasLayoutMode = runCatching { WidgetCanvasLayoutMode.valueOf(json.optString("canvasLayoutMode", WidgetCanvasLayoutMode.SMART_GRID.name)) }.getOrDefault(WidgetCanvasLayoutMode.SMART_GRID),
+                            canvasElements = json.optJSONArray("canvasElements")?.let { array -> (0 until array.length()).map { index ->
+                                val item = array.getJSONObject(index)
+                                WidgetCanvasElement(
+                                    id = item.getString("id"),
+                                    kind = WidgetCanvasElementKind.valueOf(item.getString("kind")),
+                                    x = item.optInt("x", 0), y = item.optInt("y", 0),
+                                    width = item.optInt("width", 100), height = item.optInt("height", 20),
+                                    visible = item.optBoolean("visible", true), zIndex = item.optInt("zIndex", 0),
+                                    text = item.optString("text").takeIf { it.isNotBlank() && it != "null" },
+                                    contentId = item.optString("contentId").takeIf { it.isNotBlank() && it != "null" },
+                                    linkedPlacementId = item.optString("linkedPlacementId").takeIf { it.isNotBlank() && it != "null" },
+                                    arabicFontFamily = item.optString("arabicFontFamily").takeIf { it.isNotBlank() && it != "null" },
+                                    latinFontFamily = item.optString("latinFontFamily").takeIf { it.isNotBlank() && it != "null" },
+                                    fontSizeSp = item.optInt("fontSizeSp", 16),
+                                    textColorArgb = if (item.has("textColorArgb") && !item.isNull("textColorArgb")) item.getInt("textColorArgb") else null,
+                                    backgroundColorArgb = if (item.has("backgroundColorArgb") && !item.isNull("backgroundColorArgb")) item.getInt("backgroundColorArgb") else null,
+                                    opacityPercent = item.optInt("opacityPercent", 100),
+                                    rotationIntervalSeconds = item.optInt("rotationIntervalSeconds", 60)
+                                )
+                            } }.orEmpty(),
+                            arabicFontFamily = json.optString("arabicFontFamily").takeIf { it.isNotBlank() && it != "null" },
+                            latinFontFamily = json.optString("latinFontFamily").takeIf { it.isNotBlank() && it != "null" },
+                            motionEnabled = json.optBoolean("motionEnabled", true)
                         )
                     )
                 }
@@ -89,6 +116,25 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                     .put("backgroundStyle", config.backgroundStyle.name)
                     .put("backgroundOpacityPercent", config.backgroundOpacityPercent)
                     .put("templateId", config.templateId ?: JSONObject.NULL)
+                    .put("canvasLayoutMode", config.canvasLayoutMode.name)
+                    .put("canvasElements", JSONArray().also { values -> config.canvasElements.forEach { element ->
+                        values.put(JSONObject()
+                            .put("id", element.id).put("kind", element.kind.name)
+                            .put("x", element.x).put("y", element.y).put("width", element.width).put("height", element.height)
+                            .put("visible", element.visible).put("zIndex", element.zIndex)
+                            .put("text", element.text ?: JSONObject.NULL).put("contentId", element.contentId ?: JSONObject.NULL)
+                            .put("linkedPlacementId", element.linkedPlacementId ?: JSONObject.NULL)
+                            .put("arabicFontFamily", element.arabicFontFamily ?: JSONObject.NULL)
+                            .put("latinFontFamily", element.latinFontFamily ?: JSONObject.NULL)
+                            .put("fontSizeSp", element.fontSizeSp)
+                            .put("textColorArgb", element.textColorArgb ?: JSONObject.NULL)
+                            .put("backgroundColorArgb", element.backgroundColorArgb ?: JSONObject.NULL)
+                            .put("opacityPercent", element.opacityPercent)
+                            .put("rotationIntervalSeconds", element.rotationIntervalSeconds))
+                    } })
+                    .put("arabicFontFamily", config.arabicFontFamily ?: JSONObject.NULL)
+                    .put("latinFontFamily", config.latinFontFamily ?: JSONObject.NULL)
+                    .put("motionEnabled", config.motionEnabled)
             )
         }
         check(preferences.edit().putString(KEY_CONFIGS, array.toString()).commit()) {

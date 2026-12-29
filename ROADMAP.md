@@ -448,3 +448,17 @@
 
 
 <!-- [verify] V13 Daily Plan group picker round-trip and exact-main Kotlin/tests/lint; no APK -->
+
+
+## Widget Factory — approved architecture and first foundation — 2026-12-29
+- [x] Confirmed the existing Widget Studio and Glance renderer on current `main`; retain them as the single implementation path.
+- [x] Add a backward-compatible composition model supporting smart-grid and freeform modes.
+- [x] Add normalized reusable component geometry, visibility, z-order, data bindings, independent typography, colors, opacity, and rotation interval.
+- [x] Persist the new composition fields per AppWidget instance without resetting existing saved configurations.
+- [x] Add domain validation tests for canvas bounds and unique element IDs.
+- [ ] Build the component palette and full-size blank canvas in the existing Widget Studio.
+- [ ] Implement direct visual drag/resize plus a synchronized properties panel.
+- [ ] Connect all component kinds to canonical app data and live Glance rendering.
+- [ ] Complete per-element appearance controls and adaptive default sizing.
+- [ ] Validate native launcher export, resize behavior, process recreation, and phone/tablet layouts.
+- [ ] Run exact-main unit tests, Android compilation, and lint. No APK unless explicitly requested.

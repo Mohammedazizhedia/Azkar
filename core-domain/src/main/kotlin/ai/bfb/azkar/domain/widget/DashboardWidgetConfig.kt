@@ -6,6 +6,55 @@ package ai.bfb.azkar.domain.widget
  */
 enum class DashboardWidgetLayout { COMPACT, STANDARD, EXPANDED }
 enum class DashboardWidgetBackground { SOLID, GLASS, TRANSPARENT }
+
+/** SMART_GRID keeps elements aligned; FREEFORM stores normalized free-position coordinates. */
+enum class WidgetCanvasLayoutMode { SMART_GRID, FREEFORM }
+
+enum class WidgetCanvasElementKind {
+    CLOCK, WEEKDAY, GREGORIAN_DATE, HIJRI_DATE, CALENDAR_MONTH,
+    PRAYER_TIMES, NEXT_PRAYER, COUNTDOWN,
+    DHIKR_STATIC, DHIKR_ROTATING, DHIKR_COUNTER,
+    QURAN_VERSE, QURAN_PROGRESS, QIBLA, WEATHER,
+    FREE_TEXT, DIVIDER, SPACER
+}
+
+data class WidgetCanvasElement(
+    val id: String,
+    val kind: WidgetCanvasElementKind,
+    /** Normalized canvas coordinates (0..100), independent of launcher pixel density. */
+    val x: Int = 0,
+    val y: Int = 0,
+    val width: Int = 100,
+    val height: Int = 20,
+    val visible: Boolean = true,
+    val zIndex: Int = 0,
+    val text: String? = null,
+    val contentId: String? = null,
+    val linkedPlacementId: String? = null,
+    val arabicFontFamily: String? = null,
+    val latinFontFamily: String? = null,
+    val fontSizeSp: Int = 16,
+    val textColorArgb: Int? = null,
+    val backgroundColorArgb: Int? = null,
+    val opacityPercent: Int = 100,
+    val rotationIntervalSeconds: Int = 60
+) {
+    init {
+        require(id.isNotBlank()) { "canvas element id must not be blank" }
+        require(x in 0..99 && y in 0..99) { "canvas element origin must be within the canvas" }
+        require(width in 1..100 && height in 1..100) { "canvas element size must be positive and bounded" }
+        require(x + width <= 100 && y + height <= 100) { "canvas element must remain inside the canvas" }
+        require(zIndex >= 0) { "canvas element zIndex must not be negative" }
+        require(text == null || text.length <= 10_000) { "canvas element text is too long" }
+        require(contentId == null || contentId.isNotBlank())
+        require(linkedPlacementId == null || linkedPlacementId.isNotBlank())
+        require(arabicFontFamily == null || arabicFontFamily.isNotBlank())
+        require(latinFontFamily == null || latinFontFamily.isNotBlank())
+        require(fontSizeSp in 8..64) { "font size must be between 8 and 64 sp" }
+        require(opacityPercent in 0..100) { "element opacity must be between 0 and 100 percent" }
+        require(rotationIntervalSeconds in 15..86_400) { "rotation interval must be between 15 seconds and 24 hours" }
+    }
+}
 enum class DashboardWidgetTheme {
     FOLLOW_APP, LIGHT, DARK, AURORA_A, AURORA_B,
     EMERALD_SANCTUARY, MOONLIT_INDIGO, DAWN_SANDSTONE, JADE_HORIZON,
@@ -41,7 +90,12 @@ data class DashboardWidgetConfig(
     val linkedDhikrPlacementId: String? = null,
     val backgroundStyle: DashboardWidgetBackground = DashboardWidgetBackground.SOLID,
     val backgroundOpacityPercent: Int = 78,
-    val templateId: String? = null
+    val templateId: String? = null,
+    val canvasLayoutMode: WidgetCanvasLayoutMode = WidgetCanvasLayoutMode.SMART_GRID,
+    val canvasElements: List<WidgetCanvasElement> = emptyList(),
+    val arabicFontFamily: String? = null,
+    val latinFontFamily: String? = null,
+    val motionEnabled: Boolean = true
 ) {
     init {
         require(appWidgetId >= 0) { "appWidgetId must not be negative" }
@@ -52,6 +106,9 @@ data class DashboardWidgetConfig(
         require(linkedDhikrPlacementId == null || linkedDhikrPlacementId.isNotBlank())
         require(backgroundOpacityPercent in 20..100) { "background opacity must be between 20 and 100 percent" }
         require(templateId == null || templateId.isNotBlank()) { "template id must not be blank" }
+        require(canvasElements.map { it.id }.distinct().size == canvasElements.size) { "canvas element ids must be unique" }
+        require(arabicFontFamily == null || arabicFontFamily.isNotBlank())
+        require(latinFontFamily == null || latinFontFamily.isNotBlank())
         require(hijriAdjustmentDays in -2..2) { "Hijri adjustment must be between -2 and +2 days" }
     }
 

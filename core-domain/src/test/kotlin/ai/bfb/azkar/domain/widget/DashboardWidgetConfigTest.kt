@@ -64,6 +64,32 @@ class DashboardWidgetConfigTest {
         assertEquals(DashboardWidgetBackground.TRANSPARENT, DashboardWidgetConfig(appWidgetId = 3, backgroundStyle = DashboardWidgetBackground.TRANSPARENT).backgroundStyle)
     }
 
+    @Test fun canvasSupportsGridAndFreeformWithIndependentElementSettings() {
+        val element = WidgetCanvasElement(
+            id = "dhikr-counter-main", kind = WidgetCanvasElementKind.DHIKR_COUNTER,
+            x = 10, y = 20, width = 80, height = 30,
+            linkedPlacementId = "morning-subhanallah", arabicFontFamily = "Amiri",
+            latinFontFamily = "Inter", opacityPercent = 85
+        )
+        val config = DashboardWidgetConfig(
+            appWidgetId = 40, canvasLayoutMode = WidgetCanvasLayoutMode.FREEFORM,
+            canvasElements = listOf(element), arabicFontFamily = "Amiri", latinFontFamily = "Inter"
+        )
+        assertEquals(WidgetCanvasLayoutMode.FREEFORM, config.canvasLayoutMode)
+        assertEquals("morning-subhanallah", config.canvasElements.single().linkedPlacementId)
+        assertEquals(85, config.canvasElements.single().opacityPercent)
+    }
+
+    @Test fun canvasRejectsElementsOutsideNormalizedBoundsAndDuplicateIds() {
+        assertThrows(IllegalArgumentException::class.java) {
+            WidgetCanvasElement(id = "outside", kind = WidgetCanvasElementKind.CLOCK, x = 90, width = 20)
+        }
+        val duplicate = WidgetCanvasElement(id = "same", kind = WidgetCanvasElementKind.CLOCK)
+        assertThrows(IllegalArgumentException::class.java) {
+            DashboardWidgetConfig(appWidgetId = 41, canvasElements = listOf(duplicate, duplicate))
+        }
+    }
+
     @Test fun hijriAdjustmentIsBounded() {
         assertThrows(IllegalArgumentException::class.java) {
             DashboardWidgetConfig(appWidgetId = 1, hijriAdjustmentDays = 3)

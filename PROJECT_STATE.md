@@ -443,3 +443,11 @@
 - Corrected the expected source ID to `v13_morning`; no V12 content or runtime fallback was introduced.
 - Fix commit: `873db7fe74653faaa1dd6264581e69c8705d67b8`.
 - Exact-main no-APK verification is pending. No emulator and no APK.
+
+
+## Widget Factory foundation — 2026-12-29
+- User approved: placement mode = both smart-grid and freeform; editing = direct visual editing plus properties panel; export target = native Android home-screen widgets first.
+- Inspected current `main` baseline at `ffe123046ce07b0342e47dee017f3eeff103de77`. Existing Widget Studio, 24-template catalog, per-instance configuration, prayer/date elements, and Glance receiver/renderer are retained; the previous spec overstated pending work in some areas and is now superseded by the live code audit.
+- Added the first backward-compatible Widget Factory domain/persistence foundation: normalized canvas element geometry, grid/freeform mode, element visibility and z-order, data bindings, Arabic/Latin font overrides, text/background colors, opacity, and rotating-content interval.
+- Added domain tests for freeform configuration, element bindings/style, normalized canvas bounds, and duplicate IDs.
+- Next: component palette + blank canvas + direct drag/resize editor, then Glance composition renderer and component data adapters. Exact-main tests/compile/lint pending. No APK and no emulator.
