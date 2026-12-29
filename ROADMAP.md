@@ -169,3 +169,13 @@
 - [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
 - [ ] Review counter taps, toolbar reveal/hide, target completion, previous/next navigation, resume, and finish on phone and MatePad in portrait and landscape.
 - APK and emulator remain disabled unless explicitly requested.
+
+
+## Milestone 9 — Mushaf Focus width utilization
+- [x] Keep Normal as the unchanged default printed-page fit.
+- [x] Keep Expand as the intermediate QVP native presentation without reflowing the printed rows.
+- [x] Make Focus calculate a native zoom that fills the measured viewport width and clamp it against blank edge exposure.
+- [x] Reapply Focus sizing after viewport changes and restore the fitted view when exiting Focus.
+- [ ] Pass exact-main unit tests, Android-test compilation, Kotlin compilation, and lint (run `52455846383`).
+- [ ] Verify width, vertical pan, page navigation, and page transitions on phone and Huawei MatePad in portrait and landscape.
+- No APK or emulator unless explicitly requested.
