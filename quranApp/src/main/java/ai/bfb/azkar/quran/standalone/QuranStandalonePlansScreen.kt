@@ -1,0 +1,330 @@
+package ai.bfb.azkar.quran.standalone
+
+import ai.bfb.azkar.domain.quran.QuranDailyPlanEntry
+import ai.bfb.azkar.domain.quran.QuranDailyState
+import ai.bfb.azkar.domain.quran.QuranPlanKind
+import ai.bfb.azkar.domain.quran.QuranPlanStatus
+import ai.bfb.azkar.domain.quran.QuranStudyCenterCoordinator
+import ai.bfb.azkar.domain.quran.QuranStudyPlan
+import ai.bfb.azkar.domain.quran.QuranTargetUnit
+import ai.bfb.azkar.quran.ui.QuranPlanCardState
+import ai.bfb.azkar.quran.ui.QuranPlanEditorDialog
+import ai.bfb.azkar.quran.ui.QuranWirdCenterScreen
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+
+@Composable
+fun QuranStandalonePlansScreen(
+    host: QuranStandaloneHostServices,
+    kind: QuranPlanKind,
+    onBack: () -> Unit,
+    onOpenDownloads: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    var plans by remember { mutableStateOf<List<QuranStudyPlan>>(emptyList()) }
+    var entriesByPlan by remember { mutableStateOf<Map<String, List<QuranDailyPlanEntry>>>(emptyMap()) }
+    var coordinator by remember { mutableStateOf<QuranStudyCenterCoordinator?>(null) }
+    var editorOpen by remember { mutableStateOf(false) }
+    var selectedPlan by remember { mutableStateOf<QuranStudyPlan?>(null) }
+    var calendarOpen by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    suspend fun refresh() {
+        try {
+            val packageData = withContext(Dispatchers.IO) { host.offlineQuranPackageRepository.load() }
+            val engine = packageData?.let {
+                QuranStudyCenterCoordinator(host.studyRepository, host.calendarTime, it.ayahs)
+            }
+            coordinator = engine
+            val loadedPlans = withContext(Dispatchers.IO) { host.studyRepository.plans() }
+            val today = host.calendarTime.operationalDate(System.currentTimeMillis())
+            val through = today.plusDays(30)
+            if (engine != null) {
+                loadedPlans.filter { it.status == QuranPlanStatus.ACTIVE }.forEach { plan ->
+                    withContext(Dispatchers.IO) { engine.materializeSchedule(plan.id, today, through) }
+                }
+            }
+            plans = loadedPlans
+            entriesByPlan = loadedPlans.associate { plan ->
+                plan.id to withContext(Dispatchers.IO) {
+                    host.studyRepository.dailyEntries(plan.id, today, through)
+                }
+            }
+            error = null
+        } catch (failure: Exception) {
+            error = failure.message ?: "تعذر تحميل خطط القرآن وتقويمها."
+        }
+    }
+
+    LaunchedEffect(host, kind) { refresh() }
+
+    val visiblePlans = plans.filter { it.kind == kind }
+    val cardStates = visiblePlans.map { plan ->
+        val entries = entriesByPlan[plan.id].orEmpty()
+        val targetCount = entries.sumOf { it.targetEndOrdinal.value - it.targetStartOrdinal.value + 1 }
+        val completedCount = entries.sumOf { it.completedOrdinals.size }
+        val progress = if (targetCount == 0) 0 else ((completedCount * 100L) / targetCount).toInt().coerceIn(0, 100)
+        QuranPlanCardState(
+            id = plan.id,
+            title = plan.title,
+            kindLabel = if (plan.kind == QuranPlanKind.KHATMAH) "ختمة" else "ورد",
+            targetLabel = targetLabel(plan.target.unit, plan.target.start, plan.target.endInclusive),
+            scheduleLabel = scheduleLabel(plan),
+            progressPercent = progress,
+            completedLabel = if (targetCount == 0) "لم يُنشأ جدول بعد" else "$completedCount من $targetCount آية",
+            isPaused = plan.status == QuranPlanStatus.PAUSED
+        )
+    }
+
+    if (selectedPlan != null) {
+        val plan = requireNotNull(selectedPlan)
+        QuranStandalonePlanDetailScreen(
+            plan = plan,
+            entries = entriesByPlan[plan.id].orEmpty(),
+            onBack = { selectedPlan = null },
+            onReschedule = { entry, newDate ->
+                scope.launch {
+                    try {
+                        val activeCoordinator = coordinator
+                        if (activeCoordinator != null) {
+                            withContext(Dispatchers.IO) { activeCoordinator.rescheduleEntry(plan.id, entry.date, newDate) }
+                        } else {
+                            error = "ثبّت حزمة نص القرآن لتفعيل إعادة الجدولة."
+                        }
+                        refresh()
+                        selectedPlan = plans.firstOrNull { it.id == plan.id }
+                    } catch (failure: Exception) {
+                        error = failure.message ?: "تعذرت إعادة جدولة الورد."
+                    }
+                }
+            },
+            onDelete = {
+                scope.launch {
+                    try {
+                        entriesByPlan[plan.id].orEmpty().mapNotNull { it.reminderId }
+                            .forEach { host.calendarTime.cancelReminder(it) }
+                        withContext(Dispatchers.IO) { host.studyRepository.deletePlan(plan.id) }
+                        selectedPlan = null
+                        refresh()
+                    } catch (failure: Exception) {
+                        error = failure.message ?: "تعذر حذف الخطة."
+                    }
+                }
+            }
+        )
+    } else {
+        Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
+            Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp)) {
+                TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
+                if (coordinator == null) {
+                    Text("يمكن حفظ الخطة الآن، لكن إنشاء الجدول والتنبيهات يحتاج حزمة نص القرآن المثبتة.",
+                        color = Color(0xFFE7E0D1), fontSize = 11.sp, modifier = Modifier.padding(8.dp))
+                    TextButton(onClick = onOpenDownloads) { Text("فتح مركز التنزيل", color = Color(0xFFC6A66A)) }
+                }
+                error?.let { Text(it, color = Color(0xFFE6A09A), fontSize = 11.sp, modifier = Modifier.padding(8.dp)) }
+                QuranWirdCenterScreen(
+                    plans = cardStates,
+                    onCreate = { editorOpen = true },
+                    onOpenPlan = { id -> selectedPlan = plans.firstOrNull { it.id == id } },
+                    onTogglePause = { id ->
+                        scope.launch {
+                            try {
+                                val plan = plans.firstOrNull { it.id == id } ?: return@launch
+                                val status = if (plan.status == QuranPlanStatus.PAUSED) QuranPlanStatus.ACTIVE else QuranPlanStatus.PAUSED
+                                val now = System.currentTimeMillis()
+                                val through = host.calendarTime.operationalDate(now).plusDays(30)
+                                val activeCoordinator = coordinator
+                                if (activeCoordinator != null) {
+                                    withContext(Dispatchers.IO) { activeCoordinator.setPlanStatus(id, status, now, through) }
+                                } else {
+                                    withContext(Dispatchers.IO) { host.studyRepository.updatePlanStatus(id, status, now) }
+                                }
+                                refresh()
+                            } catch (failure: Exception) {
+                                error = failure.message ?: "تعذر تحديث حالة الخطة."
+                            }
+                        }
+                    },
+                    onOpenCalendar = { calendarOpen = true },
+                    createLabel = if (kind == QuranPlanKind.KHATMAH) "إنشاء ختمة" else "إنشاء ورد",
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+
+    if (editorOpen) {
+        val now = System.currentTimeMillis()
+        QuranPlanEditorDialog(
+            kind = kind,
+            today = host.calendarTime.operationalDate(now),
+            nowEpochMillis = now,
+            onDismiss = { editorOpen = false },
+            onSave = { plan ->
+                scope.launch {
+                    try {
+                        val today = host.calendarTime.operationalDate(System.currentTimeMillis())
+                        val through = maxOf(today.plusDays(30), plan.schedule.startDate)
+                        val activeCoordinator = coordinator
+                        if (activeCoordinator != null) {
+                            withContext(Dispatchers.IO) { activeCoordinator.createPlan(plan, through) }
+                        } else {
+                            withContext(Dispatchers.IO) { host.studyRepository.savePlan(plan) }
+                        }
+                        editorOpen = false
+                        refresh()
+                    } catch (failure: Exception) {
+                        error = failure.message ?: "تعذر حفظ الخطة."
+                    }
+                }
+            }
+        )
+    }
+
+    if (calendarOpen) {
+        val days = entriesByPlan.flatMap { (planId, entries) ->
+            val title = plans.firstOrNull { it.id == planId }?.title ?: return@flatMap emptyList()
+            entries.map { title to it }
+        }.sortedBy { it.second.date }
+        AlertDialog(
+            onDismissRequest = { calendarOpen = false },
+            title = { Text("تقويم الأوراد والختمات") },
+            text = {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(days, key = { it.second.planId + it.second.date.toString() }) { (title, entry) ->
+                        Column(Modifier.fillMaxWidth()) {
+                            Text("$title • ${entry.date}", color = Color(0xFF173E32))
+                            Text("${entry.targetStartOrdinal.value}–${entry.targetEndOrdinal.value} • ${dailyStateLabel(entry.state)}",
+                                color = Color(0xFF8A7047), fontSize = 11.sp)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { calendarOpen = false }) { Text("إغلاق") } }
+        )
+    }
+}
+
+@Composable
+private fun QuranStandalonePlanDetailScreen(
+    plan: QuranStudyPlan,
+    entries: List<QuranDailyPlanEntry>,
+    onBack: () -> Unit,
+    onReschedule: (QuranDailyPlanEntry, LocalDate) -> Unit,
+    onDelete: () -> Unit
+) {
+    var selectedEntry by remember(plan.id) { mutableStateOf<QuranDailyPlanEntry?>(null) }
+    var newDate by remember(plan.id) { mutableStateOf(LocalDate.now().plusDays(1).toString()) }
+    var showDelete by remember(plan.id) { mutableStateOf(false) }
+    Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
+        Column(Modifier.fillMaxSize().padding(16.dp)) {
+            TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
+            Text(plan.title, color = Color(0xFFE7E0D1), fontSize = 22.sp)
+            Text(scheduleLabel(plan), color = Color(0xFFC6A66A), fontSize = 11.sp)
+            LazyColumn(Modifier.weight(1f)) {
+                items(entries, key = { it.planId + it.date.toString() }) { entry ->
+                    Column(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
+                        Text("${entry.date} • ${dailyStateLabel(entry.state)}", color = Color(0xFFE7E0D1))
+                        Text("الهدف: ${entry.targetStartOrdinal.value}–${entry.targetEndOrdinal.value} • المنجز: ${entry.completedOrdinals.size}",
+                            color = Color(0xFFB8B7AB), fontSize = 11.sp)
+                        if (entry.state != QuranDailyState.COMPLETED && entry.state != QuranDailyState.RESCHEDULED) {
+                            TextButton(onClick = { selectedEntry = entry }) { Text("إعادة جدولة", color = Color(0xFFC6A66A)) }
+                        }
+                    }
+                }
+            }
+            TextButton(onClick = { showDelete = true }) { Text("حذف الخطة", color = Color(0xFFE6A09A)) }
+        }
+    }
+    selectedEntry?.let { entry ->
+        AlertDialog(
+            onDismissRequest = { selectedEntry = null },
+            title = { Text("إعادة جدولة الورد") },
+            text = {
+                OutlinedTextField(
+                    value = newDate,
+                    onValueChange = { newDate = it },
+                    label = { Text("التاريخ الجديد YYYY-MM-DD") }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    runCatching { LocalDate.parse(newDate) }.onSuccess { date ->
+                        onReschedule(entry, date)
+                        selectedEntry = null
+                    }
+                }) { Text("حفظ") }
+            },
+            dismissButton = { TextButton(onClick = { selectedEntry = null }) { Text("إلغاء") } }
+        )
+    }
+    if (showDelete) {
+        AlertDialog(
+            onDismissRequest = { showDelete = false },
+            title = { Text("حذف الخطة؟") },
+            text = { Text("سيتم حذف سجلات هذه الخطة وأهدافها اليومية، مع الاحتفاظ بسجل القراءة العام.") },
+            confirmButton = { TextButton(onClick = { showDelete = false; onDelete() }) { Text("حذف") } },
+            dismissButton = { TextButton(onClick = { showDelete = false }) { Text("إلغاء") } }
+        )
+    }
+}
+
+private fun targetLabel(unit: QuranTargetUnit, start: Int, end: Int): String {
+    val name = when (unit) {
+        QuranTargetUnit.AYAH -> "آية"
+        QuranTargetUnit.PAGE -> "صفحة"
+        QuranTargetUnit.SURAH -> "سورة"
+        QuranTargetUnit.JUZ -> "جزء"
+        QuranTargetUnit.HIZB -> "حزب"
+    }
+    return if (start == end) "$name $start" else "$name $start–$end"
+}
+
+private fun scheduleLabel(plan: QuranStudyPlan): String {
+    val recurrence = when (plan.schedule.recurrence) {
+        ai.bfb.azkar.domain.quran.QuranRecurrence.ONCE -> "مرة واحدة"
+        ai.bfb.azkar.domain.quran.QuranRecurrence.DAILY -> "يومي"
+        ai.bfb.azkar.domain.quran.QuranRecurrence.WEEKLY -> "أسبوعي"
+        ai.bfb.azkar.domain.quran.QuranRecurrence.MONTHLY -> "شهري"
+        ai.bfb.azkar.domain.quran.QuranRecurrence.YEARLY -> "سنوي"
+        ai.bfb.azkar.domain.quran.QuranRecurrence.CUSTOM_DAYS -> "أيام مخصصة"
+    }
+    return "$recurrence • ${plan.schedule.startDate}" +
+        (plan.schedule.endDate?.let { " إلى $it" } ?: "") +
+        (plan.schedule.preferredTime?.let { " • $it" } ?: "")
+}
+
+private fun dailyStateLabel(state: QuranDailyState): String = when (state) {
+    QuranDailyState.PLANNED -> "مجدول"
+    QuranDailyState.PARTIAL -> "منجز جزئيًا"
+    QuranDailyState.COMPLETED -> "مكتمل"
+    QuranDailyState.MISSED -> "فائت"
+    QuranDailyState.RESCHEDULED -> "أُعيدت جدولته"
+    QuranDailyState.REST -> "راحة"
+}
