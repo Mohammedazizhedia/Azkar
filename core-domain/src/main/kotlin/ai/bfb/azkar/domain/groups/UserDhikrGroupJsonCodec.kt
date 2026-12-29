@@ -85,7 +85,12 @@ object UserDhikrGroupJsonCodec {
                 ))
             }
         }
-        return UserDhikrGroupTree(groups)
+        // Older saves could contain duplicate display positions after repeated
+        // reorders. Preserve every group and its stored order, but normalize the
+        // positions on read so the management screen remains usable.
+        val ordered = groups.sortedWith(compareBy<UserDhikrGroup> { it.position }.thenBy { groups.indexOf(it) })
+            .mapIndexed { index, group -> group.copy(position = index) }
+        return UserDhikrGroupTree(ordered)
     }
 
     private data class LegacyGroup(
