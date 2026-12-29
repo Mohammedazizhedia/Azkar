@@ -973,7 +973,7 @@ internal fun DailyPlanDashboardV2Content(
                                         Text(allTimeAdhkarCumulativeTotal.toString(), color = palette.accent, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                                     }
                                 }
-                                androidx.compose.material3.HorizontalDivider(color = palette.accent.copy(alpha = 0.16f))
+                                Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(palette.accent.copy(alpha = 0.16f)))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
