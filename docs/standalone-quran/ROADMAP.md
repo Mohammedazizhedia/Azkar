@@ -156,3 +156,9 @@
 - [x] Add Quran topic search by title, description and source edition.
 - [ ] Verify all Pass 51–52 changes in exact-HEAD Kotlin compilation, tests and lint.
 - [ ] Translation installer, recitation redistribution clearance, automatic Tasmee comparison and physical-device accessibility/responsive acceptance remain open.
+
+
+## Pass 53 — dashboard search
+- [x] Add dashboard search across all center titles/descriptions and display total center count.
+- [ ] Exact-HEAD no-APK CI for Passes 51–53.
+- [ ] Translation package installer; offline recitation rights; automated Tasmee comparison; physical-device accessibility and responsive acceptance remain open.

@@ -103,3 +103,8 @@
 ## 2026-12-29 — Pass 52
 - Added searchable reciter and topic lists to make long center contents discoverable.
 - Commits: `c1166f8`, `cc01ef9`. CI pending; no APK/emulator.
+
+
+## 2026-12-29 — Pass 53
+- Added a dashboard-wide search and visible center count so users can find centers without relying only on scrolling.
+- Commit: `fc54978`; no APK/emulator. Exact-HEAD CI pending.

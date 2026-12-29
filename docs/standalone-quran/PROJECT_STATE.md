@@ -157,3 +157,9 @@
 - Pass 51 personal-library and Hifz/Murajaah visibility changes remain in this same acceptance slice.
 - Exact-HEAD no-APK CI is requested after these source changes; no APK/emulator/device acceptance.
 - Latest source commits include `c1166f8` and `cc01ef9`.
+
+
+## Pass 53 — dashboard discoverability (2026-12-29)
+- Added a dashboard search across every center title and description, plus a visible total center count. This makes centers discoverable without manually scrolling all category groups.
+- Combined with Pass 51–52: one-scroll personal library, saved-ayah collections, distinct Hifz/Murajaah identity, and searchable topics/reciters.
+- Source commit: `fc549788b27870e21c3342c8b2ba981f8e6c967e`. Exact-HEAD no-APK CI is being requested; no APK/emulator.
