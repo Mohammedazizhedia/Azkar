@@ -68,7 +68,7 @@ class AzkarDesignTokensTest {
         )
         val light = AzkarVisualTokens.paletteFor(ThemeId.EMERALD_SANCTUARY, false, customization)
         val dark = AzkarVisualTokens.paletteFor(ThemeId.EMERALD_SANCTUARY, true, customization)
-        val untouched = AzkarVisualTokens.paletteFor(ThemeId.MOONLIT_INDIGO, false, customization)
+        val untouched = AzkarVisualTokens.paletteFor(ThemeId.MOONLIT_INDIGO, false)
 
         assertEquals(Color(0xFFF6F4EF), light.background)
         assertEquals(Color(0xFFFFFFFF), light.surface)
