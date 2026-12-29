@@ -17,7 +17,6 @@ enum class HomeCardStyle { SOLID, GLASS, OUTLINED, ELEVATED }
 enum class AdhkarCardDesign { NEW, CLASSIC }
 enum class HomeIconFamily { SEMANTIC, ROUNDED, DUOTONE, ISLAMIC_GEOMETRIC, SOFT_FILLED, ILLUSTRATED }
 enum class HomeDensity { COMPACT, COMFORTABLE, SPACIOUS }
-enum class HomeThemeMode { FOLLOW_GLOBAL, LIGHT, DARK }
 enum class HomeBackgroundFit { CROP, FIT, FILL_BOUNDS }
 
 data class HomeCardOverride(
@@ -26,8 +25,6 @@ data class HomeCardOverride(
     val cornerRadius: Float? = null,
     val paddingDp: Float? = null,
     val sectionSpacingDp: Float? = null,
-    val accentHex: String? = null,
-    val surfaceHex: String? = null,
     val fontScale: Float? = null,
     val iconScale: Float? = null
 ) {
@@ -36,17 +33,12 @@ data class HomeCardOverride(
         require(cornerRadius == null || cornerRadius.isFinite() && cornerRadius in 10f..32f)
         require(paddingDp == null || paddingDp.isFinite() && paddingDp in 8f..24f)
         require(sectionSpacingDp == null || sectionSpacingDp.isFinite() && sectionSpacingDp in 6f..24f)
-        require(accentHex == null || accentHex.matches(Regex("^#[0-9A-Fa-f]{6}$")))
-        require(surfaceHex == null || surfaceHex.matches(Regex("^#[0-9A-Fa-f]{6}$")))
         require(fontScale == null || fontScale.isFinite() && fontScale in 0.8f..1.5f)
         require(iconScale == null || iconScale.isFinite() && iconScale in 0.75f..1.6f)
     }
 }
 
 data class HomeAppearanceSettings(
-    val backgroundHex: String = "",
-    val surfaceHex: String = "",
-    val accentHex: String = "",
     val cardStyle: HomeCardStyle = HomeCardStyle.SOLID,
     val cardOpacity: Float = 0.92f,
     val cardCornerRadius: Float = 16f,
@@ -63,20 +55,13 @@ data class HomeAppearanceSettings(
     val backgroundPositionX: Float = 0.5f,
     val backgroundPositionY: Float = 0.5f,
     val backgroundFit: HomeBackgroundFit = HomeBackgroundFit.CROP,
-    val overlayHex: String = "#0A100E",
     val overlayOpacity: Float = 0.38f,
-    val themeMode: HomeThemeMode = HomeThemeMode.FOLLOW_GLOBAL,
-    val textHex: String = "",
-    val mutedHex: String = "",
     val fontWeight: Int = 700,
     val lineHeightMultiplier: Float = 1.12f,
     val letterSpacingEm: Float = 0f,
     val cardOverrides: Map<String, HomeCardOverride> = emptyMap()
 ) {
     init {
-        require(backgroundHex.isEmpty() || backgroundHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home background color" }
-        require(surfaceHex.isEmpty() || surfaceHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home surface color" }
-        require(accentHex.isEmpty() || accentHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home accent color" }
         require(cardOpacity.isFinite() && cardOpacity in 0.35f..1.0f) { "Home card opacity out of range" }
         require(cardCornerRadius.isFinite() && cardCornerRadius in 10f..32f) { "Home card radius out of range" }
         require(iconScale.isFinite() && iconScale in 0.75f..1.6f) { "Home icon scale out of range" }
@@ -87,10 +72,7 @@ data class HomeAppearanceSettings(
         require(backgroundPositionX.isFinite() && backgroundPositionX in 0f..1f) { "Invalid Home background horizontal position" }
         require(backgroundPositionY.isFinite() && backgroundPositionY in 0f..1f) { "Invalid Home background vertical position" }
         require(selectedBackgroundImageUri.isEmpty() || selectedBackgroundImageUri in backgroundImageUris) { "Selected Home image must exist in library" }
-        require(overlayHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home overlay color" }
         require(overlayOpacity.isFinite() && overlayOpacity in 0.25f..0.85f) { "Home overlay opacity out of range" }
-        require(textHex.isEmpty() || textHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home text color" }
-        require(mutedHex.isEmpty() || mutedHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid Home muted color" }
         require(fontWeight in 400..900 && fontWeight % 100 == 0) { "Home font weight out of range" }
         require(lineHeightMultiplier.isFinite() && lineHeightMultiplier in 0.9f..1.6f) { "Home line height out of range" }
         require(letterSpacingEm.isFinite() && letterSpacingEm in -0.02f..0.12f) { "Home letter spacing out of range" }
@@ -147,11 +129,6 @@ data class AccessibilitySettings(
     val lineSpacing: Float = 1.0f,
     val cardCornerRadius: Float = 18f,
     val adhkarCardDesign: AdhkarCardDesign = AdhkarCardDesign.NEW,
-    val customAccentHex: String = "",
-    val customBackgroundHex: String = "",
-    val customTextHex: String = "",
-    val customMutedHex: String = "",
-    val customAdhkarTextHex: String = "",
     val reduceMotion: Boolean = false,
     val hapticsEnabled: Boolean = true,
     val soundEnabled: Boolean = false,
@@ -170,11 +147,6 @@ data class AccessibilitySettings(
         require(glassOpacity.isFinite() && glassOpacity in 0.35f..0.95f) { "glassOpacity out of range" }
         require(glassGlow.isFinite() && glassGlow in 0f..1f) { "glassGlow out of range" }
         require(glassIconScale.isFinite() && glassIconScale in 0.8f..1.4f) { "glassIconScale out of range" }
-        require(customAccentHex.isEmpty() || customAccentHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid accent color" }
-        require(customBackgroundHex.isEmpty() || customBackgroundHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid background color" }
-        require(customTextHex.isEmpty() || customTextHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid text color" }
-        require(customMutedHex.isEmpty() || customMutedHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid muted text color" }
-        require(customAdhkarTextHex.isEmpty() || customAdhkarTextHex.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Invalid adhkar text color" }
     }
 
     companion object {
@@ -186,7 +158,6 @@ data class AccessibilitySettings(
 data class AppSettings(
     val appearanceMode: AppearanceMode = AppearanceMode.DARK,
     val timeFormatPreference: TimeFormatPreference = TimeFormatPreference.SYSTEM,
-    val themeId: ThemeId = ThemeId.OBSIDIAN_HALO,
     val accessibility: AccessibilitySettings = AccessibilitySettings(),
     val globalRepetitionDefault: Int = 1,
     val completionBehavior: CompletionBehavior = CompletionBehavior.KEEP_VISIBLE,
