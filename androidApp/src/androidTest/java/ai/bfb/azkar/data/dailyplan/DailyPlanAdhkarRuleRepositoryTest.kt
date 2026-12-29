@@ -291,4 +291,67 @@ class DailyPlanAdhkarRuleRepositoryTest {
             else closurePrefs.edit().putString("closed_$date", oldClosure).commit()
         }
     }
+
+    @Test fun changingRoutineToOnceMovesEditedItemIntoScheduledRulesAndKeepsSiblingRoutine() {
+        val date = LocalDate.of(2199, 7, 8)
+        val prefs = context.getSharedPreferences("adhkar_routine_to_once_test", Context.MODE_PRIVATE)
+        val closurePrefs = context.getSharedPreferences("adhkar_routine_to_once_closure_test", Context.MODE_PRIVATE)
+        val oldRules = prefs.getString("rule_bundle_v1", null)
+        val oldClosure = closurePrefs.getString("closed_$date", null)
+        try {
+            val store = DailyPlanRuleStore(context, prefs)
+            val item = PlanItem("routine-item", PlanAxis.ADHKAR, "ذكر", canonicalContentId = "v13:dhikr", sourcePlacementId = "v13:dhikr--morning", scheduledAt = "07:30", completed = 2)
+            val sibling = PlanItem("routine-sibling", PlanAxis.ADHKAR, "ذكر آخر", canonicalContentId = "v13:sibling", sourcePlacementId = "v13:sibling--morning")
+            store.save(DailyPlanRuleBundle(routines = listOf(
+                RoutineTemplateRule("routine-source", 3, PlanPlacement.MORNING, listOf(item, sibling), activeFrom = date, recurrence = PlanRecurrence.Daily)
+            )))
+            DailyPlanAdhkarRuleRepository(store, DailyPlanClosureStore(context, closurePrefs)).updateItem(
+                date, "routine-source", item.id, item.copy(title = "ذكر مرة واحدة"),
+                newRecurrence = PlanRecurrence.Once(date), newActiveUntil = null, updateSchedule = true
+            )
+            val saved = store.load()
+            assertEquals(listOf(sibling.id), saved.routines.single().items.map { it.id })
+            val scheduled = saved.scheduledRules.single()
+            assertEquals(PlanRecurrence.Once(date), scheduled.recurrence)
+            assertEquals(item.id, scheduled.items.single().id)
+            assertEquals("ذكر مرة واحدة", scheduled.items.single().title)
+            assertEquals(2, scheduled.items.single().completed)
+        } finally {
+            if (oldRules == null) prefs.edit().remove("rule_bundle_v1").commit() else prefs.edit().putString("rule_bundle_v1", oldRules).commit()
+            if (oldClosure == null) closurePrefs.edit().remove("closed_$date").commit() else closurePrefs.edit().putString("closed_$date", oldClosure).commit()
+        }
+    }
+
+    @Test fun changingScheduledOnceToRoutineMovesEditedItemIntoRoutinesAndKeepsSiblingScheduled() {
+        val date = LocalDate.of(2199, 7, 9)
+        val prefs = context.getSharedPreferences("adhkar_once_to_routine_test", Context.MODE_PRIVATE)
+        val closurePrefs = context.getSharedPreferences("adhkar_once_to_routine_closure_test", Context.MODE_PRIVATE)
+        val oldRules = prefs.getString("rule_bundle_v1", null)
+        val oldClosure = closurePrefs.getString("closed_$date", null)
+        try {
+            val store = DailyPlanRuleStore(context, prefs)
+            val item = PlanItem("once-item", PlanAxis.ADHKAR, "ذكر", canonicalContentId = "v13:dhikr", sourcePlacementId = "v13:dhikr--evening", scheduledAt = "20:15", completed = 1)
+            val sibling = PlanItem("once-sibling", PlanAxis.ADHKAR, "ذكر آخر", canonicalContentId = "v13:sibling", sourcePlacementId = "v13:sibling--evening")
+            store.save(DailyPlanRuleBundle(scheduledRules = listOf(
+                ScheduledPlanRule("scheduled-source", PlanPlacement.EVENING, listOf(item, sibling), PlanRecurrence.Once(date), activeFrom = date)
+            )))
+            val weekly = PlanRecurrence.Weekly(date, setOf(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.THURSDAY))
+            DailyPlanAdhkarRuleRepository(store, DailyPlanClosureStore(context, closurePrefs)).updateItem(
+                date, "scheduled-source", item.id, item.copy(title = "ذكر متكرر"),
+                newRecurrence = weekly, newActiveUntil = date.plusMonths(2), updateSchedule = true
+            )
+            val saved = store.load()
+            assertEquals(listOf(sibling.id), saved.scheduledRules.single().items.map { it.id })
+            val routine = saved.routines.single()
+            assertEquals(weekly, routine.recurrence)
+            assertEquals(date.plusMonths(2), routine.activeUntil)
+            assertEquals(item.id, routine.items.single().id)
+            assertEquals("ذكر متكرر", routine.items.single().title)
+            assertEquals(1, routine.items.single().completed)
+        } finally {
+            if (oldRules == null) prefs.edit().remove("rule_bundle_v1").commit() else prefs.edit().putString("rule_bundle_v1", oldRules).commit()
+            if (oldClosure == null) closurePrefs.edit().remove("closed_$date").commit() else closurePrefs.edit().putString("closed_$date", oldClosure).commit()
+        }
+    }
+
 }
