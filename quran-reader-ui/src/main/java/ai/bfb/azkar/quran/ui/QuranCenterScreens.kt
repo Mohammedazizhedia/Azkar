@@ -187,7 +187,8 @@ fun QuranTasmeeCenterScreen(
     onRecord: () -> Unit,
     onReplay: (String) -> Unit,
     onDelete: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onReview: ((String) -> Unit)? = null
 ) {
     CenterScaffold("مركز التسميع", "تسجيلات خاصة ومراجعة الأخطاء على مواضعها", modifier) {
         item { Button(onClick = onRecord) { Text("بدء جلسة تسميع") } }
@@ -198,6 +199,7 @@ fun QuranTasmeeCenterScreen(
                     Text("${attempt.dateLabel} • ${attempt.durationLabel} • ${attempt.mistakeCount} أخطاء", color = ScreenMuted, fontSize = 11.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (attempt.hasPrivateRecording) OutlinedButton(onClick = { onReplay(attempt.id) }) { Text("استماع") }
+                        if (onReview != null) OutlinedButton(onClick = { onReview(attempt.id) }) { Text("تسجيل الأخطاء") }
                         OutlinedButton(onClick = { onDelete(attempt.id) }) { Text("حذف التسجيل") }
                     }
                 }
