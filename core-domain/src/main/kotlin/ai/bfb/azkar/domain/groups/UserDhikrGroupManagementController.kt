@@ -17,6 +17,7 @@ class UserDhikrGroupManagementController(private val repository: UserDhikrGroupR
         directDhikrIds: List<String> = orderedDhikrIds,
         sourceSelections: List<UserDhikrSourceSelection> = emptyList()
     ): UserDhikrGroupTree = update { tree ->
+        require(orderedDhikrIds.isNotEmpty()) { "يجب إضافة ذكر واحد على الأقل إلى المجموعة قبل الحفظ." }
         require(orderedDhikrIds.all { it.isNotBlank() } && orderedDhikrIds.distinct().size == orderedDhikrIds.size)
         require(directDhikrIds.all { it.isNotBlank() } &&
             directDhikrIds.distinct().size == directDhikrIds.size &&
