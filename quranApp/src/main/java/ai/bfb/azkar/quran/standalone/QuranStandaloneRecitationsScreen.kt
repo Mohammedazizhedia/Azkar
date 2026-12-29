@@ -1,0 +1,138 @@
+package ai.bfb.azkar.quran.standalone
+
+import ai.bfb.azkar.QuranAyahAudioPlayer
+import ai.bfb.azkar.QuranRecitationCatalog
+import ai.bfb.azkar.QuranRecitationOption
+import ai.bfb.azkar.data.quran.QuranRecitationLibraryStore
+import ai.bfb.azkar.quran.ui.QuranRecitationCardState
+import ai.bfb.azkar.quran.ui.QuranRecitationCenterScreen
+import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@Composable
+fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
+    val context = LocalContext.current.applicationContext
+    val scope = rememberCoroutineScope()
+    val player = remember { QuranAyahAudioPlayer(context) }
+    val library = remember { QuranRecitationLibraryStore(context) }
+    var recitations by remember { mutableStateOf<List<QuranRecitationOption>>(emptyList()) }
+    var selected by remember { mutableStateOf<QuranRecitationOption?>(null) }
+    var playingSurah by remember { mutableStateOf<Int?>(null) }
+    var isPlaying by remember { mutableStateOf(false) }
+    var loading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    DisposableEffect(player) {
+        onDispose { player.stop() }
+    }
+
+    LaunchedEffect(Unit) {
+        loading = true
+        try {
+            recitations = withContext(Dispatchers.IO) { QuranRecitationCatalog.load(context) }
+            error = null
+        } catch (failure: Exception) {
+            error = failure.message ?: "تعذر تحميل فهرس القراء."
+        } finally {
+            loading = false
+        }
+    }
+
+    Surface(color = Color(0xFF101512)) {
+        Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+            TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
+            if (loading) Text("جارٍ تحميل فهرس القراء…", color = Color(0xFFE7E0D1))
+            error?.let { Text(it, color = Color(0xFFE6A09A), fontSize = 11.sp) }
+            QuranRecitationCenterScreen(
+                recitations = recitations.map { item ->
+                    QuranRecitationCardState(
+                        code = item.code,
+                        reciter = item.reciterName,
+                        riwayah = item.recitationName,
+                        coverageLabel = "السور المتاحة: ${item.surahCount}",
+                        downloadedCount = library.downloadedSurahs(item.code).size,
+                        totalAvailable = item.surahCount
+                    )
+                },
+                onOpenLibrary = { code -> selected = recitations.firstOrNull { it.code == code } }
+            )
+        }
+    }
+
+    selected?.let { recitation ->
+        AlertDialog(
+            onDismissRequest = { selected = null },
+            title = { Text(recitation.reciterName) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(recitation.recitationName, color = Color(0xFF9B7B42), fontSize = 11.sp)
+                    Text("التسجيلات المتاحة: ${recitation.surahCount}", fontSize = 11.sp)
+                    Text("يمكن تشغيل التلاوات المتاحة عبر المصدر. التنزيل دون اتصال لا يُفعّل قبل اكتمال مراجعة حقوق كل تسجيل.",
+                        fontSize = 10.sp, color = Color(0xFF777777))
+                    LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
+                        items(recitation.availableSurahs, key = { it }) { surah ->
+                            val downloaded = library.isDownloaded(recitation.code, surah)
+                            TextButton(
+                                onClick = {
+                                    if (playingSurah == surah && isPlaying) {
+                                        player.stop()
+                                        isPlaying = false
+                                    } else {
+                                        scope.launch {
+                                            try {
+                                                val audioUri = withContext(Dispatchers.IO) {
+                                                    if (downloaded) Uri.fromFile(library.fileFor(recitation.code, surah)).toString()
+                                                    else QuranRecitationCatalog.surahAudioUrl(recitation.code, surah)
+                                                }
+                                                playingSurah = surah
+                                                player.play(
+                                                    audioUri,
+                                                    0,
+                                                    { isPlaying = it },
+                                                    { error = it }
+                                                )
+                                            } catch (failure: Exception) {
+                                                error = failure.message ?: "تعذر تشغيل التلاوة."
+                                            }
+                                        }
+                                    }
+                                }
+                            ) {
+                                Text(
+                                    "${if (playingSurah == surah && isPlaying) "إيقاف" else "استماع"} • سورة $surah${if (downloaded) " • محفوظة محليًا" else ""}",
+                                    color = Color(0xFF17483D)
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { player.stop(); isPlaying = false; selected = null }) { Text("إغلاق") } }
+        )
+    }
+}
