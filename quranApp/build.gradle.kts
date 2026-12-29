@@ -31,8 +31,8 @@ dependencies {
     implementation(project(":quran-data"))
     implementation(project(":quran-reader-ui"))
     implementation(
-        files(project(":quran-reader-ui").layout.buildDirectory.file("quran-ws/qvp-android-0.11.0.aar"))
-            .builtBy(project(":quran-reader-ui").tasks.named("downloadQvpAar"))
+        files(rootProject.project(":quran-reader-ui").layout.buildDirectory.file("quran-ws/qvp-android-0.11.0.aar"))
+            .builtBy(rootProject.project(":quran-reader-ui").tasks.named("downloadQvpAar"))
     )
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.10.0")
