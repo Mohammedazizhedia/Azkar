@@ -1,6 +1,5 @@
 package ai.bfb.azkar.data.quran
 
-import ai.bfb.azkar.BuildConfig
 import ai.bfb.azkar.data.quranws.QuranWsMadinahPackageContract
 import ai.bfb.azkar.data.quranws.QuranWsMadinahPagesDownloadWorker
 import ai.bfb.azkar.data.quranws.QuranWsPageStore
@@ -18,7 +17,10 @@ import java.net.URL
 import java.io.File
 
 /** Fetches publisher-signed metadata and schedules integrity-checked downloads. */
-class QuranDownloadCenterRepository(private val context: Context) {
+class QuranDownloadCenterRepository(
+    private val context: Context,
+    private val trustProvider: QuranCatalogTrustProvider = QuranCatalogTrust
+) {
     private val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
 
     fun savedCatalogUrl(): String = preferences.getString(KEY_CATALOG_URL, DEFAULT_SIGNED_CATALOG_URL).orEmpty()
@@ -38,7 +40,7 @@ class QuranDownloadCenterRepository(private val context: Context) {
         check(QuranCatalogSignatureVerifier.verify(
             catalogBytes,
             signatureBytes.toString(Charsets.UTF_8).trim(),
-            BuildConfig.QURAN_CATALOG_PUBLIC_KEY_X509
+            trustProvider.publicKeyX509Base64()
         )) { "توقيع كتالوج التنزيلات غير صحيح." }
         return QuranDownloadCatalogParser.parse(catalogBytes)
     }
