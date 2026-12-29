@@ -113,7 +113,7 @@ internal fun DailyPlanAdhkarCard(
     val isCompleted = dailyPlanAdhkarIsComplete(target, count)
     val verificationColor = editorialStatusColor(dhikr.editorialStatus)
     val swipeDistance = remember(dhikr.id) { mutableFloatStateOf(0f) }
-    val completionColor = if (isCompleted) Color(0xFF45A889) else palette.accent
+    val completionColor = if (isCompleted) palette.success else palette.accent
     val textPresentation = androidx.compose.runtime.remember(dhikr.id, dhikr.text) {
         presentDhikrText(dhikr.text)
     }
