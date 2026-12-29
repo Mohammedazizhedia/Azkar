@@ -1,0 +1,197 @@
+package ai.bfb.azkar.quran.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+enum class QuranCenter(
+    val title: String,
+    val subtitle: String,
+    val symbol: String,
+    val capabilities: List<String>
+) {
+    MUSHAF("المصحف", "قراءة وتدبر وتصفح القرآن", "۞",
+        listOf("مصحف المدينة 604 صفحة", "التنقل بالسورة والجزء والحزب والصفحة", "التفسير ومعاني الكلمات والتجويد", "العلامات والملاحظات والمشاركة")),
+    WIRD("الأوراد", "خطط قراءة متعددة ومتوازية", "وِرْد",
+        listOf("أهداف بالآيات والصفحات والأجزاء والأحزاب والسور", "تكرار يومي وأسبوعي وشهري وسنوي", "جلسات قراءة وإنجاز جزئي واستئناف", "تقويم وتعويض وتقارير وتنبيهات")),
+    KHATMAH("الختمات", "إدارة أكثر من ختمة", "خَتْم",
+        listOf("ختمات كاملة أو نطاقات مخصصة", "موعد بداية ونهاية ومعدل يومي", "إعادة توزيع المتبقي دون تغيير التاريخ السابق", "متابعة التقدم وسجل الجلسات")),
+    HIFZ("الحفظ", "خطة الحفظ الجديد", "حِفْظ",
+        listOf("تقسيم الحفظ إلى مقاطع", "إخفاء الآيات والكلمات تدريجيًا", "استدعاء واختبارات عشوائية", "قياس الإتقان لكل موضع")),
+    MURAJAAH("المراجعة", "مراجعة ذكية حسب الإتقان", "مُرَاجَعَة",
+        listOf("جدولة المراجعة ومواعيد الاستحقاق", "أولوية للمواضع الضعيفة والمتأخرة", "تسجيل الأخطاء وتاريخ المحاولات", "جلسات مراجعة قابلة للاستئناف")),
+    TASmee("التسميع", "تسجيل ومتابعة التسميع", "تَسْمِيع",
+        listOf("تسجيل صوتي محلي خاص", "ربط الأخطاء بمواضع الآيات", "مقارنة نصية مساعدة عند توافرها", "عدم ادعاء تقييم التجويد آليًا دون مصدر موثوق")),
+    TAFSIR("التفسير وعلوم القرآن", "مكتبة معرفية متعددة المصادر", "تَفْسِير",
+        listOf("اختيار طبعة التفسير ومقارنة التفاسير", "الترجمات ومعاني الكلمات والجذور", "أسباب النزول والإعراب والقراءات", "مصدر وطبعة وتغطية واضحة لكل مادة")),
+    AUDIO("المكتبة الصوتية", "القراء والروايات والتلاوات", "صَوْت",
+        listOf("استعراض القراء والروايات والسور المتاحة", "قوائم تشغيل وتكرار ومزامنة الآيات", "تنزيل السورة أو المقطع باختيار صريح", "تشغيل دون إنترنت بعد التحقق من الملف")),
+    DOWNLOADS("مركز التنزيل", "إدارة المحتوى والحزم", "↓",
+        listOf("المصحف والتفسير والترجمات والتجويد", "التنزيل والاستئناف والإيقاف والإلغاء", "التحقق من المصدر والترخيص والبصمة", "المساحة والتحديث والحذف والاستعادة")),
+    TOPICS("موضوعات القرآن", "فهرسة الموضوعات والآيات", "مَوْضُوع",
+        listOf("تصفح الموضوعات وربطها بآياتها", "فتح الموضع مباشرة في المصحف", "مجموعات دراسة وملاحظات شخصية", "إظهار المصدر والطبعة والتغطية")),
+    LIBRARY("مكتبتي", "علامات وملاحظات وسجل القراءة", "مَكْتَبَة",
+        listOf("العلامات وآخر موضع قراءة", "خواطر وملاحظات ومجموعات آيات", "استيراد وتصدير واستعادة البيانات", "تخزين مستقل وخصوصية محلية")),
+    REPORTS("الإحصائيات", "متابعة القراءة والحفظ والمراجعة", "إِحْصَاء",
+        listOf("إحصائيات يومية وأسبوعية وشهرية وسنوية", "إنجاز الأوراد والختمات", "مستوى الحفظ والمواضع الضعيفة", "تقارير قابلة للتصدير"))
+}
+
+private val QuranGreen = Color(0xFF17483D)
+private val QuranGold = Color(0xFFC6A15B)
+
+@Composable
+fun QuranAppTheme(content: @Composable () -> Unit) {
+    val dark = isSystemInDarkTheme()
+    MaterialTheme(
+        colorScheme = if (dark) darkColorScheme(
+            primary = Color(0xFFD5B879),
+            secondary = Color(0xFF8DB7A6),
+            background = Color(0xFF101916),
+            surface = Color(0xFF18231F)
+        ) else lightColorScheme(
+            primary = QuranGreen,
+            secondary = QuranGold,
+            background = Color(0xFFF7F6F0),
+            surface = Color.White
+        ),
+        content = content
+    )
+}
+
+@Composable
+fun QuranHomeScreen(
+    onOpenCenter: (QuranCenter) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
+                Spacer(Modifier.height(24.dp))
+                Text("القرآن الكريم", fontSize = 28.sp, fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary)
+                Text("مصحف وموسوعة ومراكز متكاملة للقراءة والحفظ والدراسة",
+                    fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(18.dp))
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable { onOpenCenter(QuranCenter.MUSHAF) },
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("متابعة المصحف", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                            Text("افتح آخر موضع قراءة أو ابدأ التصفح", color = Color.White.copy(alpha = .82f), fontSize = 12.sp)
+                        }
+                        Text("۞", color = QuranGold, fontSize = 42.sp)
+                    }
+                }
+                Spacer(Modifier.height(18.dp))
+                Text("مراكز التطبيق", fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface)
+                Spacer(Modifier.height(10.dp))
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(minSize = 154.dp),
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(bottom = 22.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(QuranCenter.entries.toList(), key = { it.name }) { center ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth().height(132.dp)
+                                .clickable { onOpenCenter(center) },
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        ) {
+                            Column(Modifier.fillMaxSize().padding(13.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                                Text(center.symbol, color = MaterialTheme.colorScheme.secondary,
+                                    fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                                Column {
+                                    Text(center.title, color = MaterialTheme.colorScheme.onSurface,
+                                        fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                    Text(center.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = 10.sp, maxLines = 2)
+                                }
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()))
+            }
+        }
+    }
+}
+
+@Composable
+fun QuranCenterOverviewScreen(
+    center: QuranCenter,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(Modifier.fillMaxSize().padding(20.dp)) {
+                Text("‹  رجوع", modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp),
+                    color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(12.dp))
+                Text(center.title, fontSize = 26.sp, fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary)
+                Text(center.subtitle, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(18.dp))
+                Text("نطاق المركز", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Spacer(Modifier.height(8.dp))
+                center.capabilities.forEachIndexed { index, capability ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("${index + 1}", color = MaterialTheme.colorScheme.secondary,
+                                fontWeight = FontWeight.Bold)
+                            Text(capability, modifier = Modifier.weight(1f).padding(start = 12.dp),
+                                color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+                Text("تُفعّل إجراءات المركز وربط التخزين ضمن دفعات التنفيذ؛ لا تُعرض بيانات تجريبية على أنها بيانات مستخدم.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            }
+        }
+    }
+}
