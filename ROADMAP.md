@@ -599,3 +599,11 @@
 - [ ] Connect weather to an explicit reliable provider/cache; keep unavailable state honest.
 - [ ] Bind Quran verse display to the canonical offline Quran source rather than user-entered saved text.
 - [ ] Validate independent design-library persistence and multiple installed widget instances.
+
+
+## Main Home — global palette and notification entry
+- [x] Feed the active theme's secondary/tertiary roles into the existing Home dashboard.
+- [x] Remove fixed emerald/gold colors from the prayer hero; resolve foreground/progress contrast against the selected theme gradient.
+- [x] Add a functional header shortcut to the existing Prayer settings section for prayer and reminder controls.
+- [ ] Pass unit tests, Android test compilation, Kotlin compilation, and lint on exact main.
+- [ ] Review phone and tablet layouts on user device; no APK or emulator unless explicitly requested.

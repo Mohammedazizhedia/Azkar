@@ -430,3 +430,10 @@
 ## 2026-12-30 — Widget Factory Hijri calendar
 - Added a full Saturday-first Hijri month grid to the widget canvas calendar element, reusing the canonical Islamic calendar engine and its per-widget adjustment setting.
 - Added current-day, Friday, and Islamic-event visual emphasis plus the current event label where applicable.
+
+
+## 2026-12-30 — Home dashboard uses the unified theme palette
+- Routed the selected theme's secondary and tertiary colors into the existing Home dashboard and replaced the prayer hero's fixed emerald/gold colors with palette-driven roles.
+- Added contrast resolution for prayer hero text, progress, and accent details over the active gradient.
+- Added a header notification shortcut linked to the existing Prayer settings section; no duplicate notification settings screen was created.
+- Preserved existing live data sources and the five-destination bottom navigation. Verification pending; no APK or emulator.

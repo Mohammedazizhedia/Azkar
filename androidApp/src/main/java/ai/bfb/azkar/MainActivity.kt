@@ -3755,6 +3755,8 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                         HomeCardStyle.SOLID, HomeCardStyle.ELEVATED -> 1f
                     }),
                     accent = homePalette.accent,
+                    secondary = homePalette.secondary,
+                    tertiary = homePalette.tertiary,
                     text = homePalette.text,
                     muted = homePalette.muted,
                     glassIconScale = appSettings.homeAppearance.iconScale,
@@ -3814,6 +3816,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                     },
                     onOpenPrayer = { returnToDailyPlanAfterPrayerDashboard = false; showHomeDashboard = false; showPrayerDashboard = true },
                     onOpenWidgets = { returnToPrayerAfterWidgetStudio = false; showHomeDashboard = false; showWidgetStudio = true },
+                    onOpenNotifications = { settingsInitialSection = "prayer"; showSettings = true },
                     onOpenSettings = { settingsInitialSection = "general"; showSettings = true },
                     onOpenDailyPlan = { showDailyPlanV2 = true; showHomeDashboard = false },
                     )
@@ -8944,6 +8947,8 @@ private fun HomeDashboardScreen(
     background: Color,
     surface: Color,
     accent: Color,
+    secondary: Color,
+    tertiary: Color,
     text: Color,
     muted: Color,
     glassIconScale: Float,
@@ -8972,6 +8977,7 @@ private fun HomeDashboardScreen(
     onOpenQuran: () -> Unit,
     onOpenPrayer: () -> Unit,
     onOpenWidgets: () -> Unit,
+    onOpenNotifications: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenDailyPlan: () -> Unit
 ) {
@@ -9031,7 +9037,7 @@ private fun HomeDashboardScreen(
         text = readableHomeText,
         muted = readableHomeMuted,
         primary = readableHomeAccent,
-        secondary = readableHomeAccent.copy(alpha = .82f),
+        secondary = ensureContrast(secondary, textSurfaces, minimum = 3.0),
         gold = readableHomeAccent
     )
     fun cardTextFor(key: String): Color {
@@ -9220,14 +9226,14 @@ private fun HomeDashboardScreen(
                     Text("رفيقك اليومي للذكر والقرآن", color = tokens.muted, fontSize = 12.sp)
                 }
                 Surface(
-                    onClick = onOpenSettings,
+                    onClick = onOpenNotifications,
                     modifier = Modifier.size(44.dp),
                     shape = CircleShape,
                     color = tokens.surface,
                     border = androidx.compose.foundation.BorderStroke(1.dp, tokens.line)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.Settings, contentDescription = "الإعدادات", tint = tokens.primary, modifier = Modifier.size(21.dp))
+                        Icon(Icons.Outlined.Notifications, contentDescription = "الصلاة والتنبيهات", tint = tokens.primary, modifier = Modifier.size(21.dp))
                     }
                 }
             }
@@ -9256,6 +9262,10 @@ private fun HomeDashboardScreen(
             }
 
             // Wide prayer hero.
+            val prayerHeroStart = secondary
+            val prayerHeroEnd = tertiary
+            val prayerHeroText = ensureContrast(Color.White, listOf(prayerHeroStart, prayerHeroEnd))
+            val prayerHeroGold = ensureContrast(tokens.gold, listOf(prayerHeroStart, prayerHeroEnd), minimum = 3.0)
             Surface(
                 onClick = onOpenPrayer,
                 modifier = Modifier.fillMaxWidth(),
@@ -9265,7 +9275,7 @@ private fun HomeDashboardScreen(
                 Box(
                     Modifier.fillMaxWidth()
                         .clip(RoundedCornerShape(20.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFF144D3A), Color(0xFF1B664D))))
+                        .background(Brush.linearGradient(listOf(prayerHeroStart, prayerHeroEnd)))
                 ) {
                     Canvas(Modifier.matchParentSize()) {
                         val step = 42.dp.toPx()
@@ -9281,7 +9291,7 @@ private fun HomeDashboardScreen(
                                     lineTo(x - half, y)
                                     close()
                                 }
-                                drawPath(diamond, Color.White.copy(alpha = .055f), style = Stroke(width = 1.dp.toPx()))
+                                drawPath(diamond, prayerHeroText.copy(alpha = .055f), style = Stroke(width = 1.dp.toPx()))
                                 x += step
                             }
                             y += step
@@ -9293,19 +9303,19 @@ private fun HomeDashboardScreen(
                     ) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("الصلاة القادمة", color = Color.White.copy(alpha = .82f), fontSize = 12.sp)
-                                Text(nextPrayer?.name?.arabicLabel ?: "مواقيت الصلاة", color = Color(0xFFF3E7CE), fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("الصلاة القادمة", color = prayerHeroText.copy(alpha = .82f), fontSize = 12.sp)
+                                Text(nextPrayer?.name?.arabicLabel ?: "مواقيت الصلاة", color = prayerHeroText, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = Color(0xFFC2933B), modifier = Modifier.size(15.dp))
+                                    Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = prayerHeroGold, modifier = Modifier.size(15.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text(prayerSettings?.locationLabel ?: "اضبط موقعك", color = Color.White.copy(alpha = .88f), fontSize = 11.sp)
+                                    Text(prayerSettings?.locationLabel ?: "اضبط موقعك", color = prayerHeroText.copy(alpha = .88f), fontSize = 11.sp)
                                 }
                             }
                             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text(nextPrayer?.at?.format(formatter) ?: "—:—", color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.Bold)
+                                Text(nextPrayer?.at?.format(formatter) ?: "—:—", color = prayerHeroText, fontSize = 29.sp, fontWeight = FontWeight.Bold)
                                 Text(
                                     if (nextPrayer == null) "اضغط لإعداد مواقيت الصلاة" else "متبقي ${remainingHours} س و ${remainingMinutes} د",
-                                    color = Color.White.copy(alpha = .9f),
+                                    color = prayerHeroText.copy(alpha = .9f),
                                     fontSize = 11.sp
                                 )
                             }
@@ -9313,8 +9323,8 @@ private fun HomeDashboardScreen(
                         LinearProgressIndicator(
                             progress = { if (nextPrayer == null) 0f else (1f - remainingSeconds / 43_200f).coerceIn(0f, 1f) },
                             modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
-                            color = Color(0xFFC2933B),
-                            trackColor = Color.White.copy(alpha = .2f)
+                            color = prayerHeroGold,
+                            trackColor = prayerHeroText.copy(alpha = .2f)
                         )
                         if (prayerPreview.isNotEmpty()) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -9322,11 +9332,11 @@ private fun HomeDashboardScreen(
                                     Surface(
                                         modifier = Modifier.weight(1f),
                                         shape = RoundedCornerShape(11.dp),
-                                        color = Color.White.copy(alpha = .10f)
+                                        color = prayerHeroText.copy(alpha = .10f)
                                     ) {
                                         Column(Modifier.padding(horizontal = 7.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text(label, color = Color.White.copy(alpha = .9f), fontSize = 9.sp)
-                                            Text(time, color = Color(0xFFF3E7CE), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                            Text(label, color = prayerHeroText.copy(alpha = .9f), fontSize = 9.sp)
+                                            Text(time, color = prayerHeroText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }

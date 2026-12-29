@@ -558,3 +558,11 @@
 - The `CALENDAR_MONTH` canvas element now renders a complete Hijri month grid using the shared `IslamicCalendarEngine`; no widget-specific date conversion was introduced.
 - The grid follows the engine's Saturday-first alignment, displays Hijri month/year, highlights the current Gregorian day, and accents Friday and canonical Islamic event days. The current day's event label is shown when applicable.
 - The widget honors the existing per-instance Hijri adjustment and Arabic/Latin digit preference. This remains subject to launcher-size visual validation; no APK or emulator was run.
+
+
+## Home dashboard palette integration — 2026-12-30
+- Continued work on the existing `HomeDashboardScreen`; no parallel home screen or sample data path was introduced.
+- The prayer hero now reads its two gradient roles from the active global theme palette, while foreground and progress colors are contrast-resolved against that gradient. Other themes no longer inherit fixed emerald/gold values.
+- Added a header notification shortcut that opens the existing Prayer settings section, where prayer and reminder controls already live. The bottom navigation and existing settings entry points remain unchanged.
+- Home dashboard receives the selected theme's `secondary` and `tertiary` palette roles; existing prayer, Quran, adhkar, activity, and Daily Plan data sources remain unchanged.
+- Exact-main verification is required after this change; no APK or emulator.
