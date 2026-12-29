@@ -454,7 +454,8 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         FilterChip(selected = planPlacement == PlanPlacement.EVENING, onClick = { planPlacement = PlanPlacement.EVENING }, label = { Text("مساءً") })
                         FilterChip(selected = planPlacement == PlanPlacement.THROUGHOUT_DAY, onClick = { planPlacement = PlanPlacement.THROUGHOUT_DAY }, label = { Text("خلال اليوم") })
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically) { Text("الوقت: " + if (time.isBlank()) "غير محدد" else time); TextButton(onClick = ::pickTime) { Text("تحديد الوقت") } }
+                    Row(verticalAlignment = Alignment.CenterVertically) { Text("الوقت: " + if (time.isBlank()) "إلزامي" else time); TextButton(onClick = ::pickTime) { Text(if (time.isBlank()) "اختيار الوقت *" else "تغيير الوقت") } }
+                    if (time.isBlank()) Text("اختر وقت ظهور الأذكار قبل الحفظ.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     Text("التكرار", style = MaterialTheme.typography.titleSmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                         FilterChip(selected = repeat == CleanAdhkarRepeat.ONCE, onClick = { repeat = CleanAdhkarRepeat.ONCE }, label = { Text("مرة") })
@@ -513,13 +514,11 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = if (choosingSavedGroup) {
-                    linkedGroupIds.isNotEmpty()
-                } else {
-                    (if (linking) groupMembershipComplete && chosen.isNotEmpty()
-                    else initialSelection.isNotEmpty() && chosen.size == 1) &&
-                        recurrence != null && validUntil && (repeat != CleanAdhkarRepeat.YEARLY || yearlyDates.isNotEmpty())
-                },
+                enabled = time.isNotBlank() && validUntil && recurrence != null &&
+                    (if (choosingSavedGroup) linkedGroupIds.isNotEmpty()
+                    else if (linking) groupMembershipComplete && chosen.isNotEmpty()
+                    else chosen.isNotEmpty()) &&
+                    (repeat != CleanAdhkarRepeat.YEARLY || yearlyDates.isNotEmpty()),
                 onClick = {
                     if (choosingSavedGroup) {
                         groupSelectionConfirmed = true
@@ -532,7 +531,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                                 adhkarGroupName = old?.adhkarGroupName
                             )
                         }
-                        error = onSave(selections, planPlacement, time.ifBlank { null }, recurrence, until, linkedGroupIds.toList())
+                        error = onSave(selections, planPlacement, time, recurrence, until, linkedGroupIds.toList())
                     }
                 }
             ) {
