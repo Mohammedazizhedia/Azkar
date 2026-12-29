@@ -64,7 +64,7 @@ class SharedPreferencesSettingsRepositoryTest {
         assertEquals(ThemeId.OBSIDIAN_HALO, settings.themeId)
         assertEquals(1.25f, settings.accessibility.fontScale)
         assertEquals(50, settings.globalRepetitionDefault)
-        assertEquals(AppearanceMode.SYSTEM, settings.appearanceMode)
+        assertEquals(AppearanceMode.DARK, settings.appearanceMode)
     }
 
     @Test
@@ -207,7 +207,7 @@ class SharedPreferencesSettingsRepositoryTest {
 
         val settings = repository.load()
 
-        assertEquals(AppearanceMode.SYSTEM, settings.appearanceMode)
+        assertEquals(AppearanceMode.DARK, settings.appearanceMode)
         assertEquals(CompletionBehavior.KEEP_VISIBLE, settings.completionBehavior)
         assertEquals(ThemeId.OBSIDIAN_HALO, settings.themeId)
     }
