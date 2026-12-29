@@ -155,3 +155,23 @@ Next implementation slice: durable host-scoped center storage and event-ledger i
 - :quran-reader-ui now owns the QVP page surface/QTD1 renderer and reusable tafsir, translation and audio controls. The main reader shell remains large and still directly depends on Azkar stores, settings and navigation.
 
 - Added QuranReaderSurface as a host-neutral Compose reader shell around the extracted QVP page renderer. It accepts only host-supplied page/letter-layer bytes and exposes callbacks for search, page picker, bookmarks, tafsir, audio and downloads. No Quran text or sample page is fabricated in the UI module.
+
+
+## Latest architecture checkpoint — standalone host and center integration (2026-12-29)
+
+The earlier sections describe historical extraction stages. The current state is:
+- `:quran-domain` owns the pure Quran models, target resolution, study coordinator, hifz mastery/review engine, search and attribution models.
+- `:quran-data` owns the signed catalog client and parser, trust injection, pinned HTTP helpers, Quran offline package repository, QVP/QVL package integration, tafsir/word-meaning stores and workers, recitation catalogue/player/store/queue, and the private reader-library store.
+- `:quran-reader-ui` owns reusable reader chrome/page rendering and the shared center components for plans, hifz, tasmee, topics, tafsir and content/download presentation.
+- `:quranApp` is now an actual standalone host, not only a Gradle scaffold. It owns its independent application identity, preferences, calendar/time source, notification chain, private recording files, and host navigation.
+- The Azkar host continues to own its own calendar/time, daily-plan integration, existing preference namespace and storage layout. Shared stores accept host-specific namespaces/roots; the Azkar defaults remain compatible.
+- The standalone Activity connects the reader, signed download center, tafsir, reciter library, wird/khatmah, hifz/murajaah, tasmee recording, topics, word meanings, translations when installed, bookmarks and search history.
+- Reader progress is fed to the domain coordinator using canonical ordinal ranges after explicit confirmation or sustained page reading followed by navigation. This is the data path that drives daily-plan progress.
+- Audio catalogue validation and streaming are available. Offline recitation download is intentionally gated pending recording-specific rights review. Tasmee currently stores private recordings; automatic speech recognition/comparison remains out of scope until a suitable licensed offline solution is chosen.
+
+### Remaining boundaries
+1. Complete the global settings/statistics and private notes surfaces.
+2. Add a licensed translation-package installer.
+3. Revisit offline audio downloads only after recording-specific redistribution permissions are verified.
+4. Consider offline Tasmee comparison only after accuracy, consent, privacy and licensing requirements are specified.
+5. Run grouped no-APK CI for both hosts and all shared modules. Do not build an APK or run emulator/device tests unless the user explicitly requests it.
