@@ -94,3 +94,9 @@
 - Added staged Back behavior from Focus to Expand to Normal before leaving the reader; Focus suppresses status chrome to maximize page area.
 
 - Exact-head verification trigger for staged reader Back and Focus viewport cleanup. No APK or emulator.
+
+
+## 2026-12-29 — [fix] Standalone Quran API 26 date conversion
+- Fixed the exact lint error from workflow run `52529477188`: replaced API-34-only `LocalDate.ofInstant` with `Instant.atZone(...).toLocalDate()`, compatible with the app's API 26 minimum.
+- Removed the unused `LocalDate` import. No reader layout, Quran content, or package behavior changed.
+- Fix commit: `5174d4fa5821d30e3ce6cf1441c786f230553db3`. Exact-head verification pending. No APK or emulator.
