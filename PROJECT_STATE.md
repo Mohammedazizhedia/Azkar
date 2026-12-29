@@ -2,7 +2,7 @@
 
 ## Source of truth
 - Repository: `Mohammedazizhedia/Azkar`
-- Active branch: `main`
+- Active branch for the standalone Quran application: `standalone-quran-app` (the Azkar `main` branch is out of scope for this work).
 - This file, `ROADMAP.md`, and `CHANGELOG.md` describe the current project state. No alternate encyclopedia source is active.
 
 ## Adhkar encyclopedia — V13
@@ -64,7 +64,7 @@
 - Do not build an APK unless explicitly requested.
 - Do not run an emulator unless explicitly requested.
 - Do not modify V13 content or taxonomy without a specific request.
-- Keep work on `main`; update this state, roadmap, and changelog with each meaningful milestone.
+- Keep standalone Quran work on `standalone-quran-app`; do not update `main`. Update this state, roadmap, and changelog with each meaningful milestone.
 
 ## Latest usability patch — 2026-12-28
 - Daily Plan implementation commits: `2e6cf9017ab49dff550a809d1a0f35eaff914ce0` and `5b545fdf06f2f2cfe22c30f425529cc299033677`.
@@ -92,3 +92,10 @@
 - Removed a duplicate Material3 `TextButton` import in the standalone downloads screen.
 - Exact-head CI must run with the `[verify]` commit marker; no APK or emulator is authorized.
 - Remaining acceptance: inspect dashboard visibility/navigation on phone and tablet; licensed translation installer, redistribution-cleared recitation downloads, automatic Tasmee comparison, and device acceptance remain open.
+
+
+## Standalone Quran — CI repair (2026-12-29)
+- Starting head: `046d0ff72764d08e8b934bdcae3b92bfd0aea988`; workflow run `52517240356` failed in both Debug and Release compilation of `:quran-reader-ui`.
+- Root cause from the job log: `QuranReaderSurface.kt:13` imported the Row/Column `weight` scope extension directly, which Kotlin exposes as internal. Removed the invalid import; calls remain inside their existing Row/Column scopes.
+- Fix commit: `d9bab3a268f0581435e6d09c056dd3c4fe3d9acf`. Exact-head verification is pending. No APK and no emulator.
+- The prior workflow's Quran catalog, Quranics V5, QVP page package, tajweed payload, tafsir archive, and Tanzil package checks passed; the failure was in Kotlin compilation.
