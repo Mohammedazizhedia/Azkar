@@ -1,3 +1,10 @@
+## 2026-12-29 — Unified theme contrast and Home integration
+- Kept the 12 ready-made theme identities and their light/dark variants under the single app-wide `AzkarVisualTokens.paletteFor` resolver; Home inherits the same saved theme and appearance mode.
+- Reworked foreground contrast resolution to composite alpha correctly and test candidate text colors against every supplied surface. If one AA foreground cannot satisfy mutually incompatible surfaces, it now selects the strongest worst-case contrast rather than assuming black or white.
+- Added tests for multi-surface card readability, translucent foregrounds, and mathematically incompatible light/dark surfaces.
+- Corrected Appearance Studio copy: it now describes 12 distinct themes, not a single black-and-gold identity.
+- Exact-main verification pending; no APK or emulator.
+
 ## 2026-12-29 — Main Home Serenity identity and ready-made themes
 - Reorganized the home dashboard around the approved prayer/Quran/adhkar/activity/daily-plan/tools hierarchy, using live app data instead of fixed demo values.
 - Added twelve ready-made themes, including «ملاذ الزمرد» (cream, emerald, and warm gold), with persistent app-wide selection and light/dark variants.
