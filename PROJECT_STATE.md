@@ -1,3 +1,13 @@
+## Current theme contract — 2026-12-29 (supersedes prior multi-palette notes)
+- The active app theme is now one canonical system: matte black + matte gold in both appearance modes.
+- Light mode uses a warm ivory canvas, near-black text/surfaces, and restrained matte-gold accents; dark mode uses deep matte-black canvas/surfaces, warm light text, and the same gold family.
+- Every legacy ThemeId resolves to this same light/dark pair. Enum values and saved preferences remain readable for migration compatibility; they no longer select alternate palettes.
+- Home follows global light/dark mode. Home-specific background/surface/accent/text/muted and per-card color overrides are isolated from active rendering; image placement, card geometry, density, typography, and non-color presentation preferences remain separate.
+- Legacy custom app color pickers and the multi-theme picker were removed from the active appearance UI. Stored legacy HEX values remain untouched but no longer affect rendered app colors.
+- Matte 3D gold relief is enabled for shared glass surfaces, icon tiles, and primary buttons in both light and dark modes. Quran paper/tajweed/ayah semantics, editorial verification states, and status/error colors remain intentional semantic exceptions.
+- Added regression tests asserting all legacy ThemeIds resolve to the same light/dark palettes and that matte-gold relief is available in both modes.
+- Exact-main CI and full bespoke-component audit remain pending. No APK build and no emulator.
+
 ## Unified theme color system — 2026-12-29
 - Matte 3D gold status: the five-layer brush is now connected to shared glass surfaces/icon tiles, primary action buttons, Daily Plan and adhkar reading cards, Home/drawer cards, settings navigation and content-management cards, appointment cards, and prayer dashboard cards. The opacity/glow gate was removed for dark gold surfaces. Treatment is dark-gold-only; light/non-gold themes and Quran semantic/paper colors remain unchanged. Regression coverage includes brush availability and gold/non-gold detection. Final audit of bespoke components and CI verification remain open; do not mark complete yet.
 
