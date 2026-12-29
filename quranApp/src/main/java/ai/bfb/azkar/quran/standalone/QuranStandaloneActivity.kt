@@ -356,9 +356,11 @@ class QuranStandaloneActivity : ComponentActivity() {
                     refreshCenterData()
                 }
                 fun maybeAutoRecordPageBeforeLeaving() {
-                    if (!readerPageReadConfirmed && System.currentTimeMillis() - readerPageOpenedAtEpochMillis >= 15_000L) {
+                    val pageToConfirm = readerPageNumber
+                    val openedAt = readerPageOpenedAtEpochMillis
+                    if (!readerPageReadConfirmed && System.currentTimeMillis() - openedAt >= 15_000L) {
                         scope.launch {
-                            runCatching { confirmReaderPageRead(readerPageNumber, readerPageOpenedAtEpochMillis) }
+                            runCatching { confirmReaderPageRead(pageToConfirm, openedAt) }
                                 .onFailure { readerError = it.message ?: "تعذر تسجيل تقدم القراءة." }
                         }
                     }
