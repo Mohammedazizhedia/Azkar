@@ -3,6 +3,7 @@ package ai.bfb.azkar.quran.ui
 import ai.bfb.azkar.quranws.QuranWsPageSurface
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -100,69 +101,103 @@ fun QuranReaderSurface(
 ) {
     var settingsOpen by remember { mutableStateOf(false) }
     Surface(modifier = modifier.fillMaxSize(), color = Color(0xFF101512)) {
-        Column(Modifier.fillMaxSize()) {
-            Row(
-                Modifier.fillMaxWidth().background(Color(0xFF171E19)).padding(horizontal = 10.dp, vertical = 7.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A), fontSize = 11.sp) }
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(page.surahName, color = Color(0xFFF5F0E4), fontSize = 14.sp)
-                    Text(if (page.juzNumber != null && page.hizbNumber != null) "الجزء ${page.juzNumber} • الحزب ${page.hizbNumber}" else "رواية حفص • مصحف المدينة", color = Color(0xFFB7B7A9), fontSize = 9.sp)
+        Box(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize()) {
+                if (appearance.presentationStage < 2) {
+                    Row(
+                        Modifier.fillMaxWidth().background(Color(0xFF171E19))
+                            .padding(horizontal = 10.dp, vertical = if (appearance.presentationStage == 1) 3.dp else 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A), fontSize = 10.sp) }
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(page.surahName, color = Color(0xFFF5F0E4), fontSize = if (appearance.presentationStage == 1) 12.sp else 14.sp)
+                            Text(
+                                if (page.juzNumber != null && page.hizbNumber != null) "الجزء ${page.juzNumber} • الحزب ${page.hizbNumber}" else "رواية حفص • مصحف المدينة",
+                                color = Color(0xFFB7B7A9), fontSize = 8.sp
+                            )
+                        }
+                        if (appearance.presentationStage == 0) {
+                            TextButton(onClick = onOpenSearch) { Text("بحث", color = Color(0xFFC6A66A), fontSize = 10.sp) }
+                        }
+                        TextButton(onClick = { settingsOpen = true }) { Text("إعدادات", color = Color(0xFFC6A66A), fontSize = 10.sp) }
+                    }
                 }
-                TextButton(onClick = onOpenSearch) { Text("بحث", color = Color(0xFFC6A66A), fontSize = 10.sp) }
-                TextButton(onClick = { settingsOpen = true }) { Text("إعدادات", color = Color(0xFFC6A66A), fontSize = 10.sp) }
-            }
-            statusMessage?.let { message ->
-                Text(
-                    message,
-                    modifier = Modifier.fillMaxWidth().background(Color(0xFF332B1B)).padding(horizontal = 10.dp, vertical = 5.dp),
-                    color = Color(0xFFE0C78F),
-                    fontSize = 9.sp
+                statusMessage?.let { message ->
+                    Text(
+                        message,
+                        modifier = Modifier.fillMaxWidth().background(Color(0xFF332B1B))
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                        color = Color(0xFFE0C78F),
+                        fontSize = 9.sp,
+                        maxLines = 2
+                    )
+                }
+                if (appearance.presentationStage == 0) {
+                    Row(
+                        Modifier.fillMaxWidth().background(Color(0xFF1B211D)).padding(horizontal = 8.dp, vertical = 2.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(onClick = onOpenBookmarkLibrary) { Text("المحفوظات", color = Color(0xFFE0C78F), fontSize = 10.sp) }
+                        TextButton(onClick = onOpenTafsir) { Text("التفسير", color = Color(0xFFE0C78F), fontSize = 10.sp) }
+                        TextButton(onClick = onOpenRecitations) { Text("القراء", color = Color(0xFFE0C78F), fontSize = 10.sp) }
+                        TextButton(onClick = onOpenDownloads) { Text("التنزيلات", color = Color(0xFFE0C78F), fontSize = 10.sp) }
+                    }
+                }
+                BoxedReaderPage(
+                    page = page,
+                    appearance = appearance,
+                    onAppearanceChange = onAppearanceChange,
+                    onPageSwipe = onPageSwipe,
+                    onWordTap = onWordTap,
+                    onWordLongPress = onWordLongPress,
+                    onEmptyPageTap = onEmptyPageTap,
+                    onVerticalSwipe = onVerticalSwipe,
+                    modifier = Modifier.weight(1f).fillMaxWidth()
                 )
+                if (appearance.presentationStage < 2) {
+                    HorizontalDivider(color = Color(0xFF665638).copy(alpha = .6f))
+                    Row(
+                        Modifier.fillMaxWidth().background(Color(0xFF171E19))
+                            .padding(horizontal = 8.dp, vertical = if (appearance.presentationStage == 1) 1.dp else 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        if (appearance.presentationStage == 0) {
+                            Text("مصحف المدينة • حفص", color = Color(0xFFB7B7A9), fontSize = 9.sp)
+                        }
+                        TextButton(onClick = onOpenPagePicker) {
+                            Text("صفحة ${page.pageNumber} / 604", color = Color(0xFFC6A66A), fontSize = 10.sp)
+                        }
+                        if (appearance.presentationStage == 0 && onSaveBookmark != null) {
+                            TextButton(onClick = onSaveBookmark) { Text("حفظ", color = Color(0xFFE0C78F), fontSize = 8.sp) }
+                        }
+                        if (appearance.presentationStage == 0 && onSaveNote != null) {
+                            TextButton(onClick = onSaveNote) { Text("ملاحظة", color = Color(0xFFE0C78F), fontSize = 8.sp) }
+                        }
+                        if (appearance.presentationStage == 0 && onMarkPageRead != null) {
+                            TextButton(onClick = onMarkPageRead) { Text("تمت القراءة", color = Color(0xFFB8D1A2), fontSize = 8.sp) }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
+                            TextButton(onClick = { onPageSwipe(-1) }) { Text("السابق", color = Color(0xFFE0C78F), fontSize = 9.sp) }
+                            TextButton(onClick = { onPageSwipe(1) }) { Text("التالي", color = Color(0xFFE0C78F), fontSize = 9.sp) }
+                        }
+                    }
+                }
             }
-            Row(
-                Modifier.fillMaxWidth().background(Color(0xFF1B211D)).padding(horizontal = 8.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TextButton(onClick = onOpenBookmarkLibrary) { Text("المحفوظات", color = Color(0xFFE0C78F), fontSize = 10.sp) }
-                TextButton(onClick = onOpenTafsir) { Text("التفسير", color = Color(0xFFE0C78F), fontSize = 10.sp) }
-                TextButton(onClick = onOpenRecitations) { Text("القراء", color = Color(0xFFE0C78F), fontSize = 10.sp) }
-                TextButton(onClick = onOpenDownloads) { Text("التنزيلات", color = Color(0xFFE0C78F), fontSize = 10.sp) }
-            }
-            BoxedReaderPage(
-                page = page,
-                appearance = appearance,
-                onAppearanceChange = onAppearanceChange,
-                onPageSwipe = onPageSwipe,
-                onWordTap = onWordTap,
-                onWordLongPress = onWordLongPress,
-                onEmptyPageTap = onEmptyPageTap,
-                onVerticalSwipe = onVerticalSwipe,
-                modifier = Modifier.weight(1f).fillMaxWidth()
-            )
-            HorizontalDivider(color = Color(0xFF665638).copy(alpha = .6f))
-            Row(
-                Modifier.fillMaxWidth().background(Color(0xFF171E19)).padding(horizontal = 12.dp, vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("مصحف المدينة • حفص", color = Color(0xFFB7B7A9), fontSize = 9.sp)
-                TextButton(onClick = onOpenPagePicker) { Text("صفحة ${page.pageNumber} / 604", color = Color(0xFFC6A66A), fontSize = 11.sp) }
-                if (onSaveBookmark != null) {
-                    TextButton(onClick = onSaveBookmark) { Text("حفظ", color = Color(0xFFE0C78F), fontSize = 8.sp) }
-                }
-                if (onSaveNote != null) {
-                    TextButton(onClick = onSaveNote) { Text("ملاحظة", color = Color(0xFFE0C78F), fontSize = 8.sp) }
-                }
-                if (onMarkPageRead != null) {
-                    TextButton(onClick = onMarkPageRead) { Text("تمت القراءة", color = Color(0xFFB8D1A2), fontSize = 8.sp) }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    TextButton(onClick = { onPageSwipe(-1) }) { Text("السابق", color = Color(0xFFE0C78F), fontSize = 9.sp) }
-                    TextButton(onClick = { onPageSwipe(1) }) { Text("التالي", color = Color(0xFFE0C78F), fontSize = 9.sp) }
+            if (appearance.presentationStage == 2) {
+                Row(
+                    modifier = Modifier.align(Alignment.TopStart)
+                        .background(Color(0xDD171E19), RoundedCornerShape(bottomEnd = 12.dp))
+                        .padding(horizontal = 3.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFE0C78F), fontSize = 10.sp) }
+                    TextButton(onClick = onOpenPagePicker) { Text("${page.pageNumber}/604", color = Color(0xFFE0C78F), fontSize = 10.sp) }
+                    TextButton(onClick = { settingsOpen = true }) { Text("إعدادات", color = Color(0xFFE0C78F), fontSize = 10.sp) }
+                    TextButton(onClick = onOpenSearch) { Text("بحث", color = Color(0xFFE0C78F), fontSize = 10.sp) }
                 }
             }
         }
@@ -225,7 +260,7 @@ private fun BoxedReaderPage(
     androidx.compose.foundation.layout.Box(
         modifier = modifier
             .background(Color(0xFF101512))
-            .padding(horizontal = if (appearance.presentationStage == 2) 0.dp else 5.dp, vertical = 4.dp),
+            .padding(horizontal = if (appearance.presentationStage == 2) 0.dp else 5.dp, vertical = if (appearance.presentationStage == 2) 0.dp else 4.dp),
         contentAlignment = Alignment.Center
     ) {
         if (appearance.presentationStage < 2 && appearance.surahFramesEnabled) {
@@ -245,7 +280,7 @@ private fun BoxedReaderPage(
             modifier = Modifier.fillMaxSize().padding(if (appearance.presentationStage < 2 && appearance.surahFramesEnabled) 3.dp else 0.dp),
             zoomStep = appearance.zoomStep,
             presentationStage = appearance.presentationStage,
-            fillHeight = appearance.presentationStage == 2,
+            fillHeight = false,
             onWordTap = onWordTap,
             onWordLongPress = onWordLongPress,
             highlightWordKeys = page.highlightWordKeys,
