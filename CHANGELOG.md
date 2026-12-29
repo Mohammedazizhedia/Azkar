@@ -1,3 +1,11 @@
+## 2026-12-29 — Daily Plan adhkar legacy grouping and manager hardening
+- Consolidated legacy one-dhikr plan rules by placement/progress context/origin so old items no longer render as repeated independent group cards.
+- Collapsed group member previews by default; fixed the empty-state condition to include direct/legacy adhkar rules.
+- Added a confirmation action to remove an entire legacy group from open plan rules only, preserving V13 encyclopedia content and closed-day archives.
+- De-duplicated V13 source and subgroup IDs before building group-editor list items to prevent duplicate LazyColumn keys.
+- Repaired duplicate stored group display positions during V5 decode without dropping memberships; added a codec regression test.
+- Verification pending; no APK or emulator run.
+
 ## 2026-12-28 — Restore saved-group linking from Daily Plan
 - Added a saved-group picker to the Daily Plan adhkar editor. It links to the exact existing user-group ID and keeps the group's saved canonical membership; it does not duplicate or recreate the group.
 - Rejects a link if any saved member is unavailable in the active V13/personal library instead of silently linking a partial group.
