@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -200,7 +201,10 @@ internal fun UserDhikrGroupManagementPanel(
                 Text("إدارة مجموعات الأذكار", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Text("كل مجموعة تُركّب من مجموعات V13 ومجموعاتها الفرعية، مع إمكانية الإضافة من المكتبة الموحدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             }
-            Text("عدد المجموعات: ${tree.groups.size}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+            Column(horizontalAlignment = Alignment.End) {
+                Text("عدد المجموعات: ${tree.groups.size}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                TextButton(onClick = { refresh() }) { Text("تحديث") }
+            }
         }
         Button(
             onClick = {
@@ -279,7 +283,7 @@ internal fun UserDhikrGroupManagementPanel(
             title = { Text(if (editingGroup != null) "تعديل المجموعة" else "إنشاء مجموعة") },
             text = {
                 Column(
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                 OutlinedTextField(
