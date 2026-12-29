@@ -156,7 +156,7 @@ class QuranStandaloneDownloadRepository(context: Context) {
 
     private fun enqueueUnique(name: String, request: OneTimeWorkRequest) {
         val previous = workManager.getWorkInfosForUniqueWork(name).get().firstOrNull()?.state
-        val policy = if (previous == WorkInfo.State.FAILED || previous == WorkInfo.State.CANCELLED) {
+        val policy = if (previous == WorkInfo.State.FAILED || previous == WorkInfo.State.CANCELLED || previous == WorkInfo.State.SUCCEEDED) {
             ExistingWorkPolicy.REPLACE
         } else ExistingWorkPolicy.KEEP
         workManager.enqueueUniqueWork(name, policy, request)
