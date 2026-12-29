@@ -286,6 +286,7 @@ class QuranRecitationDownloadWorker(
 
     companion object {
         const val KEY_READ_CODE = "recitation_code"
+        const val KEY_STORAGE_DIRECTORY = "storage_directory"
         const val KEY_SURAH = "surah_number"
         const val KEY_PROGRESS = "download_progress"
         const val KEY_BYTES = "downloaded_bytes"
