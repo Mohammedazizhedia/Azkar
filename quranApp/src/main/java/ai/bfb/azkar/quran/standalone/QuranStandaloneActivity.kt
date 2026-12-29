@@ -55,6 +55,7 @@ import ai.bfb.azkar.domain.quran.QuranStudyCenterCoordinator
 import ai.bfb.azkar.domain.quran.QuranHifzMastery
 import ai.bfb.azkar.domain.quran.QuranMaskMode
 import ai.bfb.azkar.domain.quran.QuranMemorizationSession
+import ai.bfb.azkar.domain.quran.QuranMemorizationMistake
 import ai.bfb.azkar.domain.quran.QuranWordMask
 import ai.bfb.azkar.domain.quran.QuranWordMeaning
 import ai.bfb.azkar.domain.quran.QuranPlanKind
@@ -89,6 +90,7 @@ import ai.bfb.azkar.quran.ui.QuranPlanEditorDialog
 import ai.bfb.azkar.quran.ui.QuranReviewCardState
 import ai.bfb.azkar.quran.ui.QuranTasmeeCardState
 import ai.bfb.azkar.quran.ui.QuranTasmeeRecordDialog
+import ai.bfb.azkar.quran.ui.QuranTasmeeMistakeDialog
 import ai.bfb.azkar.quran.ui.QuranTasmeeCenterScreen
 import ai.bfb.azkar.quran.ui.QuranTopicsCenterScreen
 import ai.bfb.azkar.quran.ui.QuranTopicEditorDialog
@@ -156,6 +158,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var showTasmeeRecorder by remember { mutableStateOf(false) }
                 var isRecording by remember { mutableStateOf(false) }
                 var pendingTasmeeReference by remember { mutableStateOf<QuranAyahReference?>(null) }
+                var selectedTasmeeAttempt by remember { mutableStateOf<QuranTasmeeAttempt?>(null) }
                 val audioPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
                     if (granted && startTasmeeRecording()) isRecording = true
                     else Toast.makeText(this, "يلزم السماح بالميكروفون لبدء التسميع.", Toast.LENGTH_SHORT).show()
@@ -389,6 +392,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                 BackHandler(enabled = showTopicEditor) { showTopicEditor = false }
                 BackHandler(enabled = showTopicAyahEditor) { showTopicAyahEditor = false }
                 BackHandler(enabled = selectedTopic != null) { selectedTopic = null }
+                BackHandler(enabled = selectedTasmeeAttempt != null) { selectedTasmeeAttempt = null }
                 BackHandler(enabled = showTasmeeRecorder) { showTasmeeRecorder = false }
                 BackHandler(enabled = isRecording) { }
                 BackHandler(enabled = showHifzPlanList) { showHifzPlanList = false }
@@ -635,7 +639,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         id = item.id,
                                         title = item.references.joinToString { "سورة ${it.surah} • آية ${it.ayah}" },
                                         dateLabel = LocalDate.ofInstant(java.time.Instant.ofEpochMilli(item.createdAtEpochMillis), java.time.ZoneId.systemDefault()).toString(),
-                                        durationLabel = "${item.durationMillis / 60_000} دقيقة",
+                                        durationLabel = if (item.durationMillis >= 60_000) "${item.durationMillis / 60_000} دقيقة" else "${item.durationMillis / 1_000} ثانية",
                                         mistakeCount = item.mistakes.size,
                                         hasPrivateRecording = item.privateRecordingLocation != null
                                     )
@@ -656,7 +660,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         refreshCenterData()
                                     }
                                 },
-                                modifier = Modifier.fillMaxSize()
+                                modifier = Modifier.fillMaxSize(),
+                                onReview = { id -> selectedTasmeeAttempt = attempts.firstOrNull { it.id == id } }
                             )
                         }
                         QuranCenterDestination.RECITATIONS -> {
@@ -755,6 +760,22 @@ class QuranStandaloneActivity : ComponentActivity() {
                             if (planId != null) {
                                 showHifzEntry = false
                                 scope.launch { startHifzSession(planId, reference) }
+                            }
+                        }
+                    )
+                }
+
+                selectedTasmeeAttempt?.let { attempt ->
+                    QuranTasmeeMistakeDialog(
+                        surahAyahCount = QuranWsHafsTextSource::surahAyahCount,
+                        onDismiss = { selectedTasmeeAttempt = null },
+                        onSave = { mistake ->
+                            scope.launch {
+                                host.studyRepository.saveTasmeeAttempt(
+                                    attempt.copy(mistakes = attempt.mistakes + mistake)
+                                )
+                                selectedTasmeeAttempt = null
+                                refreshCenterData()
                             }
                         }
                     )
