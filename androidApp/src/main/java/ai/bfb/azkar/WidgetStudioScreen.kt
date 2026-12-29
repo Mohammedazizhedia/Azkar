@@ -193,6 +193,8 @@ internal fun WidgetStudioScreen(
         )
     }
     var selectedCanvasElementId by remember(selectedWidgetId) { mutableStateOf<String?>(null) }
+    var canvasTextColorDraft by remember(selectedCanvasElementId) { mutableStateOf("") }
+    var canvasBackgroundColorDraft by remember(selectedCanvasElementId) { mutableStateOf("") }
     val initialContentLoad = remember(library) { runCatching { library.loadAll() } }
     var contentItems by remember(library) {
         mutableStateOf(initialContentLoad.getOrDefault(emptyList()))
@@ -777,6 +779,41 @@ internal fun WidgetStudioScreen(
                                 Checkbox(selected.visible, { visible -> config = config!!.copy(canvasElements = config!!.canvasElements.map { if (it.id == selected.id) it.copy(visible = visible) else it }) })
                                 Text("إظهار العنصر", color = text)
                             }
+                            OutlinedTextField(
+                                value = canvasTextColorDraft.ifBlank { selected.textColorArgb?.let { "#%06X".format(Locale.ROOT, it and 0xFFFFFF) }.orEmpty() },
+                                onValueChange = { raw ->
+                                    canvasTextColorDraft = raw.take(7)
+                                    val parsed = raw.trim().removePrefix("#").takeIf { it.length == 6 }?.toLongOrNull(16)
+                                    if (parsed != null) config = config!!.copy(canvasElements = config!!.canvasElements.map {
+                                        if (it.id == selected.id) it.copy(textColorArgb = (0xFF000000L or parsed).toInt()) else it
+                                    })
+                                },
+                                label = { Text("لون النص • HEX") },
+                                placeholder = { Text("#FFD700") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            OutlinedTextField(
+                                value = canvasBackgroundColorDraft.ifBlank { selected.backgroundColorArgb?.let { "#%06X".format(Locale.ROOT, it and 0xFFFFFF) }.orEmpty() },
+                                onValueChange = { raw ->
+                                    canvasBackgroundColorDraft = raw.take(7)
+                                    val parsed = raw.trim().removePrefix("#").takeIf { it.length == 6 }?.toLongOrNull(16)
+                                    if (parsed != null) config = config!!.copy(canvasElements = config!!.canvasElements.map {
+                                        if (it.id == selected.id) it.copy(backgroundColorArgb = (0xFF000000L or parsed).toInt()) else it
+                                    })
+                                },
+                                label = { Text("لون الخلفية • HEX") },
+                                placeholder = { Text("#101010") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            TextButton(onClick = {
+                                config = config!!.copy(canvasElements = config!!.canvasElements.map {
+                                    if (it.id == selected.id) it.copy(textColorArgb = null, backgroundColorArgb = null) else it
+                                })
+                                canvasTextColorDraft = ""
+                                canvasBackgroundColorDraft = ""
+                            }) { Text("استعادة ألوان الثيم") }
                             if (selected.kind == WidgetCanvasElementKind.FREE_TEXT) {
                                 OutlinedTextField(
                                     value = selected.text.orEmpty(),
