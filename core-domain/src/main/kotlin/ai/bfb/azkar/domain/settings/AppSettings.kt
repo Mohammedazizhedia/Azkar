@@ -82,6 +82,15 @@ data class HomeAppearanceSettings(
     }
 }
 
+/** Editable colors for one appearance variant of a preset. Values are canonical #RRGGBB. */
+data class ThemePaletteColors(val background: String, val surface: String, val accent: String, val text: String, val muted: String) {
+    init { listOf(background, surface, accent, text, muted).forEach { require(it.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Theme colors must use #RRGGBB" } } }
+}
+/** Per-preset overrides; light and dark variants remain independent. */
+data class ThemePaletteCustomization(val light: ThemePaletteColors? = null, val dark: ThemePaletteColors? = null) {
+    init { require(light != null || dark != null) { "A theme customization must define at least one appearance" } }
+}
+
 enum class ThemeId {
     EMERALD_SANCTUARY,
     MOONLIT_INDIGO,
@@ -160,6 +169,7 @@ data class AccessibilitySettings(
 data class AppSettings(
     val appearanceMode: AppearanceMode = AppearanceMode.DARK,
     val themeId: ThemeId = ThemeId.EMERALD_SANCTUARY,
+    val themePaletteCustomizations: Map<ThemeId, ThemePaletteCustomization> = emptyMap(),
     val timeFormatPreference: TimeFormatPreference = TimeFormatPreference.SYSTEM,
     val accessibility: AccessibilitySettings = AccessibilitySettings(),
     val globalRepetitionDefault: Int = 1,
@@ -171,6 +181,7 @@ data class AppSettings(
 ) {
     init {
         require(globalRepetitionDefault >= 1) { "global repetition default must be positive" }
+        require(themePaletteCustomizations.size <= 12 && themePaletteCustomizations.keys.all { it in ThemeId.values().take(12) }) { "Invalid theme customization map" }
     }
 }
 
