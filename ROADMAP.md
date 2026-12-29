@@ -1,3 +1,13 @@
+## V13 group-tree selection and Daily Plan link repair — 2026-12-29
+- [x] Keep every V13 source group collapsed by default.
+- [x] Expand a parent group to show its subgroups; expand each subgroup to show the actual adhkar content.
+- [x] Allow selecting a full group, subgroup, or individual adhkar while preserving sibling selections.
+- [x] Show saved-group contents and availability in the Daily Plan chooser.
+- [x] Normalize canonical/legacy member IDs and deduplicate aliases before link validation and ordering.
+- [x] Keep link mode active after group confirmation; refresh removes stale/deleted selections.
+- [ ] Pass exact-main unit tests, Android compilation, and lint; confirm group-link persistence.
+- [ ] Build APK only after explicit request.
+
 ## Adhkar group header and daily-plan linking correction — 2026-12-29
 - Verification trigger: exact-main Kotlin tests, compilation, and lint; emulator and APK remain disabled.
 - [x] Remove restore/reset controls from the group-selection landing list.
