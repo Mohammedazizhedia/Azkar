@@ -83,6 +83,7 @@ import ai.bfb.azkar.quranws.QuranWsHafsTextSource
 import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -100,6 +101,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var attempts by remember { mutableStateOf<List<ai.bfb.azkar.domain.quran.QuranTasmeeAttempt>>(emptyList()) }
                 var downloadCatalog by remember { mutableStateOf<List<QuranDownloadCatalogItem>>(emptyList()) }
                 var installedPackages by remember { mutableStateOf<Map<String, Boolean>>(emptyMap()) }
+                var downloadWorkInfos by remember { mutableStateOf<Map<String, WorkInfo?>>(emptyMap()) }
                 var downloadCatalogError by remember { mutableStateOf<String?>(null) }
                 var selectedTafsirId by remember { mutableStateOf<String?>(null) }
                 var tafsirSurahNumber by remember { mutableStateOf("1") }
@@ -198,6 +200,13 @@ class QuranStandaloneActivity : ComponentActivity() {
                     }
                 }
 
+                suspend fun refreshDownloadWorkInfo() {
+                    val items = downloadCatalog
+                    downloadWorkInfos = withContext(Dispatchers.IO) {
+                        items.associate { it.packageId to downloadRepository.workInfo(it) }
+                    }
+                }
+
                 suspend fun refreshCenterData() {
                     plans = host.studyRepository.plans(includeArchived = true)
                     mastery = host.studyRepository.mastery()
@@ -253,6 +262,11 @@ class QuranStandaloneActivity : ComponentActivity() {
                 }
 
                 LaunchedEffect(host) { refreshCenterData(); refreshDownloadCatalog() }
+                LaunchedEffect(selectedCenter, downloadCatalog) {
+                    if (selectedCenter in setOf(QuranCenterDestination.DOWNLOADS, QuranCenterDestination.TAFSIR, QuranCenterDestination.TRANSLATIONS, QuranCenterDestination.WORD_MEANINGS)) {
+                        while (true) { refreshDownloadWorkInfo(); delay(1_200) }
+                    }
+                }
                 LaunchedEffect(selectedCenter, readerPageNumber, downloadCatalog, installedPackages, readerAppearance) {
                     if (selectedCenter == QuranCenterDestination.MUSHAF && downloadCatalog.isNotEmpty()) loadReaderPage(readerPageNumber)
                 }
@@ -512,6 +526,15 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         item.category == "tafsir" ||
                                         item.category == QuranDownloadCatalogContract.CATEGORY_TAJWEED_WORD_MEANINGS
                                     val installed = installedPackages[item.packageId] == true
+                                    val work = downloadWorkInfos[item.packageId]
+                                    val percent = work?.progress?.getInt("download_progress", -1)?.takeIf { it in 0..100 }
+                                    val activeWork = work?.state in setOf(WorkInfo.State.ENQUEUED, WorkInfo.State.RUNNING, WorkInfo.State.BLOCKED)
+                                    val workStatus = when {
+                                        work?.state == WorkInfo.State.FAILED -> work.outputData.getString("download_error") ?: "فشل التنزيل"
+                                        work?.state == WorkInfo.State.CANCELLED -> "التنزيل متوقف ويمكن استئنافه"
+                                        activeWork -> "جارٍ التنزيل ${percent ?: 0}%"
+                                        else -> null
+                                    }
                                     QuranContentCardState(
                                         id = item.packageId,
                                         title = item.title,
@@ -520,10 +543,12 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         sizeLabel = "%.1f MB".format(item.sizeBytes / (1024.0 * 1024.0)),
                                         statusLabel = when {
                                             installed -> "مثبتة • الإصدار ${item.version}"
+                                            workStatus != null -> workStatus
                                             supported -> "متاحة للتنزيل"
                                             else -> "لم يكتمل مثبت هذه الحزمة بعد"
                                         },
-                                        canDownload = supported && !installed,
+                                        progress = if (activeWork && percent != null) percent / 100f else null,
+                                        canDownload = supported && !installed && !activeWork,
                                         canRemove = installed && item.category in setOf(QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT, "tafsir")
                                     )
                                 },
