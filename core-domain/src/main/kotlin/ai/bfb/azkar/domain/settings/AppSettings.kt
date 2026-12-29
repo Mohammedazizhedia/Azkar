@@ -17,6 +17,8 @@ enum class HomeCardStyle { SOLID, GLASS, OUTLINED, ELEVATED }
 enum class AdhkarCardDesign { NEW, CLASSIC }
 enum class HomeIconFamily { SEMANTIC, ROUNDED, DUOTONE, ISLAMIC_GEOMETRIC, SOFT_FILLED, ILLUSTRATED }
 enum class HomeDensity { COMPACT, COMFORTABLE, SPACIOUS }
+/** Legacy Home mode retained for source compatibility; active appearance always follows the global palette. */
+enum class HomeThemeMode { FOLLOW_GLOBAL, LIGHT, DARK }
 enum class HomeBackgroundFit { CROP, FIT, FILL_BOUNDS }
 
 data class HomeCardOverride(
