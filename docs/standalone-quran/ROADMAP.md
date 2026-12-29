@@ -48,3 +48,6 @@
 3. Connect tafsir/meanings/download center and audio library to verified installed packages.
 4. Complete hifz/tasmee/topic workflows and standalone navigation/host.
 5. One grouped exact-HEAD CI after the next coherent coding batch; no APK or emulator unless explicitly requested.
+
+- [x] Moved the Quran.ws native QVP page surface and QTD1 Tajweed adapter into :quran-reader-ui; preserved original source in the legacy-quran-reader archive. Host supplies the pinned QVP AAR at runtime.
+- [x] Updated the signed Quran catalog/tafsir validation script to read the public key from the host trust provider.
