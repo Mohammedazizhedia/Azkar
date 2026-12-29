@@ -6,7 +6,6 @@ import androidx.work.Constraints
 import androidx.work.WorkInfo
 import androidx.work.NetworkType
 import androidx.work.WorkManager
-import java.net.HttpURLConnection
 import java.net.URL
 
 /** Fetches publisher-signed metadata and schedules integrity-checked downloads. */
@@ -16,6 +15,7 @@ class QuranDownloadCenterRepository(
     private val madinahPagesIntegration: QuranMadinahPagesIntegration = QuranWsMadinahPagesIntegration()
 ) {
     private val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+    private val catalogClient = QuranSignedCatalogClient(trustProvider)
 
     fun savedCatalogUrl(): String = preferences.getString(KEY_CATALOG_URL, DEFAULT_SIGNED_CATALOG_URL).orEmpty()
 
@@ -27,17 +27,8 @@ class QuranDownloadCenterRepository(
         preferences.edit().putString(KEY_CATALOG_URL, normalized).apply()
     }
 
-    fun loadCatalog(catalogUrl: String): List<QuranDownloadCatalogItem> {
-        require(isTrustedHttpsUrl(catalogUrl)) { "رابط الكتالوج غير صالح أو لا يستخدم HTTPS." }
-        val catalogBytes = fetch(catalogUrl, MAX_CATALOG_BYTES)
-        val signatureBytes = fetch("$catalogUrl.sig", MAX_SIGNATURE_BYTES)
-        check(QuranCatalogSignatureVerifier.verify(
-            catalogBytes,
-            signatureBytes.toString(Charsets.UTF_8).trim(),
-            trustProvider.publicKeyX509Base64()
-        )) { "توقيع كتالوج التنزيلات غير صحيح." }
-        return QuranDownloadCatalogParser.parse(catalogBytes)
-    }
+    fun loadCatalog(catalogUrl: String): List<QuranDownloadCatalogItem> =
+        catalogClient.load(catalogUrl)
 
     fun enqueueDownload(catalogUrl: String, item: QuranDownloadCatalogItem, allowMetered: Boolean, restartWaitingWork: Boolean = false) {
         require(isTrustedHttpsUrl(catalogUrl))
@@ -98,39 +89,6 @@ class QuranDownloadCenterRepository(
 
     fun workName(packageId: String): String = "quran-package-$packageId"
 
-    private fun fetch(url: String, maxBytes: Int): ByteArray {
-        require(isTrustedHttpsUrl(url))
-        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 15_000
-            readTimeout = 20_000
-            instanceFollowRedirects = false
-            setRequestProperty("Accept", "application/json, text/plain")
-        }
-        try {
-            connection.connect()
-            check(connection.responseCode in 200..299) {
-                "تعذر جلب بيانات الكتالوج (HTTP ${connection.responseCode})."
-            }
-            check(connection.contentLengthLong <= maxBytes) { "استجابة الكتالوج أكبر من الحد المسموح." }
-            val output = java.io.ByteArrayOutputStream()
-            connection.inputStream.use { input ->
-                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                var total = 0
-                while (true) {
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    total += count
-                    check(total <= maxBytes) { "استجابة الكتالوج أكبر من الحد المسموح." }
-                    output.write(buffer, 0, count)
-                }
-            }
-            return output.toByteArray()
-        } finally {
-            connection.disconnect()
-        }
-    }
-
     private fun isTrustedHttpsUrl(value: String): Boolean = runCatching {
         val parsed = URL(value)
         parsed.protocol == "https" && parsed.host.isNotBlank() &&
@@ -153,8 +111,6 @@ class QuranDownloadCenterRepository(
         private const val PREFERENCES = "azkar_quran_download_center"
         private const val KEY_CATALOG_URL = "signed_catalog_url"
         const val DEFAULT_SIGNED_CATALOG_URL = "https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/catalog.json"
-        private const val MAX_CATALOG_BYTES = 512 * 1024
-        private const val MAX_SIGNATURE_BYTES = 4096
         const val MAX_INSTALLABLE_QURAN_BYTES = 20L * 1024L * 1024L
         const val STORAGE_RESERVE_BYTES = 10L * 1024L * 1024L
         private const val MADINAH_EXPANSION_RESERVE_BYTES = 560L * 1024L * 1024L
