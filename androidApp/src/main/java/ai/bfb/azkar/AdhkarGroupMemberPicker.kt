@@ -4,7 +4,10 @@ import androidx.compose.foundation.clickable
 import ai.bfb.azkar.ui.reorder.unifiedAdhkarDragHandle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -92,10 +95,13 @@ internal fun AdhkarGroupMemberPicker(
     orderedSelectedIds: List<String> = selectedIds.toList(),
     onReorder: ((List<String>) -> Unit)? = null,
     memberActions: @Composable (String) -> Unit = {},
-    maxHeight: Int = 340
+    maxHeight: Int = 340,
+    collapsibleTree: Boolean = false
 ) {
     val memberBounds = remember { mutableStateMapOf<String, Rect>() }
     var search by remember { mutableStateOf("") }
+    var expandedSections by remember(options) { mutableStateOf<Set<String>>(emptySet()) }
+    var expandedSubgroups by remember(options) { mutableStateOf<Set<String>>(emptySet()) }
     val filtered = remember(options, search) {
         val query = search.trim()
         if (query.isBlank()) options
@@ -152,13 +158,25 @@ internal fun AdhkarGroupMemberPicker(
                                     onSelectionChange(if (checked) selectedIds + sectionIds else selectedIds - sectionIds)
                                 }
                             )
-                            Text(section, style = MaterialTheme.typography.titleSmall)
+                            Text(section, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                            if (collapsibleTree) {
+                                IconButton(onClick = {
+                                    expandedSections = if (section in expandedSections) expandedSections - section else expandedSections + section
+                                }) {
+                                    Icon(
+                                        if (section in expandedSections || search.isNotBlank()) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                        contentDescription = if (section in expandedSections) "طي المجموعة" else "فتح المجموعة"
+                                    )
+                                }
+                            }
                         }
                     }
-                    sectionOptions.groupBy { it.subgroupTitle.ifBlank { "بدون مجموعة فرعية" } }
+                    val sectionIsExpanded = !collapsibleTree || section in expandedSections || search.isNotBlank()
+                    if (sectionIsExpanded) sectionOptions.groupBy { it.subgroupTitle.ifBlank { "بدون مجموعة فرعية" } }
                         .forEach { (subgroup, subgroupOptions) ->
                             val subgroupIds = subgroupOptions.map { it.id }.toSet()
-                            item(key = "subgroup:$section:$subgroup") {
+                            val subgroupKey = "$section:$subgroup"
+                            item(key = "subgroup:$subgroupKey") {
                                 Row(
                                     Modifier.fillMaxWidth().padding(start = 13.dp).clickable {
                                         onSelectionChange(
@@ -174,10 +192,20 @@ internal fun AdhkarGroupMemberPicker(
                                             onSelectionChange(if (checked) selectedIds + subgroupIds else selectedIds - subgroupIds)
                                         }
                                     )
-                                    Text(subgroup, style = MaterialTheme.typography.labelLarge)
+                                    Text(subgroup, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                                    if (collapsibleTree) {
+                                        IconButton(onClick = {
+                                            expandedSubgroups = if (subgroupKey in expandedSubgroups) expandedSubgroups - subgroupKey else expandedSubgroups + subgroupKey
+                                        }) {
+                                            Icon(
+                                                if (subgroupKey in expandedSubgroups || search.isNotBlank()) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                                contentDescription = if (subgroupKey in expandedSubgroups) "طي القسم الفرعي" else "فتح القسم الفرعي"
+                                            )
+                                        }
+                                    }
                                 }
                             }
-                            items(subgroupOptions, key = { "member:${it.id}" }) { option ->
+                            if (!collapsibleTree || subgroupKey in expandedSubgroups || search.isNotBlank()) items(subgroupOptions, key = { "member:${it.id}" }) { option ->
                                 Row(
                                     Modifier.fillMaxWidth()
                                         .onGloballyPositioned { coordinates ->
