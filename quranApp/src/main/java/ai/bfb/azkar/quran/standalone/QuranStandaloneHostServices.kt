@@ -23,6 +23,9 @@ import android.app.PendingIntent
 import android.content.Intent
 import ai.bfb.azkar.domain.quran.QuranCalendarTimeHost
 import ai.bfb.azkar.domain.quran.QuranStudyPlan
+import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.data.quranws.QuranWsPageStore
+import java.io.File
 
 /** Standalone owns its own DataStore namespace and local calendar/reminder adapter. */
 class QuranStandaloneHostServices(context: Context) {
@@ -31,6 +34,13 @@ class QuranStandaloneHostServices(context: Context) {
         storageNamespace = "standalone"
     )
     val calendarTime: QuranCalendarTimeHost = StandaloneQuranCalendarTimeHost(context.applicationContext)
+    val offlineQuranPackageRepository = QuranOfflinePackageRepository(
+        context.applicationContext,
+        File(context.filesDir, "quran")
+    )
+    fun pageStore(): QuranWsPageStore = QuranWsPageStore(
+        File(context.filesDir, "quran-ws/madinah-pages-data-v0.7.0")
+    )
 }
 
 class StandaloneQuranCalendarTimeHost(context: Context) : QuranCalendarTimeHost {
