@@ -86,6 +86,27 @@ internal val darkPalettes = listOf(
     Palette("Aurora B", Color(0xFF07050F), Color(0xFF120E24), Color(0xFF8B6CFF), Color(0xFFF2EEFF), Color(0xFF9A91C0))
 )
 
+/** Foreground and semantic roles derived from the active theme palette. */
+private fun Color.themeLuminance(): Double {
+    fun linear(channel: Float): Double = if (channel <= 0.04045f) channel / 12.92 else Math.pow(((channel + 0.055f) / 1.055f).toDouble(), 2.4)
+    return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+}
+
+private fun themeContrast(first: Color, second: Color): Double {
+    val a = first.themeLuminance()
+    val b = second.themeLuminance()
+    return (maxOf(a, b) + 0.05) / (minOf(a, b) + 0.05)
+}
+
+internal val Palette.onAccent: Color
+    get() = if (themeContrast(Color.White, accent) >= themeContrast(Color.Black, accent)) Color.White else Color.Black
+
+internal val Palette.success: Color
+    get() = if (background.themeLuminance() < 0.5) Color(0xFF83D5B1) else Color(0xFF237A59)
+
+internal val Palette.successContainer: Color
+    get() = success.copy(alpha = 0.14f)
+
 internal object AzkarVisualTokens {
     const val CARD_RADIUS_DP = 16
     const val LARGE_CARD_RADIUS_DP = 20
@@ -175,35 +196,27 @@ internal object AzkarVisualTokens {
         gold = Color(0xFFC5A15C)
     )
 
-    fun colors(isDark: Boolean): Colors = if (isDark) dark else light
-    fun colorsA(isDark: Boolean): Colors = if (isDark) aDark else aLight
+    /** The sole resolver for saved theme IDs and appearance mode. */
+    fun paletteFor(themeId: ThemeId, isDark: Boolean): Palette =
+        (if (isDark) darkPalettes else palettes)
+            .getOrElse(themeId.ordinal) { if (isDark) darkPalettes.first() else palettes.first() }
 
-    fun paletteA(isDark: Boolean): Palette {
-        val c = colorsA(isDark)
-        return Palette(
-            name = "Aurora A",
-            background = c.background,
-            surface = c.surface,
-            accent = c.primary,
-            text = c.text,
-            muted = c.muted,
-            glassGlow = 0.08f
-        )
-    }
+    private fun Palette.toColors(): Colors = Colors(
+        background = background,
+        surface = surface,
+        surface2 = androidx.compose.ui.graphics.lerp(surface, background, 0.18f),
+        line = muted.copy(alpha = 0.28f),
+        text = text,
+        muted = muted,
+        primary = accent,
+        secondary = background,
+        gold = accent
+    )
 
-    fun palette(isDark: Boolean): Palette {
-        val c = colors(isDark)
-        return Palette(
-            name = "Deep Obsidian Matte",
-            background = c.background,
-            surface = c.surface,
-            // Matte gold is reserved for interactive accents; charcoal remains the card/surface base.
-            accent = c.gold,
-            text = c.text,
-            muted = c.muted,
-            glassGlow = 0.0f
-        )
-    }
+    fun colors(isDark: Boolean): Colors = paletteFor(ThemeId.OBSIDIAN_HALO, isDark).toColors()
+    fun colorsA(isDark: Boolean): Colors = paletteFor(ThemeId.AURORA_A, isDark).toColors()
+    fun paletteA(isDark: Boolean): Palette = paletteFor(ThemeId.AURORA_A, isDark)
+    fun palette(isDark: Boolean): Palette = paletteFor(ThemeId.OBSIDIAN_HALO, isDark)
 
     fun primaryGradient(isDark: Boolean): Brush {
         val c = colors(isDark)
