@@ -429,3 +429,10 @@
 \n\n- 2026-12-29: Restored the legacy `HomeThemeMode` enum strictly for source compatibility after CI exposed unresolved references. Home appearance continues to follow the single global palette; no independent Home color mode was reintroduced.\n\n- 2026-12-29 audit: removed the remaining hard-coded warning tint from Adhkar details; it now uses the active palette accent, so the details panel follows the unified light/dark color system. Quran page, tajweed, selection, and word-meaning colors remain intentional reader-specific semantics.\n
 
 - 2026-12-29: Daily Plan adhkar recurrence end date is optional. Empty means no end date; a supplied date is validated against the start date. Group linking and selection flow remains unchanged.
+
+
+## Daily Plan V13 picker verification follow-up — 2026-12-29
+- CI on `e40fb419228d2b00a7aeb800de80120ae63700e1` exposed stale `AzkarDesignTokensTest` references to removed `palettes`/`darkPalettes` collections and obsolete per-theme palette expectations.
+- Updated the test to assert the active canonical light/dark palette contract across all legacy `ThemeId` values, retain font-scale coverage, and validate current matte-gold semantic tokens.
+- Fix commit: `6b46bd0fda2bc94b7d4c49d1cb117b1051043eb5`.
+- Exact-main `[verify]` rerun pending. No APK and no emulator.
