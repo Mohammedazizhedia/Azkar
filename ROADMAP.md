@@ -235,3 +235,5 @@
 - [ ] Verify Kotlin compilation, unit tests, Android-test compilation, and lint on exact `main`.
 - [ ] Verify restore and reset on ordinary categories and user-created groups on phone/tablet.
 - No APK or emulator unless explicitly requested.
+
+- [x] Keep the reset handler ordered after its helper dependencies; follow-up code commit `96b274f4406eb847d7b0b244b1e543e23cbede0e`.
