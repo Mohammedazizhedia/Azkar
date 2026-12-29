@@ -56,9 +56,11 @@ fun QuranStandaloneDownloadScreen(
                 val catalog = repository.loadCatalog()
                 val mapped = catalog.map { item ->
                     val installed = repository.isInstalled(item)
-                    val work = repository.workInfo(item.packageId)
+                    val work = repository.workInfo(item)
                     val supported = item.category == QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT ||
-                        item.category == QuranWsMadinahPackageContract.CATEGORY
+                        item.category == QuranWsMadinahPackageContract.CATEGORY ||
+                        item.category == "tafsir" ||
+                        item.category == QuranDownloadCatalogContract.CATEGORY_TAJWEED_WORD_MEANINGS
                     val running = work?.state == WorkInfo.State.RUNNING
                     val waiting = work?.state == WorkInfo.State.ENQUEUED || work?.state == WorkInfo.State.BLOCKED
                     val progressValue = work?.progress?.getInt("download_progress", -1) ?: -1
@@ -84,7 +86,7 @@ fun QuranStandaloneDownloadScreen(
                         statusLabel = status,
                         progress = if (running && progressValue >= 0) progressValue / 100f else null,
                         canDownload = supported && !installed && !running && !waiting,
-                        canRemove = installed && item.category == QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT
+                        canRemove = installed && (item.category == QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT || item.category == "tafsir")
                     )
                     StandaloneCatalogEntry(item, card)
                 }
