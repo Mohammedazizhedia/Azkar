@@ -202,7 +202,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val validUntil = untilText.isBlank() || (until != null && until >= activeDate)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (choosingSavedGroup) "اختيار مجموعة محفوظة" else if (linking) "ربط مجموعة محفوظة بالخطة" else "تعديل ذكر الخطة") },
+        title = { Text(if (choosingSavedGroup) "اختيار المجموعات المحفوظة" else if (linking) "ربط مجموعات محفوظة بالخطة" else "تعديل ذكر الخطة") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("تاريخ انتهاء التكرار", style = MaterialTheme.typography.titleSmall)
@@ -219,7 +219,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                 }
                 if (!validUntil) Text("تاريخ النهاية يجب أن يكون صحيحًا ولا يسبق تاريخ البداية.", color = MaterialTheme.colorScheme.error)
                 if (choosingSavedGroup) {
-                    Text("اختر مجموعة محفوظة من إدارة المجموعات والأذكار. الخطة اليومية تربط المجموعة فقط ولا تنشئ محتوى جديدًا.")
+                    Text("اختر مجموعة أو أكثر من إدارة المجموعات والأذكار. الخطة اليومية تربط المجموعات فقط ولا تنشئ محتوى جديدًا.")
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("المجموعات المحفوظة", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
                         TextButton(onClick = {
@@ -233,21 +233,27 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
                             items(savedUserGroups, key = { it.id }) { group ->
                                 val checked = group.id in linkedGroupIds
+                                val canLink = group.dhikrIds.isNotEmpty()
                                 Row(
-                                    Modifier.fillMaxWidth().clickable {
+                                    Modifier.fillMaxWidth().clickable(enabled = canLink) {
                                         linkedGroupIds = if (checked) linkedGroupIds - group.id else linkedGroupIds + group.id
                                     }.padding(vertical = 5.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Checkbox(
                                         checked = checked,
+                                        enabled = canLink,
                                         onCheckedChange = { value ->
                                             linkedGroupIds = if (value) linkedGroupIds + group.id else linkedGroupIds - group.id
                                         }
                                     )
                                     Column(Modifier.weight(1f)) {
                                         Text(group.name, color = MaterialTheme.colorScheme.onSurface)
-                                        Text("${group.dhikrIds.size} ذكر • ربط مستقل", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                                        Text(
+                                            if (canLink) "${group.dhikrIds.size} ذكر • ربط مستقل" else "مجموعة فارغة • أضف أذكارًا من الإدارة",
+                                            color = if (canLink) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
                                     }
                                 }
                             }
