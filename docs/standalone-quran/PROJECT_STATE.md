@@ -9,3 +9,6 @@
 
 ## Exact-head verification request
 - [verify] Re-run all no-APK CI after the extracted-domain test compilation repair. Do not begin `:quran-data` extraction until this gate passes.
+
+
+[verify] ci(quran): rerun extracted domain and source integrity checks after test compilation repair.
