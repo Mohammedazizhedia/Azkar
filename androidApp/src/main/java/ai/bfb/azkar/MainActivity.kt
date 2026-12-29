@@ -2862,7 +2862,7 @@ private fun AzkarApp(
                             )
                             DropdownMenuItem(
                                 text = { Text(if (isCoverMode) "إنهاء وضع الغلاف" else "وضع الغلاف") },
-                                leadingIcon = { Icon(Icons.Default.AutoStories, contentDescription = null) },
+                                leadingIcon = { Icon(Icons.Default.Book, contentDescription = null) },
                                 enabled = adhkarBrowseLevel == 2 && (isCoverMode || !focusMode),
                                 onClick = {
                                     showDhikrToolsMenu = false
