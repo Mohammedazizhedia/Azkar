@@ -386,3 +386,11 @@
 - Preserved the edited item's ID, completion count and enabled state, as well as all sibling items in the original rule.
 - Added instrumentation tests for both transitions and aligned the group-controller test fixture and validation wording with V13.
 - Confirmed required/optional editor fields and the create-group rollback path; exact-main verification pending. No APK/emulator.
+
+## 2026-12-29 — Restore Daily Plan large-target «إتمام» action
+- Restored the missing one-tap «إتمام» action in Daily Plan reading-session cards; existing expanded-dashboard member cards retain their action.
+- The button appears for targets ≥100 while achieved is below target, and sets achieved directly to target using the existing date/context ledger.
+- Preserved session completion, undo, completion-behavior, and cumulative progress handling.
+- Fixed missing imports for RoutineTemplateRule and ScheduledPlanRule exposed by the previous exact-main CI run.
+- Source commits: 50ac73fd47fa9c5b9a81e37b3457efa7ace9a78a, 8f31ea8d62a61e87d9faccec87c085fbe2032134, 364a5e007f9ffc16066220725d32a548875fd9bd.
+- Verification pending; no APK or emulator.
