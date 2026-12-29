@@ -149,6 +149,8 @@
 - Removed the default pressed/ripple overlay from the full-screen counter, retained its accessible button role, disabled increment after target completion, and improved foreground contrast against the accent fill.
 - Made long focus text vertically scrollable, capped the reading column for tablet readability, honored the saved adhkar font and accessibility scale, and expanded the ripple-free tap target to the full circular counter.
 - Renamed the session metric to «إجمالي التسبيحات» to match its successful-increment semantics.
+- Added confirmed current-adhkar counter reset without erasing cumulative totals or session history, and added validated in-focus target editing that preserves the achieved count.
+- Improved the focus header with dhikr title and session position; completed the footer with navigation bounds, progress, reset, target edit, finish, and temporary hide controls.
 - Reviewed session progress persistence, previous/next placement persistence, dismiss/resume behavior, and finish-to-history behavior without changing their storage contract.
 - Exact-main build/tests/lint and device visual verification remain pending. No APK/emulator.
 
