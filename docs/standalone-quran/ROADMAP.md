@@ -93,3 +93,13 @@
 - [ ] One grouped exact-HEAD CI run must compile and lint `:quranApp`, `:quran-reader-ui`, `:quran-data`, and the Azkar host, and run the relevant unit tests.
 - CI is no-APK. No APK, emulator or device test has been started. `main` remains untouched.
 - The workflow now includes `:quranApp:compileDebugKotlin` and `:quranApp:lintDebug`; run the grouped gate after this coherent coding batch.
+
+
+## Download center completion update — 2026-12-29
+- [x] Standalone download center connected to signed catalog and pinned tafsir/word-meaning libraries.
+- [x] Package cards expose source/license/version/coverage/size, installed state, progress, cancel/retry and supported removal.
+- [x] Check available storage before pinned package downloads.
+- [x] Keep standalone recitation downloads in an app-private storage root, independent of Azkar's audio library.
+- [ ] Licensed translation package and installer.
+- [ ] Automated Tasmee recognition/comparison after privacy, accuracy and licensing review.
+- [ ] Grouped exact-HEAD CI compile/test/lint gate remains pending; no APK or emulator.
