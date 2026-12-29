@@ -176,3 +176,10 @@
 - [x] Keep end date optional and clearable; persist selected local date/time values.
 - [ ] Verify all center visibility and scheduling changes in exact-HEAD CI.
 - [ ] Physical phone/tablet layout and lifecycle acceptance remains open.
+
+
+## Pass 56 — Tasmee workflow
+- [x] Allow a Tasmee session to cover one ayah or a contiguous range within a surah.
+- [x] Persist the full selected reference list with the local private recording.
+- [ ] Verify multi-ayah recording and all center changes in exact-HEAD CI.
+- [ ] Automatic recognition/comparison remains blocked on a licensed, offline-capable and privacy-reviewed approach.

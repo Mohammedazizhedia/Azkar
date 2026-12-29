@@ -174,3 +174,9 @@
 - Replaced manual YYYY-MM-DD and hour/minute text entry in the standalone plan editor with native calendar date pickers and a native 12-hour time picker.
 - Optional end date can be cleared; reminder time is stored as canonical LocalTime.
 - Source commit: `ad9aaf8c2c0061bd81b9a8f4b5cd6cabdf9463c4`. Exact-HEAD no-APK CI requested next.
+
+
+## Pass 56 — multi-ayah Tasmee sessions (2026-12-29)
+- Tasmee recording now accepts a contiguous ayah range within one surah instead of forcing a single ayah.
+- The exact selected ayah references are shown during recording and persisted together with the local private audio file; manual mistake annotation remains per exact ayah reference.
+- Source commit: `ff241f52ddd419cffe9b6d9abca87c983faff322`. No speech recognition/comparison was introduced; it remains explicitly unavailable.

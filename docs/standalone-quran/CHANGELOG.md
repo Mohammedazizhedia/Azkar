@@ -118,3 +118,8 @@
 ## 2026-12-29 — Pass 55
 - Plan creation now uses native date and 12-hour time pickers instead of manual date/time text entry.
 - Commit: `ad9aaf8`; no APK/emulator; CI pending.
+
+
+## 2026-12-29 — Pass 56
+- Tasmee recording supports a selected ayah range within one surah and stores all selected references with the private local recording.
+- Commit: `ff241f5`; no APK/emulator; CI pending.
