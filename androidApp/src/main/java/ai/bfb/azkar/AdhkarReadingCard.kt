@@ -181,43 +181,33 @@ internal fun AdhkarReadingCard(
                 )
             }
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val compactHeader = maxWidth < 380.dp
-            if (compactHeader) {
-                // On narrow phones, move status to its own line so actions keep their touch targets.
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                            AdhkarReadingHeaderMetadata(dhikr, sequenceNumber, readingContentColor, palette, fontScale)
-                        }
-                        AdhkarReadingHeaderActions(
-                            dhikr, showManagementActions, showReorderHandle, isFavorite, note, palette,
-                            onToggleFavorite, onSaveNote, onEditDhikr, onMoveToTrash,
-                            reorderListState, reorderVisibleIds, onReorderDrop, onReorderTargetChanged
-                        )
-                    }
-                    AdhkarReadingHeaderStatus(count, target, palette, Modifier.fillMaxWidth(), compactCompletionLabel || dailyPlanPresentation)
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    AdhkarReadingHeaderMetadata(dhikr, sequenceNumber, readingContentColor, palette, fontScale)
                 }
-            } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                        AdhkarReadingHeaderMetadata(dhikr, sequenceNumber, readingContentColor, palette, fontScale)
-                    }
-                    AdhkarReadingHeaderStatus(count, target, palette, Modifier.width(84.dp), compactCompletionLabel || dailyPlanPresentation)
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                        AdhkarReadingHeaderActions(
-                            dhikr, showManagementActions, showReorderHandle, isFavorite, note, palette,
-                            onToggleFavorite, onSaveNote, onEditDhikr, onMoveToTrash,
-                            reorderListState, reorderVisibleIds, onReorderDrop, onReorderTargetChanged
-                        )
-                    }
-                }
+                AdhkarReadingHeaderActions(
+                    dhikr, showManagementActions, showReorderHandle, isFavorite, note, palette,
+                    onToggleFavorite, onSaveNote, onEditDhikr, onMoveToTrash,
+                    reorderListState, reorderVisibleIds, onReorderDrop, onReorderTargetChanged
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AdhkarReadingHeaderStatus(
+                    count, target, palette, Modifier,
+                    compactCompletionLabel || dailyPlanPresentation
+                )
             }
         }
         Spacer(Modifier.height(5.dp))
@@ -299,15 +289,24 @@ private fun AdhkarReadingHeaderMetadata(
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text(dhikr.categoryLabel, color = palette.accent, fontSize = (9 * fontScale).sp,
-            fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text("ذكر $sequenceNumber", color = palette.muted, fontSize = 8.sp,
-            fontWeight = FontWeight.SemiBold, maxLines = 1)
-        Text(dhikr.title, modifier = Modifier.weight(1f, fill = false), color = readingContentColor,
-            fontSize = (10 * fontScale).sp, fontWeight = FontWeight.Bold, maxLines = 1,
-            overflow = TextOverflow.Ellipsis)
+        Text(
+            "ذكر $sequenceNumber",
+            color = palette.muted,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1
+        )
+        Text(
+            dhikr.title,
+            modifier = Modifier.weight(1f),
+            color = readingContentColor,
+            fontSize = (11 * fontScale).sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
