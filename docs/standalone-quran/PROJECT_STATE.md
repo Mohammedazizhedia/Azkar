@@ -351,3 +351,10 @@
 
 - Tasmee ASR candidate assessed: Tilawi FastConformer Quran model (CC BY 4.0, ~88 MB ONNX weights) with MIT-licensed on-device CTC/verse-matching core; source reports local inference and conservative no-match behavior. Integration still requires a Kotlin/ONNX runtime adapter, model/package integrity metadata, CPU/RAM/battery profiling on the target MatePad, and app-level attribution. No model shipped yet.
 - Audio offline-rights gate remains open: MP3Quran API documentation identifies the API itself as UNLICENSED; that is not a recording-specific grant for offline redistribution. Keep the existing offline audio path gated pending explicit rights confirmation for the actual recordings.
+
+
+## Pass 77 — translation center compile repair and opt-in entry (2026-12-29)
+- Corrected the translation screen's repository reference to use the existing same-package `QuranStandaloneDownloadRepository`; removed the invalid Compose `weight` import while retaining RowScope usage.
+- Added the missing `onOpenTranslations` contract and visible opt-in navigation from the existing download center to the translation center.
+- No new module, screen route, storage root or download manager was introduced. No content package is bundled or auto-downloaded; the user explicitly chooses each optional package.
+- Exact-head no-APK CI is required. No APK, emulator/device test or merge to `main`.
