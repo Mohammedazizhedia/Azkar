@@ -288,3 +288,8 @@
 - [x] Correct compile and recurrence-test issues reported by the previous CI run.
 - [ ] Pass exact-head unit tests, Android test compilation, Kotlin compilation and lint.
 - [ ] Licensed translation installer, recording-specific offline audio redistribution clearance, automatic Tasmee comparison, and physical-device accessibility/lifecycle acceptance remain open.
+
+
+## Pass 73 — recurrence test ordering
+- [x] Assert the selected weekday set independently of chronological date ordering.
+- [ ] Re-run exact-head no-APK CI after the recurrence fixture/assertion correction.

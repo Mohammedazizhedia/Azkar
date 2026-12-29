@@ -201,3 +201,7 @@
 ## 2026-12-29 — Pass 72
 - Requested a new exact-head no-APK CI run after the center visibility, calendar, package loading, rights-state and Kotlin/test fixes.
 - No APK or emulator.
+
+
+## 2026-12-29 — Pass 73
+- Corrected the custom weekday test assertion to compare the ISO weekday set, not a sorted sequence that conflicts with chronological dates crossing the week boundary.

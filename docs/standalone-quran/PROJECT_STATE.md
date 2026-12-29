@@ -268,3 +268,7 @@
 - Latest source head includes responsive 16-destination dashboard, dedicated standalone monthly calendar with plan-center return navigation, visible Tasmee comparison state, recitation search/loading and rights states, package-center loading/retry, and explicit pending translation/audio package status cards.
 - Compile corrections: explicit plan-list decoder generic; removed invalid explicit Compose `layout.weight` imports; corrected the custom weekday test fixture to Monday/Wednesday/Friday ISO values.
 - Requesting exact-head Kotlin tests, Android test compilation, compile and lint. No APK, emulator or device run.
+
+
+## Pass 73 — chronological weekday assertion
+- Tightened the custom weekday test correction: the plan selects ISO weekdays Monday/Wednesday/Friday, while the date range is chronological (Wednesday, Friday, then Monday). The assertion now compares the selected weekday set rather than incorrectly assuming the weekday numbers are sorted by date.
