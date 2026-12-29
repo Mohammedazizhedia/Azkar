@@ -70,6 +70,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanVerifiedMigrationReader
 import ai.bfb.azkar.data.dailyplan.DailyPlanDashboardV2Presentation
 import ai.bfb.azkar.data.dailyplan.DailyPlanDateProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore
+import ai.bfb.azkar.data.dailyplan.AchievementUnitsTotal
 import ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgress
 import ai.bfb.azkar.data.dailyplan.DailyPlanV2PrayerProgressStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanQuranRuleRepository
@@ -839,6 +840,9 @@ internal fun DailyPlanDashboardV2Content(
                 ?: emptyMap()
         )
     }
+    var allTimeAdhkarCumulativeTotal by remember { mutableStateOf(0L) }
+    var selectedDateAdhkarTotals by remember { mutableStateOf(AchievementUnitsTotal(0L, 0L)) }
+    var allTimeAdhkarTotals by remember { mutableStateOf(AchievementUnitsTotal(0L, 0L)) }
     var prayerProgressDay by remember(source) {
         mutableStateOf(
             (source as? DailyPlanDashboardSource.OpenV2)?.date
@@ -923,6 +927,26 @@ internal fun DailyPlanDashboardV2Content(
                         )
                         val allAdhkarCumulativeTotal =
                             dailyPlanAllAdhkarCumulativeTotal(dailyDhikrTotals, dailyDhikrContextTotals)
+                        LaunchedEffect(presentation.date, operationalToday, refreshToken) {
+                            val totals = withContext(Dispatchers.IO) {
+                                Triple(
+                                    runCatching { dhikrProgressStore.allTimeCumulativeTotal(operationalToday) }.getOrDefault(0L),
+                                    runCatching {
+                                        achievementRepository.adhkarTotalsForDate(
+                                            presentation.date, operationalToday, ZoneId.systemDefault().id
+                                        )
+                                    }.getOrDefault(AchievementUnitsTotal(0L, 0L)),
+                                    runCatching {
+                                        achievementRepository.allTimeAdhkarTotals(
+                                            operationalToday, ZoneId.systemDefault().id
+                                        )
+                                    }.getOrDefault(AchievementUnitsTotal(0L, 0L))
+                                )
+                            }
+                            allTimeAdhkarCumulativeTotal = totals.first
+                            selectedDateAdhkarTotals = totals.second
+                            allTimeAdhkarTotals = totals.third
+                        }
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
@@ -931,21 +955,45 @@ internal fun DailyPlanDashboardV2Content(
                             tonalElevation = 0.dp,
                             shadowElevation = 3.dp
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+                                verticalArrangement = Arrangement.spacedBy(9.dp)
                             ) {
-                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text("إجمالي تكرارات الأذكار", color = palette.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                    Text("مجموع كل الأذكار في هذا اليوم", color = palette.muted, fontSize = 10.sp)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text("تكرارات التاريخ المحدد", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        Text("الإجمالي التراكمي لكل الأيام", color = palette.muted, fontSize = 10.sp)
+                                    }
+                                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(allAdhkarCumulativeTotal.toString(), color = palette.accent, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                                        Text(allTimeAdhkarCumulativeTotal.toString(), color = palette.accent, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                                    }
                                 }
-                                Text(
-                                    allAdhkarCumulativeTotal.toString(),
-                                    color = palette.accent,
-                                    fontSize = 23.sp,
-                                    fontWeight = FontWeight.ExtraBold
-                                )
+                                androidx.compose.material3.HorizontalDivider(color = palette.accent.copy(alpha = 0.16f))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text("المنجز / المستهدف", color = palette.text, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text("مجموع كل الأيام", color = palette.muted, fontSize = 10.sp)
+                                    }
+                                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(
+                                            "${selectedDateAdhkarTotals.completedUnits} / ${selectedDateAdhkarTotals.targetUnits}",
+                                            color = palette.accent, fontSize = 15.sp, fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            "${allTimeAdhkarTotals.completedUnits} / ${allTimeAdhkarTotals.targetUnits}",
+                                            color = palette.accent, fontSize = 15.sp, fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
                             }
                         }
                         presentation.legacyFallbackReason?.let { reason ->
