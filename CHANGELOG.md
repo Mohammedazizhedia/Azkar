@@ -1,3 +1,9 @@
+## 2026-12-29 — Restore V13 tree-based Daily Plan group creation
+- Restored create-from-V13-tree and saved-group linking; groups are saved through the unified group manager before plan rules are written.
+- Daily Plan picker shows all V13 groups/subgroups and their adhkar, collapsed by default with nested expansion and whole-group/subgroup/item selection.
+- Preserved all subgroup memberships and normalized legacy aliases to canonical V13 content IDs. Required time and optional shared-calendar end date remain enforced.
+- Verification pending; no APK or emulator.
+
 ## 2026-12-29 — V13 source selection terminology
 - Updated source-selection documentation and validation messages to refer to the active V13 catalog, not V12. Updated the daily-plan source-selection test fixture.
 
