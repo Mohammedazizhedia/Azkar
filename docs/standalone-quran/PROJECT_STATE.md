@@ -100,3 +100,8 @@
 
 ## Final exact-HEAD verification request — 2026-12-29
 - Validate the final bookmark-label and download-completion updates together with the standalone host, shared Quran modules and Azkar host. No APK, emulator or device tests.
+
+- Hardened the download-center state mapping for nullable WorkManager states; final compile gate follows.
+
+## Final compile gate — 2026-12-29
+- Run grouped exact-HEAD compile/tests/lint after the download-center, named-bookmark and standalone-audio isolation changes. APK and emulator/device work remain excluded.
