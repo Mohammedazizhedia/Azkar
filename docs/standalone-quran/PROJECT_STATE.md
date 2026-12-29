@@ -25,3 +25,6 @@
 - Created :quran-reader-ui, wired it into the current Android host, and added reusable Arabic RTL dashboard and center surfaces for wird/khatmah, hifz/revision, tasmee', content packages, Quran topics and recitation library.
 - Added focused domain tests for recurrence, verified-event de-duplication, khatmah allocation, review scheduling and separated progress metrics. Test fixture correction was applied before the grouped CI gate.
 - Important boundary: this is a domain/UI foundation, not completion of the interactive centers. Persistent Android repository adapters, reader rendering/navigation, actual source-backed topic datasets, audio rights clearance and the standalone quranApp host remain open. No APK/emulator/device run or main merge.
+
+- Extracted the actual Quran.ws QVP native page surface and QTD1 Tajweed rendering adapter into :quran-reader-ui. The original source files were archived before removal. The reusable UI compiles against the pinned QVP AAR; the application host supplies the runtime AAR so the library does not embed a local AAR inside its own artifact.
+- Updated the Quranpedia source-verification script to read the pinned Ed25519 key from QuranCatalogTrust.kt, matching the earlier trust-provider extraction rather than the removed BuildConfig field.
