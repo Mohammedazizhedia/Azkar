@@ -26,6 +26,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.weight
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
@@ -787,6 +793,49 @@ class QuranStandaloneActivity : ComponentActivity() {
                         title = { Text("تقويم الأوراد والختمات") },
                         text = { Text(upcoming.ifEmpty { listOf("لا توجد مواعيد مجدولة حاليًا.") }.joinToString("\n")) },
                         confirmButton = { TextButton(onClick = { showCalendar = false }) { Text("إغلاق") } }
+                    )
+                }                if (showSearch) {
+                    AlertDialog(
+                        onDismissRequest = { showSearch = false },
+                        title = { Text("البحث في القرآن") },
+                        text = {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                androidx.compose.material3.OutlinedTextField(
+                                    value = searchQuery,
+                                    onValueChange = { searchQuery = it },
+                                    label = { Text("كلمة أو عبارة من القرآن") },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Button(onClick = {
+                                    scope.launch {
+                                        try {
+                                            val corpus = withContext(Dispatchers.IO) { QuranOfflinePackageRepository(applicationContext).load() }
+                                                ?: error("ثبّت حزمة نص القرآن من مركز التنزيل أولًا.")
+                                            searchResults = QuranSearchEngine.search(corpus.ayahs, searchQuery, limit = 100)
+                                            searchError = if (searchResults.isEmpty()) "لا توجد نتائج مطابقة." else null
+                                        } catch (failure: Exception) {
+                                            searchError = failure.message ?: "تعذر البحث في المصحف."
+                                            searchResults = emptyList()
+                                        }
+                                    }
+                                }, enabled = searchQuery.isNotBlank()) { Text("بحث") }
+                                searchError?.let { Text(it, color = androidx.compose.ui.graphics.Color(0xFFE6A09A)) }
+                                LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
+                                    items(searchResults, key = { it.surahNumber.toString() + ":" + it.ayahNumber }) { hit ->
+                                        Column(Modifier.fillMaxWidth().clickable {
+                                            readerPageNumber = hit.pageNumber
+                                            selectedCenter = QuranCenterDestination.MUSHAF
+                                            showSearch = false
+                                        }.padding(vertical = 7.dp)) {
+                                            Text(hit.exactArabicText, color = androidx.compose.ui.graphics.Color(0xFFE7E0D1))
+                                            Text("سورة ${hit.surahNumber} • آية ${hit.ayahNumber} • صفحة ${hit.pageNumber}", color = androidx.compose.ui.graphics.Color(0xFFC6A66A), fontSize = 10.sp)
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        confirmButton = { TextButton(onClick = { showSearch = false }) { Text("إغلاق") } }
                     )
                 }
             }
