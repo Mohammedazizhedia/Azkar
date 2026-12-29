@@ -11,3 +11,6 @@
 ### Next bounded data extraction slice
 - Extract the Quran package install/store seam and its host-specific storage root adapter without changing installed package layout.
 - Then extract tafsir and word-meaning workers behind host-neutral validation/install contracts while leaving WorkManager orchestration host-owned until explicitly abstracted.
+
+
+[verify] ci(quran): verify signed catalog client, shared worker validation and extracted data modules on exact HEAD. No APK or emulator.
