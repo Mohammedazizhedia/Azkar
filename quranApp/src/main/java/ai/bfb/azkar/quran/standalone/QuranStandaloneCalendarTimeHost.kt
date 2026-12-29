@@ -127,7 +127,7 @@ class QuranStandaloneCalendarTimeHost(context: Context) : QuranCalendarTimeHost 
                 requireNotNull(input.getString(KEY_RECURRENCE))
             )
             val start = LocalDate.parse(requireNotNull(input.getString(KEY_START_DATE)))
-            val end = input.getString(KEY_END_DATE)?.takeIf { it.isNotBlank() }?.let(LocalDate::parse)
+            val end = input.getString(KEY_END_DATE)?.takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
             val weekdays = input.getString(KEY_WEEKDAYS).orEmpty()
                 .split(',').filter { it.isNotBlank() }.map(String::toInt).toSet()
             val time = LocalTime.parse(requireNotNull(input.getString(KEY_TIME)))
