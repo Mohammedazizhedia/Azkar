@@ -107,7 +107,7 @@ internal fun AdhkarTextSurface(
         referenceLabel?.let {
             Text(
                 it,
-                color = accentColor,
+                color = accentContrastColor,
                 fontSize = (11 * fontScale).sp,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
