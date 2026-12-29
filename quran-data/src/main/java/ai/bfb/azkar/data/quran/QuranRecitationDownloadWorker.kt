@@ -23,7 +23,20 @@ class QuranRecitationDownloadWorker(
         val recitationCode = inputData.getString(KEY_READ_CODE).orEmpty()
         val surah = inputData.getInt(KEY_SURAH, -1)
         if (!Regex("^[a-z0-9-]+/r[1-9][0-9]*$").matches(recitationCode) || surah !in 1..114) return failure("بيانات تنزيل التلاوة غير صالحة.")
-        val store = QuranRecitationLibraryStore(applicationContext)
+        val storageDirectory = inputData.getString(KEY_STORAGE_DIRECTORY)
+        val store = if (storageDirectory.isNullOrBlank()) {
+            QuranRecitationLibraryStore(applicationContext)
+        } else {
+            require(!storageDirectory.startsWith("/") && !storageDirectory.contains("..")) {
+                "مسار مكتبة التلاوة غير صالح."
+            }
+            val filesRoot = applicationContext.filesDir.canonicalFile
+            val storageRoot = java.io.File(filesRoot, storageDirectory).canonicalFile
+            require(storageRoot.path.startsWith(filesRoot.path + java.io.File.separator)) {
+                "مسار مكتبة التلاوة خارج مساحة التطبيق."
+            }
+            QuranRecitationLibraryStore(applicationContext, storageRoot)
+        }
         val target = store.fileFor(recitationCode, surah)
         val partial = store.partialFileFor(recitationCode, surah)
         if (store.hasAudioFile(recitationCode, surah)) {
