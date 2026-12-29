@@ -93,7 +93,7 @@ dependencies {
     implementation(project(":quran-reader-ui"))
     // Runtime QVP dependency is supplied by the host; the reusable library compiles against it only.
     implementation(files(rootProject.project(":quran-reader-ui").layout.buildDirectory.file("quran-ws/qvp-android-0.11.0.aar"))
-        .builtBy(rootProject.project(":quran-reader-ui").tasks.named("downloadQvpAar")))
+        .builtBy(":quran-reader-ui:downloadQvpAar"))
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.10.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")

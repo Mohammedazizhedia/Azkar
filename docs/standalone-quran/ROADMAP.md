@@ -108,3 +108,14 @@
 
 - [x] Gate offline recitation downloads until recording-specific redistribution rights are verified, and remove idle WorkManager polling from the streaming-only screen.
 - [x] Prevent unsupported translation/recitation catalog entries from exposing a download action before a compatible installer exists.
+
+
+## Pass 48 — standalone host build-gate repair (2026-12-29)
+- [x] Identify exact CI failure: eager lookup of `:quran-reader-ui:downloadQvpAar` from the Android host build scripts before the library task is registered.
+- [x] Replace eager task-provider lookup with the explicit cross-project task path in both host AAR dependencies.
+- [ ] Pass exact-head grouped no-APK CI: domain/data unit tests, reader UI lint, standalone app compile/lint, and Azkar host unit tests/compile/lint.
+- [ ] Complete physical phone/tablet acceptance, accessibility and lifecycle review.
+- [ ] Add licensed translation downloader/installer; keep unavailable packages non-downloadable until source/license and installer are approved.
+- [ ] Keep offline recitation downloads disabled until per-recording redistribution rights are verified.
+- [ ] Define and approve a privacy-preserving, licensed offline Tasmee comparison approach before implementing automatic recognition.
+- No APK or emulator unless explicitly requested.

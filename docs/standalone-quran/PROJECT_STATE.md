@@ -118,3 +118,10 @@
 
 ## Final verification — 2026-12-29
 - Verify the removal confirmation and unsupported-installer guards with all standalone centers and shared/host modules. No APK, emulator or device tests.
+
+
+## Pass 48 — standalone host QVP task dependency fix (2026-12-29)
+- Exact-head verification run 52496710979 reached Gradle configuration and failed before unit tests/compilation because `:androidApp` eagerly queried `:quran-reader-ui:downloadQvpAar` before the library project had registered that task.
+- Replaced eager cross-project `tasks.named(...)` lookups in both `:androidApp` and standalone `:quranApp` with the explicit Gradle task path in the AAR file collection's `builtBy` dependency. This keeps the pinned QVP AAR download/verification owned by `:quran-reader-ui` and makes both hosts consume the same task without eager project evaluation.
+- This is a build-configuration correction only; no center behavior, package identity, storage namespace, Quran content, signing, or app version was changed.
+- Next gate: exact-head grouped no-APK CI for `:quran-domain`, `:quran-data`, `:quran-reader-ui`, `:quranApp`, and `:androidApp`. No APK or emulator.
