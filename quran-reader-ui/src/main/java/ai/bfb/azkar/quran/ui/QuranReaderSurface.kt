@@ -89,15 +89,15 @@ fun QuranReaderSurface(
     onOpenTafsir: () -> Unit,
     onOpenRecitations: () -> Unit,
     onOpenDownloads: () -> Unit,
-    onMarkPageRead: (() -> Unit)? = null,
-    onSaveBookmark: (() -> Unit)? = null,
-    onSaveNote: (() -> Unit)? = null,
     statusMessage: String? = null,
     onWordTap: ((String) -> Boolean)? = null,
     onWordLongPress: ((String) -> Unit)? = null,
     onEmptyPageTap: (() -> Unit)? = null,
     onVerticalSwipe: ((Int) -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onMarkPageRead: (() -> Unit)? = null,
+    onSaveBookmark: (() -> Unit)? = null,
+    onSaveNote: (() -> Unit)? = null
 ) {
     var settingsOpen by remember { mutableStateOf(false) }
     Surface(modifier = modifier.fillMaxSize(), color = Color(0xFF101512)) {
