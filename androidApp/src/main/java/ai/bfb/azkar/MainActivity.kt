@@ -3276,7 +3276,8 @@ private fun AzkarApp(
                                 surfaceColor = palette.surface,
                                 textColor = palette.text,
                                 mutedColor = palette.muted
-                            )                        }
+                            )
+                        }
                         itemsIndexed(renderedAdhkar, key = { _, item -> item.id }) { index, dhikr ->
                         val inPlanSession = dailyPlanSessionDhikrIds != null
                         val sessionProgressId = dhikr.canonicalDhikrId
