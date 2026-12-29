@@ -288,6 +288,23 @@ private fun compositeTextColor(foreground: Color, background: Color): Color {
     )
 }
 
+private fun compositeSurfaceOver(surface: Color, backdrop: Color): Color {
+    val alpha = surface.alpha
+    return Color(
+        red = surface.red * alpha + backdrop.red * (1f - alpha),
+        green = surface.green * alpha + backdrop.green * (1f - alpha),
+        blue = surface.blue * alpha + backdrop.blue * (1f - alpha),
+        alpha = 1f
+    )
+}
+
+private fun renderedSurfaceCandidates(surface: Color): List<Color> =
+    if (surface.alpha >= 0.999f) listOf(surface.copy(alpha = 1f))
+    else listOf(
+        compositeSurfaceOver(surface, Color.Black),
+        compositeSurfaceOver(surface, Color.White)
+    )
+
 private fun contrastAgainst(foreground: Color, background: Color): Double =
     contrastRatio(compositeTextColor(foreground, background), background)
 
@@ -303,8 +320,9 @@ private fun Color.toHexRgb(): String = String.format(Locale.US, "#%02X%02X%02X",
 internal fun ensureContrast(foreground: Color, backgrounds: List<Color>, minimum: Double = 4.5): Color {
     val surfaces = backgrounds.ifEmpty { listOf(Color.White) }
     val base = foreground.copy(alpha = 1f)
+    val renderedSurfaces = surfaces.flatMap(::renderedSurfaceCandidates)
     fun worstCase(candidate: Color): Double =
-        surfaces.minOf { background -> contrastAgainst(candidate, background) }
+        renderedSurfaces.minOf { background -> contrastAgainst(candidate, background) }
 
     if (worstCase(foreground) >= minimum) return foreground
     val candidates = buildList {
@@ -4545,6 +4563,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                     appSettings = appSettings.copy(
                         appearanceMode = AppearanceMode.SYSTEM,
                         themeId = ThemeId.EMERALD_SANCTUARY,
+                        themePaletteCustomizations = emptyMap(),
                         accessibility = AccessibilitySettings()
                     )
                     persistAppSettings(appSettings)
