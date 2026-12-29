@@ -379,3 +379,10 @@
 - This aligns the assertion with the V13-only source fixture; no runtime content was changed.
 - Fix commit: `873db7fe74653faaa1dd6264581e69c8705d67b8`.
 - Exact-main verification pending; no APK/emulator.
+
+
+## 2026-12-29 — Daily Plan adhkar save/edit correctness
+- Fixed recurrence-kind transitions during edit: routine → one-time now migrates into scheduled rules, and scheduled one-time → recurring migrates into routine rules.
+- Preserved the edited item's ID, completion count and enabled state, as well as all sibling items in the original rule.
+- Added instrumentation tests for both transitions and aligned the group-controller test fixture and validation wording with V13.
+- Confirmed required/optional editor fields and the create-group rollback path; exact-main verification pending. No APK/emulator.
