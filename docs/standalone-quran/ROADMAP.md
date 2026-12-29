@@ -79,6 +79,7 @@
 - [x] Tasmee center with private local audio recording, playback and deletion. Automatic speech-to-text/recitation comparison is not yet implemented; attempts remain explicitly marked as not compared.
 - [x] Quran topics center with topic descriptions and linked ayah references.
 - [x] Private personal library for bookmarks and recent searches.
+- [x] Standalone statistics and settings centers, notification permission handling, persisted reader appearance and private ayah notes.
 
 ### Remaining product work
 - [x] Global statistics and standalone reader settings centers are connected, including notification permission and persisted reader appearance.
