@@ -10,6 +10,7 @@ class AppSettingsTest {
         val settings = AppSettings()
 
         assertEquals(AppearanceMode.SYSTEM, settings.appearanceMode)
+        assertEquals(ThemeId.EMERALD_SANCTUARY, settings.themeId)
         assertEquals(1, settings.globalRepetitionDefault)
         assertEquals(false, settings.useIjtihadiCounts)
         assertEquals(AdhkarCardDesign.NEW, settings.accessibility.adhkarCardDesign)
