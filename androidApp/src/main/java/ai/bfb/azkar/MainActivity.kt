@@ -3413,7 +3413,7 @@ private fun AzkarApp(
                                             )
                                         }
                                     } else {
-                                        val operationId = persistVisibilityOperation(DhikrVisibilityOperationKind.HIDE, listOf(dhikr.id))
+                                        persistVisibilityOperation(DhikrVisibilityOperationKind.HIDE, listOf(dhikr.id))
                                         val nextHidden = dismissedCompletedIds + dhikr.id
                                         prefs.edit().putStringSet(dismissedPreferenceKey, nextHidden).apply()
                                         dismissedCompletedIds = nextHidden
