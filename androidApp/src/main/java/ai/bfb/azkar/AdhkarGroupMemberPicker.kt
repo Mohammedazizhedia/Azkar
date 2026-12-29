@@ -181,7 +181,8 @@ internal fun AdhkarGroupMemberPicker(
                             val subgroup = subgroupOptions.first().subgroupTitle.ifBlank { "بدون مجموعة فرعية" }
                             val subgroupIds = subgroupOptions.map { it.selectionId }.toSet()
                             val subgroupKey = "$sectionKey:$subgroupId"
-                            item(key = "subgroup:$subgroupKey") {
+                            val isUngrouped = subgroupId == "ungrouped"
+                            if (!collapsibleTree || !isUngrouped) item(key = "subgroup:$subgroupKey") {
                                 Row(
                                     Modifier.fillMaxWidth().padding(start = 13.dp).clickable {
                                         onSelectionChange(
@@ -210,7 +211,7 @@ internal fun AdhkarGroupMemberPicker(
                                     }
                                 }
                             }
-                            if (!collapsibleTree || subgroupKey in expandedSubgroups || search.isNotBlank()) items(subgroupOptions, key = { "member:${it.id}" }) { option ->
+                            if (!collapsibleTree || isUngrouped || subgroupKey in expandedSubgroups || search.isNotBlank()) items(subgroupOptions, key = { "member:${it.id}" }) { option ->
                                 Row(
                                     Modifier.fillMaxWidth()
                                         .onGloballyPositioned { coordinates ->
