@@ -482,3 +482,5 @@
 - [x] Fix missing rule-model imports found by the previous CI run.
 - [ ] Pass exact-main unit tests, Android compilation, and lint.
 - [ ] User device confirmation; no APK/emulator unless explicitly requested.
+
+<!-- [verify] Restore Daily Plan 100+ target completion action and validate rule repository imports; no APK or emulator -->
