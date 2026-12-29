@@ -203,34 +203,16 @@ internal fun DailyPlanAdhkarCard(
                     }
                 }
             }
-            val status: @Composable () -> Unit = {
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text(if (isCompleted) { if (compactCompletionLabel) "اكتمل" else "مكتمل" } else { if (compactCompletionLabel) "غير مكتمل" else "غير مكتملة" }, color = ensureContrast(completionColor, listOf(palette.surface)),
-                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        androidx.compose.foundation.layout.Box(Modifier.size(14.dp).clip(CircleShape)
-                            .background(if (isCompleted) Color(0xFF2E9D72) else Color.Transparent)
-                            .border(1.6.dp, if (isCompleted) Color(0xFF2E9D72) else palette.muted, CircleShape),
-                            contentAlignment = Alignment.Center) {
-                            if (isCompleted) Text("✓", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Black, lineHeight = 10.sp)
-                        }
-                    }
-                    Text(if (targetFirstCounter || dailyPlanPresentation) dailyPlanAdhkarProgressLabel(target, count) else "$count / $target",
-                        color = palette.muted, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
-                }
-            }
             if (compactHeader) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { metadata() }
                         actions()
                     }
-                    status()
                 }
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { metadata() }
-                    status()
                     actions()
                 }
             }
