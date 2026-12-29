@@ -358,3 +358,11 @@
 - Added the missing `onOpenTranslations` contract and visible opt-in navigation from the existing download center to the translation center.
 - No new module, screen route, storage root or download manager was introduced. No content package is bundled or auto-downloaded; the user explicitly chooses each optional package.
 - Exact-head no-APK CI is required. No APK, emulator/device test or merge to `main`.
+
+
+## Pass 78 — explicit opt-in for optional reader assets (2026-12-29)
+- Removed the hidden network-install fallback from page loading for Tajweed scheme data and Quran ornaments. Reader page navigation now reads only already-installed, verified files.
+- Enabling either optional setting opens a confirmation dialog. The user must press “تنزيل وتفعيل” before the existing downloader runs; “ليس الآن” leaves the asset disabled and the Mushaf remains readable.
+- Added a local-only verified ornament cache read and tests proving missing/corrupt optional assets are rejected without fetching.
+- Base APK remains free of optional translation, tafsir, word-meaning, Tajweed, ornament, recitation and ASR packages. No background or first-launch package downloads; optional downloads require an explicit user action.
+- CI pending. No APK, emulator/device test or main merge.
