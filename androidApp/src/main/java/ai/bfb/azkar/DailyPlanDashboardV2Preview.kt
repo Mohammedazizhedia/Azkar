@@ -1668,19 +1668,20 @@ internal fun DailyPlanDashboardV2Content(
                                                     projected.item.adhkarGroupId.isNullOrBlank() &&
                                                     (projected.item.canonicalContentId != null || projected.item.sourcePlacementId != null)
                                             }
-                                            .distinctBy { projected ->
-                                                projected.item.canonicalContentId
-                                                    ?: projected.item.sourcePlacementId?.let { (officialPlacementById[it] ?: v11PlacementById[it])?.dhikrId }
-                                                    ?: projected.item.sourcePlacementId
-                                                    ?: projected.item.id
-                                            }
 
                                         if (directAdhkarItems.isNotEmpty()) {
                                             val directGroups = directAdhkarItems.groupBy {
                                                 Triple(it.placement, it.item.adhkarProgressContextId, it.origin)
                                             }
                                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                                directGroups.values.forEach { entries ->
+                                                directGroups.values.forEach { rawEntries ->
+                                                    val entries = rawEntries.distinctBy { projected ->
+                                                        projected.item.canonicalContentId
+                                                            ?: projected.item.sourcePlacementId?.let { placementId ->
+                                                                (officialPlacementById[placementId] ?: v11PlacementById[placementId])?.dhikrId
+                                                            }
+                                                            ?: projected.item.id
+                                                    }
                                                     val memberIds = entries.mapNotNull { projected ->
                                                         projected.item.canonicalContentId
                                                             ?: projected.item.sourcePlacementId?.let { placementId ->
@@ -1690,6 +1691,8 @@ internal fun DailyPlanDashboardV2Content(
                                                     if (memberIds.isNotEmpty()) {
                                                         val first = entries.first()
                                                         val groupTitle = first.item.adhkarGroupName ?: placementLabel(first.placement)
+                                                        val legacyGroupKey = "legacy|${first.placement}|${first.item.adhkarProgressContextId.orEmpty()}|${first.origin}"
+                                                        val isExpanded = expandedPlanAdhkarGroups[legacyGroupKey] == true
                                                         val targetMap = entries.mapNotNull { projected ->
                                                             projected.item.canonicalContentId?.let { it to projected.item.target.coerceAtLeast(1) }
                                                         }.toMap()
@@ -1701,28 +1704,43 @@ internal fun DailyPlanDashboardV2Content(
                                                             modifier = Modifier.fillMaxWidth()
                                                                 .border(1.dp, sectionAccent.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
                                                         ) {
-                                                            Row(
+                                                            Column(
                                                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
-                                                                verticalAlignment = Alignment.CenterVertically
+                                                                verticalArrangement = Arrangement.spacedBy(5.dp)
                                                             ) {
-                                                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                                    Text(groupTitle, color = sectionAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                                                    Text("${memberIds.size} أذكار • افتح المجموعة للقراءة والتسبيح", color = palette.muted, fontSize = 10.sp)
+                                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                                        Text(groupTitle, color = sectionAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                                                        Text("${memberIds.size} أذكار • ${if (isExpanded) "المحتوى ظاهر" else "المحتوى مطوي"}", color = palette.muted, fontSize = 10.sp)
+                                                                    }
+                                                                    TextButton(onClick = { pendingDeleteLegacyAdhkarGroup = entries }) {
+                                                                        Text("حذف المجموعة القديمة", color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                                                                    }
+                                                                    TextButton(onClick = {
+                                                                        expandedPlanAdhkarGroups[legacyGroupKey] = !isExpanded
+                                                                    }) { Text(if (isExpanded) "طي" else "عرض", color = sectionAccent, fontSize = 11.sp) }
+                                                                    TextButton(onClick = {
+                                                                        onOpenAdhkar(
+                                                                            memberIds,
+                                                                            targetMap,
+                                                                            presentation.date,
+                                                                            groupTitle,
+                                                                            first.item.adhkarGroupId,
+                                                                            contextId,
+                                                                            entries.map { it.item.id }
+                                                                        )
+                                                                    }) { Text("فتح", color = sectionAccent, fontSize = 11.sp) }
                                                                 }
-                                                                TextButton(onClick = { pendingDeleteLegacyAdhkarGroup = entries }) {
-                                                                    Text("حذف المجموعة القديمة", color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                                                                if (isExpanded) {
+                                                                    entries.forEach { entry ->
+                                                                        Text(
+                                                                            entry.item.title,
+                                                                            color = palette.text,
+                                                                            fontSize = 11.sp,
+                                                                            modifier = Modifier.fillMaxWidth().padding(start = 8.dp)
+                                                                        )
+                                                                    }
                                                                 }
-                                                                TextButton(onClick = {
-                                                                    onOpenAdhkar(
-                                                                        memberIds,
-                                                                        targetMap,
-                                                                        presentation.date,
-                                                                        groupTitle,
-                                                                        first.item.adhkarGroupId,
-                                                                        contextId,
-                                                                        entries.map { it.item.id }
-                                                                    )
-                                                                }) { Text("فتح المجموعة", color = sectionAccent, fontSize = 11.sp) }
                                                             }
                                                         }
                                                     }
