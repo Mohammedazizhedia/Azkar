@@ -168,10 +168,10 @@ internal fun Modifier.matteGoldReliefButton(
     enabled: Boolean = true,
     cornerRadiusDp: Float = 9f
 ): Modifier {
-    val darkGold = palette.background.red + palette.background.green + palette.background.blue < 1.5f &&
-        palette.accent.isMatteGoldAccent()
-    if (!darkGold) return this
-    val gold = matteGold3D(palette.accent, true)
+    val unifiedGold = palette.accent.isMatteGoldAccent()
+    if (!unifiedGold) return this
+    val darkSurface = palette.background.red + palette.background.green + palette.background.blue < 1.5f
+    val gold = matteGold3D(palette.accent, darkSurface)
     return drawBehind {
         val radius = cornerRadiusDp.dp.toPx()
         val corner = androidx.compose.ui.geometry.CornerRadius(radius, radius)
