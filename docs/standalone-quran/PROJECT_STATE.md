@@ -32,3 +32,6 @@
 - Added the plan lifecycle coordinator: resolves fixed or sequential targets against the verified 6,236-ayah index, materializes scheduled daily portions, schedules reminders through the host, records only verified assigned reading events, recomputes progress idempotently, supports missed-item rescheduling, and cancels reminders on completion/pause/deletion.
 - Added explicit per-plan event assignment to prevent one plan's reading progress from leaking into another; added tests for canonical target resolution, sequential allocation and month-end recurrence.
 - Updated both catalog trust-validation and catalog publishing scripts/tests to read the Ed25519 key from QuranCatalogTrust.kt after the key was moved out of BuildConfig.
+
+- Extracted Quran.ws Madinah package contract, atomic TAR.GZ installer, verified QVP/QVL page store and Hafs text source into :quran-data; moved their focused tests with them and archived the former host copies. Azkar WorkManager worker/scheduling adapter remains host-owned for now; its signed catalog validation now uses QuranSignedCatalogClient + QuranCatalogTrust.
+- Extracted reusable tafsir edition selector, offline commentary panel, translation study card and audio player controls into :quran-reader-ui; QuranReaderScreen now consumes these shared panels instead of owning duplicate implementations.
