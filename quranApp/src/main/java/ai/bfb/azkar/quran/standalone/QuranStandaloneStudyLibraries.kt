@@ -3,7 +3,6 @@ package ai.bfb.azkar.quran.standalone
 import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
 import ai.bfb.azkar.quranws.QuranWsHafsTextSource
 import ai.bfb.azkar.domain.quran.QuranTafsirAttribution
-import ai.bfb.azkar.domain.quran.QuranSurahCatalog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
