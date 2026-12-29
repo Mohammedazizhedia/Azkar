@@ -65,7 +65,7 @@ class DailyPlanGroupSourceSelectionTest {
     @Test
     fun dailyPlanMembershipRoundTripsThroughTheSameUserGroupController() {
         val source = AdhkarSourceGroupOption(
-            id = "v12_morning",
+            id = "v13_morning",
             name = "أذكار الصباح",
             itemIds = listOf("dhikr-a", "dhikr-b", "dhikr-c"),
             subgroups = listOf(
