@@ -21,6 +21,9 @@ import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.data.quranws.QuranWsPageStore
 import java.io.File
 import ai.bfb.azkar.data.quran.QuranSignedCatalogClient
+import ai.bfb.azkar.data.quran.QuranpediaTafsirPackageDownloadWorker
+import ai.bfb.azkar.data.quran.QuranicsWordMeaningPackageDownloadWorker
+import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
 import ai.bfb.azkar.data.quranws.QuranWsMadinahPackageContract
 import ai.bfb.azkar.data.quranws.QuranWsMadinahPagesDownloadWorker
 import java.net.URL
@@ -64,7 +67,7 @@ class QuranStandaloneDownloadRepository(context: Context) {
                     .addTag(TAG)
                     .addTag(uniqueName)
                     .build()
-                val previous = workInfo(item.packageId)?.state
+                val previous = workInfo(item)?.state
         val policy = if (previous == WorkInfo.State.FAILED || previous == WorkInfo.State.CANCELLED) {
             ExistingWorkPolicy.REPLACE
         } else {
@@ -114,6 +117,25 @@ class QuranStandaloneDownloadRepository(context: Context) {
                     .addTag(TAG).addTag(uniqueName).build()
                 workManager.enqueueUniqueWork(uniqueName, policy, request)
             }
+            "tafsir" -> {
+                val supportedTafsirIds = setOf(TafsirOfflinePackageStore.QURANPEDIA_BAGHAWI_PACKAGE_ID, TafsirOfflinePackageStore.QURANPEDIA_SAADI_PACKAGE_ID, TafsirOfflinePackageStore.QURANPEDIA_TABARI_PACKAGE_ID, TafsirOfflinePackageStore.QURANPEDIA_IBN_KATHIR_PACKAGE_ID)
+                require(item.packageId in supportedTafsirIds) { "حزمة التفسير غير معتمدة." }
+                require(item.sizeBytes in 1..(24L * 1024L * 1024L))
+                val tafsirWork = "quran-tafsir-" + item.packageId
+                val request = OneTimeWorkRequestBuilder<QuranpediaTafsirPackageDownloadWorker>()
+                    .setConstraints(constraints)
+                    .setInputData(workDataOf(QuranpediaTafsirPackageDownloadWorker.KEY_PACKAGE_ID to item.packageId))
+                    .addTag(TAG).addTag(tafsirWork).build()
+                enqueueUnique(tafsirWork, request, item)
+            }
+            QuranDownloadCatalogContract.CATEGORY_TAJWEED_WORD_MEANINGS -> {
+                require(item.packageId == QuranicsWordMeaningPackageDownloadWorker.EXPECTED_PACKAGE_ID) { "حزمة معاني الكلمات غير معتمدة." }
+                require(item.sourceName == QuranDownloadCatalogContract.TANZIL_SOURCE_NAME && item.sourceUrl == QuranDownloadCatalogContract.TANZIL_SOURCE_URL && item.licenseName == QuranDownloadCatalogContract.TANZIL_LICENSE_NAME && item.licenseUrl == QuranDownloadCatalogContract.TANZIL_LICENSE_URL) { "مصدر معاني الكلمات أو ترخيصها غير معتمد." }
+                val unique = QuranicsWordMeaningPackageDownloadWorker.UNIQUE_WORK_NAME
+                val request = OneTimeWorkRequestBuilder<QuranicsWordMeaningPackageDownloadWorker>()
+                    .setConstraints(constraints).addTag(TAG).addTag(unique).build()
+                enqueueUnique(unique, request, item)
+            }
             else -> error("هذه الحزمة تحتاج مخزنًا ومثبتًا مستقلين قبل السماح بتنزيلها.")
         }
     }
@@ -128,8 +150,7 @@ class QuranStandaloneDownloadRepository(context: Context) {
         workManager.cancelUniqueWork("quran-package-$packageId")
     }
 
-    fun workInfo(packageId: String): WorkInfo? =
-        workManager.getWorkInfosForUniqueWork("quran-package-$packageId").get().firstOrNull()
+    fun workInfo(item: QuranDownloadCatalogItem): WorkInfo? = workManager.getWorkInfosForUniqueWork(uniqueWorkName(item)).get().firstOrNull()
 
     fun isInstalled(item: QuranDownloadCatalogItem): Boolean = when (item.category) {
         QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT ->
