@@ -184,6 +184,10 @@ jobs:
             :quran-domain:test \
             :quran-data:testDebugUnitTest \
             :quran-data:lintDebug \
+            :quran-reader-ui:lintDebug \
+            :quranApp:testDebugUnitTest \
+            :quranApp:compileDebugKotlin \
+            :quranApp:lintDebug \
             :androidApp:testDebugUnitTest \
             :androidApp:compileDebugKotlin \
             :androidApp:compileReleaseKotlin \
