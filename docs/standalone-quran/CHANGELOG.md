@@ -77,3 +77,10 @@
 - Fixed the exact CI blocker in both Android hosts: the QVP AAR file collection now declares its producing task by the explicit `:quran-reader-ui:downloadQvpAar` task path instead of eagerly resolving a task provider during cross-project configuration.
 - The shared reader UI remains the owner of the pinned, SHA-256-verified QVP AAR; standalone and Azkar hosts consume the same artifact.
 - This patch changes build wiring only. Exact-head grouped no-APK CI is the acceptance gate; no APK, emulator or device test.
+
+
+## 2026-12-29 — Correct standalone automatic reading progress
+- Automatic page-exit reading now records to the general reading history even without active plans.
+- Only plans with a daily entry on the same operational date receive progress from the page event; unscheduled plans are excluded.
+- Prevented a second event from being recorded during screen disposal after a page was already confirmed.
+- Exact-head grouped no-APK CI pending; no APK or emulator.

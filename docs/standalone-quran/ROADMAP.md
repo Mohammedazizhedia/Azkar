@@ -119,3 +119,11 @@
 - [ ] Keep offline recitation downloads disabled until per-recording redistribution rights are verified.
 - [ ] Define and approve a privacy-preserving, licensed offline Tasmee comparison approach before implementing automatic recognition.
 - No APK or emulator unless explicitly requested.
+
+
+## Pass 49 — reader progress correctness
+- [x] Preserve verified general reading events when no plan is active.
+- [x] Assign automatic reading progress only to plans scheduled for the same operational date.
+- [x] Avoid duplicate page events when a confirmed page is disposed.
+- [ ] Pass exact-head grouped no-APK CI for domain/data/UI/standalone/Azkar host.
+- [ ] Complete physical phone/tablet, lifecycle and accessibility acceptance.

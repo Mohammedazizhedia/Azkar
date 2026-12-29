@@ -125,3 +125,10 @@
 - Replaced eager cross-project `tasks.named(...)` lookups in both `:androidApp` and standalone `:quranApp` with the explicit Gradle task path in the AAR file collection's `builtBy` dependency. This keeps the pinned QVP AAR download/verification owned by `:quran-reader-ui` and makes both hosts consume the same task without eager project evaluation.
 - This is a build-configuration correction only; no center behavior, package identity, storage namespace, Quran content, signing, or app version was changed.
 - Next gate: exact-head grouped no-APK CI for `:quran-domain`, `:quran-data`, `:quran-reader-ui`, `:quranApp`, and `:androidApp`. No APK or emulator.
+
+
+## Pass 49 — standalone reader progress assignment integrity (2026-12-29)
+- Corrected automatic page-exit recording to preserve general reading history even when no study plans are active.
+- Automatic reading events now update only active plans with a daily entry on the event's operational date, matching the explicit “mark page read” path. Unscheduled active plans no longer receive progress for unrelated reading.
+- Added a guard against recording the same page again on disposal after the user already confirmed it explicitly or through the dwell-based exit action.
+- This keeps parallel plans independent and makes reading statistics include verified reading outside an active plan. Exact-head no-APK CI is required; no APK or emulator.

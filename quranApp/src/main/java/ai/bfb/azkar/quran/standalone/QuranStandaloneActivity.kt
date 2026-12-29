@@ -180,15 +180,24 @@ class QuranStandaloneActivity : ComponentActivity() {
                 suspend fun recordReaderPage(pageNumber: Int) {
                     val startedAt = readerPageOpenedAt
                     val completedAt = System.currentTimeMillis()
+                    if (readerPageReadConfirmed && readerPageNumber == pageNumber) return
                     if (startedAt <= 0L || completedAt - startedAt < 5_000L || readerCorpus.isEmpty()) return
                     val pageAyahs = readerCorpus.withIndex().filter { it.value.pageNumber == pageNumber }
                     if (pageAyahs.isEmpty()) return
-                    val activePlanIds = plans.filter { it.status == QuranPlanStatus.ACTIVE }.map { it.id }.toSet()
-                    if (activePlanIds.isEmpty()) return
+                    val activePlans = plans.filter { it.status == QuranPlanStatus.ACTIVE }
                     val coordinator = QuranStudyCenterCoordinator(host.studyRepository, host.calendarTime, readerCorpus)
                     val today = host.calendarTime.operationalDate(completedAt)
-                    activePlanIds.forEach { planId ->
-                        withContext(Dispatchers.IO) { coordinator.materializeSchedule(planId, today, today.plusDays(30)) }
+                    activePlans.forEach { plan ->
+                        withContext(Dispatchers.IO) {
+                            coordinator.materializeSchedule(plan.id, today, today.plusDays(30))
+                        }
+                    }
+                    // Keep general reading history even when the user has no active plan.
+                    // Assign progress only to plans that actually have an entry scheduled today.
+                    val assignedPlanIds = withContext(Dispatchers.IO) {
+                        activePlans.filter { plan ->
+                            host.studyRepository.dailyEntries(plan.id, today, today).isNotEmpty()
+                        }.map { it.id }.toSet()
                     }
                     val event = QuranReadingEvent(
                         sessionId = "standalone-page-$pageNumber-$startedAt",
@@ -197,7 +206,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                         firstOrdinal = QuranOrdinal(pageAyahs.first().index + 1),
                         lastOrdinal = QuranOrdinal(pageAyahs.last().index + 1),
                         verifiedRead = true,
-                        assignedPlanIds = activePlanIds
+                        assignedPlanIds = assignedPlanIds
                     )
                     withContext(Dispatchers.IO) { coordinator.recordVerifiedReading(event) }
                     readerPageOpenedAt = 0L
