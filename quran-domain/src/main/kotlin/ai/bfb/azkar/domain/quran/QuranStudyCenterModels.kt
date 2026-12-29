@@ -74,8 +74,8 @@ data class QuranScheduleRule(
             QuranRecurrence.ONCE -> date == startDate
             QuranRecurrence.DAILY -> true
             QuranRecurrence.WEEKLY, QuranRecurrence.CUSTOM_DAYS -> date.dayOfWeek.value in weekdays
-            QuranRecurrence.MONTHLY -> date.dayOfMonth == startDate.dayOfMonth
-            QuranRecurrence.YEARLY -> date.month == startDate.month && date.dayOfMonth == startDate.dayOfMonth
+            QuranRecurrence.MONTHLY -> date.dayOfMonth == minOf(startDate.dayOfMonth, date.lengthOfMonth())
+            QuranRecurrence.YEARLY -> date.month == startDate.month && date.dayOfMonth == minOf(startDate.dayOfMonth, date.lengthOfMonth())
         }
     }
 }
