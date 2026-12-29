@@ -83,8 +83,8 @@ data class HomeAppearanceSettings(
 }
 
 /** Editable colors for one appearance variant of a preset. Values are canonical #RRGGBB. */
-data class ThemePaletteColors(val background: String, val surface: String, val accent: String, val text: String, val muted: String) {
-    init { listOf(background, surface, accent, text, muted).forEach { require(it.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Theme colors must use #RRGGBB" } } }
+data class ThemePaletteColors(val background: String, val surface: String, val accent: String, val text: String, val muted: String, val secondary: String = accent, val tertiary: String = secondary) {
+    init { listOf(background, surface, accent, text, muted, secondary, tertiary).forEach { require(it.matches(Regex("^#[0-9A-Fa-f]{6}$"))) { "Theme colors must use #RRGGBB" } } }
 }
 /** Per-preset overrides; light and dark variants remain independent. */
 data class ThemePaletteCustomization(val light: ThemePaletteColors? = null, val dark: ThemePaletteColors? = null) {
