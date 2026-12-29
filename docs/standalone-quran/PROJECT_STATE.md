@@ -366,3 +366,10 @@
 - Added a local-only verified ornament cache read and tests proving missing/corrupt optional assets are rejected without fetching.
 - Base APK remains free of optional translation, tafsir, word-meaning, Tajweed, ornament, recitation and ASR packages. No background or first-launch package downloads; optional downloads require an explicit user action.
 - CI pending. No APK, emulator/device test or main merge.
+
+
+### Pass 79 — تنظيف ذاكرة الزخارف التالفة
+- فشل تحقق 899faa4 في اختبار `invalidCachedOrnamentsAreRejectedAndRemoved`: الملف ذو الحجم غير الصحيح كان يُرفض دون حذفه.
+- عُدّل `QuranWsOrnamentsRepository.readInstalledBytes()` لحذف الملفات غير المطابقة للحجم، وكذلك الملفات التي يتعذر قراءتها، قبل إرجاع عدم التثبيت.
+- الإصلاح محفوظ في `a7f83b1076eb3bdaf69e6fa3afcc0e0e6f0ad727`؛ إعادة تحقق `[verify]` مطلوبة على هذا الرأس.
+- لا APK ولا محاكي، ولا تنزيل تلقائي.
