@@ -1,0 +1,89 @@
+package ai.bfb.azkar.quran.standalone
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+data class QuranStandaloneDownloadEntry(
+    val id: String,
+    val title: String,
+    val source: String,
+    val coverage: String,
+    val sizeLabel: String,
+    val status: String,
+    val progress: Float?,
+    val installed: Boolean,
+    val downloading: Boolean,
+    val canRemove: Boolean,
+    val pinned: Boolean
+)
+
+@Composable
+fun QuranStandaloneDownloadsScreen(
+    entries: List<QuranStandaloneDownloadEntry>,
+    catalogError: String?,
+    availableStorageLabel: String,
+    onBack: () -> Unit,
+    onDownload: (QuranStandaloneDownloadEntry) -> Unit,
+    onCancel: (QuranStandaloneDownloadEntry) -> Unit,
+    onRemove: (QuranStandaloneDownloadEntry) -> Unit
+) {
+    Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)) {
+            TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
+            Text("مركز التنزيل والمكتبات", color = Color(0xFFC6A66A), fontSize = 22.sp)
+            Text("المساحة المتاحة: $availableStorageLabel", color = Color(0xFFB8B7AB), fontSize = 11.sp)
+            Text("الحزم لا تُعتمد إلا بعد التحقق من المصدر والبصمة والترخيص.", color = Color(0xFF9FA99D), fontSize = 10.sp)
+            catalogError?.let { Text(it, color = Color(0xFFE6A09A), fontSize = 11.sp) }
+            if (entries.isEmpty()) {
+                Text("لا توجد حزم متاحة حاليًا. تعذر عرض أي حزمة غير موثقة.", color = Color(0xFFE7E0D1), modifier = Modifier.padding(16.dp))
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(entries, key = { it.id }) { entry ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFF1B241E))
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text(entry.title, color = Color(0xFFE7E0D1), fontSize = 14.sp)
+                                Text(entry.source, color = Color(0xFFE0C78F), fontSize = 10.sp)
+                                Text(entry.coverage, color = Color(0xFFB8B7AB), fontSize = 10.sp)
+                                Text("${entry.sizeLabel} • ${entry.status}", color = Color(0xFFB8B7AB), fontSize = 10.sp)
+                                entry.progress?.let { LinearProgressIndicator(progress = { it.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth()) }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    if (!entry.installed && !entry.downloading) {
+                                        Button(onClick = { onDownload(entry) }) { Text("تنزيل") }
+                                    }
+                                    if (entry.downloading) {
+                                        OutlinedButton(onClick = { onCancel(entry) }) { Text("إلغاء التنزيل") }
+                                    }
+                                    if (entry.installed && entry.canRemove) {
+                                        OutlinedButton(onClick = { onRemove(entry) }) { Text("إزالة") }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
