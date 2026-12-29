@@ -192,3 +192,7 @@
 ## 2026-12-29 — Pass 70
 - Fixed two Kotlin compile errors reported by CI: explicit plan decoder type argument and invalid Compose weight imports in reader/plan/calendar screens.
 - No APK/emulator; exact-head CI pending.
+
+
+## 2026-12-29 — Pass 71
+- Corrected the custom weekday test fixture: its selected weekdays now match its Monday/Wednesday/Friday expected dates.

@@ -258,3 +258,7 @@
 - The grouped CI run `52511111875` passed Quran source/catalog/QVP/Tajweed validation and then found two Kotlin compilation issues: missing generic type inference for the plans list decoder and an invalid explicit Compose `weight` import.
 - Added the explicit `QuranStudyPlan` type argument and removed explicit `layout.weight` imports from the reader and standalone plan/calendar screens; RowScope/ColumnScope provide the modifier extension in those layout scopes.
 - A new exact-head no-APK CI run is required to verify these fixes plus the latest package/visibility changes.
+
+
+## Pass 71 — correct custom weekday test fixture
+- CI showed the test fixture supplied Tuesday/Wednesday/Friday (`2,3,5`) while asserting Monday/Wednesday/Friday (`1,3,5`). Updated the fixture to match its asserted Java LocalDate weekday values; the production recurrence logic correctly uses ISO weekday numbering Monday=1 through Sunday=7.

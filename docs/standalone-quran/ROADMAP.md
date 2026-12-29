@@ -274,3 +274,8 @@
 - [x] Specify `readList<QuranStudyPlan>` for plan decoding to avoid ambiguous generic inference.
 - [x] Remove invalid explicit Compose `layout.weight` imports; keep weight usage within RowScope/ColumnScope.
 - [ ] Re-run exact-head no-APK CI for all standalone center changes.
+
+
+## Pass 71 — recurrence test fixture
+- [x] Align custom weekday test input with the asserted ISO weekdays (Monday=1, Wednesday=3, Friday=5); preserve production schedule semantics.
+- [ ] Re-run exact-head no-APK CI after the compile and test-fixture corrections.
