@@ -389,10 +389,18 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 )
                             }
                         }
-                        QuranCenterDestination.WIRD, QuranCenterDestination.KHATMAH -> {
+                        QuranCenterDestination.WIRD -> {
                             QuranStandalonePlansScreen(
                                 host = host,
-                                kind = if (center == QuranCenterDestination.KHATMAH) QuranPlanKind.KHATMAH else QuranPlanKind.WIRD,
+                                kind = QuranPlanKind.WIRD,
+                                onBack = { selectedCenter = null },
+                                onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS }
+                            )
+                        }
+                        QuranCenterDestination.KHATMAH -> {
+                            QuranStandalonePlansScreen(
+                                host = host,
+                                kind = QuranPlanKind.KHATMAH,
                                 onBack = { selectedCenter = null },
                                 onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS }
                             )
