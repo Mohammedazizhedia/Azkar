@@ -1,4 +1,5 @@
 ## Daily Plan multi-group link order — 2026-12-29
+- Verification trigger: exact-main Kotlin tests, Android test compilation, compilation, and lint; no APK/emulator.
 - [x] Preserve unified manager ordering when multiple saved groups are linked.
 - [ ] Verify exact-main Kotlin/tests/lint and group-link persistence.
 
