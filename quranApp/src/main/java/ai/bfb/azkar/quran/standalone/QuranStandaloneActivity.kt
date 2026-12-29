@@ -314,6 +314,14 @@ class QuranStandaloneActivity : ComponentActivity() {
                     readerError = "تم تسجيل قراءة الصفحة ${readerPageNumber} وتحديث الأهداف المرتبطة."
                     refreshCenterData()
                 }
+                fun maybeAutoRecordPageBeforeLeaving() {
+                    if (!readerPageReadConfirmed && System.currentTimeMillis() - readerPageOpenedAtEpochMillis >= 15_000L) {
+                        scope.launch {
+                            runCatching { confirmReaderPageRead() }
+                                .onFailure { readerError = it.message ?: "تعذر تسجيل تقدم القراءة." }
+                        }
+                    }
+                }
                 LaunchedEffect(host, selectedCenter) {
                     refreshCenterData()
                     if (selectedCenter == null || selectedCenter in setOf(
@@ -367,8 +375,11 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         readerAppearance = updated
                                         readerSettingsStore.save(updated)
                                     },
-                                    onBack = { selectedCenter = null },
-                                    onPageSwipe = { delta -> readerPageNumber = (readerPageNumber + delta).coerceIn(1, 604) },
+                                    onBack = { maybeAutoRecordPageBeforeLeaving(); selectedCenter = null },
+                                    onPageSwipe = { delta ->
+                                        maybeAutoRecordPageBeforeLeaving()
+                                        readerPageNumber = (readerPageNumber + delta).coerceIn(1, 604)
+                                    },
                                     onOpenPagePicker = { pagePickerText = readerPageNumber.toString(); showPagePicker = true },
                                     onOpenSearch = { showSearch = true; searchError = null },
                                     onOpenBookmarkLibrary = { selectedCenter = QuranCenterDestination.PERSONAL_LIBRARY },
