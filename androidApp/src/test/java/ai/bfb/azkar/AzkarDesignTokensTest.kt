@@ -40,8 +40,8 @@ class AzkarDesignTokensTest {
             val dark = AzkarVisualTokens.paletteFor(themeId, true)
             assertEquals(light.success.copy(alpha = 0.14f), light.successContainer)
             assertEquals(dark.success.copy(alpha = 0.14f), dark.successContainer)
-            assertEquals(1f, light.onAccent.alpha)
-            assertEquals(1f, dark.onAccent.alpha)
+            assertEquals(1f, light.onAccent.alpha, 0f)
+            assertEquals(1f, dark.onAccent.alpha, 0f)
         }
     }
 
