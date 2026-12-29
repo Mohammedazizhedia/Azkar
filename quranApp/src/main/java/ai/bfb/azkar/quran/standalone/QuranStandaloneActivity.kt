@@ -18,6 +18,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -369,6 +370,14 @@ class QuranStandaloneActivity : ComponentActivity() {
                         while (true) { refreshDownloadWorkInfo(); delay(1_200) }
                     }
                 }
+                DisposableEffect(selectedCenter, readerPageNumber) {
+                    onDispose {
+                        if (selectedCenter == QuranCenterDestination.MUSHAF) {
+                            scope.launch { recordReaderPage(readerPageNumber) }
+                        }
+                    }
+                }
+
                 LaunchedEffect(selectedCenter, readerPageNumber, downloadCatalog, installedPackages, readerAppearance) {
                     if (selectedCenter == QuranCenterDestination.MUSHAF && downloadCatalog.isNotEmpty()) loadReaderPage(readerPageNumber)
                 }
