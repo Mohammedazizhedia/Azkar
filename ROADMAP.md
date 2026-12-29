@@ -532,3 +532,5 @@
 
 - [x] Align rotating adhkar interval with Android's 15-minute periodic refresh minimum; migrate older shorter saved values upward and test the constraint.
 - [ ] Verify current-main compilation, unit tests, Android test compilation and lint after renderer integration.
+
+- [x] Add per-element HEX text/background color controls and theme reset in the canvas inspector.

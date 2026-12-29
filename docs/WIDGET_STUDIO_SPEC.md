@@ -260,3 +260,5 @@ The user approved a single Widget Factory model with these decisions:
 ### Rotation and refresh policy
 - Rotating saved adhkar uses 15-minute minimum increments up to 24 hours. This aligns with WorkManager's minimum periodic interval; older saved values below 15 minutes are clamped to 15 minutes on load.
 - Android may defer periodic work, so the configured interval is a best-effort refresh target, not a precise alarm or guaranteed exact-time rotation.
+
+- The inspector now edits per-element text and background colors through HEX inputs and can restore inherited theme colors. Glance applies the saved colors, opacity and font size.

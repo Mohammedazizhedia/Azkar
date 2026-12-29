@@ -511,3 +511,5 @@
 - Rotating saved adhkar now uses a minimum 15-minute interval, matching Android WorkManager's minimum periodic refresh window. The editor exposes 15-minute increments up to 24 hours.
 - Existing saved canvas records with shorter intervals are migrated upward to 15 minutes when loaded; new model instances validate the same lower bound.
 - Added a domain test for the minimum interval. Actual launcher refresh remains best-effort because Android/launcher scheduling may defer background work.
+
+- The selected-element inspector now accepts independent HEX text and background colors, with a one-tap reset to the widget theme. The Glance renderer applies these colors together with per-element opacity and font size.
