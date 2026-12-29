@@ -42,3 +42,11 @@
 - Added `:quran-data` unit tests covering successful Ed25519 verification and rejection of modified catalog bytes.
 - Exact-head CI for the moved verifier and tests is pending. The earlier module-scaffold CI run is separate and does not verify this later change.
 - The app still supplies the pinned key through its existing BuildConfig; do not move parser/repository/worker code until the key is injected through a host-neutral configuration.
+
+
+## Pass 40 — catalog parser/model extraction (2026-12-29)
+- Moved `QuranDownloadCatalogParser` and `QuranDownloadCatalogItem` to `:quran-data`; existing package/API shape retained.
+- Added a host-neutral `QuranDownloadCatalogContract` for parser categories and approved Tanzil source/license metadata.
+- Archived old parser/model files before deleting their active app-host definitions.
+- Added parser tests for valid metadata and hash normalization, duplicate package IDs, insecure HTTP package URLs, and unknown categories.
+- Pending exact-head CI. The application still owns catalog fetching/preferences and currently passes the pinned public key through BuildConfig; no worker or repository migration yet.
