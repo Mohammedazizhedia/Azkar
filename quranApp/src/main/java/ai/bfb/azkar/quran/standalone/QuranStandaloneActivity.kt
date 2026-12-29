@@ -130,6 +130,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var readerCorpus by remember { mutableStateOf<List<QuranAyah>>(emptyList()) }
                 var readerPageReadConfirmed by remember { mutableStateOf(false) }
                 var showSearch by remember { mutableStateOf(false) }
+                var pendingOptionalAsset by remember { mutableStateOf<String?>(null) }
                 var searchQuery by remember { mutableStateOf("") }
                 var searchResults by remember { mutableStateOf<List<QuranSearchHit>>(emptyList()) }
                 var searchError by remember { mutableStateOf<String?>(null) }
@@ -207,15 +208,16 @@ class QuranStandaloneActivity : ComponentActivity() {
                         val tajweedBytes = if (readerAppearance.tajweedEnabled) {
                             runCatching {
                                 withContext(Dispatchers.IO) {
-                                    val store = QuranWsTajweedSchemeStore(applicationContext)
-                                    store.readSchemeBytes() ?: store.install().readBytes()
+                                    QuranWsTajweedSchemeStore(applicationContext).readSchemeBytes()
                                 }
-                            }.onFailure { readerError = "تعذر تجهيز مخطط ألوان التجويد: ${it.message}" }.getOrNull()
+                            }.onFailure { readerError = "تعذر قراءة بيانات التجويد المثبتة: ${it.message}" }.getOrNull()
+                                .also { if (it == null) readerError = "بيانات التجويد غير مثبتة. افتح إعدادات المصحف واختر تنزيلها يدويًا." }
                         } else null
                         val ornamentBytes = if (readerAppearance.ornamentsEnabled) {
                             runCatching {
-                                QuranWsOrnamentsRepository(File(filesDir, "quran-ws")).loadBytes()
-                            }.onFailure { readerError = "تعذر تحميل زخارف المصحف: ${it.message}" }.getOrNull()
+                                QuranWsOrnamentsRepository(File(filesDir, "quran-ws")).readInstalledBytes()
+                            }.onFailure { readerError = "تعذر قراءة الزخارف المثبتة: ${it.message}" }.getOrNull()
+                                .also { if (it == null) readerError = "زخارف المصحف غير مثبتة. افتح إعدادات المصحف واختر تنزيلها يدويًا." }
                         } else null
                         readerPage = QuranReaderSurfacePage(
                             pageNumber = pageNumber,
@@ -475,8 +477,19 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     appearance = readerAppearance,
                                     statusMessage = readerError,
                                     onAppearanceChange = { updated ->
-                                        readerAppearance = updated
-                                        readerSettingsStore.save(updated)
+                                        val missingAsset = when {
+                                            updated.tajweedEnabled && !readerAppearance.tajweedEnabled &&
+                                                !QuranWsTajweedSchemeStore(applicationContext).isInstalled() -> "tajweed"
+                                            updated.ornamentsEnabled && !readerAppearance.ornamentsEnabled &&
+                                                !QuranWsOrnamentsRepository(File(filesDir, "quran-ws")).isInstalled() -> "ornaments"
+                                            else -> null
+                                        }
+                                        if (missingAsset != null) {
+                                            pendingOptionalAsset = missingAsset
+                                        } else {
+                                            readerAppearance = updated
+                                            readerSettingsStore.save(updated)
+                                        }
                                     },
                                     onBack = { maybeAutoRecordPageBeforeLeaving(); selectedCenter = null },
                                     onPageSwipe = { delta ->
@@ -1130,6 +1143,46 @@ class QuranStandaloneActivity : ComponentActivity() {
                         onOpenTafsir = {
                             selectedWordMeaning = null
                             selectedCenter = QuranCenterDestination.TAFSIR
+                        }
+                    )
+                }
+
+                pendingOptionalAsset?.let { asset ->
+                    val title = if (asset == "tajweed") "بيانات ألوان التجويد" else "زخارف المصحف"
+                    AlertDialog(
+                        onDismissRequest = { pendingOptionalAsset = null },
+                        title = { Text("تنزيل $title؟") },
+                        text = {
+                            Text("هذه بيانات إضافية اختيارية وليست ضمن التطبيق الأساسي. لن يبدأ أي تنزيل إلا بعد موافقتك، ويمكنك متابعة قراءة المصحف دونها.")
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                pendingOptionalAsset = null
+                                scope.launch {
+                                    try {
+                                        withContext(Dispatchers.IO) {
+                                            if (asset == "tajweed") {
+                                                QuranWsTajweedSchemeStore(applicationContext).install()
+                                            } else {
+                                                QuranWsOrnamentsRepository(File(filesDir, "quran-ws")).loadBytes()
+                                                    ?: error("تعذر تنزيل زخارف المصحف.")
+                                            }
+                                        }
+                                        readerAppearance = if (asset == "tajweed") {
+                                            readerAppearance.copy(tajweedEnabled = true)
+                                        } else {
+                                            readerAppearance.copy(ornamentsEnabled = true)
+                                        }
+                                        readerSettingsStore.save(readerAppearance)
+                                        loadReaderPage(readerPageNumber)
+                                    } catch (failure: Exception) {
+                                        readerError = failure.message ?: "تعذر تنزيل البيانات الاختيارية."
+                                    }
+                                }
+                            }) { Text("تنزيل وتفعيل") }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { pendingOptionalAsset = null }) { Text("ليس الآن") }
                         }
                     )
                 }
