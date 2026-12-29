@@ -241,3 +241,12 @@
 - Cover Mode is available only from an opened adhkar list and is mutually exclusive with Focus Mode.
 - Source commits: `d0356221b9529f771a84ee39c1cc02f4ee50afaa`, `e94dc6e8d708851355fb73d6f00699e58c44427d`, `ea66065e1c7c8adb59ab5808b760984c9e13b724`.
 - Source-level implementation only. Exact-main compilation, tests, lint, and phone/MatePad visual acceptance remain pending. No APK or emulator.
+
+
+## Adhkar presentation stages — pinch navigation
+- Normal → Cover → Focus is now a single staged presentation flow controlled by two-finger pinch zoom.
+- Pinch-out advances one stage only; pinch-in returns one stage only. A single gesture cannot skip stages.
+- Removed tap-to-toggle chrome from the Adhkar list, so tapping empty space below a dhikr no longer enters or exits Cover Mode.
+- Two-finger zoom gestures are consumed by stage navigation while one-finger scrolling and card/counter actions remain available.
+- Source commit: `7b5477e4d4ec64dcd3bbbd49099e7226b2d14626`.
+- Compilation and device gesture validation are pending; no APK or emulator was run.
