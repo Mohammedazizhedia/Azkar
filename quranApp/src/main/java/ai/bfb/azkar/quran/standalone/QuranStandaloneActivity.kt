@@ -277,16 +277,16 @@ class QuranStandaloneActivity : ComponentActivity() {
                     if (next != null) host.calendarTime.scheduleReminder(plan, next)
                 }
 
-                suspend fun confirmReaderPageRead() {
-                    if (readerPageReadConfirmed) return
+                suspend fun confirmReaderPageRead(pageToConfirm: Int, startedAtEpochMillis: Long) {
+                    if (readerPageReadConfirmed && readerPageNumber == pageToConfirm) return
                     val completedAt = System.currentTimeMillis()
-                    if (completedAt - readerPageOpenedAtEpochMillis < 5_000L) {
+                    if (completedAt - startedAtEpochMillis < 5_000L) {
                         readerError = "اقرأ الصفحة أولًا ثم اعتمد إنجازها."
                         return
                     }
                     val corpus = withContext(Dispatchers.IO) { QuranOfflinePackageRepository(applicationContext).load() }
                         ?: error("ثبّت حزمة نص القرآن لتسجيل تقدم القراءة.")
-                    val pageAyahs = corpus.page(readerPageNumber).map { it.ayah }
+                    val pageAyahs = corpus.page(pageToConfirm).map { it.ayah }
                     val firstAyah = pageAyahs.firstOrNull() ?: error("لا توجد آيات في الصفحة المحددة.")
                     val lastAyah = pageAyahs.last()
                     val firstIndex = corpus.ayahs.indexOfFirst { it.surahNumber == firstAyah.surahNumber && it.ayahNumber == firstAyah.ayahNumber }
@@ -301,8 +301,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                         host.studyRepository.dailyEntries(plan.id, today, today).isNotEmpty()
                     }.map { it.id }.toSet()
                     val event = QuranReadingEvent(
-                        sessionId = "standalone-page-$readerPageNumber-$readerPageOpenedAtEpochMillis",
-                        startedAtEpochMillis = readerPageOpenedAtEpochMillis,
+                        sessionId = "standalone-page-$pageToConfirm-$startedAtEpochMillis",
+                        startedAtEpochMillis = startedAtEpochMillis,
                         completedAtEpochMillis = completedAt,
                         firstOrdinal = QuranOrdinal(firstIndex + 1),
                         lastOrdinal = QuranOrdinal(lastIndex + 1),
@@ -310,14 +310,14 @@ class QuranStandaloneActivity : ComponentActivity() {
                         assignedPlanIds = assignedPlans
                     )
                     coordinator.recordVerifiedReading(event)
-                    readerPageReadConfirmed = true
-                    readerError = "تم تسجيل قراءة الصفحة ${readerPageNumber} وتحديث الأهداف المرتبطة."
+                    if (readerPageNumber == pageToConfirm && readerPageOpenedAtEpochMillis == startedAtEpochMillis) readerPageReadConfirmed = true
+                    readerError = "تم تسجيل قراءة الصفحة ${pageToConfirm} وتحديث الأهداف المرتبطة."
                     refreshCenterData()
                 }
                 fun maybeAutoRecordPageBeforeLeaving() {
                     if (!readerPageReadConfirmed && System.currentTimeMillis() - readerPageOpenedAtEpochMillis >= 15_000L) {
                         scope.launch {
-                            runCatching { confirmReaderPageRead() }
+                            runCatching { confirmReaderPageRead(readerPageNumber, readerPageOpenedAtEpochMillis) }
                                 .onFailure { readerError = it.message ?: "تعذر تسجيل تقدم القراءة." }
                         }
                     }
@@ -386,7 +386,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     onOpenTafsir = { selectedCenter = QuranCenterDestination.TAFSIR },
                                     onOpenRecitations = { selectedCenter = QuranCenterDestination.RECITATIONS },
                                     onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS },
-                                    onMarkPageRead = if (readerPageReadConfirmed) null else ({ scope.launch { runCatching { confirmReaderPageRead() }.onFailure { readerError = it.message ?: "تعذر تسجيل القراءة." } } }),
+                                    onMarkPageRead = if (readerPageReadConfirmed) null else ({ scope.launch { runCatching { confirmReaderPageRead(readerPageNumber, readerPageOpenedAtEpochMillis) }.onFailure { readerError = it.message ?: "تعذر تسجيل القراءة." } } }),
                                     onWordTap = { wordKey ->
                                         scope.launch {
                                             selectedWordMeaning = withContext(Dispatchers.IO) {
