@@ -7,6 +7,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import ai.bfb.azkar.domain.settings.ThemeId
+import ai.bfb.azkar.domain.settings.ThemePaletteCustomization
+import ai.bfb.azkar.domain.settings.ThemePaletteColors
 
 /**
  * Shared visual tokens for Azkar themes; palette order remains aligned with ThemeId ordinals.
@@ -218,9 +220,16 @@ internal object AzkarVisualTokens {
         themePresets.getValue(canonicalTheme(themeId)).light.name
 
     /** Active app-wide palette resolver. Light and dark variants preserve each preset's identity. */
-    fun paletteFor(themeId: ThemeId, isDark: Boolean): Palette {
+    private fun parseHexColor(value: String, fallback: Color): Color = runCatching { Color(android.graphics.Color.parseColor(value)) }.getOrDefault(fallback)
+    private fun Palette.withCustomization(colors: ThemePaletteColors?): Palette = colors?.let {
+        copy(background = parseHexColor(it.background, background), surface = parseHexColor(it.surface, surface),
+            accent = parseHexColor(it.accent, accent), text = parseHexColor(it.text, text),
+            muted = parseHexColor(it.muted, muted), adhkarText = parseHexColor(it.text, adhkarText))
+    } ?: this
+    fun paletteFor(themeId: ThemeId, isDark: Boolean, customization: ThemePaletteCustomization? = null): Palette {
         val preset = themePresets.getValue(canonicalTheme(themeId))
-        return if (isDark) preset.dark else preset.light
+        val base = if (isDark) preset.dark else preset.light
+        return base.withCustomization(if (isDark) customization?.dark else customization?.light)
     }
 
     private fun Palette.toColors(): Colors = Colors(
