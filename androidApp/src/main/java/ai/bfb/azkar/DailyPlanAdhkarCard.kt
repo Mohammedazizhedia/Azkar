@@ -273,20 +273,23 @@ internal fun DailyPlanAdhkarCard(
                 targetFirst = false,
                 stopAtTarget = stopAtTarget,
                 showTasbeehButton = false,
-                compactCounterWidth = true
+                compactCounterWidth = false,
+                quickCompleteAction = if (dailyPlanAdhkarShowsQuickComplete(target, count) && onCompleteTarget != null) {
+                    {
+                        Button(
+                            onClick = { onCompleteTarget() },
+                            modifier = Modifier.width(76.dp).height(38.dp)
+                                .matteGoldReliefButton(palette, cornerRadiusDp = AzkarVisualTokens.BUTTON_RADIUS_DP.toFloat()),
+                            shape = RoundedCornerShape(AzkarVisualTokens.BUTTON_RADIUS_DP.dp),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (darkGoldRelief) Color.Transparent else palette.accent.copy(alpha = 0.16f),
+                                contentColor = ensureContrast(palette.text, listOf(palette.surface), minimum = 4.5)
+                            )
+                        ) { Text("إتمام", fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold) }
+                    }
+                } else null
             )
-        if (dailyPlanAdhkarShowsQuickComplete(target, count) && onCompleteTarget != null) {
-            Button(
-                onClick = { onCompleteTarget() },
-                modifier = Modifier.fillMaxWidth().height(38.dp)
-                    .matteGoldReliefButton(palette, cornerRadiusDp = AzkarVisualTokens.BUTTON_RADIUS_DP.toFloat()),
-                shape = RoundedCornerShape(AzkarVisualTokens.BUTTON_RADIUS_DP.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (darkGoldRelief) Color.Transparent else palette.accent.copy(alpha = 0.16f),
-                    contentColor = ensureContrast(palette.text, listOf(palette.surface), minimum = 4.5)
-                )
-            ) { Text("إتمام", fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold) }
-        }
         if (!focusMode) {
             Button(
                 onClick = onIncrement,
