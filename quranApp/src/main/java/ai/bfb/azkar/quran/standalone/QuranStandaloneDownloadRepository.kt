@@ -90,7 +90,7 @@ class QuranStandaloneDownloadRepository(context: Context) {
                     .addTag(TAG)
                     .addTag(uniqueName)
                     .build()
-                workManager.enqueueUniqueWork(uniqueName, ExistingWorkPolicy.KEEP, request)
+                enqueueUnique(uniqueName, request, item)
             }
             "tafsir" -> {
                 val request = if (item.packageId == TafsirOfflinePackageStore.AL_MUYASSAR_PACKAGE_ID) {
