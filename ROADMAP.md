@@ -516,3 +516,16 @@
 - [ ] Implement a full monthly calendar grid and a trusted weather source.
 - [ ] Apply persisted Arabic/Latin font preferences to launcher text and define motion refresh behavior.
 - [ ] Validate multiple independent widget instances, launcher resizing, tests and lint. No APK unless explicitly requested.
+
+
+## Main Home Serenity identity and theme presets — 2026-12-29
+- [x] Reorder the main dashboard into the approved home-screen hierarchy while retaining live app data hooks.
+- [x] Add separate Hijri/Gregorian date pill, wide prayer hero, Quran resume card, morning/evening pair, 7-day activity, live daily-plan preview, and library/tools grid.
+- [x] Refresh the prayer countdown from the live clock.
+- [x] Add twelve ready-made app-wide theme presets and persist the selected theme.
+- [x] Keep legacy ThemeId values readable through palette aliases.
+- [x] Repair the unmatched closing brace found by the previous exact-main CI run.
+- [ ] Pass unit tests, Android test compilation, Kotlin compilation, and lint on exact main.
+- [ ] User device review on phone and Huawei tablet; no APK or emulator unless explicitly requested.
+
+<!-- [verify] Main Home Serenity identity + 12 ready-made themes; no APK or emulator -->
