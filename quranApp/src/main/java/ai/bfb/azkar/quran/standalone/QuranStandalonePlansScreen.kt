@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.lazy.LazyColumn
@@ -234,7 +235,7 @@ fun QuranStandalonePlansScreen(
             onDismissRequest = { calendarOpen = false },
             title = { Text("تقويم الأوراد والختمات") },
             text = {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyColumn(modifier = Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(days, key = { it.second.planId + it.second.date.toString() }) { (title, entry) ->
                         Column(Modifier.fillMaxWidth()) {
                             Text("$title • ${entry.date}", color = Color(0xFF173E32))
