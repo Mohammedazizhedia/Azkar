@@ -168,3 +168,11 @@
 - [x] Disable random memorization test until a mastery record exists; no more visible no-op action.
 - [ ] Exact-HEAD no-APK CI for Passes 51–54.
 - [ ] Remaining translation, offline recitation rights, automated Tasmee and device acceptance gates remain open.
+
+
+## Pass 55 — scheduling UI
+- [x] Replace manual plan start/end date text with native calendar pickers.
+- [x] Replace manually typed hour/minute and AM/PM toggle with native 12-hour time picker.
+- [x] Keep end date optional and clearable; persist selected local date/time values.
+- [ ] Verify all center visibility and scheduling changes in exact-HEAD CI.
+- [ ] Physical phone/tablet layout and lifecycle acceptance remains open.

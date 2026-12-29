@@ -168,3 +168,9 @@
 ## Pass 54 — hifz action safety (2026-12-29)
 - Disabled the random-test action until at least one mastery record exists; it previously appeared enabled while having no possible target and silently did nothing.
 - Source commit: `1071aaa59767123a21becd90565172ec943295a0`. Exact-HEAD no-APK CI requested after this update.
+
+
+## Pass 55 — plan scheduling controls (2026-12-29)
+- Replaced manual YYYY-MM-DD and hour/minute text entry in the standalone plan editor with native calendar date pickers and a native 12-hour time picker.
+- Optional end date can be cleared; reminder time is stored as canonical LocalTime.
+- Source commit: `ad9aaf8c2c0061bd81b9a8f4b5cd6cabdf9463c4`. Exact-HEAD no-APK CI requested next.

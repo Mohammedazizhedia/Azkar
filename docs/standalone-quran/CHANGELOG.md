@@ -113,3 +113,8 @@
 ## 2026-12-29 — Pass 54
 - Random Hifz test is now disabled until saved mastery data exists.
 - Commit: `1071aaa`; no APK/emulator; exact-HEAD CI pending.
+
+
+## 2026-12-29 — Pass 55
+- Plan creation now uses native date and 12-hour time pickers instead of manual date/time text entry.
+- Commit: `ad9aaf8`; no APK/emulator; CI pending.
