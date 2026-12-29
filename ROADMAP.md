@@ -1,4 +1,7 @@
 ## Milestone 21 — Unified theme color system
+- [x] Remove unused duplicate visual-token color tables and route legacy helper accessors through the canonical palette resolver.
+- [x] Make the selected custom-accent swatch icon contrast-safe.
+
 - [x] Route theme ID and appearance mode through one canonical palette resolver.
 - [x] Preserve every existing saved theme ID and its light/dark palette mapping.
 - [x] Centralize foreground-on-accent and success semantic roles.
