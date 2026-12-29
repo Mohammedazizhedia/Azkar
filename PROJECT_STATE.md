@@ -1,3 +1,11 @@
+## Unified theme color system — 2026-12-29
+- Centralized theme selection in `AzkarVisualTokens.paletteFor(themeId, isDark)`; the saved ThemeId and Light/Dark/System appearance now resolve through one palette resolver.
+- Kept all existing theme IDs and their light/dark palette values intact; this is a source-of-truth consolidation, not a forced reset of user-selected themes.
+- Added shared palette-derived roles for readable foreground-on-accent, success, and success-container colors.
+- Migrated shared bottom navigation, selected Hijri calendar cells/actions, appointment active status, Daily Plan completion indicators, and adhkar reading completion status to those shared roles.
+- Preserved intentional semantic colors (Quran tajweed, ayah selection/markers, editorial verification, warning/error states), user-configurable Quran ornament palettes, printed Quran paper, and bubble palette choices.
+- Added resolver/role regression tests across every ThemeId in both appearance modes. Verification is queued with a no-APK `[verify]` commit; no emulator or APK requested.
+
 # Project State — 2026-12-28
 
 ## Daily Plan adhkar legacy cleanup — 2026-12-29
