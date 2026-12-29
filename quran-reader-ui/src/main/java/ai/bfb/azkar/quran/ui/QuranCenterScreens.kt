@@ -103,12 +103,13 @@ fun QuranWirdCenterScreen(
     onOpenPlan: (String) -> Unit,
     onTogglePause: (String) -> Unit,
     onOpenCalendar: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    createLabel: String = "إنشاء ورد"
 ) {
     CenterScaffold("مركز الأوراد والختمات", "خطط مستقلة ومتوازية، وتقدم محسوب من القراءة الفعلية", modifier) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onCreate) { Text("إنشاء ورد") }
+                Button(onClick = onCreate) { Text(createLabel) }
                 OutlinedButton(onClick = onOpenCalendar) { Text("التقويم") }
             }
         }
