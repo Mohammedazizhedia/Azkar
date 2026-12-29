@@ -77,3 +77,12 @@ Dependency direction is one-way. `:quran-domain` must not depend on either appli
 ## 6. Immediate next implementation slice
 
 Start with the host contract and domain boundary tests, not a new APK. First isolate the reader's required inputs/outputs and optional Azkar callbacks, then move the smallest pure Quran domain slice. Keep the current reader screen and Azkar host operational throughout.
+
+
+## Progress update — first module extracted (2026-12-29)
+- [x] Created pure Kotlin module `:quran-domain` and moved the Quran-specific domain models, package/manifest contracts, wird engine/target resolver, search model/settings, reading preferences and reader-library models into it.
+- [x] Moved the eight corresponding domain test files into `:quran-domain`; CI now runs `:quran-domain:test` explicitly.
+- [x] Kept stable package names during this first extraction to avoid a mass rename. `:core-domain` depends on `:quran-domain` for compatibility, and `:androidApp` depends on both directly.
+- [x] Archived every original source/test file under `docs/standalone-quran/archive/legacy-quran-domain/` before removing it from the old active source sets.
+- [ ] Exact-head CI for the new module and dependency graph.
+- Remaining extraction steps are unchanged: Android data/download/renderer library, reusable Compose reader UI, Azkar host adapter and standalone `:quranApp` host.
