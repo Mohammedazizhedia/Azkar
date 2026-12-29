@@ -252,7 +252,7 @@ internal fun DailyPlanAdhkarCard(
                 onDecrement = onDecrement,
                 onResetCounter = onResetCounter,
                 onSetTarget = onSetTarget,
-                targetFirst = targetFirstCounter || dailyPlanPresentation,
+                targetFirst = false,
                 stopAtTarget = stopAtTarget,
                 showTasbeehButton = false,
                 compactCounterWidth = true
