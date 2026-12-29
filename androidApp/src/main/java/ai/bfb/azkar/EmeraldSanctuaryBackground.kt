@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
  * The ornament is a presentation-only layer and never touches Quran content.
  */
 internal fun isEmeraldSanctuaryBackground(background: Color): Boolean =
-    background == Color(0xFF0A100E) || background == Color(0xFFF3F1E9)
+    background == Color(0xFF080909) || background == Color(0xFFF4F1E8)
 
 internal fun Modifier.emeraldSanctuaryBackground(
     background: Color,
@@ -22,8 +22,8 @@ internal fun Modifier.emeraldSanctuaryBackground(
 ): Modifier = this
     .background(
         when (background) {
-            Color(0xFF0A100E) -> Brush.linearGradient(listOf(Color(0xFF0A100E), Color(0xFF111B17)))
-            Color(0xFFF3F1E9) -> Brush.linearGradient(listOf(Color(0xFFF3F1E9), Color(0xFFFBFAF5)))
+            Color(0xFF080909) -> Brush.linearGradient(listOf(Color(0xFF080909), Color(0xFF151615)))
+            Color(0xFFF4F1E8) -> Brush.linearGradient(listOf(Color(0xFFF4F1E8), Color(0xFFFFFEFA)))
             else -> SolidColor(background)
         }
     )
