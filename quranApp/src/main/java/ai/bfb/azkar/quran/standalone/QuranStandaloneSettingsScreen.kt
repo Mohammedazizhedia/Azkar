@@ -102,7 +102,7 @@ fun QuranStandaloneSettingsScreen(
             Text("لون خلفية الصفحة", color = Color(0xFFE7E0D1), fontSize = 14.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(
-                    "أبيض" to Color.White.value.toLong().toInt(),
+                    "أبيض" to -1,
                     "عاجي" to 0xFFF8F1E2.toInt(),
                     "داكن" to 0xFF101512.toInt()
                 ).forEach { (label, argb) ->
