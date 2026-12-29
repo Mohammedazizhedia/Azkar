@@ -387,3 +387,11 @@
 
 - Tasmee ASR candidate assessed: Tilawi FastConformer Quran model (CC BY 4.0, ~88 MB ONNX weights) with MIT-licensed on-device CTC/verse-matching core; source reports local inference and conservative no-match behavior. Integration still requires a Kotlin/ONNX runtime adapter, model/package integrity metadata, CPU/RAM/battery profiling on the target MatePad, and app-level attribution. No model shipped yet.
 - Audio offline-rights gate remains open: MP3Quran API documentation identifies the API itself as UNLICENSED; that is not a recording-specific grant for offline redistribution. Keep the existing offline audio path gated pending explicit rights confirmation for the actual recordings.
+
+
+## Pass 77 — translation center repair
+- [x] Fix the invalid repository import and Compose weight import in the existing translation screen.
+- [x] Complete the existing download-center callback/UI contract for opening optional translations.
+- [ ] Exact-head Kotlin compilation, unit tests, Android test compilation and lint.
+- [ ] Runtime download/install/offline lookup acceptance remains open. All large packages remain opt-in; none are bundled or automatically downloaded.
+- No APK, emulator or merge to `main.
