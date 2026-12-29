@@ -84,7 +84,8 @@ fun QuranStandaloneReaderScreen(
                 val pageAyahs = installed.textPackage.page(pageNumber)
                 val firstAyah = pageAyahs.firstOrNull()?.ayah
                     ?: error("لا توجد آيات مرتبطة بالصفحة $pageNumber في حزمة النص.")
-                val (pageBytes, letterBytes) = installed.pageStore.readPageAndLetterLayerBytes(pageNumber)
+                val pageBytes = installed.pageStore.readPageBytes(pageNumber)
+                val letterBytes = installed.pageStore.readLetterLayerBytes(pageNumber)
                 QuranReaderSurfacePage(
                     pageNumber = pageNumber,
                     surahName = installed.textPackage.surahArabicNames[firstAyah.surahNumber]
