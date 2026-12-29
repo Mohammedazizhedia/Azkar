@@ -118,8 +118,14 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val userGroupRepository = remember(context) {
         ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
     }
+    val initialSavedGroups = remember(context, selectionSession) {
+        runCatching { userGroupRepository.loadTree().groups }
+    }
     var savedUserGroups by remember(context, selectionSession) {
-        mutableStateOf(runCatching { userGroupRepository.loadTree().groups }.getOrDefault(emptyList()))
+        mutableStateOf(initialSavedGroups.getOrDefault(emptyList()))
+    }
+    var savedGroupsLoadError by remember(context, selectionSession) {
+        mutableStateOf(initialSavedGroups.exceptionOrNull()?.message)
     }
     val linkedGroups = savedUserGroups.filter { it.id in linkedGroupIds }
     val linking = groupSelectionConfirmed && linkedGroups.isNotEmpty()
@@ -205,7 +211,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         title = { Text(if (choosingSavedGroup) "اختيار المجموعات المحفوظة" else if (linking) "ربط مجموعات محفوظة بالخطة" else "تعديل ذكر الخطة") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("تاريخ انتهاء التكرار", style = MaterialTheme.typography.titleSmall)
+                Text("تاريخ الانتهاء", style = MaterialTheme.typography.titleSmall)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedTextField(
                         value = untilText,
@@ -223,10 +229,13 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("المجموعات المحفوظة", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
                         TextButton(onClick = {
-                            savedUserGroups = runCatching { userGroupRepository.loadTree().groups }.getOrDefault(emptyList())
+                            runCatching { userGroupRepository.loadTree().groups }
+                                .onSuccess { savedUserGroups = it; savedGroupsLoadError = null }
+                                .onFailure { savedGroupsLoadError = it.message ?: "تعذر تحميل المجموعات المحفوظة" }
                         }) { Text("تحديث") }
                     }
-                    if (savedUserGroups.isEmpty()) {
+                    savedGroupsLoadError?.let { Text("تعذر قراءة المجموعات المحفوظة: $it", color = MaterialTheme.colorScheme.error) }
+                    if (savedUserGroups.isEmpty() && savedGroupsLoadError == null) {
                         Text("لا توجد مجموعات محفوظة. أنشئ مجموعة تحتوي على أذكار من إدارة المجموعات والأذكار، ثم اضغط تحديث.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else {
                         Text("يمكنك اختيار أكثر من مجموعة؛ وسيظل عدّ كل مجموعة مستقلًا.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
