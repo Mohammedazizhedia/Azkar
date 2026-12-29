@@ -245,3 +245,6 @@
 - Exact-head verification trigger for visible and system Back stage-unwinding fixes; Kotlin/tests/lint and Quran package validation only. No APK/emulator.
 
 - The earlier verification attempt for commit `f79ff2b` was cancelled when the branch advanced to include the system BackHandler. This commit requests a fresh exact-HEAD verification of both visible and system Back fixes.
+
+
+- Stage 1 now enables QVP 0.11.0 native fill-height layout, distinct from the printed-fit default and chrome-free Focus stage. This opens line leading vertically without stretching glyphs; it does not widen the printed page. Width utilization and physical acceptance remain open. Source commit `9d92be772de2e0054a0b8688ed176f4c5c6952bd`; exact-head CI pending. No APK/emulator.

@@ -344,3 +344,11 @@
 - [ ] Complete the distinct width-first Stage 1 viewport behavior; current source uses the same MAGNIFY mode for stages 1 and 2 and does not enable QVP fillHeight.
 - [ ] Validate 604-page QVP/QVL inventory, canonical word mapping, gestures, lifecycle/crash paths and phone/tablet physical acceptance.
 - No APK, emulator or merge to `main`.
+
+
+## Pass 65 — distinguish Stage 1 from Normal and Focus (2026-12-29)
+- [x] Stage 1 uses QVP native `fillHeight` to use the available vertical viewport while preserving glyph proportions.
+- [ ] Verify the exact current branch head with no-APK CI.
+- [ ] Implement and measure any remaining width-first optimization without cropping, distorting glyphs or changing printed word order.
+- [ ] Complete 604-page QVP/QVL + sidecar validation, gestures, lifecycle/crash review and physical phone/tablet acceptance.
+- No APK, emulator or merge to `main`.

@@ -319,3 +319,9 @@
 - Added the matching pinned `1.10.0` dependency to the reusable reader UI module (commit `9465716d1e87f8ae6d99ece6af793d3457f6bdf0`).
 - Recorded the failure and repair in `CURRENT_MUSHAF_COMPLETION_AUDIT.md`. New-head CI has not yet run; do not mark the BackHandler fix verified.
 - Viewport audit confirms stages 1 and 2 still request the same QVP MAGNIFY mode and `fillHeight = false`; stage 1's width-first expansion remains an open P0 item pending measured implementation. No APK, emulator or device test.
+
+
+## Pass 65 — distinct Stage 1 page layout (2026-12-29)
+- Stage 1 now enables QVP 0.11.0 native `fillHeight`; Stage 0 remains printed-fit and Stage 2 remains focus with no frame/chrome. QVP re-layouts and resets the view when the flag changes.
+- Important boundary: QVP `fillHeight` opens line leading to fill vertical space without stretching glyphs; it does not widen the printed page. Width-first viewport optimization and measured phone/tablet bounds remain open. No device acceptance.
+- Source commit: `9d92be772de2e0054a0b8688ed176f4c5c6952bd`. Exact-head CI pending; no APK or emulator.

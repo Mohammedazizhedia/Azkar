@@ -95,3 +95,9 @@ Before adding the standalone APK host:
 - Added the same pinned `1.10.0` Activity Compose dependency already used by the Azkar host to `:quran-reader-ui` in commit `9465716d1e87f8ae6d99ece6af793d3457f6bdf0`.
 - The staged visible/system Back fix is therefore source-corrected but not yet CI-verified on the new head. The failed run also passed all Quran source/package validation steps; no APK or emulator ran.
 - Separate viewport audit remains open: the shared surface currently requests the same QVP MAGNIFY mode for stages 1 and 2 and passes `fillHeight = false`; stage 2 primarily gains space by removing chrome. Do not claim the width-first expanded stage is complete until measured viewport evidence and a distinct stage behavior are implemented and validated.
+
+
+## Stage 1 viewport implementation — 2026-12-29
+- Updated `QuranReaderSurface.kt` so Stage 1 enables the QVP 0.11.0 native `fillHeight` layout, while Stage 0 remains the printed fit and Stage 2 remains chrome/frame-free focus. The shared page surface already detects this change and calls `relayout()` + `resetView()` when `fillHeight` changes.
+- The pinned upstream v0.11.0 Android source confirms `fillHeight` opens printed line leading to fill the padded viewport; it does not stretch glyphs or change the printed page width. This is a distinct Stage 1 behavior, but it does **not** by itself close the requested width-utilization defect. Measure page bounds and assess width-first scaling separately before acceptance.
+- Source change commit: `9d92be772de2e0054a0b8688ed176f4c5c6952bd`. Exact-head CI and phone/tablet visual acceptance remain pending. No APK/emulator.
