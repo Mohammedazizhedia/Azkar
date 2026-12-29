@@ -1,6 +1,11 @@
 # Standalone Quran — host and module extraction plan
 
 **Branch:** `standalone-quran-app`  
+**Status:** `:quran-domain` extracted; `:quran-data` extraction in progress; reader UI and standalone host not started.  
+**Rule:** one Quran engine, two application hosts. Do not create a second copy of the reader.
+# Standalone Quran — host and module extraction plan
+
+**Branch:** `standalone-quran-app`  
 **Status:** architecture audit complete; extraction not yet started  
 **Rule:** one Quran engine, two application hosts. Do not create a second copy of the reader.
 
@@ -114,3 +119,15 @@ Start with the host contract and domain boundary tests, not a new APK. First iso
 - Archived the previous parser and model source before removing their active host definitions.
 - Added parser tests for valid metadata/hash normalization, duplicate IDs, non-HTTPS URLs, and unsupported categories.
 - The host repository still owns Android preferences, HTTP fetch, WorkManager scheduling, and the current pinned-key lookup; those remain for the next decoupling slice.
+
+
+## Current extraction checkpoint — 2026-12-29
+
+The earlier status notes above are historical snapshots. The current repository state is:
+- `:quran-domain` is extracted and its exact-head verification passed in run #7366.
+- `:quran-data` exists and is wired into `:androidApp`. It owns catalog signature verification, catalog parser/model, recitation parser/models, pinned resumable HTTP primitives and the signed catalog client.
+- The Azkar host owns the pinned public-key provider, SharedPreferences, WorkManager scheduling and the QVP/QVL adapter. The reusable signed catalog client is shared by repository and Quran text worker, eliminating duplicate catalog validation logic.
+- QVP/QVL storage/worker, offline package installation/storage, tafsir and word-meaning host implementations remain to be extracted. Do not change their on-device paths, preference keys, package IDs or WorkManager identifiers.
+- `:quran-reader-ui`, the Azkar reader host adapter and standalone `:quranApp` are not started.
+
+**Immediate next slice:** extract the offline Quran package installation/store seam with an explicit host storage-root contract. Preserve the existing Azkar install layout and keep the current reader operational.
