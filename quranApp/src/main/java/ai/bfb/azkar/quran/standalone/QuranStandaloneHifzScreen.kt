@@ -1,6 +1,6 @@
 package ai.bfb.azkar.quran.standalone
 
-import ai.bfb.azkar.data.quranws.QuranWsHafsTextSource
+import ai.bfb.azkar.quranws.QuranWsHafsTextSource
 import ai.bfb.azkar.domain.quran.QuranAyahReference
 import ai.bfb.azkar.domain.quran.QuranHifzMastery
 import ai.bfb.azkar.domain.quran.QuranMaskMode
