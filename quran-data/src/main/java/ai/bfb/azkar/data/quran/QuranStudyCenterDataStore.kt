@@ -13,6 +13,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.serializer
 import kotlinx.serialization.json.Json
 
 /**
@@ -68,8 +71,12 @@ class QuranStudyCenterDataStore(
 
     override suspend fun deletePlan(planId: String) {
         require(planId.isNotBlank())
-        updateList<QuranStudyPlan>(PLANS) { it.filterNot { plan -> plan.id == planId } }
-        updateList<QuranDailyPlanEntry>(DAILY_ENTRIES) { it.filterNot { entry -> entry.planId == planId } }
+        store.edit { preferences ->
+            val plans = decode<QuranStudyPlan>(preferences[PLANS])
+            val entries = decode<QuranDailyPlanEntry>(preferences[DAILY_ENTRIES])
+            preferences[PLANS] = json.encodeToString(ListSerializer(serializer<QuranStudyPlan>()), plans.filterNot { it.id == planId })
+            preferences[DAILY_ENTRIES] = json.encodeToString(ListSerializer(serializer<QuranDailyPlanEntry>()), entries.filterNot { it.planId == planId })
+        }
     }
 
     override suspend fun readingEvents(fromEpochMillis: Long, throughEpochMillis: Long): List<QuranReadingEvent> {
@@ -177,21 +184,21 @@ class QuranStudyCenterDataStore(
         }
     }
 
-    private suspend inline fun <reified T> readList(key: Preferences.Key<String>): List<T> {
-        val raw = store.data.first()[key] ?: return emptyList()
+    private fun <T> decode(raw: String?): List<T> {
+        if (raw.isNullOrBlank()) return emptyList()
         return runCatching { json.decodeFromString(ListSerializer(serializer<T>()), raw) }
             .getOrElse { throw IllegalStateException("تعذر قراءة بيانات مركز القرآن بأمان؛ لم يتم استبدال البيانات.", it) }
     }
+
+    private suspend inline fun <reified T> readList(key: Preferences.Key<String>): List<T> =
+        decode<T>(store.data.first()[key])
 
     private suspend inline fun <reified T> updateList(
         key: Preferences.Key<String>,
         crossinline transform: (List<T>) -> List<T>
     ) {
         store.edit { preferences ->
-            val old = preferences[key]?.let { raw ->
-                runCatching { json.decodeFromString(ListSerializer(serializer<T>()), raw) }
-                    .getOrElse { throw IllegalStateException("تعذر تحديث بيانات مركز القرآن؛ تم إيقاف الكتابة لحماية البيانات.", it) }
-            }.orEmpty()
+            val old = decode<T>(preferences[key])
             preferences[key] = json.encodeToString(ListSerializer(serializer<T>()), transform(old))
         }
     }
