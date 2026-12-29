@@ -57,6 +57,9 @@ import ai.bfb.azkar.domain.quran.QuranStudyCenterEngine
 import ai.bfb.azkar.domain.quran.QuranStudyPlan
 import ai.bfb.azkar.domain.quran.QuranSearchEngine
 import ai.bfb.azkar.domain.quran.QuranSearchHit
+import ai.bfb.azkar.domain.quran.QuranOrdinal
+import ai.bfb.azkar.domain.quran.QuranReadingEvent
+import ai.bfb.azkar.domain.quran.QuranStudyCenterCoordinator
 import ai.bfb.azkar.domain.quran.QuranTopic
 import ai.bfb.azkar.domain.quran.QuranTopicAyahLink
 import ai.bfb.azkar.domain.quran.QuranTasmeeAttempt
@@ -113,6 +116,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var downloadCatalogError by remember { mutableStateOf<String?>(null) }
                 var readerAppearance by remember { mutableStateOf(readerSettingsStore.load()) }
                 var readerPageNumber by remember { mutableStateOf(readerSettingsStore.lastPage()) }
+                var readerPageOpenedAtEpochMillis by remember { mutableStateOf(System.currentTimeMillis()) }
+                var readerPageReadConfirmed by remember { mutableStateOf(false) }
                 var showSearch by remember { mutableStateOf(false) }
                 var searchQuery by remember { mutableStateOf("") }
                 var searchResults by remember { mutableStateOf<List<QuranSearchHit>>(emptyList()) }
@@ -184,6 +189,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                             tajweedSchemeBytes = tajweedBytes,
                             ornamentsBytes = ornamentBytes
                         )
+                        readerPageOpenedAtEpochMillis = System.currentTimeMillis()
+                        readerPageReadConfirmed = false
                     } catch (error: Exception) {
                         readerError = error.message ?: "تعذر تحميل صفحة المصحف."
                     } finally {
@@ -270,6 +277,43 @@ class QuranStandaloneActivity : ComponentActivity() {
                     if (next != null) host.calendarTime.scheduleReminder(plan, next)
                 }
 
+                suspend fun confirmReaderPageRead() {
+                    if (readerPageReadConfirmed) return
+                    val completedAt = System.currentTimeMillis()
+                    if (completedAt - readerPageOpenedAtEpochMillis < 5_000L) {
+                        readerError = "اقرأ الصفحة أولًا ثم اعتمد إنجازها."
+                        return
+                    }
+                    val corpus = withContext(Dispatchers.IO) { QuranOfflinePackageRepository(applicationContext).load() }
+                        ?: error("ثبّت حزمة نص القرآن لتسجيل تقدم القراءة.")
+                    val pageAyahs = corpus.page(readerPageNumber).map { it.ayah }
+                    val firstAyah = pageAyahs.firstOrNull() ?: error("لا توجد آيات في الصفحة المحددة.")
+                    val lastAyah = pageAyahs.last()
+                    val firstIndex = corpus.ayahs.indexOfFirst { it.surahNumber == firstAyah.surahNumber && it.ayahNumber == firstAyah.ayahNumber }
+                    val lastIndex = corpus.ayahs.indexOfLast { it.surahNumber == lastAyah.surahNumber && it.ayahNumber == lastAyah.ayahNumber }
+                    require(firstIndex >= 0 && lastIndex >= firstIndex) { "تعذر مطابقة الصفحة مع ترتيب المصحف." }
+                    val coordinator = QuranStudyCenterCoordinator(host.studyRepository, host.calendarTime, corpus.ayahs)
+                    val today = host.calendarTime.operationalDate(completedAt)
+                    plans.filter { it.status == QuranPlanStatus.ACTIVE }.forEach { plan ->
+                        coordinator.materializeSchedule(plan.id, today, today.plusDays(30))
+                    }
+                    val assignedPlans = plans.filter { it.status == QuranPlanStatus.ACTIVE }.filter { plan ->
+                        host.studyRepository.dailyEntries(plan.id, today, today).isNotEmpty()
+                    }.map { it.id }.toSet()
+                    val event = QuranReadingEvent(
+                        sessionId = "standalone-page-$readerPageNumber-$readerPageOpenedAtEpochMillis",
+                        startedAtEpochMillis = readerPageOpenedAtEpochMillis,
+                        completedAtEpochMillis = completedAt,
+                        firstOrdinal = QuranOrdinal(firstIndex + 1),
+                        lastOrdinal = QuranOrdinal(lastIndex + 1),
+                        verifiedRead = true,
+                        assignedPlanIds = assignedPlans
+                    )
+                    coordinator.recordVerifiedReading(event)
+                    readerPageReadConfirmed = true
+                    readerError = "تم تسجيل قراءة الصفحة ${readerPageNumber} وتحديث الأهداف المرتبطة."
+                    refreshCenterData()
+                }
                 LaunchedEffect(host, selectedCenter) {
                     refreshCenterData()
                     if (selectedCenter == null || selectedCenter in setOf(
@@ -331,6 +375,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     onOpenTafsir = { selectedCenter = QuranCenterDestination.TAFSIR },
                                     onOpenRecitations = { selectedCenter = QuranCenterDestination.RECITATIONS },
                                     onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS },
+                                    onMarkPageRead = if (readerPageReadConfirmed) null else ({ scope.launch { runCatching { confirmReaderPageRead() }.onFailure { readerError = it.message ?: "تعذر تسجيل القراءة." } } }),
                                     onWordTap = { wordKey ->
                                         scope.launch {
                                             selectedWordMeaning = withContext(Dispatchers.IO) {
