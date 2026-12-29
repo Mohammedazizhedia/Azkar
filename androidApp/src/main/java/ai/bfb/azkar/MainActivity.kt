@@ -3267,19 +3267,7 @@ private fun AzkarApp(
                                     else progress[item.id] ?: 0
                                 countValue >= targetValue.coerceAtLeast(1)
                             }
-                            val readerTitle = when {
-                                readerIsPlanSession -> activeDailyPlanDhikrGroupTitle ?: "جلسة أذكار الخطة"
-                                selectedCollection == "favorites" -> "الأذكار المفضلة"
-                                selectedCollection.startsWith("usergroup:") -> userDhikrGroupTree?.groups?.firstOrNull { it.id == selectedCollection.removePrefix("usergroup:") }?.name ?: "مجموعة شخصية"
-                                selectedSubgroupId != null -> renderedAdhkar.firstOrNull()?.subgroupLabel ?: "المجموعة الفرعية"
-                                else -> renderedAdhkar.firstOrNull()?.let { item ->
-                                    prefs.getString("adhkar_category_alias_${item.categoryId}", null)?.trim()?.takeIf { it.isNotEmpty() } ?: item.categoryLabel
-                                } ?: "الأذكار"
-                            }
                             AdhkarReaderScreen(
-                                title = readerTitle,
-                                subtitle = if (readerIsPlanSession) "جلسة مرتبطة بالخطة اليومية — التقدم محفوظ في سياق هذه الجلسة"
-                                    else "اقرأ بهدوء، وتابع إنجاز كل ذكر دون فقد ترتيب المجموعة.",
                                 itemCount = renderedAdhkar.size,
                                 completedItems = readerCompletedItems,
                                 completedRepetitions = readerCompletedRepetitions,
@@ -3287,11 +3275,8 @@ private fun AzkarApp(
                                 accentColor = palette.accent,
                                 surfaceColor = palette.surface,
                                 textColor = palette.text,
-                                mutedColor = palette.muted,
-                                focusMode = focusMode,
-                                onToggleFocusMode = { focusMode = !focusMode; adhkarChromeVisible = !focusMode }
-                            )
-                        }
+                                mutedColor = palette.muted
+                            )                        }
                         itemsIndexed(renderedAdhkar, key = { _, item -> item.id }) { index, dhikr ->
                         val inPlanSession = dailyPlanSessionDhikrIds != null
                         val sessionProgressId = dhikr.canonicalDhikrId
