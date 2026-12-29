@@ -168,3 +168,12 @@
 - Corrected the Juz tile so it follows the global 3D switch rather than the Surah-card-only switch. The page-number and Surah tiles now consistently remove their raised surface, border, and elevation when their effective 3D setting is off.
 - All navigation click actions remain active in both presentations.
 - Source commit: `3262bbc1b78173767d89a0ff19fcc23883a4179a`. Exact-main verification is pending; no APK/emulator/device acceptance.
+
+
+## 2026-12-29 — Adhkar group and reading-card header refinement
+- Kept group identity and member count in the screen toolbar only; the progress summary no longer repeats the title, subtitle, or member-count tile.
+- Simplified the summary to completed adhkar / total, completed repetitions / target, and a compact progress bar.
+- Removed its duplicate focus-mode button; the toolbar remains the single focus-mode control.
+- Standardized each adhkar card header across phone/tablet widths, removed the repeated category label, and retained the dhikr title, sequence, completion status, favorite/edit/tools, and reorder actions.
+- Source commits: `cd22d7e4d64cb73c085f2682a631a3da29231874`, `8602165518db2a823ef74dbc11a8f811844d947e`, `142d27fa8736ec92fae6e9a21bdc71783ad96c09`.
+- Verification pending; no APK or emulator.
