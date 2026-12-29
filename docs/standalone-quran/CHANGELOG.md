@@ -68,3 +68,6 @@
 
 - Added optional labels for saved Mushaf bookmarks and made the save action non-destructive.
 - Kept download card installation status synchronized with worker completion.
+
+- Gated offline recitation downloads pending recording-specific rights verification and removed idle polling from the streaming screen.
+- Disabled download actions for catalog package types that do not yet have a verified installer.
