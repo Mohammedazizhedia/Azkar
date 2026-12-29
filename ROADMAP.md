@@ -1,4 +1,5 @@
 ## Unified editable theme palettes — 2026-12-29
+- Verification trigger: `[verify]` exact-main unit tests, Android test compilation, debug/release Kotlin compilation, and lint only; no APK/emulator.
 - [x] One persisted customization map keyed by the 12 selectable presets; no parallel HEX color store.
 - [x] Independent light/dark palette overrides for background, card surface, accent, primary/secondary text, deep emerald, and mid emerald.
 - [x] Apply customized palette centrally to the app and Home dashboard.
