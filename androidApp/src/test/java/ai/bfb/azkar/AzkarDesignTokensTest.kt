@@ -52,6 +52,24 @@ class AzkarDesignTokensTest {
 
 
     @Test
+    fun matteGoldReliefIsScopedToGoldDarkPalettesAndKeepsDistinctDepthStops() {
+        val darkGoldPalette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, true)
+        val lightGoldPalette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, false)
+        val nonGoldPalette = AzkarVisualTokens.paletteFor(ThemeId.AURORA_A, true)
+
+        assertTrue(darkGoldPalette.accent.isMatteGoldAccent())
+        assertTrue(lightGoldPalette.accent.isMatteGoldAccent())
+        assertFalse(nonGoldPalette.accent.isMatteGoldAccent())
+
+        val relief = darkGoldPalette.matteGold3D(true)
+        assertEquals(5, listOf(
+            relief.highlight, relief.midtone, relief.body, relief.shade, relief.deepShade
+        ).distinct().size)
+        assertNotNull(relief.brush())
+        assertNotNull(relief.surfaceBrush(darkGoldPalette.surface))
+    }
+
+    @Test
     fun deepObsidianDarkThemeExposesLayeredMatteGold3dTokens() {
         val gold = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, true).matteGold3D(true)
         assertEquals(Color(0xFFC5A15C), gold.body)
