@@ -79,7 +79,8 @@ fun QuranCentersDashboard(
     onOpenCenter: (QuranCenterDestination) -> Unit,
     modifier: Modifier = Modifier,
     title: String = "الموسوعة القرآنية",
-    subtitle: String = "المصحف • الأوراد • الحفظ • الدراسة"
+    subtitle: String = "المصحف • الأوراد • الحفظ • الدراسة",
+    statusSummary: String? = null
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = Ink) {
         LazyColumn(
@@ -90,6 +91,9 @@ fun QuranCentersDashboard(
                 Column(Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 4.dp)) {
                     Text(title, color = Gold, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                     Text(subtitle, color = Muted, fontSize = 12.sp)
+                    statusSummary?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, color = Gold, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
+                    }
                     Spacer(Modifier.size(14.dp))
                     Card(
                         modifier = Modifier.fillMaxWidth().clickable { onOpenCenter(QuranCenterDestination.MUSHAF) },
