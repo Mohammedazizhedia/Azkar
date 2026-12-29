@@ -4465,6 +4465,8 @@ private fun AzkarApp(
             if (currentDhikr != null) {
                 FocusModeDialog(
                     palette = palette,
+                    fontScale = appSettings.accessibility.fontScale,
+                    fontFamilyChoice = appSettings.accessibility.adhkarFontFamily,
                     dhikr = currentDhikr,
                     target = targets[currentDhikr.id] ?: currentDhikr.initialTarget,
                     count = progress[currentDhikr.id] ?: 0,
@@ -6039,6 +6041,8 @@ private fun AppearanceSheet(
 @Composable
 private fun FocusModeDialog(
     palette: Palette,
+    fontScale: Float,
+    fontFamilyChoice: FontFamilyChoice,
     dhikr: Dhikr,
     target: Int,
     count: Int,
@@ -6051,7 +6055,9 @@ private fun FocusModeDialog(
     onFinish: () -> Unit
 ) {
     val context = LocalContext.current
-    val focusFont = remember(context) { AzkarFonts.readexPro(context) }
+    val focusFont = remember(context, fontFamilyChoice) { AzkarFonts.forChoice(context, fontFamilyChoice) }
+    val readingScrollState = rememberScrollState()
+    LaunchedEffect(dhikr.id) { readingScrollState.scrollTo(0) }
     val fraction = if (target > 0) (count.toFloat() / target).coerceIn(0f, 1f) else 0f
     val counterInteractionSource = remember(dhikr.id) { MutableInteractionSource() }
     val counterTextColor = ensureContrast(Color.White, listOf(palette.accent), minimum = 4.5)
@@ -6101,7 +6107,8 @@ private fun FocusModeDialog(
                     }
 
                     Column(
-                        modifier = Modifier.fillMaxWidth().weight(1f)
+                        modifier = Modifier.fillMaxWidth().widthIn(max = 760.dp).weight(1f)
+                            .verticalScroll(readingScrollState)
                             .pointerInput(Unit) {
                                 var dragDistance = 0f
                                 detectHorizontalDragGestures(
@@ -6122,13 +6129,22 @@ private fun FocusModeDialog(
                             dhikr.text,
                             color = palette.text,
                             fontFamily = focusFont,
-                            fontSize = 25.sp,
-                            lineHeight = 42.sp,
+                            fontSize = (25 * fontScale).sp,
+                            lineHeight = (42 * fontScale).sp,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)
                         )
                         Spacer(Modifier.height(18.dp))
-                        Box(Modifier.size(220.dp), contentAlignment = Alignment.Center) {
+                        Box(
+                            Modifier.size(220.dp).clip(CircleShape).clickable(
+                                enabled = count < target,
+                                interactionSource = counterInteractionSource,
+                                indication = null,
+                                role = Role.Button,
+                                onClick = onIncrement
+                            ),
+                            contentAlignment = Alignment.Center
+                        ) {
                             androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
                                 val stroke = 11.dp.toPx()
                                 drawArc(
@@ -6151,14 +6167,7 @@ private fun FocusModeDialog(
                             }
                             Box(
                                 Modifier.fillMaxSize().padding(13.dp).clip(CircleShape)
-                                    .background(palette.accent)
-                                    .clickable(
-                                        enabled = count < target,
-                                        interactionSource = counterInteractionSource,
-                                        indication = null,
-                                        role = Role.Button,
-                                        onClick = onIncrement
-                                    ),
+                                    .background(palette.accent),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
