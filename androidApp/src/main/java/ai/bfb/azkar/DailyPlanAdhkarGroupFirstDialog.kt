@@ -68,17 +68,6 @@ internal fun resolveDailyPlanGroupMembership(
         sourceSelections = sourceSelections,
         directDhikrIds = selected.filterNot { it in referencedSourceIds }
     )
-    if (showUntilCalendar) {
-        DailyPlanSharedCalendarPickerDialog(
-            initialDate = until ?: activeDate,
-            minimumDate = activeDate,
-            onDismiss = { showUntilCalendar = false },
-            onSelectDate = { date ->
-                untilText = date.toString()
-                showUntilCalendar = false
-            }
-        )
-    }
 }
 
 @Composable
@@ -333,6 +322,17 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         TimePickerDialog(context, { _, h, m -> time = "%02d:%02d".format(Locale.US, h, m) }, initial.hour, initial.minute, false).show()
     }
     var showUntilCalendar by remember(selectionSession) { mutableStateOf(false) }
+    if (showUntilCalendar) {
+        DailyPlanSharedCalendarPickerDialog(
+            initialDate = until ?: activeDate,
+            minimumDate = activeDate,
+            onDismiss = { showUntilCalendar = false },
+            onSelectDate = { date ->
+                untilText = date.toString()
+                showUntilCalendar = false
+            }
+        )
+    }
     fun pickUntilDate() {
         showUntilCalendar = true
     }
