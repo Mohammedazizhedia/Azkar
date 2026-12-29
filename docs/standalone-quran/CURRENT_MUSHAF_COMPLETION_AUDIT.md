@@ -80,3 +80,9 @@ Before adding the standalone APK host:
 - The current app sets the same MAGNIFY + fillHeight configuration for stages 1 and 2. Stage 2 removes footer/frame chrome, but no distinct initial width-first scale is configured. Thus source inspection does not support a claim that stage 1 expands page width or stage 2 independently zooms further.
 - Required next evidence: measured content/page bounds and fit matrix for representative pages in phone/tablet portrait/landscape, with and without ornament dress; then gesture, word-hit and overlay alignment checks.
 - No source patch, AAR binary verification, build, APK, emulator or device test.
+
+
+## Standalone reader follow-up — 2026-12-29
+- Exact-head CI run `52532921866` passed on `f1a6f4d`: unit tests, Android test compilation, Kotlin Debug/Release compilation, lint, and Quran source/package validation. This is code/CI evidence only; no APK or emulator ran.
+- Static review found the Focus-stage floating Back control bypassed the staged Back handler. It was corrected to use the same handler as Normal/Expand, restoring the intended Focus → Expand → Normal → exit sequence. Fix commit: `0ffb3299218e16b1467ea6f5f16f510b22605c70`.
+- Remaining P0 evidence is still open: CI has not yet demonstrated full per-page QVP/QVL inventory and sidecar mapping for the exact installed release unless the archive-backed checks are actually available in the workflow; the device viewport, gesture, touch-hit, lifecycle and crash acceptance also remain open. The existing tests verify important installer recovery, hashes, headers, all-page text availability, and the full word-sidecar audit when the CI archive is supplied, but those contracts are not a substitute for physical-device acceptance.
