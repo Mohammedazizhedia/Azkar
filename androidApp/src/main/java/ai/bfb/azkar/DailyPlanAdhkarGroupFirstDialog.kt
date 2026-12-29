@@ -423,6 +423,34 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         }
                     } else if (sourcePackage == null && personalDhikrOptions.isEmpty()) {
                         Text("تعذر تحميل موسوعة الأذكار V13.", color = MaterialTheme.colorScheme.error)
+                    } else {
+                        AdhkarGroupMemberPicker(
+                            options = placements.flatMap { placement ->
+                                val content = canonical[placement.dhikrId] ?: return@flatMap emptyList()
+                                val memberships = placement.subgroupIds.mapIndexed { index, subgroupId ->
+                                    subgroupId to placement.subgroupTitlesAr.getOrNull(index).orEmpty()
+                                }.ifEmpty { listOf("ungrouped" to "بدون مجموعة فرعية") }
+                                memberships.map { (subgroupId, subgroupTitle) ->
+                                    AdhkarGroupMemberOption(
+                                        id = "${placement.id}::tree::${subgroupId}",
+                                        selectionId = placement.id,
+                                        title = content.titleAr,
+                                        body = content.bodyAr,
+                                        sectionTitle = placement.sectionTitleAr ?: "أذكار متنوعة",
+                                        subgroupTitle = subgroupTitle.ifBlank { "بدون مجموعة فرعية" },
+                                        sectionId = placement.sectionId ?: "miscellaneous",
+                                        subgroupId = subgroupId
+                                    )
+                                }
+                            },
+                            selectedIds = selected.filterValues { it }.keys,
+                            onSelectionChange = { next ->
+                                val selectedPlacement = next.lastOrNull()
+                                placements.forEach { placement -> selected[placement.id] = placement.id == selectedPlacement }
+                            },
+                            maxHeight = 320,
+                            collapsibleTree = true
+                        )
                     }
                     Text("التكرار", style = MaterialTheme.typography.titleSmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
