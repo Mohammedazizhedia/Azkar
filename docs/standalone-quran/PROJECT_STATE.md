@@ -132,3 +132,11 @@
 - Automatic reading events now update only active plans with a daily entry on the event's operational date, matching the explicit “mark page read” path. Unscheduled active plans no longer receive progress for unrelated reading.
 - Added a guard against recording the same page again on disposal after the user already confirmed it explicitly or through the dwell-based exit action.
 - This keeps parallel plans independent and makes reading statistics include verified reading outside an active plan. Exact-head no-APK CI is required; no APK or emulator.
+
+
+## Pass 50 — domain compile repair after exact-HEAD CI (2026-12-29)
+- Exact-HEAD run `52505961687` passed Quran source, signed catalog, QVP and Tajweed package validation, then failed at `:quran-domain:compileKotlin`.
+- Fixed nullable date/time serializer descriptors to use the `SerialDescriptor.nullable` extension from the descriptors package (rather than the `KSerializer.nullable` extension).
+- Replaced suspend reminder cancellation callable references in coordinator iteration with explicit suspend calls inside inline loops.
+- Fix commit: `5a78ff44b077b7e9cca5faac707087ddb4804495`.
+- The GitHub Actions run for this fix commit has not appeared in the repository's Actions run list yet; compile/test/lint therefore remains unverified. No APK or emulator.

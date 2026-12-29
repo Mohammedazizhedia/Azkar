@@ -84,3 +84,9 @@
 - Only plans with a daily entry on the same operational date receive progress from the page event; unscheduled plans are excluded.
 - Prevented a second event from being recorded during screen disposal after a page was already confirmed.
 - Exact-head grouped no-APK CI pending; no APK or emulator.
+
+
+## 2026-12-29 — Pass 50
+- Fixed two `:quran-domain:compileKotlin` errors found by run `52505961687`: nullable serializer descriptor extension and suspend reminder cancellation callable references.
+- Commit: `5a78ff44b077b7e9cca5faac707087ddb4804495`.
+- No APK/emulator. CI for the fix commit is still pending visibility in Actions.

@@ -127,3 +127,12 @@
 - [x] Avoid duplicate page events when a confirmed page is disposed.
 - [ ] Pass exact-head grouped no-APK CI for domain/data/UI/standalone/Azkar host.
 - [ ] Complete physical phone/tablet, lifecycle and accessibility acceptance.
+
+
+## Pass 50 — domain compile repair
+- [x] Correct nullable LocalDate/LocalTime serializer descriptor extension imports.
+- [x] Correct suspend reminder cancellation calls in coordinator iteration.
+- [ ] Re-run exact-HEAD no-APK CI for `5a78ff44b077b7e9cca5faac707087ddb4804495`; the commit has not yet appeared in Actions runs, so the fix is not yet CI-verified.
+- [ ] Complete phone/tablet layout, lifecycle and accessibility acceptance.
+- [ ] Licensed translation installer; keep unsupported packages unavailable until source, license and installer are approved.
+- [ ] Offline audio download rights verification and privacy/licensing design for automatic Tasmee comparison.
