@@ -107,6 +107,7 @@ fun QuranStandalonePlansScreen(
         QuranStandalonePlanDetailScreen(
             plan = plan,
             entries = entriesByPlan[plan.id].orEmpty(),
+            today = host.calendarTime.operationalDate(System.currentTimeMillis()),
             onBack = { selectedPlan = null },
             onReschedule = { entry, newDate ->
                 scope.launch {
@@ -209,7 +210,7 @@ fun QuranStandalonePlansScreen(
 
     if (calendarOpen) {
         val days = entriesByPlan.flatMap { (planId, entries) ->
-            val title = plans.firstOrNull { it.id == planId }?.title ?: return@flatMap emptyList()
+            val title = plans.firstOrNull { it.id == planId && it.kind == kind }?.title ?: return@flatMap emptyList()
             entries.map { title to it }
         }.sortedBy { it.second.date }
         AlertDialog(
@@ -235,12 +236,13 @@ fun QuranStandalonePlansScreen(
 private fun QuranStandalonePlanDetailScreen(
     plan: QuranStudyPlan,
     entries: List<QuranDailyPlanEntry>,
+    today: LocalDate,
     onBack: () -> Unit,
     onReschedule: (QuranDailyPlanEntry, LocalDate) -> Unit,
     onDelete: () -> Unit
 ) {
     var selectedEntry by remember(plan.id) { mutableStateOf<QuranDailyPlanEntry?>(null) }
-    var newDate by remember(plan.id) { mutableStateOf(LocalDate.now().plusDays(1).toString()) }
+    var newDate by remember(plan.id) { mutableStateOf(today.plusDays(1).toString()) }
     var showDelete by remember(plan.id) { mutableStateOf(false) }
     Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
         Column(Modifier.fillMaxSize().padding(16.dp)) {
