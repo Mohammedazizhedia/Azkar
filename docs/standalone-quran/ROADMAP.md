@@ -59,3 +59,6 @@
 
 - [x] Moved Quran.ws page package contract, verified installer, QVP/QVL page store and Hafs text source into :quran-data with their tests; original source/tests are archived. The Azkar WorkManager scheduling/worker adapter remains host-owned pending the trust-provider worker seam.
 - [x] Extracted reusable tafsir, translation and audio control panels into :quran-reader-ui and removed their duplicate implementations from QuranReaderScreen.
+
+- [x] Added a shared Mushaf reading surface with page chrome, page navigation, 3-stage width/focus presentation, reader settings, and host callbacks for bookmarks, search, tafsir, recitations and downloads.
+- [ ] Connect the shared reader surface to the host page store, settings persistence and real standalone navigation.
