@@ -175,3 +175,9 @@
 - Current implementation pass: annual multi-date domain rule, editor selection, JSON persistence, and domain/store regression tests added. Exact-main CI is pending; no emulator.
 
 - Daily Plan group links now resolve current membership and current group name from the central manager at render time. Added/removed/reordered members therefore update the linked plan view without rewriting the stored plan rule or touching prior progress ledgers; deleted/empty groups show an empty state.
+
+## Daily Plan cumulative Adhkar totals — 2026-12-29
+- Added an all-time repetition total by summing the date-scoped cumulative ledgers, while keeping the selected-date total separate. Future-dated ledger entries are excluded.
+- Added achieved/target Adhkar unit totals for the selected date and lifetime: immutable V2/legacy closed-day summaries plus the current live operational day for lifetime totals.
+- Historical archives remain read-only. The calculation uses Long totals to avoid overflow and does not combine active session counters with cumulative repetition totals.
+- Added Android regression coverage for all-time repetition aggregation and daily/lifetime achieved-to-target aggregation. Exact-main CI verification is pending; no APK or emulator.
