@@ -792,7 +792,7 @@ internal fun WidgetStudioScreen(
                                 Box {
                                     OutlinedButton(onClick = { showCanvasContentMenu = true }, modifier = Modifier.fillMaxWidth()) {
                                         val chosen = choices.firstOrNull { it.id == selected.contentId }
-                                        Text(if (chosen == null) "اختيار محتوى محفوظ" else "المحتوى: \${chosen.title}", maxLines = 1)
+                                        Text(if (chosen == null) "اختيار محتوى محفوظ" else "المحتوى: ${chosen.title}", maxLines = 1)
                                     }
                                     DropdownMenu(expanded = showCanvasContentMenu, onDismissRequest = { showCanvasContentMenu = false }) {
                                         choices.forEach { item ->
@@ -814,7 +814,7 @@ internal fun WidgetStudioScreen(
                                 Box {
                                     OutlinedButton(onClick = { showDhikrMenu = true }, modifier = Modifier.fillMaxWidth()) {
                                         val chosen = adhkarOptions.firstOrNull { it.id == selected.linkedPlacementId }
-                                        Text("الذكر المرتبط: \${chosen?.title ?: "اختر ذكرًا"}", maxLines = 1)
+                                        Text("الذكر المرتبط: ${chosen?.title ?: "اختر ذكرًا"}", maxLines = 1)
                                     }
                                     DropdownMenu(expanded = showDhikrMenu, onDismissRequest = { showDhikrMenu = false }) {
                                         adhkarOptions.forEach { item ->
@@ -829,7 +829,7 @@ internal fun WidgetStudioScreen(
                                 }
                             }
                             if (selected.kind == WidgetCanvasElementKind.DHIKR_ROTATING) {
-                                Text("مدة التبديل: \${selected.rotationIntervalSeconds} ثانية", color = muted, fontSize = 10.sp)
+                                Text("مدة التبديل: ${selected.rotationIntervalSeconds} ثانية", color = muted, fontSize = 10.sp)
                                 Slider(
                                     value = selected.rotationIntervalSeconds.toFloat(),
                                     onValueChange = { value -> config = config!!.copy(canvasElements = config!!.canvasElements.map {

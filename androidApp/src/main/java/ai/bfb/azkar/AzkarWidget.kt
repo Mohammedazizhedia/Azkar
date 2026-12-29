@@ -442,12 +442,13 @@ class AzkarWidget : GlanceAppWidget() {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 renderItems.forEach { (element, canvasElement) ->
-                    val elementForeground = canvasElement?.textColorArgb?.let { Color(it) } ?: palette.foreground
-                    val elementAccent = canvasElement?.textColorArgb?.let { Color(it) } ?: palette.accent
-                    val elementMuted = canvasElement?.textColorArgb?.let { Color(it) } ?: palette.muted
-                    val elementFontSize = canvasElement?.fontSizeSp?.coerceIn(8, 64) ?: elementFontSize
-                    val elementBackground = canvasElement?.backgroundColorArgb?.let { Color(it).copy(alpha = (canvasElement.opacityPercent / 100f).coerceIn(0f, 1f)) }
-                        ?: palette.foreground.copy(alpha = 0.045f)
+                    val elementOpacity = (canvasElement?.opacityPercent ?: 100).coerceIn(0, 100) / 100f
+                    val elementForeground = (canvasElement?.textColorArgb?.let { Color(it) } ?: palette.foreground).copy(alpha = elementOpacity)
+                    val elementAccent = (canvasElement?.textColorArgb?.let { Color(it) } ?: palette.accent).copy(alpha = elementOpacity)
+                    val elementMuted = (canvasElement?.textColorArgb?.let { Color(it) } ?: palette.muted).copy(alpha = elementOpacity)
+                    val elementFontSize = canvasElement?.fontSizeSp?.coerceIn(8, 64) ?: fontSize
+                    val elementBackground = canvasElement?.backgroundColorArgb?.let { Color(it).copy(alpha = elementOpacity) }
+                        ?: palette.foreground.copy(alpha = 0.045f * elementOpacity)
                     Column(
                         modifier = GlanceModifier.fillMaxWidth()
                             .background(ColorProvider(elementBackground))
