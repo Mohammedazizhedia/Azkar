@@ -319,7 +319,7 @@ private fun AdhkarReadingHeaderStatus(
     compactLabel: Boolean = false
 ) {
     val statusColor = if (count >= target) {
-        ensureContrast(androidx.compose.ui.graphics.Color(0xFF2F8068), listOf(palette.surface))
+        ensureContrast(palette.success, listOf(palette.surface))
     } else palette.muted
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
