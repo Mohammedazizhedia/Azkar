@@ -28,3 +28,7 @@
 
 - Extracted the actual Quran.ws QVP native page surface and QTD1 Tajweed rendering adapter into :quran-reader-ui. The original source files were archived before removal. The reusable UI compiles against the pinned QVP AAR; the application host supplies the runtime AAR so the library does not embed a local AAR inside its own artifact.
 - Updated the Quranpedia source-verification script to read the pinned Ed25519 key from QuranCatalogTrust.kt, matching the earlier trust-provider extraction rather than the removed BuildConfig field.
+
+- Added the plan lifecycle coordinator: resolves fixed or sequential targets against the verified 6,236-ayah index, materializes scheduled daily portions, schedules reminders through the host, records only verified assigned reading events, recomputes progress idempotently, supports missed-item rescheduling, and cancels reminders on completion/pause/deletion.
+- Added explicit per-plan event assignment to prevent one plan's reading progress from leaking into another; added tests for canonical target resolution, sequential allocation and month-end recurrence.
+- Updated both catalog trust-validation and catalog publishing scripts/tests to read the Ed25519 key from QuranCatalogTrust.kt after the key was moved out of BuildConfig.
