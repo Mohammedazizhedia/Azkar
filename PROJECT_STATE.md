@@ -1,3 +1,5 @@
+- Follow-up isolation: retired light/dark multi-theme tables are now private and disconnected; `paletteFor` is the only active palette resolver. Source commit: `1950a5e0`. Re-run no-APK verification against the exact current `main` HEAD; no emulator/APK.
+
 ## Theme consolidation implementation — exact-main verification pending
 - Source implementation commits: canonical palette `34e9f733`, app/home routing `3a8e50da`, both-mode matte relief `158709ef` / `99fb43c1`, appearance UI isolation `d3ee1349`, and compile-safety correction `75507305`.
 - Regression test added at `androidApp/src/test/java/ai/bfb/azkar/AzkarUnifiedPaletteTest.kt`.
