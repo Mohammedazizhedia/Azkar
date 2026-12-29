@@ -91,3 +91,4 @@
 - Exact-head verification is pending. No APK or emulator.
 
 - Exact-head verification trigger for viewport and compiler repairs; no APK or emulator.
+- Added staged Back behavior from Focus to Expand to Normal before leaving the reader; Focus suppresses status chrome to maximize page area.
