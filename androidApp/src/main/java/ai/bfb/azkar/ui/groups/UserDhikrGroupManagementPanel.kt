@@ -2,6 +2,7 @@ package ai.bfb.azkar.ui.groups
 
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -351,13 +352,20 @@ internal fun UserDhikrGroupManagementPanel(
                 Text("المكتبة الموحدة — إضافة مباشرة", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                 Text("اختر الأذكار الموجودة في المكتبة الموحدة. إنشاء الذكر وتعديله وحذفه يتم من إدارة الأذكار نفسها.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 Text("لون المجموعة", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("اختر لونًا واضحًا؛ الإطار يوضح اللون المحدد.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     groupColorOptions.forEach { hex ->
                         val swatch = Color(android.graphics.Color.parseColor(hex))
-                        androidx.compose.foundation.layout.Box(
-                            Modifier.size(30.dp).background(swatch, CircleShape)
+                        val selectedColor = groupColor.equals(hex, ignoreCase = true)
+                        Box(
+                            modifier = Modifier.size(34.dp)
+                                .background(swatch, CircleShape)
+                                .border(
+                                    width = if (selectedColor) 3.dp else 1.dp,
+                                    color = if (selectedColor) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+                                    shape = CircleShape
+                                )
                                 .clickable { groupColor = hex }
-                                .then(if (groupColor == hex) Modifier.padding(3.dp) else Modifier)
                         )
                     }
                 }
@@ -376,6 +384,15 @@ internal fun UserDhikrGroupManagementPanel(
                     },
                     maxHeight = 300
                 )
+                Text(
+                    "المحدد حاليًا: ${resolvedMemberIds.size} ذكر",
+                    color = if (resolvedMemberIds.isEmpty()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                if (resolvedMemberIds.isEmpty()) {
+                    Text("لا يمكن حفظ مجموعة فارغة. اختر مجموعة من V13 أو ذكرًا من المكتبة الموحدة أولًا.", color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+                }
                 Text("ترتيب الأذكار داخل المجموعة", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                 Text("رتّب الأذكار الناتجة من مجموعات V13 والمكتبة قبل الحفظ.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 if (finalMemberOrder.isEmpty()) {
@@ -423,7 +440,7 @@ internal fun UserDhikrGroupManagementPanel(
             },
             confirmButton = {
                 TextButton(
-                    enabled = groupName.isNotBlank(),
+                    enabled = groupName.isNotBlank() && resolvedMemberIds.isNotEmpty(),
                     onClick = {
                         val target = editingGroup
                         val saved = mutate {
