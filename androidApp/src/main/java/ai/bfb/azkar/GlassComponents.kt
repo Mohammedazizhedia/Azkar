@@ -16,23 +16,18 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-private fun Color.isMatteGoldAccent(): Boolean =
-    red > green && green > blue && red - blue > 0.12f
-
 private fun matteGoldBorder(accent: Color, darkSurface: Boolean): Brush =
     if (accent.isMatteGoldAccent()) {
-        val gold = if (darkSurface) Color(0xFFC5A15C) else accent
-        Brush.linearGradient(
-            listOf(
-                if (darkSurface) Color(0xFFE7D09A) else Color(0xFFD9BD82),
-                gold.copy(red = (gold.red + 0.08f).coerceAtMost(1f)),
-                gold,
-                if (darkSurface) Color(0xFF49351B) else Color(0xFF76582D)
-            )
-        )
+        matteGold3D(accent, darkSurface).brush()
     } else {
         Brush.linearGradient(listOf(Color.White.copy(alpha = 0.30f), accent.copy(alpha = 0.42f)))
     }
+
+private fun matteGoldSurfaceBrush(surface: Color, accent: Color, darkSurface: Boolean, selected: Boolean): Brush =
+    matteGold3D(accent, darkSurface).surfaceBrush(
+        surface,
+        strength = if (selected) 0.19f else if (darkSurface) 0.075f else 0.045f
+    )
 
 /**
  * Shared surface primitive. Opacity/glow preferences are translated into subtle opaque
@@ -65,7 +60,14 @@ internal fun AzkarGlassSurface(
             .shadow(shadowElevation.coerceAtLeast(0.dp), shape)
             .clip(shape)
             .background(
-                SolidColor(resolvedTint.copy(alpha = 1f))
+                if (accent.isMatteGoldAccent()) {
+                    matteGoldSurfaceBrush(
+                        resolvedTint.copy(alpha = 1f),
+                        accent,
+                        tint.red + tint.green + tint.blue < 1.5f,
+                        selected = false
+                    )
+                } else SolidColor(resolvedTint.copy(alpha = 1f))
             )
             .then(
                 if (borderWidth > 0.dp) Modifier.border(
@@ -107,15 +109,11 @@ internal fun AzkarGlassIconTile(
             .clip(shape)
             .background(
                 if (enabled && accent.isMatteGoldAccent()) {
-                    val darkSurface = surface.red + surface.green + surface.blue < 1.5f
-                    val gold = if (darkSurface) Color(0xFFC5A15C) else accent
-                    Brush.linearGradient(
-                        listOf(
-                            surface,
-                            androidx.compose.ui.graphics.lerp(surface, gold, if (selected) 0.24f else 0.10f),
-                            androidx.compose.ui.graphics.lerp(surface, Color(0xFF49351B), 0.08f),
-                            surface
-                        )
+                    matteGoldSurfaceBrush(
+                        surface,
+                        accent,
+                        surface.red + surface.green + surface.blue < 1.5f,
+                        selected
                     )
                 } else {
                     SolidColor(
