@@ -163,7 +163,7 @@ internal fun UserDhikrGroupManagementPanel(
         } else {
             sourceSelections.filterNot { it.groupId == source.id }
         }
-        memberSelection = if (checked) memberSelection - sourceIds else memberSelection - sourceIds
+        memberSelection = memberSelection - sourceIds
         memberOrder = memberOrder.filterNot { it in sourceIds }
     }
 
@@ -181,7 +181,7 @@ internal fun UserDhikrGroupManagementPanel(
             memberSelection = (memberSelection - source.itemIds.toSet()) + remainingParentIds
             memberOrder = memberOrder.filterNot { it in source.itemIds.toSet() } + remainingParentIds
             sourceSelections = sourceSelections.filterNot { it.groupId == source.id } +
-                if (checked) listOf(UserDhikrSourceSelection(source.id, subgroup.id)) else emptyList()
+                (if (checked) listOf(UserDhikrSourceSelection(source.id, subgroup.id)) else emptyList())
         } else {
             sourceSelections = if (checked) {
                 UserDhikrSourceSelectionOperations.setSelected(
@@ -212,8 +212,10 @@ internal fun UserDhikrGroupManagementPanel(
                 else source.subgroups.first { it.id == selectedSourceScope.subgroupId }.itemIds.toSet()
             val remaining = selectedIds - itemId
             sourceSelections = sourceSelections.filterNot { it == selectedSourceScope }
-            memberSelection = (memberSelection - selectedIds) + remaining + if (checked) setOf(itemId) else emptySet()
-            memberOrder = memberOrder.filterNot { it in selectedIds } + remaining + if (checked) listOf(itemId) else emptyList()
+            val selectedAddition = if (checked) setOf(itemId) else emptySet()
+            val orderedAddition = if (checked) listOf(itemId) else emptyList()
+            memberSelection = (memberSelection - selectedIds) + remaining + selectedAddition
+            memberOrder = memberOrder.filterNot { it in selectedIds } + remaining + orderedAddition
         } else {
             memberSelection = if (checked) memberSelection + itemId else memberSelection - itemId
             memberOrder = if (checked) (memberOrder + itemId).distinct() else memberOrder - itemId
