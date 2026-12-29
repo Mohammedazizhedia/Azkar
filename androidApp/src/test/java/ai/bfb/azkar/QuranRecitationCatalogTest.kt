@@ -29,6 +29,8 @@ class QuranRecitationCatalogTest {
         val untrusted = JSONObject("""{"data":{"files":{"original":{"url":"https://evil.example/audio.mp3","bytes":935074,"sha256":"10c3b4d95cfe2ad4dabdcc1bf65c7f4e1bb76af3d15fa5555aafa1808722afd3"}}}}""")
         assertThrows(IllegalArgumentException::class.java) { QuranRecitationCatalog.parseSurahAudioFile(untrusted) }
         val missingIntegrity = JSONObject("""{"data":{"files":{"original":{"url":"https://cdn.mp3quran.net/audio/reader/r1/001.mp3"}}}}""")
+        // Streaming needs only a trusted URL; offline installation additionally requires pins.
+        assertEquals("https://cdn.mp3quran.net/audio/reader/r1/001.mp3", QuranRecitationCatalog.parseSurahAudioUrl(missingIntegrity))
         assertThrows(IllegalArgumentException::class.java) { QuranRecitationCatalog.parseSurahAudioFile(missingIntegrity) }
     }
 
