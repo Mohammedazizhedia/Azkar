@@ -1,3 +1,11 @@
+## Adhkar group header and daily-plan linking correction — 2026-12-29
+- [x] Remove restore/reset controls from the group-selection landing list.
+- [x] Place both controls in the opened group header for general groups, subgroups, and user-created groups; remove duplicate detached controls.
+- [x] Put required time and schedule placement before optional end date and saved-group selection.
+- [x] Require time and explicit group selection before saving a daily adhkar link.
+- [ ] Verify exact-main Kotlin compilation, daily-plan link persistence, and group-scope actions.
+- [ ] Build APK only after explicit request.
+
 ## Group header action placement correction — 2026-12-29
 - [x] Remove the detached action strip below group cards.
 - [x] Place restore-hidden and reset-counter icon buttons in the header row of general groups, subgroups, and user-created groups.
