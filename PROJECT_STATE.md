@@ -1,5 +1,6 @@
 ## Daily adhkar group linking and management repair — 2026-12-29
 - Daily Plan now places the optional repeat end date before the saved-group selection, with ISO date entry plus a calendar picker and clear action.
+- Daily Plan now supports selecting and linking multiple saved groups in one operation. The same canonical dhikr may appear in more than one linked group and remains independently tracked under each group context.
 - Saved groups can be refreshed from the Daily Plan selection dialog after creating or editing them in the unified manager.
 - Unified group editor color choices now render as high-contrast circular swatches with a clear selected ring.
 - Group creation now shows the resolved member count and blocks saving an empty group; the domain controller independently rejects empty groups.
