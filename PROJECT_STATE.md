@@ -1,3 +1,13 @@
+## Daily adhkar group linking and management repair — 2026-12-29
+- Daily Plan now places the optional repeat end date before the saved-group selection, with ISO date entry plus a calendar picker and clear action.
+- Saved groups can be refreshed from the Daily Plan selection dialog after creating or editing them in the unified manager.
+- Unified group editor color choices now render as high-contrast circular swatches with a clear selected ring.
+- Group creation now shows the resolved member count and blocks saving an empty group; the domain controller independently rejects empty groups.
+- Added a regression test proving empty groups are not persisted.
+- Daily Plan continues to link existing groups only; group creation and membership remain owned by the unified group manager.
+- V13 remains the only active encyclopedia source. No V12 content is used.
+- Exact-main Kotlin compilation, unit tests, Android-test compilation, and lint are pending. No emulator run.
+
 ## Unified palette final verification — 2026-12-29
 - Final source changes are committed on `main`; run exact-main Kotlin, unit tests, Android-test compilation, and lint only.
 - APK build and emulator remain disabled.
