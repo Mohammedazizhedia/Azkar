@@ -80,6 +80,9 @@ internal fun UserDhikrGroupManagementPanel(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    // Source indexes may contain repeated projections of the same V13 group.
+    // Keep stable unique keys so the editor LazyColumn cannot crash on duplicate keys.
+    val uniqueSourceGroups = remember(sourceGroups) { sourceGroups.distinctBy { it.id } }
     val controller = remember(context) {
         UserDhikrGroupManagementController(
             SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
@@ -136,7 +139,7 @@ internal fun UserDhikrGroupManagementPanel(
         selections = selections,
         directDhikrIds = directIds
     ) { selection ->
-        val group = sourceGroups.singleOrNull { it.id == selection.groupId }
+        val group = uniqueSourceGroups.singleOrNull { it.id == selection.groupId }
             ?: return@resolveOrderedIds null
         if (selection.subgroupId == null) group.itemIds
         else group.subgroups.singleOrNull { it.id == selection.subgroupId }?.itemIds
@@ -289,7 +292,7 @@ internal fun UserDhikrGroupManagementPanel(
                 Text("مجموعات الموسوعة V13", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                 Text("اختر مجموعة كاملة أو افتحها لاختيار مجموعات فرعية. تُحفظ المراجع فقط، ويُعرض كل ذكر مرة واحدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 190.dp)) {
-                    sourceGroups.forEach { source ->
+                    uniqueSourceGroups.forEach { source ->
                         val wholeSelected = sourceSelections.any { it.groupId == source.id && it.subgroupId == null }
                         val sourceExpanded = source.id in expandedSourceGroupIds
                         item(key = "v13-group:${source.id}") {
@@ -317,7 +320,7 @@ internal fun UserDhikrGroupManagementPanel(
                                 }
                             }
                         }
-                        if (sourceExpanded) source.subgroups.forEach { subgroup ->
+                        if (sourceExpanded) source.subgroups.distinctBy { it.id }.forEach { subgroup ->
                             val subgroupSelected = sourceSelections.any {
                                 it.groupId == source.id && it.subgroupId == subgroup.id
                             }
