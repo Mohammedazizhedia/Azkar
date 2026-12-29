@@ -3,12 +3,14 @@ package ai.bfb.azkar.quran.standalone
 import ai.bfb.azkar.QuranAyahAudioPlayer
 import ai.bfb.azkar.QuranRecitationCatalog
 import ai.bfb.azkar.QuranRecitationOption
+import ai.bfb.azkar.data.quran.QuranRecitationDownloadWorker
 import ai.bfb.azkar.data.quran.QuranRecitationLibraryStore
 import ai.bfb.azkar.quran.ui.QuranRecitationCardState
 import ai.bfb.azkar.quran.ui.QuranRecitationCenterScreen
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -26,12 +28,21 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.work.Constraints
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.workDataOf
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -47,6 +58,7 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
     var isPlaying by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
+    var downloadStates by remember { mutableStateOf<Map<Int, WorkInfo?>>(emptyMap()) }
 
     DisposableEffect(player) {
         onDispose { player.stop() }
@@ -61,6 +73,22 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
             error = failure.message ?: "تعذر تحميل فهرس القراء."
         } finally {
             loading = false
+        }
+    }
+
+    LaunchedEffect(selected?.code) {
+        val code = selected?.code ?: return@LaunchedEffect
+        while (true) {
+            downloadStates = withContext(Dispatchers.IO) {
+                selected?.availableSurahs.orEmpty().associateWith { surah ->
+                    runCatching {
+                        WorkManager.getInstance(context)
+                            .getWorkInfosForUniqueWork(QuranRecitationDownloadWorker.uniqueWorkName(code, surah))
+                            .get().firstOrNull()
+                    }.getOrNull()
+                }
+            }
+            delay(1_200)
         }
     }
 
@@ -94,41 +122,72 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(recitation.recitationName, color = Color(0xFF9B7B42), fontSize = 11.sp)
                     Text("التسجيلات المتاحة: ${recitation.surahCount}", fontSize = 11.sp)
-                    Text("يمكن تشغيل التلاوات المتاحة عبر المصدر. التنزيل دون اتصال لا يُفعّل قبل اكتمال مراجعة حقوق كل تسجيل.",
-                        fontSize = 10.sp, color = Color(0xFF777777))
+                    Text(
+                        "التنزيل يحفظ ملف السورة وتوقيتات الآيات محليًا مع التحقق من الحجم والبصمة. التنزيل عبر Wi‑Fi افتراضيًا.",
+                        fontSize = 10.sp, color = Color(0xFF777777)
+                    )
                     LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
                         items(recitation.availableSurahs, key = { it }) { surah ->
                             val downloaded = library.isDownloaded(recitation.code, surah)
-                            TextButton(
-                                onClick = {
-                                    if (playingSurah == surah && isPlaying) {
-                                        player.stop()
-                                        isPlaying = false
-                                    } else {
-                                        scope.launch {
-                                            try {
-                                                val audioUri = withContext(Dispatchers.IO) {
-                                                    if (downloaded) Uri.fromFile(library.fileFor(recitation.code, surah)).toString()
-                                                    else QuranRecitationCatalog.surahAudioUrl(recitation.code, surah)
+                            val workName = QuranRecitationDownloadWorker.uniqueWorkName(recitation.code, surah)
+                            val work = downloadStates[surah]
+                            val progress = work?.progress?.getInt(QuranRecitationDownloadWorker.KEY_PROGRESS, 0) ?: 0
+                            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                TextButton(
+                                    onClick = {
+                                        if (playingSurah == surah && isPlaying) {
+                                            player.stop()
+                                            isPlaying = false
+                                        } else {
+                                            scope.launch {
+                                                try {
+                                                    val audioUri = withContext(Dispatchers.IO) {
+                                                        if (downloaded) Uri.fromFile(library.fileFor(recitation.code, surah)).toString()
+                                                        else QuranRecitationCatalog.surahAudioUrl(recitation.code, surah)
+                                                    }
+                                                    playingSurah = surah
+                                                    player.play(audioUri, 0, { isPlaying = it }, { error = it })
+                                                } catch (failure: Exception) {
+                                                    error = failure.message ?: "تعذر تشغيل التلاوة."
                                                 }
-                                                playingSurah = surah
-                                                player.play(
-                                                    audioUri,
-                                                    0,
-                                                    { isPlaying = it },
-                                                    { error = it }
-                                                )
-                                            } catch (failure: Exception) {
-                                                error = failure.message ?: "تعذر تشغيل التلاوة."
+                                            }
+                                        }
+                                    }
+                                ) {
+                                    Text(
+                                        "${if (playingSurah == surah && isPlaying) "إيقاف" else "استماع"} • سورة $surah${if (downloaded) " • محفوظة محليًا" else ""}",
+                                        color = Color(0xFF17483D)
+                                    )
+                                }
+                                if (!downloaded) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        TextButton(onClick = {
+                                            val request = OneTimeWorkRequestBuilder<QuranRecitationDownloadWorker>()
+                                                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build())
+                                                .setInputData(workDataOf(
+                                                    QuranRecitationDownloadWorker.KEY_READ_CODE to recitation.code,
+                                                    QuranRecitationDownloadWorker.KEY_SURAH to surah
+                                                ))
+                                                .addTag(QuranRecitationDownloadWorker.tagName(recitation.code, surah))
+                                                .build()
+                                            WorkManager.getInstance(context).enqueueUniqueWork(workName, ExistingWorkPolicy.KEEP, request)
+                                        }) {
+                                            Text(
+                                                when (work?.state) {
+                                                    WorkInfo.State.RUNNING, WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> "جارٍ التنزيل $progress%"
+                                                    WorkInfo.State.FAILED -> "إعادة التنزيل"
+                                                    else -> "تنزيل دون اتصال"
+                                                },
+                                                color = Color(0xFF9B7B42), fontSize = 10.sp
+                                            )
+                                        }
+                                        if (work?.state == WorkInfo.State.RUNNING || work?.state == WorkInfo.State.ENQUEUED) {
+                                            TextButton(onClick = { WorkManager.getInstance(context).cancelUniqueWork(workName) }) {
+                                                Text("إيقاف", color = Color(0xFF9B7B42), fontSize = 10.sp)
                                             }
                                         }
                                     }
                                 }
-                            ) {
-                                Text(
-                                    "${if (playingSurah == surah && isPlaying) "إيقاف" else "استماع"} • سورة $surah${if (downloaded) " • محفوظة محليًا" else ""}",
-                                    color = Color(0xFF17483D)
-                                )
                             }
                         }
                     }
