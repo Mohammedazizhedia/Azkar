@@ -35,3 +35,6 @@
 
 - Extracted Quran.ws Madinah package contract, atomic TAR.GZ installer, verified QVP/QVL page store and Hafs text source into :quran-data; moved their focused tests with them and archived the former host copies. Azkar WorkManager worker/scheduling adapter remains host-owned for now; its signed catalog validation now uses QuranSignedCatalogClient + QuranCatalogTrust.
 - Extracted reusable tafsir edition selector, offline commentary panel, translation study card and audio player controls into :quran-reader-ui; QuranReaderScreen now consumes these shared panels instead of owning duplicate implementations.
+
+- Added a shared reader surface around the verified QVP renderer: page header/footer, 3-stage normal/expanded/focus presentation, pinch-stage transitions, page navigation callbacks, search/bookmark/tafsir/recitation/download entry points and a focused appearance panel. Hosts supply page bytes and all persistence/content/player actions.
+- The standalone reader is now a reusable surface, but the standalone navigation host and data wiring are still pending; no placeholder reader data is presented as Quran text.
