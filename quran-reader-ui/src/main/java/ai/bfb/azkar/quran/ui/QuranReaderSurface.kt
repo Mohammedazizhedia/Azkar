@@ -269,7 +269,12 @@ private fun BoxedReaderPage(
     androidx.compose.foundation.layout.Box(
         modifier = modifier
             .background(Color(0xFF101512))
-            .padding(horizontal = if (appearance.presentationStage == 2) 0.dp else 5.dp, vertical = if (appearance.presentationStage == 2) 0.dp else 4.dp),
+            // Normal keeps the comfortable inset. Expand uses the full viewport while retaining
+            // the page frame; Focus removes both the frame and all outer chrome.
+            .padding(
+                horizontal = if (appearance.presentationStage == 0) 5.dp else 0.dp,
+                vertical = if (appearance.presentationStage == 0) 4.dp else 0.dp
+            ),
         contentAlignment = Alignment.Center
     ) {
         if (appearance.presentationStage < 2 && appearance.surahFramesEnabled) {
@@ -286,7 +291,13 @@ private fun BoxedReaderPage(
             tajweedSchemeBytes = page.tajweedSchemeBytes,
             tajweedEnabled = appearance.tajweedEnabled && page.tajweedSchemeBytes != null,
             paperColorArgb = appearance.paperColorArgb,
-            modifier = Modifier.fillMaxSize().padding(if (appearance.presentationStage < 2 && appearance.surahFramesEnabled) 3.dp else 0.dp),
+            modifier = Modifier.fillMaxSize().padding(
+                when {
+                    !appearance.surahFramesEnabled || appearance.presentationStage == 2 -> 0.dp
+                    appearance.presentationStage == 1 -> 1.dp
+                    else -> 3.dp
+                }
+            ),
             zoomStep = appearance.zoomStep,
             presentationStage = appearance.presentationStage,
             // Stage 1 uses QVP's native fill-height layout: open line leading to the available
