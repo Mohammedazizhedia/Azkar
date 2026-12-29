@@ -303,7 +303,7 @@ fun QuranRecitationCenterScreen(
     emptyTitle: String = "لا توجد تلاوات متاحة",
     emptyDescription: String = "تظهر التسجيلات بعد التحقق من المصدر وحقوق الاستخدام."
 ) {
-    CenterScaffold("مكتبة القراء", "التلاوات والروايات والتغطية والتنزيل دون اتصال", modifier) {
+    CenterScaffold("مكتبة القراء", "استماع التلاوات المتاحة • التنزيل دون اتصال متوقف حتى توثيق الحقوق", modifier) {
         items(recitations, key = { it.code }) { item ->
             Card(
                 modifier = Modifier.fillMaxWidth(),

@@ -244,3 +244,7 @@
 ## Pass 67 — expose blocked package capabilities in downloads
 - Download center now explicitly lists translation packages as pending source/license/installer approval when no compatible catalog package exists.
 - It also lists offline recitation downloads as rights-gated when no recording-specific downloadable package is present. Both entries are informational and have no download/remove action; no unsupported payload is fabricated.
+
+
+## Pass 68 — recitation rights visibility
+- The recitation center heading now states directly that available recordings can be streamed while offline downloads remain disabled pending rights verification for each recording.

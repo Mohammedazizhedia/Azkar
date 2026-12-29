@@ -179,3 +179,7 @@
 ## 2026-12-29 — Pass 67
 - Download center now visibly lists translation installation and offline recitation downloads as pending approval, with actions disabled rather than hiding the missing capabilities.
 - No APK/emulator; exact-head CI pending.
+
+
+## 2026-12-29 — Pass 68
+- Made the recitation center's offline-download rights restriction visible before opening an individual reciter.

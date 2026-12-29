@@ -256,3 +256,8 @@
 - [x] Show a disabled translation-package status entry when no approved source/license/installer is present.
 - [x] Show a disabled offline-recitation status entry until recording-specific redistribution rights are verified.
 - [ ] Exact-head no-APK CI for all center visibility and calendar changes.
+
+
+## Pass 68 — recitation rights visibility
+- [x] State offline-download restriction on the main recitation center screen, not only inside each reciter dialog.
+- [ ] Exact-head no-APK CI for all center visibility, calendar and package loading changes.
