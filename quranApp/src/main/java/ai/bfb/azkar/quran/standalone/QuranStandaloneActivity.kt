@@ -431,7 +431,9 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 },
                                 packages = filtered.map { item ->
                                     val supported = item.category == QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT ||
-                                        item.category == QuranWsMadinahPackageContract.CATEGORY
+                                        item.category == QuranWsMadinahPackageContract.CATEGORY ||
+                                        item.category == "tafsir" ||
+                                        item.category == QuranDownloadCatalogContract.CATEGORY_TAJWEED_WORD_MEANINGS
                                     val installed = installedPackages[item.packageId] == true
                                     QuranContentCardState(
                                         id = item.packageId,
@@ -445,7 +447,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                             else -> "لم يكتمل مثبت هذه الحزمة بعد"
                                         },
                                         canDownload = supported && !installed,
-                                        canRemove = installed && item.category == QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT
+                                        canRemove = installed && item.category in setOf(QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT, "tafsir")
                                     )
                                 },
                                 onDownload = { packageId ->
