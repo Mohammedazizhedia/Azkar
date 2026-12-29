@@ -9,7 +9,6 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
-import org.json.JSONObject
 
 /**
  * Downloads a signed quran_text catalog entry, verifies its exact size and SHA-256,
@@ -184,53 +183,36 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
         packageId: String,
         expectedSize: Long
     ): Entry {
-        check(QuranCatalogSignatureVerifier.verify(
-            text.toByteArray(Charsets.UTF_8),
-            signatureBase64,
-            QuranCatalogTrust.publicKeyX509Base64()
-        )) { "Catalog signature is invalid." }
+        val item = QuranSignedCatalogClient(QuranCatalogTrust)
+            .parse(text.toByteArray(Charsets.UTF_8), signatureBase64)
+            .firstOrNull { it.packageId == packageId }
+            ?: error("Package is not present in the signed catalog.")
 
-        val root = JSONObject(text)
-        check(root.getInt("schemaVersion") == CATALOG_SCHEMA_VERSION) { "Unsupported catalog schema." }
-        val packages = root.getJSONArray("packages")
-        for (i in 0 until packages.length()) {
-            val item = packages.getJSONObject(i)
-            if (item.optString("packageId") != packageId) continue
-            check(item.getString("category") == QuranDownloadCenterRepository.CATEGORY_QURAN_TEXT) {
-                "Only the primary Quran text package is enabled in this installer."
-            }
-            val sourceName = item.getString("sourceName")
-            val sourceUrl = item.getString("sourceUrl")
-            val licenseName = item.getString("licenseName")
-            val licenseUrl = item.getString("licenseUrl")
-            check(
-                sourceName == QuranDownloadCenterRepository.TANZIL_SOURCE_NAME &&
-                    sourceUrl == QuranDownloadCenterRepository.TANZIL_SOURCE_URL &&
-                    licenseName == QuranDownloadCenterRepository.TANZIL_LICENSE_NAME &&
-                    licenseUrl == QuranDownloadCenterRepository.TANZIL_LICENSE_URL &&
-                    item.optString("riwaya") == "HAFS_AN_ASIM"
-            ) { "Standalone Quran text catalog metadata is not an approved source/license/riwaya." }
-            val url = item.getString("url")
-            check(isTrustedHttpsUrl(url)) { "Package URL must use HTTPS." }
-            val hash = item.getString("sha256")
-            check(hash.matches(SHA256_PATTERN)) { "Invalid package SHA-256." }
-            val sizeBytes = item.getLong("sizeBytes")
-            check(sizeBytes == expectedSize && sizeBytes in 1..MAX_DOWNLOAD_BYTES) {
-                "Signed package size does not match the requested catalog entry."
-            }
-            return Entry(
-                url = url,
-                sha256 = hash,
-                sizeBytes = sizeBytes,
-                sourceName = sourceName,
-                sourceUrl = sourceUrl,
-                version = item.getString("version"),
-                licenseName = licenseName,
-                licenseUrl = licenseUrl,
-                riwaya = item.getString("riwaya")
-            )
+        check(item.category == QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT) {
+            "Only the primary Quran text package is enabled in this installer."
         }
-        error("Package is not present in the signed catalog.")
+        check(
+            item.sourceName == QuranDownloadCatalogContract.TANZIL_SOURCE_NAME &&
+                item.sourceUrl == QuranDownloadCatalogContract.TANZIL_SOURCE_URL &&
+                item.licenseName == QuranDownloadCatalogContract.TANZIL_LICENSE_NAME &&
+                item.licenseUrl == QuranDownloadCatalogContract.TANZIL_LICENSE_URL &&
+                item.riwaya == "HAFS_AN_ASIM"
+        ) { "Standalone Quran text catalog metadata is not an approved source/license/riwaya." }
+        check(isTrustedHttpsUrl(item.url)) { "Package URL must use HTTPS." }
+        check(item.sizeBytes == expectedSize && item.sizeBytes in 1..MAX_DOWNLOAD_BYTES) {
+            "Signed package size does not match the requested catalog entry."
+        }
+        return Entry(
+            url = item.url,
+            sha256 = item.sha256,
+            sizeBytes = item.sizeBytes,
+            sourceName = item.sourceName,
+            sourceUrl = item.sourceUrl,
+            version = item.version,
+            licenseName = item.licenseName,
+            licenseUrl = item.licenseUrl,
+            riwaya = item.riwaya
+        )
     }
 
     private fun sha256(file: File): String {
