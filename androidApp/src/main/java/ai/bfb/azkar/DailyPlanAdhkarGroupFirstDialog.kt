@@ -257,7 +257,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         mutableStateOf(initialSavedGroups.exceptionOrNull()?.message)
     }
     val linkedGroups = savedUserGroups.filter { it.id in linkedGroupIds }
-    val linking = groupSelectionConfirmed && linkedGroups.isNotEmpty()
+    val linking = groupSelectionConfirmed
     val choosingSavedGroup = initialSelection.isEmpty() && !groupSelectionConfirmed
     var repeat by remember(selectionSession, initialRecurrence, initialRoutine) { mutableStateOf(when (initialRecurrence) {
         is PlanRecurrence.Once -> CleanAdhkarRepeat.ONCE
