@@ -3591,6 +3591,64 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                                     android.widget.Toast.makeText(context, "تعذر حفظ العدد المستهدف", android.widget.Toast.LENGTH_LONG).show()
                                 }
                             },
+                            onCompleteTarget = if (inPlanSession) {
+                                {
+                                    val progressId = dhikr.canonicalDhikrId
+                                    val previousCount = count.coerceAtLeast(0)
+                                    val requestedTarget = target.coerceAtLeast(1)
+                                    val completionEventId = UUID.randomUUID().toString()
+                                    if (requestedTarget > previousCount &&
+                                        saveDailyPlanSessionCount(progressId, requestedTarget, eventId = completionEventId)
+                                    ) {
+                                        recordCounterEvent(
+                                            dhikr.id,
+                                            dhikr.canonicalDhikrId,
+                                            requestedTarget - previousCount,
+                                            requestedTarget,
+                                            target,
+                                            completionEventId
+                                        )
+                                        val completedPlanSession = isDailyPlanDhikrSessionComplete(
+                                            progressId,
+                                            requestedTarget
+                                        ) && completeDailyPlanDhikrSession()
+                                        if (completedPlanSession) {
+                                            scope.launch {
+                                                snackbarHostState.showSnackbar(
+                                                    "اكتملت الجلسة؛ صُفّر عرض العدادات وحُفظ إجمالي التكرارات.",
+                                                    duration = SnackbarDuration.Short
+                                                )
+                                            }
+                                        } else {
+                                            val undoEntry = DhikrCompletionUndo(
+                                                dhikrId = progressId,
+                                                previousCount = previousCount,
+                                                target = requestedTarget,
+                                                eventId = completionEventId
+                                            )
+                                            planSessionCompletionUndoStack = pushDhikrCompletionUndo(
+                                                planSessionCompletionUndoStack,
+                                                undoEntry
+                                            )
+                                            when (appSettings.completionBehavior) {
+                                                CompletionBehavior.KEEP_VISIBLE,
+                                                CompletionBehavior.HIDE_ON_SWIPE -> Unit
+                                                CompletionBehavior.HIDE_WITH_UNDO -> {
+                                                    planSessionHiddenIds = planSessionHiddenIds + dhikr.id
+                                                }
+                                                CompletionBehavior.ADVANCE_WITH_UNDO -> {
+                                                    val currentIndex = visibleAdhkar.indexOfFirst { it.id == dhikr.id }
+                                                    scope.launch {
+                                                        if (currentIndex >= 0 && currentIndex + 1 < visibleAdhkar.size) {
+                                                            listState.animateScrollToItem(currentIndex + 1)
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            } else null,
                             showManagementActions = dailyPlanSessionDhikrIds == null,
                             showReorderHandle = dailyPlanSessionDhikrIds == null || activeAdhkarLaunchRequest?.groupId != null,
                             dailyPlanPresentation = inPlanSession,
