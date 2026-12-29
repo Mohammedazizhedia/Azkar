@@ -99,7 +99,7 @@ class DailyPlanGroupSourceSelectionTest {
         assertEquals(selectedIds, reopened.dhikrIds)
         assertEquals(listOf("personal-x"), reopened.directDhikrIds)
         assertEquals(
-            listOf(UserDhikrSourceSelection("v12_morning", "wake")),
+            listOf(UserDhikrSourceSelection("v13_morning", "wake")),
             reopened.sourceSelections
         )
     }
