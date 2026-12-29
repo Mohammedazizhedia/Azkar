@@ -1,3 +1,10 @@
+## Daily Plan quick-completion action — 2026-12-29
+- [x] Show “إتمام” for adhkar targets of 100+ while achieved is below target.
+- [x] Place the action beside the achieved/target counter inside the card.
+- [x] Preserve direct completion-to-target behavior and hide the action after completion.
+- [ ] Verify exact-main compile, tests, Android test compilation, and lint.
+- [ ] Build APK only after explicit request.
+
 ## Daily Plan tree and group-link restoration — 2026-12-29
 - [x] Restore group creation from V13 tree selection (regression introduced by the saved-groups-only change).
 - [x] Keep explicit linking of previously saved unified-manager groups.
