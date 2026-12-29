@@ -1,10 +1,13 @@
 package ai.bfb.azkar.quran.ui
 
 import ai.bfb.azkar.domain.quran.QuranWordMeaning
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
@@ -17,9 +20,7 @@ fun QuranWordMeaningDialog(
         onDismissRequest = onDismiss,
         title = { Text(meaning.exactWord) },
         text = {
-            androidx.compose.foundation.layout.Column(
-                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(androidx.compose.ui.unit.dp(6))
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(meaning.meaningArabic)
                 Text("سورة ${meaning.surahNumber} • آية ${meaning.ayahNumber} • كلمة ${meaning.wordIndex}", fontSize = 10.sp)
                 Text("المصدر: ${meaning.sourceName} • ${meaning.edition}", fontSize = 10.sp)
