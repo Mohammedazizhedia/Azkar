@@ -78,3 +78,13 @@
 
 ## Verification request — 2026-12-29
 - Grouped exact-HEAD CI requested for the standalone centers and shared modules. No APK, emulator or device tests requested or started.
+
+
+## Follow-up implementation — download center and standalone audio isolation (2026-12-29)
+- Added the standalone package download screen and connected it to the signed catalog plus pinned tafsir/word-meaning packages.
+- Download cards now show source/license, edition, coverage, package size, install state, live progress, cancel/retry and safe removal where the store supports it.
+- Added a free-space reserve check before pinned offline library downloads.
+- Isolated standalone recitation MP3/timing files under `files/quran-standalone/recitations`; the shared worker accepts an optional app-private relative storage root and validates it stays inside the app files directory. Existing Azkar callers retain their previous default storage path.
+- Reader bookmark action is now idempotent (save does not unexpectedly toggle/delete an existing bookmark).
+- Corrected Gradle subproject AAR references in both Android hosts to resolve through `rootProject.project(...)`.
+- The previous grouped CI run failed during Gradle configuration on the old `project(...).layout` reference. Quran source/package validation steps succeeded; a new exact-HEAD compile/lint run is pending.
