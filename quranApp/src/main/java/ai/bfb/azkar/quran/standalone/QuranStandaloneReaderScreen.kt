@@ -46,8 +46,8 @@ fun QuranStandaloneReaderScreen(
     onOpenCenter: (ai.bfb.azkar.quran.ui.QuranCenterDestination) -> Unit
 ) {
     var resources by remember { mutableStateOf<StandaloneReaderResources?>(null) }
-    var pageNumber by remember { mutableStateOf(host.readerPreferences.lastPage()) }
-    var appearance by remember { mutableStateOf(host.readerPreferences.loadAppearance()) }
+    var pageNumber by remember { mutableStateOf(host.readerSettingsStore.lastPage()) }
+    var appearance by remember { mutableStateOf(host.readerSettingsStore.load()) }
     var page by remember { mutableStateOf<QuranReaderSurfacePage?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var pagePickerOpen by remember { mutableStateOf(false) }
@@ -96,7 +96,7 @@ fun QuranStandaloneReaderScreen(
                     letterLayerBytes = letterBytes
                 )
             }
-            host.readerPreferences.saveLastPage(pageNumber)
+            host.readerSettingsStore.saveLastPage(pageNumber)
         } catch (failure: Exception) {
             loadError = failure.message ?: "تعذر تحميل صفحة المصحف والتحقق منها."
         }
@@ -110,7 +110,7 @@ fun QuranStandaloneReaderScreen(
                 appearance = appearance,
                 onAppearanceChange = {
                     appearance = it
-                    host.readerPreferences.saveAppearance(it)
+                    host.readerSettingsStore.save(it)
                 },
                 onBack = onBack,
                 onPageSwipe = { delta -> pageNumber = (pageNumber + delta).coerceIn(1, 604) },
