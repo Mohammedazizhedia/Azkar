@@ -123,7 +123,7 @@ class QuranicsWordMeaningPackageDownloadWorker(
 
         private const val PACKAGE_URL =
             "https://raw.githubusercontent.com/Mohammedazizhedia/Azkar/quran-content/quranics-hafs-word-meanings-v5.zip"
-        private const val EXPECTED_PACKAGE_ID = "tanzil-hafs-uthmani-v1_1"
+        const val EXPECTED_PACKAGE_ID = "tanzil-hafs-uthmani-v1_1"
         private const val EXPECTED_SOURCE_VERSION = "1.1+quranics-v5-20261125"
         private const val EXPECTED_SIZE_BYTES = 889_638L
         private const val MAX_DOWNLOAD_BYTES = 5L * 1024L * 1024L
