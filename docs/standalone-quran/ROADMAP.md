@@ -326,3 +326,11 @@
 ## Pass 71 — final verification checkpoint
 - [ ] Complete CI for the current commit (Kotlin compile, unit tests, lint).
 - [ ] Continue any remaining center work only after resolving CI results; no APK/emulator.
+
+
+## Pass 75 — reader staged Back consistency
+- [x] Confirm exact-head CI success for `f1a6f4d` (run `52532921866`): unit tests, Android test compilation, Kotlin Debug/Release, lint and Quran package/source checks.
+- [x] Fix Focus floating Back to unwind Focus → Expand → Normal before exiting, matching the existing header Back handler.
+- [ ] Verify this fix with exact-head CI.
+- [ ] Continue P0 reader audit: full 604 QVP/QVL inventory and per-page pairing, canonical text/word mapping, gesture boundaries, and crash paths.
+- [ ] Physical phone/MatePad acceptance remains required for viewport, touch alignment, RTL, accessibility and lifecycle. No APK/emulator unless explicitly requested.
