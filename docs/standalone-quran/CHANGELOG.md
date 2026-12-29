@@ -27,3 +27,9 @@
 - Moved the catalog parser and item model into `:quran-data`, with a module-owned contract for supported categories and verified Tanzil metadata.
 - Archived the original host definitions and added parser validation tests for metadata, duplicate IDs, HTTPS policy and unsupported categories.
 - Exact-head CI will verify the combined data-module extraction; no APK or emulator run.
+
+
+## 2026-12-29 — Decouple catalog trust anchor from BuildConfig
+- Added a reusable `QuranCatalogTrustProvider` contract in `:quran-data` and an Azkar host adapter with the unchanged Ed25519 public key.
+- Repository injection and WorkManager worker now read the same provider; removed the key BuildConfig field.
+- Verification is intentionally grouped after the next coherent coding slice. No APK, emulator/device run or main merge.
