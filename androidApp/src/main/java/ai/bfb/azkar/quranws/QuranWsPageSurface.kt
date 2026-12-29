@@ -28,6 +28,8 @@ import android.view.View
 import android.view.ScaleGestureDetector
 import kotlin.math.max
 import ws.quran.qvp.QvpPage
+import ws.quran.qvp.QvpEngine
+import ws.quran.qvp.QvpView
 import ws.quran.qvp.QvpWord
 import ws.quran.qvp.QvpLayer
 import ws.quran.qvp.Selector
@@ -37,6 +39,48 @@ import ws.quran.qvp.QvpTheme
 import ws.quran.qvp.QvpOrnaments
 import ws.quran.qvp.QvpDressSpec
 import ws.quran.qvp.QvpOrnamentRef
+
+/**
+ * In focus presentation, bring the fitted native page to the widest scale that fills the
+ * viewport. The engine clamps the result, so no blank strips appear at the page edges.
+ */
+private fun applyQvpFocusWidthZoom(view: QvpPageView, page: QvpPage) {
+    if (!page.isOpen || view.width <= 0 || view.height <= 0) return
+    val layout = page.currentLayout ?: return
+    if (layout.contentW <= 0f || view.viewScale <= 0f) return
+
+    // peekScale is viewScale / the fitted scale. Recover the fit independently of any
+    // pinch already performed by the reader, then target the full available viewport width.
+    val fitScale = if (view.peekScale > 0f) view.viewScale / view.peekScale else view.viewScale
+    if (fitScale <= 0f) return
+    val fittedWidth = layout.contentW * fitScale
+    if (fittedWidth <= 0f) return
+
+    val widthFactor = (view.width.toFloat() / fittedWidth).coerceAtLeast(1f)
+    val targetScale = (fitScale * widthFactor).coerceAtMost(fitScale * view.maxZoom)
+    val factor = targetScale / view.viewScale
+    if (kotlin.math.abs(factor - 1f) < 0.005f) return
+
+    val zoomed = QvpEngine.viewZoomAbout(
+        QvpView(view.viewScale, view.viewOx, view.viewOy),
+        view.width / 2f,
+        view.height / 2f,
+        factor,
+        fitScale,
+        fitScale * view.maxZoom
+    )
+    val held = QvpEngine.viewClamp(
+        zoomed,
+        layout.contentW,
+        layout.contentH,
+        view.width.toFloat(),
+        view.height.toFloat()
+    )
+    view.viewScale = held.scale
+    view.viewOx = held.offsetX
+    view.viewOy = held.offsetY
+    view.invalidate()
+}
 
 /**
  * Hosts the Quran.ws native vector page renderer inside Compose.
@@ -140,6 +184,8 @@ fun QuranWsPageSurface(
     val requestedZoomStep = if (presentationStage > 0) 1 else zoomStep
     val latestRequestedZoomMode = rememberUpdatedState(requestedZoomMode)
     val latestRequestedZoomStep = rememberUpdatedState(requestedZoomStep)
+    val latestPresentationStage = rememberUpdatedState(presentationStage)
+    var appliedPresentationStage by remember(page) { mutableIntStateOf(Int.MIN_VALUE) }
     val latestOnWordTap = rememberUpdatedState(onWordTap)
     val latestOnWordLongPress = rememberUpdatedState(onWordLongPress)
     val latestHighlightWordColor = rememberUpdatedState(highlightWordColorRgba)
@@ -265,7 +311,18 @@ fun QuranWsPageSurface(
                         ))
                         markerOverlayRef.value = AyahMarker3dOverlay(context, page, view, ayahMarkColorRgba, paperColorArgb, ayahMarker3dEnabled, ayahMarker3dDepth, surahHeader3dEnabled)
                         addView(markerOverlayRef.value, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-                        view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> markerOverlayRef.value?.invalidate() }
+                        view.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+                            markerOverlayRef.value?.invalidate()
+                            if ((right - left) != (oldRight - oldLeft) || (bottom - top) != (oldBottom - oldTop)) {
+                                if (latestPresentationStage.value == 2) {
+                                    view.post {
+                                        if (latestPresentationStage.value == 2) {
+                                            view.page?.let { applyQvpFocusWidthZoom(view, it) }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         // The media-player dock animates the available page height. Explicitly
                         // request a fresh native QVP layout whenever the AndroidView viewport
                         // changes so its page matrix and ayah-marker overlay follow that height.
@@ -334,6 +391,18 @@ fun QuranWsPageSurface(
                         appliedZoomStep = Int.MIN_VALUE
                     }
                     view.requestLayout()
+                    if (appliedPresentationStage != presentationStage) {
+                        val previousStage = appliedPresentationStage
+                        appliedPresentationStage = presentationStage
+                        view.post {
+                            if (view.page === page) {
+                                when {
+                                    presentationStage == 2 -> applyQvpFocusWidthZoom(view, page)
+                                    previousStage == 2 -> view.resetView()
+                                }
+                            }
+                        }
+                    }
                     if (appliedZoomStep != requestedZoomStep) {
                         view.post {
                             if (view.page === page &&
