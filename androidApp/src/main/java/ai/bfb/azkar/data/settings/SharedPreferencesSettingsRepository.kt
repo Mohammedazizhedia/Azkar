@@ -184,7 +184,7 @@ class SharedPreferencesSettingsRepository(
         values.entries.take(12).forEach { (theme, customization) ->
             val item = JSONObject()
             fun encodeVariant(colors: ThemePaletteColors?): JSONObject? = colors?.let {
-                JSONObject().put("background", it.background).put("surface", it.surface).put("accent", it.accent).put("text", it.text).put("muted", it.muted)
+                JSONObject().put("background", it.background).put("surface", it.surface).put("accent", it.accent).put("text", it.text).put("muted", it.muted).put("secondary", it.secondary).put("tertiary", it.tertiary)
             }
             encodeVariant(customization.light)?.let { item.put("light", it) }
             encodeVariant(customization.dark)?.let { item.put("dark", it) }
@@ -198,7 +198,7 @@ class SharedPreferencesSettingsRepository(
         val result = linkedMapOf<ThemeId, ThemePaletteCustomization>()
         val keys = root.keys()
         fun decodeVariant(item: JSONObject?): ThemePaletteColors? = item?.let {
-            runCatching { ThemePaletteColors(it.getString("background"), it.getString("surface"), it.getString("accent"), it.getString("text"), it.getString("muted")) }.getOrNull()
+            runCatching { ThemePaletteColors(it.getString("background"), it.getString("surface"), it.getString("accent"), it.getString("text"), it.getString("muted"), it.optString("secondary", it.getString("accent")), it.optString("tertiary", it.optString("secondary", it.getString("accent")))) }.getOrNull()
         }
         while (keys.hasNext() && result.size < 12) {
             val themeName = keys.next()
