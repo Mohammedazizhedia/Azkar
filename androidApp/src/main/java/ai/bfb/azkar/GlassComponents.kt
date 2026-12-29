@@ -71,8 +71,12 @@ internal fun AzkarGlassSurface(
                 if (borderWidth > 0.dp) Modifier.border(
                     BorderStroke(
                         borderWidth.coerceIn(0.dp, 1.dp),
-                        if (glassActive) matteGoldBorder(accent, tint.red + tint.green + tint.blue < 1.5f)
-                        else SolidColor(accent.copy(alpha = 0.10f))
+                        when {
+                            accent.isMatteGoldAccent() ->
+                                matteGoldBorder(accent, tint.red + tint.green + tint.blue < 1.5f)
+                            glassActive -> matteGoldBorder(accent, tint.red + tint.green + tint.blue < 1.5f)
+                            else -> SolidColor(accent.copy(alpha = 0.10f))
+                        }
                     ),
                     shape
                 ) else Modifier
@@ -102,13 +106,26 @@ internal fun AzkarGlassIconTile(
             .shadow(shadowElevation.coerceAtLeast(0.dp), shape)
             .clip(shape)
             .background(
-                SolidColor(
-                    androidx.compose.ui.graphics.lerp(
-                        surface,
-                        accent,
-                        if (!enabled) 0.08f else if (selected) 0.18f else 0.10f
-                    ).copy(alpha = 1f)
-                )
+                if (enabled && accent.isMatteGoldAccent()) {
+                    val darkSurface = surface.red + surface.green + surface.blue < 1.5f
+                    val gold = if (darkSurface) Color(0xFFC5A15C) else accent
+                    Brush.linearGradient(
+                        listOf(
+                            surface,
+                            androidx.compose.ui.graphics.lerp(surface, gold, if (selected) 0.24f else 0.10f),
+                            androidx.compose.ui.graphics.lerp(surface, Color(0xFF49351B), 0.08f),
+                            surface
+                        )
+                    )
+                } else {
+                    SolidColor(
+                        androidx.compose.ui.graphics.lerp(
+                            surface,
+                            accent,
+                            if (!enabled) 0.08f else if (selected) 0.18f else 0.10f
+                        ).copy(alpha = 1f)
+                    )
+                }
             )
             .border(
                 BorderStroke(
