@@ -186,13 +186,15 @@ class QuranStandaloneActivity : ComponentActivity() {
                 suspend fun refreshDownloadCatalog() {
                     try {
                         val items = withContext(Dispatchers.IO) { downloadRepository.loadCatalog() }
+                        val pinned = downloadRepository.pinnedContentPackages()
                         val installed = withContext(Dispatchers.IO) {
-                            items.associate { it.packageId to downloadRepository.isInstalled(it) }
+                            items.associate { it.packageId to downloadRepository.isInstalled(it) } +
+                                pinned.associate { it.packageId to downloadRepository.isPinnedContentInstalled(it.packageId) }
                         }
                         downloadCatalog = items
                         installedPackages = installed
                         if (selectedTafsirId == null || installed[selectedTafsirId] != true) {
-                            selectedTafsirId = items.firstOrNull { it.category == "tafsir" && installed[it.packageId] == true }?.packageId
+                            selectedTafsirId = pinned.firstOrNull { it.category == "tafsir" && installed[it.packageId] == true }?.packageId
                         }
                         downloadCatalogError = null
                     } catch (error: Exception) {
@@ -202,8 +204,10 @@ class QuranStandaloneActivity : ComponentActivity() {
 
                 suspend fun refreshDownloadWorkInfo() {
                     val items = downloadCatalog
+                    val pinned = downloadRepository.pinnedContentPackages()
                     downloadWorkInfos = withContext(Dispatchers.IO) {
-                        items.associate { it.packageId to downloadRepository.workInfo(it) }
+                        items.associate { it.packageId to downloadRepository.workInfo(it) } +
+                            pinned.associate { it.packageId to downloadRepository.pinnedContentWorkInfo(it.packageId) }
                     }
                 }
 
@@ -472,7 +476,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                             }
                         }
                         QuranCenterDestination.TAFSIR -> {
-                            val editions = downloadCatalog.filter { it.category == "tafsir" && installedPackages[it.packageId] == true }
+                            val editions = downloadRepository.pinnedContentPackages().filter { it.category == "tafsir" && installedPackages[it.packageId] == true }
                                 .map { QuranTafsirEditionOption(it.packageId, it.title) }
                             val selectedEdition = editions.firstOrNull { it.id == selectedTafsirId }
                             QuranTafsirStudyScreen(
@@ -514,58 +518,106 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 QuranCenterDestination.WORD_MEANINGS -> downloadCatalog.filter { it.category == QuranDownloadCatalogContract.CATEGORY_TAJWEED_WORD_MEANINGS }
                                 else -> downloadCatalog
                             }
+                            val pinned = when (center) {
+                                QuranCenterDestination.DOWNLOADS -> downloadRepository.pinnedContentPackages()
+                                QuranCenterDestination.WORD_MEANINGS -> downloadRepository.pinnedContentPackages().filter {
+                                    it.category == QuranDownloadCatalogContract.CATEGORY_TAJWEED_WORD_MEANINGS
+                                }
+                                else -> emptyList()
+                            }
+                            val signedCards = filtered.map { item ->
+                                val supported = item.category == QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT ||
+                                    item.category == QuranWsMadinahPackageContract.CATEGORY ||
+                                    item.category == QuranDownloadCatalogContract.CATEGORY_TAJWEED_WORD_MEANINGS
+                                val installed = installedPackages[item.packageId] == true
+                                val work = downloadWorkInfos[item.packageId]
+                                val percent = work?.progress?.getInt("download_progress", -1)?.takeIf { it in 0..100 }
+                                val activeWork = work?.state in setOf(WorkInfo.State.ENQUEUED, WorkInfo.State.RUNNING, WorkInfo.State.BLOCKED)
+                                val workStatus = when {
+                                    work?.state == WorkInfo.State.FAILED -> work.outputData.getString("download_error") ?: "فشل التنزيل"
+                                    work?.state == WorkInfo.State.CANCELLED -> "التنزيل متوقف ويمكن استئنافه"
+                                    activeWork -> "جارٍ التنزيل ${percent ?: 0}%"
+                                    else -> null
+                                }
+                                QuranContentCardState(
+                                    id = item.packageId,
+                                    title = item.title,
+                                    sourceEdition = "${item.sourceName} • ${item.edition.ifBlank { item.version }} • ${item.licenseName}",
+                                    coverageLabel = item.description.ifBlank { item.riwaya.ifBlank { "التغطية حسب وصف المصدر" } },
+                                    sizeLabel = "%.1f MB".format(item.sizeBytes / (1024.0 * 1024.0)),
+                                    statusLabel = when {
+                                        installed -> "مثبتة • الإصدار ${item.version}"
+                                        workStatus != null -> workStatus
+                                        supported -> "متاحة للتنزيل"
+                                        else -> "لم يكتمل مثبت هذه الحزمة بعد"
+                                    },
+                                    progress = if (activeWork && percent != null) percent / 100f else null,
+                                    canDownload = supported && !installed && !activeWork,
+                                    canRemove = installed && item.category == QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT
+                                )
+                            }
+                            val pinnedCards = pinned.map { item ->
+                                val installed = installedPackages[item.packageId] == true
+                                val work = downloadWorkInfos[item.packageId]
+                                val percent = work?.progress?.getInt("download_progress", -1)?.takeIf { it in 0..100 }
+                                val activeWork = work?.state in setOf(WorkInfo.State.ENQUEUED, WorkInfo.State.RUNNING, WorkInfo.State.BLOCKED)
+                                val workStatus = when {
+                                    work?.state == WorkInfo.State.FAILED -> work.outputData.getString("download_error") ?: "فشل التنزيل"
+                                    work?.state == WorkInfo.State.CANCELLED -> "التنزيل متوقف ويمكن استئنافه"
+                                    activeWork -> "جارٍ التنزيل ${percent ?: 0}%"
+                                    else -> null
+                                }
+                                QuranContentCardState(
+                                    id = item.packageId,
+                                    title = item.title,
+                                    sourceEdition = item.sourceEdition + " • التحقق من الترخيص داخل manifest",
+                                    coverageLabel = item.coverageLabel,
+                                    sizeLabel = "%.1f MB".format(item.sizeBytes / (1024.0 * 1024.0)),
+                                    statusLabel = when {
+                                        installed -> "مثبتة • الإصدار ${item.version}"
+                                        workStatus != null -> workStatus
+                                        else -> "متاحة • تنزيل آمن ببصمة مثبتة"
+                                    },
+                                    progress = if (activeWork && percent != null) percent / 100f else null,
+                                    canDownload = !installed && !activeWork,
+                                    canRemove = installed && item.category == "tafsir"
+                                )
+                            }
                             QuranContentCenterScreen(
                                 title = when (center) {
                                     QuranCenterDestination.TRANSLATIONS -> "مكتبة الترجمات"
                                     QuranCenterDestination.WORD_MEANINGS -> "معاني الكلمات"
                                     else -> "مركز التنزيل"
                                 },
-                                packages = filtered.map { item ->
-                                    val supported = item.category == QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT ||
-                                        item.category == QuranWsMadinahPackageContract.CATEGORY ||
-                                        item.category == "tafsir" ||
-                                        item.category == QuranDownloadCatalogContract.CATEGORY_TAJWEED_WORD_MEANINGS
-                                    val installed = installedPackages[item.packageId] == true
-                                    val work = downloadWorkInfos[item.packageId]
-                                    val percent = work?.progress?.getInt("download_progress", -1)?.takeIf { it in 0..100 }
-                                    val activeWork = work?.state in setOf(WorkInfo.State.ENQUEUED, WorkInfo.State.RUNNING, WorkInfo.State.BLOCKED)
-                                    val workStatus = when {
-                                        work?.state == WorkInfo.State.FAILED -> work.outputData.getString("download_error") ?: "فشل التنزيل"
-                                        work?.state == WorkInfo.State.CANCELLED -> "التنزيل متوقف ويمكن استئنافه"
-                                        activeWork -> "جارٍ التنزيل ${percent ?: 0}%"
-                                        else -> null
-                                    }
-                                    QuranContentCardState(
-                                        id = item.packageId,
-                                        title = item.title,
-                                        sourceEdition = "${item.sourceName} • ${item.edition.ifBlank { item.version }} • ${item.licenseName}",
-                                        coverageLabel = item.description.ifBlank { item.riwaya.ifBlank { "التغطية حسب وصف المصدر" } },
-                                        sizeLabel = "%.1f MB".format(item.sizeBytes / (1024.0 * 1024.0)),
-                                        statusLabel = when {
-                                            installed -> "مثبتة • الإصدار ${item.version}"
-                                            workStatus != null -> workStatus
-                                            supported -> "متاحة للتنزيل"
-                                            else -> "لم يكتمل مثبت هذه الحزمة بعد"
-                                        },
-                                        progress = if (activeWork && percent != null) percent / 100f else null,
-                                        canDownload = supported && !installed && !activeWork,
-                                        canRemove = installed && item.category in setOf(QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT, "tafsir")
-                                    )
-                                },
+                                packages = signedCards + pinnedCards,
                                 onDownload = { packageId ->
-                                    val item = filtered.firstOrNull { it.packageId == packageId }
-                                    if (item != null) scope.launch(Dispatchers.IO) {
-                                        runCatching { downloadRepository.enqueue(item) }
+                                    val pinnedItem = pinned.firstOrNull { it.packageId == packageId }
+                                    if (pinnedItem != null) scope.launch(Dispatchers.IO) {
+                                        runCatching { downloadRepository.enqueuePinnedContent(packageId) }
                                             .onFailure { downloadCatalogError = it.message }
                                         refreshDownloadCatalog()
+                                    } else {
+                                        val item = filtered.firstOrNull { it.packageId == packageId }
+                                        if (item != null) scope.launch(Dispatchers.IO) {
+                                            runCatching { downloadRepository.enqueue(item) }
+                                                .onFailure { downloadCatalogError = it.message }
+                                            refreshDownloadCatalog()
+                                        }
                                     }
                                 },
                                 onRemove = { packageId ->
-                                    val item = filtered.firstOrNull { it.packageId == packageId }
-                                    if (item != null) scope.launch(Dispatchers.IO) {
-                                        runCatching { downloadRepository.remove(item) }
+                                    val pinnedItem = pinned.firstOrNull { it.packageId == packageId }
+                                    if (pinnedItem != null) scope.launch(Dispatchers.IO) {
+                                        runCatching { downloadRepository.removePinnedTafsir(packageId) }
                                             .onFailure { downloadCatalogError = it.message }
                                         refreshDownloadCatalog()
+                                    } else {
+                                        val item = filtered.firstOrNull { it.packageId == packageId }
+                                        if (item != null) scope.launch(Dispatchers.IO) {
+                                            runCatching { downloadRepository.remove(item) }
+                                                .onFailure { downloadCatalogError = it.message }
+                                            refreshDownloadCatalog()
+                                        }
                                     }
                                 },
                                 modifier = Modifier.fillMaxSize(),
