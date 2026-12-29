@@ -237,3 +237,5 @@
 - Exact-head CI run `52532921866` passed on `f1a6f4d`, including unit tests, Android test compilation, Kotlin Debug/Release compilation, lint, and Quran source/package validation. APK and emulator jobs were skipped.
 - Static review found the Focus floating Back button called the host exit callback directly. It now calls the shared staged Back handler, preserving Focus → Expand → Normal → exit.
 - Fix commit `0ffb3299218e16b1467ea6f5f16f510b22605c70`; exact-head CI pending. No APK/emulator.
+
+- Exact-head verification trigger for Pass 75 staged Back correction; run Kotlin/tests/lint and Quran package checks only. No APK or emulator.
