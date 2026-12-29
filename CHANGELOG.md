@@ -1,3 +1,10 @@
+## 2026-12-29 — Unified theme color system
+- Centralized the active light/dark palette lookup so every screen receives a palette resolved from the same saved theme ID and appearance mode.
+- Added palette-derived contrast-safe accent foreground and semantic success roles.
+- Replaced fixed white/green colors in shared navigation, Hijri calendar selection/actions, appointment status, and adhkar/Daily Plan completion indicators.
+- Preserved functional Quran colors, editorial states, printed-page paper, and user-configurable ornamental/bubble colors as intentional semantic or domain-specific exceptions.
+- Added regression tests covering all saved theme IDs in both appearance modes. Exact-main verification is queued; no APK/emulator.
+
 ## 2026-12-29 — Complete group source visibility and legacy identity
 - Removed the hidden-item exclusion from the unified group manager's direct library picker; all V13 and personal-library records are available for grouping without changing their reader visibility.
 - Refined legacy Daily Plan grouping identity so distinct adhkar group IDs/names remain separate while duplicate per-dhikr legacy rules for the same group collapse together.
