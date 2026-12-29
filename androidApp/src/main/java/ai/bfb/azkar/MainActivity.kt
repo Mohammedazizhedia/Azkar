@@ -5418,7 +5418,7 @@ private fun AppearanceSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = palette.surface) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
             Text("استوديو المظهر", color = palette.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Text("غيّر الألوان وحجم الخط فورياً من أي شاشة.", color = palette.muted, fontSize = 13.sp)
+            Text("تحكم في وضع العرض والخطوط وتنسيق البطاقات وإمكانية الاستخدام.", color = palette.muted, fontSize = 13.sp)
             var expandedStudioSections by remember { mutableStateOf(setOf("theme", "typography", "home", "accessibility")) }
             val savedAccentColors = remember(previewContext) {
                 androidx.compose.runtime.mutableStateListOf<String>().apply {
@@ -5442,7 +5442,7 @@ private fun AppearanceSheet(
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("الثيم والألوان", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text("وضع فاتح أو داكن ومجموعة الثيمات", color = palette.muted, fontSize = 10.sp)
+                        Text("وضع فاتح أو داكن لنظام الأسود والذهب المطفي", color = palette.muted, fontSize = 10.sp)
                     }
                     Icon(if ("theme" in expandedStudioSections) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null, tint = palette.accent)
                 }
@@ -5721,8 +5721,8 @@ private fun AppearanceSheet(
                     Icon(Icons.Default.DashboardCustomize, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("استوديو الصفحة الرئيسية", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text("خلفية وكروت وأيقونات مستقلة عن بقية الشاشات", color = palette.muted, fontSize = 10.sp)
+                        Text("تنسيق الصفحة الرئيسية", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("خلفية وصور وتنسيق الكروت والأيقونات", color = palette.muted, fontSize = 10.sp)
                     }
                     Icon(if ("home" in expandedStudioSections) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null, tint = palette.accent)
                 }
@@ -5799,30 +5799,7 @@ private fun AppearanceSheet(
                     Slider(value = selectedCardOverride.paddingDp ?: homeAppearance.cardPaddingDp, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(paddingDp = it)))) }, valueRange = 8f..24f)
                     Text("المسافة داخل الكارت", color = palette.text, fontSize = 10.sp)
                     Slider(value = selectedCardOverride.sectionSpacingDp ?: homeAppearance.sectionSpacingDp, onValueChange = { onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(sectionSpacingDp = it)))) }, valueRange = 6f..24f)
-                    var showCardHexAdvanced by remember(selectedHomeCardKey) { mutableStateOf(false) }
-                    AzkarGradientColorPicker(
-                        label = "لون تمييز هذا الكارت",
-                        initialHex = selectedCardOverride.accentHex?.takeIf { it.isNotBlank() } ?: homeAppearance.accentHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.accent.toArgb()) },
-                        onColorChange = { color ->
-                            onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(accentHex = color))))
-                        }
-                    )
-                    AzkarGradientColorPicker(
-                        label = "لون خلفية هذا الكارت",
-                        initialHex = selectedCardOverride.surfaceHex?.takeIf { it.isNotBlank() } ?: homeAppearance.surfaceHex.ifBlank { String.format(Locale.US, "#%06X", 0xFFFFFF and palette.surface.toArgb()) },
-                        onColorChange = { color ->
-                            onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(surfaceHex = color))))
-                        }
-                    )
-                    TextButton(onClick = { showCardHexAdvanced = !showCardHexAdvanced }) {
-                        Text(if (showCardHexAdvanced) "إخفاء HEX المتقدم" else "إدخال HEX متقدم")
-                    }
-                    if (showCardHexAdvanced) {
-                        var cardAccentInput by remember(selectedHomeCardKey, selectedCardOverride.accentHex) { mutableStateOf(selectedCardOverride.accentHex.orEmpty()) }
-                        var cardSurfaceInput by remember(selectedHomeCardKey, selectedCardOverride.surfaceHex) { mutableStateOf(selectedCardOverride.surfaceHex.orEmpty()) }
-                        OutlinedTextField(value = cardAccentInput, onValueChange = { value -> cardAccentInput = value.take(7); if (cardAccentInput.isEmpty() || cardAccentInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(accentHex = cardAccentInput.takeIf { it.isNotBlank() })))) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون تمييز هذا الكارت — HEX") })
-                        OutlinedTextField(value = cardSurfaceInput, onValueChange = { value -> cardSurfaceInput = value.take(7); if (cardSurfaceInput.isEmpty() || cardSurfaceInput.matches(Regex("^#[0-9A-Fa-f]{6}$"))) onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(surfaceHex = cardSurfaceInput.takeIf { it.isNotBlank() })))) }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("لون خلفية هذا الكارت — HEX") })
-                    }
+                    Text("ألوان الكارت تتبع النظام الموحد؛ يمكنك تخصيص الشكل والحجم فقط.", color = palette.muted, fontSize = 10.sp)
                     Text("حجم نصوص الكارت ${((selectedCardOverride.fontScale ?: 1f) * 100).toInt()}%", color = palette.text, fontSize = 10.sp)
                     Slider(value = selectedCardOverride.fontScale ?: 1f, onValueChange = { value -> onHomePatch(homeAppearance.copy(cardOverrides = homeAppearance.cardOverrides + (selectedHomeCardKey to selectedCardOverride.copy(fontScale = value)))) }, valueRange = .8f..1.5f)
                     Text("حجم أيقونة الكارت ${((selectedCardOverride.iconScale ?: 1f) * 100).toInt()}%", color = palette.text, fontSize = 10.sp)
@@ -5874,20 +5851,17 @@ private fun AppearanceSheet(
                             loadHomeBackgroundImage(previewContext, homeAppearance.selectedBackgroundImageUri, maxDimension = 900)
                         }
                     }
-                    val previewHomeText = homeAppearance.textHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.text
-                    val previewHomeMuted = homeAppearance.mutedHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.muted
+                    val previewHomeText = palette.text
+                    val previewHomeMuted = palette.muted
                     val previewCardStyle = selectedCardOverride.style ?: homeAppearance.cardStyle
-                    val previewCardSurface = selectedCardOverride.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
-                        ?: homeAppearance.surfaceHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
-                        ?: palette.surface
+                    val previewCardSurface = palette.surface
                     val previewCardOpacity = selectedCardOverride.opacity ?: when (previewCardStyle) {
                         HomeCardStyle.GLASS -> homeAppearance.cardOpacity
                         HomeCardStyle.OUTLINED -> .18f
                         HomeCardStyle.SOLID, HomeCardStyle.ELEVATED -> 1f
                     }
                     val previewOverlay = Color(0xFF080909)
-                    val previewSolidBackground = homeAppearance.backgroundHex.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: palette.background
+                    val previewSolidBackground = palette.background
                     val previewBase = if (previewImage != null) previewOverlay.copy(alpha = homeAppearance.overlayOpacity) else previewSolidBackground
                     val previewComposite = Color(
                         red = previewCardSurface.red * previewCardOpacity + previewBase.red * (1f - previewCardOpacity),
@@ -5896,12 +5870,7 @@ private fun AppearanceSheet(
                     )
                     val previewText = ensureContrast(previewHomeText, listOf(previewComposite))
                     val previewMuted = ensureContrast(previewHomeMuted, listOf(previewComposite))
-                    val previewAccent = ensureContrast(
-                        selectedCardOverride.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
-                            ?: homeAppearance.accentHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
-                            ?: palette.accent,
-                        listOf(previewComposite), minimum = 3.0
-                    )
+                    val previewAccent = ensureContrast(palette.accent, listOf(previewComposite), minimum = 3.0)
                     val previewGlobalFontScale = if (homeAppearance.followGlobalTypography) fontScale else homeAppearance.fontScale
                     val previewFontScale = (previewGlobalFontScale * (selectedCardOverride.fontScale ?: 1f)).coerceIn(.6f, 2.5f)
                     val previewFontFamily = if (homeAppearance.followGlobalTypography) LocalTextStyle.current.fontFamily
@@ -5937,8 +5906,8 @@ private fun AppearanceSheet(
                     Icon(Icons.Default.AccessibilityNew, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("سهولة الاستخدام والألوان المخصصة", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text("الحركة والاهتزاز والصوت والألوان", color = palette.muted, fontSize = 10.sp)
+                        Text("سهولة الاستخدام", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("الحركة والاهتزاز والصوت", color = palette.muted, fontSize = 10.sp)
                     }
                     Icon(if ("accessibility" in expandedStudioSections) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null, tint = palette.accent)
                 }
@@ -7368,7 +7337,6 @@ private fun ContentManagementScreen(
                                         ContentDiffSummary(preview!!, palette)
                                         Spacer(Modifier.height(8.dp))
                                         Button(
-                                            enabled = unverifiedCount == 0,
                                             onClick = {
                                                 runCatching {
                                                     require(staged!!.contentVersion == "encyclopedia-v13") {
@@ -8561,6 +8529,9 @@ private fun Modifier.drawerFreeReorderDragHandle(
         if (direction != 0) scrollState.scrollBy(direction * 8f)
     }
 )
+
+private fun Modifier.matteGoldPrimaryButton(palette: Palette, enabled: Boolean = true): Modifier =
+    matteGoldReliefButton(palette, enabled = enabled)
 
 private fun Palette.matteGoldBorderStroke(widthDp: Float = 0.9f, fallbackAlpha: Float = 0.28f): BorderStroke {
     val darkGold = background.red + background.green + background.blue < 1.5f && accent.isMatteGoldAccent()
