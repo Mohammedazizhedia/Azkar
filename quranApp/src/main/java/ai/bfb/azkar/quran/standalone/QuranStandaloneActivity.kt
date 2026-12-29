@@ -874,7 +874,15 @@ class QuranStandaloneActivity : ComponentActivity() {
                         links = selectedTopicLinks,
                         onDismiss = { selectedTopic = null },
                         onAddAyah = { showTopicAyahEditor = true },
-                        onEdit = { showTopicEditor = true }
+                        onEdit = { showTopicEditor = true },
+                        onDelete = {
+                            scope.launch {
+                                host.studyRepository.deleteTopic(topic.id)
+                                selectedTopic = null
+                                selectedTopicLinks = emptyList()
+                                refreshCenterData()
+                            }
+                        }
                     )
                 }
 
