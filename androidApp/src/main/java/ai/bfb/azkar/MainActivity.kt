@@ -7400,7 +7400,7 @@ private fun ContentManagementScreen(
                     Column(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
                             .background(palette.surface)
-                            .border(1.dp, palette.accent.copy(alpha = .24f), RoundedCornerShape(20.dp))
+                            .border(palette.matteGoldBorderStroke(0.9f, .24f), RoundedCornerShape(20.dp))
                             .padding(16.dp)
                     ) {
                         Text("إضافة حزمة محتوى", color = palette.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -8910,7 +8910,7 @@ private fun ContentIntegrityCard(
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
             .background(palette.surface)
-            .border(1.dp, palette.accent.copy(alpha = .22f), RoundedCornerShape(18.dp))
+            .border(palette.matteGoldBorderStroke(0.9f, .22f), RoundedCornerShape(18.dp))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
