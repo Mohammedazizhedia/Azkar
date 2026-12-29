@@ -1,3 +1,8 @@
+## V13 group-tree selection and Daily Plan link repair — 2026-12-29
+- Reworked the unified group editor's V13 source tree: all groups start collapsed; opening a group exposes its subgroups; each subgroup expands to show its actual adhkar records, with independent checkboxes for group, subgroup, and individual members. Parent/subgroup toggles preserve sibling selections.
+- Daily Plan's saved-group chooser now expands each saved group to show its resolved content and availability count. Member IDs are normalized to canonical V13/library IDs before resolving, validating, ordering, and linking; duplicate legacy aliases are deduplicated. Refresh drops links to deleted groups, and confirmation stays in link mode rather than silently switching to direct-item selection.
+- Exact-main verification pending. The earlier verification run 52540145231 failed due to a missing closing brace in AdhkarLandingScreen.kt; the function boundary has now been restored. No APK or emulator.
+
 ## Adhkar group header actions and Daily Plan authoring correction — 2026-12-29
 - Removed restore-hidden and counter-reset actions from the group-list/landing cards. The two actions now live in the opened collection header, scoped to the selected general group, subgroup, or user-created group; duplicate detached action row is removed from normal group browsing.
 - Daily adhkar authoring now presents schedule placement and a required time first, followed by the optional shared-calendar end date and explicit saved-group selection. The selected group list starts unchecked; merely appearing in the chooser does not create a plan link.
