@@ -720,6 +720,35 @@ internal fun WidgetStudioScreen(
                             Checkbox(config!!.showSeconds, { config = config!!.copy(showSeconds = it) })
                             Text("إظهار الثواني", color = text, fontSize = 12.sp)
                         }
+                    }
+                }
+                item {
+                    StudioCard(surface, accent) {
+                        Text("مصنع الويدجت • مساحة التصميم", color = text, fontWeight = FontWeight.Bold)
+                        Text("أضف المكونات ثم اسحبها إلى الموضع المناسب.", color = muted, fontSize = 11.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FilterChip(config!!.canvasLayoutMode == WidgetCanvasLayoutMode.SMART_GRID, { config = config!!.copy(canvasLayoutMode = WidgetCanvasLayoutMode.SMART_GRID) }, label = { Text("شبكة ذكية") })
+                            FilterChip(config!!.canvasLayoutMode == WidgetCanvasLayoutMode.FREEFORM, { config = config!!.copy(canvasLayoutMode = WidgetCanvasLayoutMode.FREEFORM) }, label = { Text("تحريك حر") })
+                            TextButton(onClick = { config = config!!.copy(canvasElements = emptyList()); selectedCanvasElementId = null }) { Text("فارغة") }
+                        }
+                        WidgetFactoryCanvas(config!!.canvasElements, selectedCanvasElementId, accent, text, muted,
+                            onSelect = { selectedCanvasElementId = it },
+                            onMove = { id, dx, dy -> config = config!!.copy(canvasElements = config!!.canvasElements.map { e ->
+                                if (e.id == id) e.copy(x = (e.x + dx).coerceIn(0, 100 - e.width), y = (e.y + dy).coerceIn(0, 100 - e.height)) else e
+                            }) })
+                        Text("إضافة مكونات", color = text, fontWeight = FontWeight.Bold)
+                        WidgetCanvasElementKind.values().chunked(2).forEach { kinds ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                kinds.forEach { kind ->
+                                    OutlinedButton(onClick = {
+                                        val i = config!!.canvasElements.size
+                                        val added = WidgetCanvasElement(UUID.randomUUID().toString(), kind, (i % 2) * 50, ((i / 2) * 20).coerceAtMost(82), 50, 18, zIndex = i)
+                                        config = config!!.copy(canvasElements = config!!.canvasElements + added)
+                                        selectedCanvasElementId = added.id
+                                    }, modifier = Modifier.weight(1f)) { Text(canvasElementLabel(kind), fontSize = 10.sp) }
+                                }
+                            }
+                        }
                         val selected = config!!.canvasElements.firstOrNull { it.id == selectedCanvasElementId }
                         if (selected != null) {
                             HorizontalDivider(color = accent.copy(alpha = .2f))
