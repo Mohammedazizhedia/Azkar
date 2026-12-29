@@ -56,3 +56,6 @@
 - [x] Added canonical target-to-ayah-range resolution and sequential daily allocations; khatmah plans use sequential allocation.
 - [x] Corrected month-end and leap-day recurrence behavior and added boundary tests.
 - [x] Updated catalog signing/verification scripts and tests to consume QuranCatalogTrust.kt.
+
+- [x] Moved Quran.ws page package contract, verified installer, QVP/QVL page store and Hafs text source into :quran-data with their tests; original source/tests are archived. The Azkar WorkManager scheduling/worker adapter remains host-owned pending the trust-provider worker seam.
+- [x] Extracted reusable tafsir, translation and audio control panels into :quran-reader-ui and removed their duplicate implementations from QuranReaderScreen.
