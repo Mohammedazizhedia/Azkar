@@ -93,3 +93,6 @@
 ## Exact-HEAD verification request — 2026-12-29
 - Run grouped no-APK verification for shared Quran modules, standalone host and Azkar host after download-center integration and Gradle dependency correction.
 - Do not run APK packaging, emulator or device instrumentation.
+
+- Added optional user-defined names when saving reader bookmarks; explicit save is idempotent and does not toggle-delete an existing bookmark.
+- Download progress polling now refreshes installed package state on completion, so cards transition from downloading to installed without refetching the signed catalog.
