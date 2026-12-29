@@ -1,3 +1,8 @@
+## 2026-12-29 — Home theme inheritance correction
+- Home now resolves its selected Light/Dark/Follow-global mode through the same saved ThemeId palette as the rest of the app; previously it silently substituted a separate hardcoded black/gold palette.
+- Explicit Home background, surface, accent, text, muted, image, overlay, and per-card overrides remain supported.
+- This closes the remaining global-theme divergence found in the Home screen audit. Exact-main no-APK verification is queued.
+
 ## 2026-12-29 — Final theme color audit
 - Removed the unused duplicate Aurora/Deep Obsidian color-token tables; compatibility helpers now derive their values from the same ThemeId palette resolver.
 - Made the selected custom-accent swatch check mark choose a contrast-safe foreground.
