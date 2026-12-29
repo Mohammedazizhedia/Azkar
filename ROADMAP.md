@@ -263,3 +263,6 @@
 - [x] Make legacy direct-group cards collapsed by default and expandable.
 - [ ] Confirm unified group manager runtime crash using device stack trace and verify the last item is reachable on tablet.
 - [ ] Pass exact-main Kotlin tests/compilation/lint; no APK/emulator.
+
+- [x] Fix ExperimentalFoundationApi opt-in reported by CI for completion undo long-press.
+- [ ] Re-run exact-main verification and review any remaining failures.
