@@ -701,8 +701,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                         confirmButton = {
                             TextButton(onClick = {
                                 val requested = pagePickerText.toIntOrNull()
-                                if (requested in 1..604) {
-                                    readerPageNumber = requested!!
+                                if (requested != null && requested in 1..604) {
+                                    readerPageNumber = requested
                                     showPagePicker = false
                                 } else readerError = "رقم الصفحة يجب أن يكون بين 1 و604."
                             }) { Text("انتقال") }
