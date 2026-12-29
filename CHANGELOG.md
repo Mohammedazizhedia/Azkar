@@ -1,3 +1,9 @@
+## 2026-12-29 — Remove dormant legacy appearance APIs
+- Removed the unused palette-index state and old palette-selection callback from Appearance Studio.
+- Removed dormant app/Home HEX color callbacks from the active AppearanceSheet API; persisted legacy preference fields remain untouched for compatibility.
+- Kept the only user-facing global color control as System / Light / Dark mode for the unified matte black + gold palette.
+- No APK or emulator. Exact-main no-APK verification pending.
+
 ## 2026-12-29 — Follow-up unified palette audit and settings cleanup
 - Removed the retired light/dark multi-palette tables instead of leaving them as disconnected source code.
 - Fixed widget rendering to always use the canonical app palette; widget theme UI now offers only Follow app, Light, and Dark. Old saved Aurora/named themes remain readable but no longer affect colors.
