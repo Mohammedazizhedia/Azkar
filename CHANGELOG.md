@@ -1,3 +1,6 @@
+## 2026-12-29 — CI compile correction
+- Opted the AzkarApp composable into ExperimentalFoundationApi for the long-press completion undo control after CI identified the missing opt-in. Reverification pending.
+
 ## 2026-12-29 — Follow-up correction after failed verification
 - Fixed the Daily Plan Kotlin compile blockers (refresh-token scope and expansion-key declaration order).
 - Kept legacy adhkar memberships distinct across progress contexts and added collapsed/expandable legacy group cards.
