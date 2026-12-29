@@ -8742,14 +8742,26 @@ private fun CurtainActionCard(
     onClick: () -> Unit
 ) {
     val shape = RoundedCornerShape(19.dp)
+    val darkSurface = surface.red + surface.green + surface.blue < 1.5f
+    val goldAccent = accent.isMatteGoldAccent()
+    val cardBase = if (selected) androidx.compose.ui.graphics.lerp(surface, accent, 0.13f) else surface.copy(alpha = .98f)
+    val cardBrush = if (goldAccent) {
+        matteGold3D(accent, darkSurface).surfaceBrush(cardBase, if (selected) 0.19f else 0.065f)
+    } else Brush.linearGradient(listOf(cardBase, cardBase))
+    val cardBorder = if (goldAccent) matteGold3D(accent, darkSurface).brush()
+        else Brush.linearGradient(
+            listOf(
+                if (selected) accent.copy(alpha = .62f) else muted.copy(alpha = .20f),
+                if (selected) accent.copy(alpha = .62f) else muted.copy(alpha = .20f)
+            )
+        )
     Row(
         Modifier.fillMaxWidth().heightIn(min = 62.dp).padding(vertical = 3.dp)
             .clip(shape)
-            .background(if (selected) accent.copy(alpha = .16f) else surface.copy(alpha = .96f))
+            .background(cardBrush)
             .border(
-                width = if (selected) 1.4.dp else 1.dp,
-                color = if (selected) accent.copy(alpha = .62f) else muted.copy(alpha = .20f),
-                shape = shape
+                BorderStroke(if (selected) 1.4.dp else 0.8.dp, cardBorder),
+                shape
             )
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 13.dp, vertical = 11.dp),
@@ -8759,8 +8771,26 @@ private fun CurtainActionCard(
         if (showIcon) {
             Box(
                 Modifier.size(39.dp).clip(RoundedCornerShape(13.dp))
-                    .background(accent.copy(alpha = if (enabled) .16f else .06f))
-                    .border(1.dp, accent.copy(alpha = if (enabled) .28f else .08f), RoundedCornerShape(13.dp)),
+                    .background(
+                        if (goldAccent && enabled) matteGold3D(accent, darkSurface).surfaceBrush(surface, 0.16f)
+                        else Brush.linearGradient(
+                            listOf(
+                                accent.copy(alpha = if (enabled) .16f else .06f),
+                                accent.copy(alpha = if (enabled) .16f else .06f)
+                            )
+                        )
+                    )
+                    .border(
+                        BorderStroke(
+                            0.7.dp,
+                            if (goldAccent && enabled) matteGold3D(accent, darkSurface).brush()
+                            else Brush.linearGradient(listOf(
+                                accent.copy(alpha = if (enabled) .28f else .08f),
+                                accent.copy(alpha = if (enabled) .28f else .08f)
+                            ))
+                        ),
+                        RoundedCornerShape(13.dp)
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(icon, contentDescription = null, tint = if (enabled) accent else muted.copy(alpha = .5f), modifier = Modifier.size(21.dp))
@@ -9701,7 +9731,12 @@ private fun DeepObsidianHomeProgressCard(
         modifier = modifier.heightIn(min = 144.dp),
         shape = RoundedCornerShape((override.cornerRadius ?: cardCornerRadius).dp),
         color = resolvedSurface.copy(alpha = resolvedOpacity),
-        border = androidx.compose.foundation.BorderStroke(if (resolvedStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, resolvedAccent.copy(alpha = .34f)),
+        border = androidx.compose.foundation.BorderStroke(
+            if (resolvedStyle == HomeCardStyle.OUTLINED) 1.5.dp else 0.9.dp,
+            if (resolvedAccent.isMatteGoldAccent() && colors.background.red + colors.background.green + colors.background.blue < 1.5f) {
+                matteGold3D(resolvedAccent, true).brush()
+            } else Brush.linearGradient(listOf(resolvedAccent.copy(alpha = .34f), resolvedAccent.copy(alpha = .34f)))
+        ),
         shadowElevation = 2.dp
     ) {
         Column(Modifier.fillMaxWidth().padding((override.paddingDp ?: cardPadding).dp), verticalArrangement = Arrangement.spacedBy((override.sectionSpacingDp ?: sectionSpacing).dp)) {
@@ -9756,7 +9791,16 @@ private fun DeepObsidianHomeActionCard(
         modifier = modifier.heightIn(min = 92.dp),
         shape = RoundedCornerShape((override.cornerRadius ?: cardCornerRadius).dp),
         color = resolvedSurface.copy(alpha = resolvedOpacity),
-        border = androidx.compose.foundation.BorderStroke(if (resolvedStyle == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, (override.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.primary).copy(alpha = .28f)),
+        border = androidx.compose.foundation.BorderStroke(
+            if (resolvedStyle == HomeCardStyle.OUTLINED) 1.5.dp else 0.9.dp,
+            if ((override.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.primary).isMatteGoldAccent() &&
+                colors.background.red + colors.background.green + colors.background.blue < 1.5f) {
+                matteGold3D(override.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.primary, true).brush()
+            } else {
+                val edge = (override.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.primary).copy(alpha = .28f)
+                Brush.linearGradient(listOf(edge, edge))
+            }
+        ),
         shadowElevation = 0.dp
     ) {
         Column(Modifier.fillMaxWidth().padding((override.paddingDp ?: cardPadding).dp), verticalArrangement = Arrangement.spacedBy((override.sectionSpacingDp ?: sectionSpacing).dp)) {
