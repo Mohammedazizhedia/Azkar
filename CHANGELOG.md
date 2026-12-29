@@ -144,6 +144,9 @@
 - Added Android regression tests for date-ledger aggregation and achieved/target totals. CI/device verification pending. No APK or emulator.
 - Push workflow runs `52454259957` and `52454259966` were skipped by workflow conditions; no automated tests, Android compilation, lint, or APK build ran for this commit.
 
-## 2026-12-29 — Focus-mode adhkar counter
-- Removed the pressed ripple overlay from the focus-mode circular tasbeeh counter to prevent the tap from appearing as a shadow.
-- Kept counter behavior, tap area, and stop-at-target logic unchanged. Device verification pending; no APK/emulator.
+## 2026-12-29 — Focus-mode Adhkar audit and counter correction
+- Audited the inline focused reader and the separate full-screen focus session. The previous ripple fix covered only the inline reader; the full-screen dialog had an independent counter click handler.
+- Removed the default pressed/ripple overlay from the full-screen counter, retained its accessible button role, disabled increment after target completion, and improved foreground contrast against the accent fill.
+- Renamed the session metric to «إجمالي التسبيحات» to match its successful-increment semantics.
+- Reviewed session progress persistence, previous/next placement persistence, dismiss/resume behavior, and finish-to-history behavior without changing their storage contract.
+- Exact-main build/tests/lint and device visual verification remain pending. No APK/emulator.
