@@ -21,7 +21,10 @@ import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,6 +43,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.time.Instant
+import java.time.ZoneOffset
 
 @Composable
 fun QuranStandalonePlansScreen(
@@ -262,6 +267,7 @@ fun QuranStandalonePlansScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun QuranStandalonePlanDetailScreen(
     plan: QuranStudyPlan,
@@ -273,6 +279,10 @@ private fun QuranStandalonePlanDetailScreen(
 ) {
     var selectedEntry by remember(plan.id) { mutableStateOf<QuranDailyPlanEntry?>(null) }
     var newDate by remember(plan.id) { mutableStateOf(today.plusDays(1).toString()) }
+    var showDatePicker by remember(plan.id) { mutableStateOf(false) }
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = today.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    )
     var showDelete by remember(plan.id) { mutableStateOf(false) }
     Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
         Column(Modifier.fillMaxSize().padding(16.dp)) {
@@ -294,16 +304,28 @@ private fun QuranStandalonePlanDetailScreen(
             TextButton(onClick = { showDelete = true }) { Text("حذف الخطة", color = Color(0xFFE6A09A)) }
         }
     }
+    if (showDatePicker) {
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    datePickerState.selectedDateMillis?.let {
+                        newDate = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString()
+                    }
+                    showDatePicker = false
+                }) { Text("اختيار") }
+            },
+            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("إلغاء") } }
+        ) { DatePicker(state = datePickerState) }
+    }
     selectedEntry?.let { entry ->
         AlertDialog(
             onDismissRequest = { selectedEntry = null },
             title = { Text("إعادة جدولة الورد") },
             text = {
-                OutlinedTextField(
-                    value = newDate,
-                    onValueChange = { newDate = it },
-                    label = { Text("التاريخ الجديد YYYY-MM-DD") }
-                )
+                TextButton(onClick = { showDatePicker = true }) {
+                    Text("التاريخ الجديد • $newDate", color = Color(0xFFC6A66A))
+                }
             },
             confirmButton = {
                 TextButton(onClick = {
