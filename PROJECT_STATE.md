@@ -1,3 +1,10 @@
+## Unified theme contrast and Home integration — 2026-12-29
+- The active app-wide color source is `AzkarVisualTokens.paletteFor(themeId, isDark)`: the 12 selectable presets and their light/dark variants are resolved from this one palette registry. The Home dashboard consumes the same saved theme ID and appearance mode; its remaining settings control layout/material/typography, not a separate color palette.
+- Hardened `ensureContrast` to evaluate foreground alpha after compositing, test one foreground against every supplied rendered surface, choose the nearest candidate that meets the requested contrast, and otherwise maximize worst-case contrast when the surfaces make the target mathematically impossible.
+- Added regression tests for multiple dark card surfaces, translucent foregrounds, and impossible mixed black/white surfaces. Updated Appearance Studio copy to describe all 12 theme identities rather than incorrectly describing every theme as black/gold.
+- Main Home remains live-data-driven: prayer dashboard, Quran entry, morning/evening progress, seven-day activity, Daily Plan items, library/tools navigation. No demo values were introduced.
+- Exact-main verification is required. No APK and no emulator.
+
 ## Daily Plan quick-completion button placement — 2026-12-29
 - Restored the intended quick-completion action for adhkar targets of 100+ and moved it inline beside the achieved/target counter, not below the counter block.
 - The action remains visible only while achieved is below target; pressing it records the target value through the existing progress store and refreshes the plan. Smaller targets and completed items do not show it.
