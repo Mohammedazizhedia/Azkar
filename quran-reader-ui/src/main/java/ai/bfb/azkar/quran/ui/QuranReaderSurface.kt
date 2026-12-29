@@ -100,6 +100,13 @@ fun QuranReaderSurface(
     onSaveNote: (() -> Unit)? = null
 ) {
     var settingsOpen by remember { mutableStateOf(false) }
+    val handleReaderBack = {
+        if (appearance.presentationStage > 0) {
+            onAppearanceChange(appearance.copy(presentationStage = appearance.presentationStage - 1))
+        } else {
+            onBack()
+        }
+    }
     Surface(modifier = modifier.fillMaxSize(), color = Color(0xFF101512)) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
@@ -110,7 +117,7 @@ fun QuranReaderSurface(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A), fontSize = 10.sp) }
+                        TextButton(onClick = handleReaderBack) { Text("رجوع", color = Color(0xFFC6A66A), fontSize = 10.sp) }
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(page.surahName, color = Color(0xFFF5F0E4), fontSize = if (appearance.presentationStage == 1) 12.sp else 14.sp)
                             Text(
