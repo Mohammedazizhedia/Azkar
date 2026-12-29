@@ -159,7 +159,7 @@ def sign_catalog_bytes(
     actual_public_key = public_key_x509_base64(private_key)
     if actual_public_key != expected_public_key_base64:
         raise ValueError(
-            "Catalog signing key does not match QURAN_CATALOG_PUBLIC_KEY_X509. "
+            "Catalog signing key does not match the public key pinned in QuranCatalogTrust.kt. "
             "Do not substitute the Android application-signing keystore."
         )
     signature = private_key.sign(catalog_bytes)
