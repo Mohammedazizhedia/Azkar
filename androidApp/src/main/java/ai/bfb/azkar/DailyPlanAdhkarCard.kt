@@ -266,7 +266,7 @@ internal fun DailyPlanAdhkarCard(
                     containerColor = palette.accent.copy(alpha = 0.16f),
                     contentColor = ensureContrast(palette.text, listOf(palette.surface), minimum = 4.5)
                 )
-            ) { Text("إكمال الهدف", fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold) }
+            ) { Text("استكمال المنجز", fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold) }
         }
         if (!focusMode) {
             Button(
