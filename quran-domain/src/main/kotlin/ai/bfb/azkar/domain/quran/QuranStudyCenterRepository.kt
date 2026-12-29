@@ -17,6 +17,10 @@ interface QuranStudyCenterRepository {
     suspend fun dailyEntries(planId: String, from: LocalDate, through: LocalDate): List<QuranDailyPlanEntry>
     suspend fun saveDailyEntry(entry: QuranDailyPlanEntry)
 
+    suspend fun memorizationSessions(planId: String): List<QuranMemorizationSession>
+    suspend fun saveMemorizationSession(session: QuranMemorizationSession)
+    suspend fun deleteMemorizationSession(sessionId: String)
+
     suspend fun mastery(): List<QuranHifzMastery>
     suspend fun saveMastery(item: QuranHifzMastery)
     suspend fun tasmeeAttempts(limit: Int = 100): List<QuranTasmeeAttempt>
