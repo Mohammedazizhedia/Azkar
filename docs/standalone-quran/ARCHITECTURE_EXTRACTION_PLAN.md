@@ -131,3 +131,17 @@ The earlier status notes above are historical snapshots. The current repository 
 - `:quran-reader-ui`, the Azkar reader host adapter and standalone `:quranApp` are not started.
 
 **Immediate next slice:** extract the offline Quran package installation/store seam with an explicit host storage-root contract. Preserve the existing Azkar install layout and keep the current reader operational.
+
+
+## Current implementation checkpoint — Pass 47 (2026-12-29)
+
+The previous extraction-only roadmap has been superseded by the broader product scope in PRODUCT_SCOPE_AND_ACCEPTANCE.md. The current source now also includes:
+- :quran-reader-ui Compose library, wired into :androidApp.
+- Reusable Arabic dashboard and center screens for the Mushaf/study area, wird/khatmah, hifz/revision, tasmee', content downloads, topics and recitations.
+- Host-neutral center models, schedule rules, verified reading event ledger contracts, mastery/review models, tasmee' attempt models, topic links and progress reporting in :quran-domain.
+- Pure domain engines for recurrence, unique verified reading progress, khatmah allocation and spaced review.
+- QuranStudyCenterRepository and QuranCalendarTimeHost contracts, with host implementations still pending.
+
+This does not mean the centers or standalone app are complete. The screens still need durable persistence, real reader/content/audio integrations, host navigation and end-to-end workflows. :quranApp is not yet created. Preserve the existing Azkar reader as rollback and keep main untouched.
+
+Next implementation slice: durable host-scoped center storage and event-ledger implementation, then connect the reader and center workflows to it.
