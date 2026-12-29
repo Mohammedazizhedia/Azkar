@@ -8,6 +8,9 @@ import ai.bfb.azkar.domain.widget.DashboardWidgetBackground
 import ai.bfb.azkar.domain.widget.DashboardWidgetElement
 import ai.bfb.azkar.domain.widget.DashboardWidgetLayout
 import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
+import ai.bfb.azkar.domain.widget.WidgetCanvasLayoutMode
+import ai.bfb.azkar.domain.widget.WidgetCanvasElement
+import ai.bfb.azkar.domain.widget.WidgetCanvasElementKind
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -47,6 +50,32 @@ class SharedPreferencesDashboardWidgetConfigRepositoryTest {
         repository.save(second)
         assertEquals(first, repository.load(101))
         assertEquals(second, repository.load(202))
+    }
+
+    @Test fun canvasCompositionAndTypographyRoundTripPerWidgetInstance() {
+        val config = DashboardWidgetConfig(
+            appWidgetId = 303,
+            canvasLayoutMode = WidgetCanvasLayoutMode.FREEFORM,
+            canvasElements = listOf(
+                WidgetCanvasElement(
+                    id = "prayer-panel",
+                    kind = WidgetCanvasElementKind.PRAYER_TIMES,
+                    x = 12, y = 18, width = 76, height = 42,
+                    visible = true, zIndex = 2,
+                    arabicFontFamily = "Amiri",
+                    latinFontFamily = "Inter",
+                    fontSizeSp = 18,
+                    textColorArgb = 0xFFFFD700.toInt(),
+                    backgroundColorArgb = 0xFF101010.toInt(),
+                    opacityPercent = 82
+                )
+            ),
+            arabicFontFamily = "Amiri",
+            latinFontFamily = "Inter",
+            motionEnabled = false
+        )
+        repository.save(config)
+        assertEquals(config, repository.load(303))
     }
 
     @Test fun deletingOneInstanceDoesNotDeleteAnother() {
