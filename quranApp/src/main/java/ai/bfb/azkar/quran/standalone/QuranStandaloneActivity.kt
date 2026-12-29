@@ -89,7 +89,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                 if (center == null) {
                     QuranCentersDashboard(
                         onOpenCenter = { selectedCenter = it },
-                        statusSummary = summary.dashboardLabel()
+                        statusSummary = loadError ?: summary.dashboardLabel()
                     )
                 } else {
                     val kind = center.toPlanKind()
@@ -97,7 +97,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                     QuranCenterOverviewScreen(
                         center = center.toOverviewCenter(),
                         onBack = { selectedCenter = null },
-                        statusSummary = summary.forCenter(center),
+                        statusSummary = loadError ?: summary.forCenter(center),
                         savedPlans = relevantPlans.map { it.title },
                         onCreatePlan = if (kind == null) null else ({ editorKind = kind })
                     )
@@ -112,9 +112,15 @@ class QuranStandaloneActivity : ComponentActivity() {
                         onDismiss = { editorKind = null },
                         onSave = { plan ->
                             scope.launch {
-                                host.studyRepository.savePlan(plan)
-                                refreshCenterData()
-                                editorKind = null
+                                try {
+                                    host.studyRepository.savePlan(plan)
+                                    refreshCenterData()
+                                    editorKind = null
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
+                                } catch (failure: Exception) {
+                                    loadError = failure.message ?: "تعذر حفظ الخطة."
+                                }
                             }
                         }
                     )
