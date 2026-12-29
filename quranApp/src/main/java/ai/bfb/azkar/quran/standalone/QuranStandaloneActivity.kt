@@ -348,7 +348,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         refreshDownloadCatalog()
                                     }
                                 },
-                                modifier = Modifier.fillMaxSize()
+                                modifier = Modifier.fillMaxSize(),
+                                errorMessage = downloadCatalogError
                             )
                         }
                         QuranCenterDestination.TASMEE -> {
