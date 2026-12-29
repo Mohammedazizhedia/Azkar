@@ -3121,15 +3121,63 @@ private fun AzkarApp(
                     state = listState,
                     modifier = Modifier.weight(1f)
                         .padding(bottom = if (adhkarChromeVisible) 76.dp else 0.dp)
-                        .pointerInput(adhkarChromeVisible) {
+                        .pointerInput(isCoverMode, focusMode, adhkarBrowseLevel, visibleAdhkar.size) {
                             awaitEachGesture {
-                                val down = awaitFirstDown(requireUnconsumed = false)
-                                val up = waitForUpOrCancellation()
-                                // Only an unconsumed tap on the reading surface toggles chrome.
-                                // Counter/card controls keep their own click behavior.
-                                if (up != null && !down.isConsumed && !up.isConsumed) {
-                                    adhkarChromeVisible = !adhkarChromeVisible
-                                }
+                                awaitFirstDown(requireUnconsumed = false)
+                                var previousSpan = 0f
+                                var accumulatedScale = 1f
+                                var transitioned = false
+                                do {
+                                    val event = awaitPointerEvent()
+                                    val pressed = event.changes.filter { it.pressed }
+                                    if (pressed.size >= 2) {
+                                        val centerX = pressed.sumOf { it.position.x.toDouble() } / pressed.size
+                                        val centerY = pressed.sumOf { it.position.y.toDouble() } / pressed.size
+                                        val span = pressed.map { change ->
+                                            val dx = change.position.x - centerX
+                                            val dy = change.position.y - centerY
+                                            kotlin.math.sqrt(dx * dx + dy * dy)
+                                        }.average().toFloat()
+                                        if (previousSpan > 0f && span > 0f) {
+                                            accumulatedScale *= span / previousSpan
+                                            if (!transitioned && adhkarBrowseLevel == 2 && visibleAdhkar.isNotEmpty()) {
+                                                when {
+                                                    accumulatedScale >= 1.14f -> {
+                                                        transitioned = true
+                                                        if (isCoverMode) {
+                                                            // Second zoom-out stage: Cover -> Focus.
+                                                            isCoverMode = false
+                                                            focusMode = true
+                                                            adhkarChromeVisible = true
+                                                        } else if (!focusMode) {
+                                                            // First zoom-out stage: Normal -> Cover.
+                                                            isCoverMode = true
+                                                            adhkarChromeVisible = false
+                                                        }
+                                                    }
+                                                    accumulatedScale <= 0.88f -> {
+                                                        transitioned = true
+                                                        if (focusMode) {
+                                                            // First zoom-in stage: Focus -> Cover.
+                                                            focusMode = false
+                                                            isCoverMode = true
+                                                            adhkarChromeVisible = false
+                                                        } else if (isCoverMode) {
+                                                            // Second zoom-in stage: Cover -> Normal.
+                                                            isCoverMode = false
+                                                            adhkarChromeVisible = true
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        previousSpan = span
+                                        // A two-finger gesture belongs to mode navigation, not list scrolling.
+                                        event.changes.forEach { it.consume() }
+                                    } else {
+                                        previousSpan = 0f
+                                    }
+                                } while (event.changes.any { it.pressed })
                             }
                         }
                         .pointerInput(focusMode, focusIndex, visibleAdhkar.size) {
