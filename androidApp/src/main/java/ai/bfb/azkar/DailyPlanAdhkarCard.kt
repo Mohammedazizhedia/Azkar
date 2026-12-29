@@ -195,8 +195,8 @@ internal fun DailyPlanAdhkarCard(
             }
             val metadata: @Composable () -> Unit = {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("${dhikr.categoryLabel.ifBlank { if (dailyPlanPresentation) "أذكار الخطة اليومية" else "الأذكار" }} • ذكر $sequenceNumber",
-                        color = palette.accent, fontSize = (11 * fontScale).sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("ذكر $sequenceNumber",
+                        color = palette.accent, fontSize = (11 * fontScale).sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     dailyPlanAdhkarHeaderTitle(dhikr.title, sequenceNumber)?.let { headerTitle ->
                         Text(headerTitle, color = bodyColor, fontSize = (14 * fontScale).sp,
                             fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Clip)
