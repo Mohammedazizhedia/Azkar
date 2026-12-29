@@ -14,6 +14,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.work.WorkInfo
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -722,7 +723,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     scope.launch(Dispatchers.IO) {
                                         runCatching {
                                             if (entry.pinned) downloadRepository.enqueuePinnedContent(entry.id)
-                                            else downloadCatalog.firstOrNull { it.packageId == entry.id }?.let(downloadRepository::enqueue)
+                                            else downloadCatalog.firstOrNull { it.packageId == entry.id }?.let { downloadRepository.enqueue(it) }
                                                 ?: error("الحزمة لم تعد موجودة في الكتالوج الحالي.")
                                         }.onFailure { downloadCatalogError = it.message ?: "تعذر بدء التنزيل." }
                                         refreshDownloadCatalog()
@@ -732,7 +733,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 onCancel = { entry ->
                                     scope.launch(Dispatchers.IO) {
                                         if (entry.pinned) downloadRepository.cancelPinnedContent(entry.id)
-                                        else downloadCatalog.firstOrNull { it.packageId == entry.id }?.let(downloadRepository::cancel)
+                                        else downloadCatalog.firstOrNull { it.packageId == entry.id }?.let { downloadRepository.cancel(it) }
                                         refreshDownloadWorkInfo()
                                     }
                                 },
@@ -740,7 +741,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     scope.launch(Dispatchers.IO) {
                                         runCatching {
                                             if (entry.pinned) downloadRepository.removePinnedTafsir(entry.id)
-                                            else downloadCatalog.firstOrNull { it.packageId == entry.id }?.let(downloadRepository::remove)
+                                            else downloadCatalog.firstOrNull { it.packageId == entry.id }?.let { downloadRepository.remove(it) }
                                                 ?: error("الحزمة لم تعد موجودة في الكتالوج الحالي.")
                                         }.onFailure { downloadCatalogError = it.message ?: "تعذرت إزالة الحزمة." }
                                         refreshDownloadCatalog()
