@@ -2,6 +2,7 @@
 - [x] Move the optional repeat end date to the first step of Daily Plan group linking.
 - [x] Provide date picker, direct ISO date entry, and clear action.
 - [x] Refresh the saved-group list from Daily Plan after changes in the unified manager.
+- [x] Support multi-select saved groups in Daily Plan; preserve same dhikr in separate group contexts and independent counters.
 - [x] Make group color swatches visibly selectable and reliably clickable.
 - [x] Show resolved group membership and prevent saving empty groups in the UI and domain layer.
 - [x] Add regression coverage for empty-group rejection.
