@@ -1,20 +1,27 @@
 package ai.bfb.azkar.domain.quran
 
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.builtins.SetSerializer
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.UUID
 
 /** Stable Quran position in canonical Mushaf order (1..6236). */
+@Serializable
 @JvmInline
 value class QuranOrdinal(val value: Int) {
     init { require(value in 1..6_236) }
 }
 
+@Serializable
 data class QuranAyahReference(val surah: Int, val ayah: Int) {
     init { require(surah in 1..114 && ayah > 0) }
 }
 
+@Serializable
 enum class QuranTargetUnit { AYAH, PAGE, SURAH, JUZ, HIZB }
+@Serializable
 data class QuranTargetRange(
     val unit: QuranTargetUnit,
     val start: Int,
@@ -32,15 +39,22 @@ data class QuranTargetRange(
     }
 }
 
+@Serializable
 enum class QuranPlanKind { WIRD, KHATMAH, HIFZ, MURAJAAH }
+@Serializable
 enum class QuranPlanStatus { ACTIVE, PAUSED, COMPLETED, ARCHIVED }
+@Serializable
 enum class QuranRecurrence { ONCE, DAILY, WEEKLY, MONTHLY, YEARLY, CUSTOM_DAYS }
 
+@Serializable
 data class QuranScheduleRule(
     val recurrence: QuranRecurrence,
+    @kotlinx.serialization.Serializable(with = QuranLocalDateSerializer::class)
     val startDate: LocalDate,
+    @kotlinx.serialization.Serializable(with = QuranNullableLocalDateSerializer::class)
     val endDate: LocalDate? = null,
     val weekdays: Set<Int> = emptySet(),
+    @kotlinx.serialization.Serializable(with = QuranNullableLocalTimeSerializer::class)
     val preferredTime: LocalTime? = null,
     val reminderEnabled: Boolean = false
 ) {
@@ -63,6 +77,7 @@ data class QuranScheduleRule(
     }
 }
 
+@Serializable
 data class QuranStudyPlan(
     val id: String = UUID.randomUUID().toString(),
     val title: String,
@@ -84,6 +99,7 @@ data class QuranStudyPlan(
     }
 }
 
+@Serializable
 data class QuranReadingEvent(
     val id: String = UUID.randomUUID().toString(),
     val sessionId: String,
@@ -100,14 +116,18 @@ data class QuranReadingEvent(
     }
 }
 
+@Serializable
 enum class QuranDailyState { PLANNED, PARTIAL, COMPLETED, MISSED, RESCHEDULED, REST }
+@Serializable
 data class QuranDailyPlanEntry(
     val planId: String,
+    @kotlinx.serialization.Serializable(with = QuranLocalDateSerializer::class)
     val date: LocalDate,
     val targetStartOrdinal: QuranOrdinal,
     val targetEndOrdinal: QuranOrdinal,
     val completedOrdinals: Set<Int> = emptySet(),
     val state: QuranDailyState = QuranDailyState.PLANNED,
+    @kotlinx.serialization.Serializable(with = QuranNullableLocalDateSerializer::class)
     val rescheduledTo: LocalDate? = null
 ) {
     init {
@@ -118,7 +138,9 @@ data class QuranDailyPlanEntry(
     }
 }
 
+@Serializable
 enum class QuranMistakeKind { OMISSION, SUBSTITUTION, ORDER, REPETITION, HESITATION, OTHER }
+@Serializable
 data class QuranMemorizationMistake(
     val id: String = UUID.randomUUID().toString(),
     val reference: QuranAyahReference,
@@ -129,6 +151,7 @@ data class QuranMemorizationMistake(
     init { require(id.isNotBlank() && note.length <= 1_000 && occurredAtEpochMillis > 0) }
 }
 
+@Serializable
 data class QuranHifzMastery(
     val reference: QuranAyahReference,
     val masteryPercent: Int = 0,
@@ -144,6 +167,7 @@ data class QuranHifzMastery(
     }
 }
 
+@Serializable
 enum class QuranMaskMode { FULL_AYAH, SELECTED_WORDS, PROGRESSIVE, PAGE, SURAH }
 data class QuranMemorizationSession(
     val id: String = UUID.randomUUID().toString(),
@@ -162,6 +186,7 @@ data class QuranMemorizationSession(
     }
 }
 
+@Serializable
 data class QuranTasmeeAttempt(
     val id: String = UUID.randomUUID().toString(),
     val planId: String?,
@@ -180,7 +205,9 @@ data class QuranTasmeeAttempt(
     }
 }
 
+@Serializable
 enum class TextComparisonStatus { NOT_RUN, ASSISTIVE_ONLY, UNAVAILABLE }
+@Serializable
 data class QuranTopic(
     val id: String = UUID.randomUUID().toString(),
     val title: String,
@@ -197,6 +224,7 @@ data class QuranTopic(
     }
 }
 
+@Serializable
 data class QuranTopicAyahLink(
     val topicId: String,
     val reference: QuranAyahReference,
@@ -205,6 +233,7 @@ data class QuranTopicAyahLink(
     init { require(topicId.isNotBlank() && relation.length <= 500) }
 }
 
+@Serializable
 data class QuranStudyCollection(
     val id: String = UUID.randomUUID().toString(),
     val title: String,
@@ -215,6 +244,7 @@ data class QuranStudyCollection(
     init { require(id.isNotBlank() && title.isNotBlank() && createdAtEpochMillis > 0) }
 }
 
+@Serializable
 data class QuranProgressSnapshot(
     val uniqueAyahsRead: Int,
     val uniquePagesRead: Int,
