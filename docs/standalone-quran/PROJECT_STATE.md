@@ -74,3 +74,7 @@
 - Offline recitation download only after rights/redistribution verification.
 - Automated Tasmee comparison only after choosing a licensed, offline-capable recognition solution.
 - Grouped exact-HEAD no-APK CI for `:quranApp`, `:quran-reader-ui`, `:quran-data` and `:androidApp` is pending.
+
+
+## Verification request — 2026-12-29
+- Grouped exact-HEAD CI requested for the standalone centers and shared modules. No APK, emulator or device tests requested or started.
