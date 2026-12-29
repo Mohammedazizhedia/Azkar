@@ -95,3 +95,15 @@
 - [ ] Pass exact-head [verify] CI (unit tests, Kotlin compilation, Android test compilation, lint).
 - [ ] Continue QVP 0.11.0 viewport geometry audit only after the compile gate is green.
 - APK and emulator remain disabled unless explicitly requested.
+
+
+## Standalone Quran — P0 viewport stages and compile gate (2026-12-29)
+- [x] Fix suspend session restoration lookup using an explicit suspend-safe loop.
+- [x] Make the validated recitation partial-file promotion callable from the instrumentation test module.
+- [x] Normal stage retains the full reader controls and default page fit.
+- [x] Expand stage hides the secondary navigation and compacts header/footer to increase page viewport height.
+- [x] Focus stage removes header/navigation/footer and adds floating Back, page picker, settings, and search controls.
+- [x] Stop using `fillHeight` as a zoom substitute; preserve printed line geometry and let QVP fit the resized viewport.
+- [ ] Pass exact-head Kotlin, unit tests, Android test compilation, and lint.
+- [ ] User validates page size/aspect and touch mapping on phone and MatePad in portrait/landscape.
+- APK and emulator remain disabled unless explicitly requested.
