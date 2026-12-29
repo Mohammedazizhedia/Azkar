@@ -348,4 +348,4 @@
 - [ ] Verify Kotlin compilation, unit tests, Android test compilation and lint.
 
 <!-- [verify] existing in-card semantic color roles -->
-\n\n- [x] Restore source-compatible legacy Home theme enum without restoring a separate Home appearance system; re-run exact-head verification.\n
+\n\n- [x] Restore source-compatible legacy Home theme enum without restoring a separate Home appearance system; re-run exact-head verification.\n\n- [x] Audit remaining Adhkar details warning tint and route it through the canonical palette.\n
