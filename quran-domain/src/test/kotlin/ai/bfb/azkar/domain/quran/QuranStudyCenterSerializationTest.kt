@@ -52,4 +52,16 @@ class QuranStudyCenterSerializationTest {
         )
         assertEquals(original, json.decodeFromString<QuranTasmeeAttempt>(json.encodeToString(original)))
     }
+    @Test fun memorizationSessionRoundTripsProgressiveWordMasks() {
+        val reference = QuranAyahReference(2, 255)
+        val original = QuranMemorizationSession(
+            id = "session-1",
+            planId = "hifz-1",
+            mode = QuranMaskMode.PROGRESSIVE,
+            references = listOf(reference),
+            wordMasks = listOf(QuranWordMask(reference, hiddenWordIndexes = setOf(1, 2, 3), revealedWordIndexes = setOf(1))),
+            startedAtEpochMillis = 300L
+        )
+        assertEquals(original, json.decodeFromString<QuranMemorizationSession>(json.encodeToString(original)))
+    }
 }
