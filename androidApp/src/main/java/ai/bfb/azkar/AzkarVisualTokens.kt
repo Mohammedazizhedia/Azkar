@@ -108,6 +108,38 @@ internal val Palette.success: Color
 internal val Palette.successContainer: Color
     get() = success.copy(alpha = 0.14f)
 
+/** Restrained metallic-gold treatment for the matte dark/gold identity. */
+internal data class MatteGold3D(
+    val highlight: Color,
+    val midtone: Color,
+    val body: Color,
+    val shade: Color,
+    val deepShade: Color
+) {
+    fun brush(): Brush = Brush.linearGradient(
+        listOf(highlight, midtone, body, shade, midtone.copy(alpha = 0.96f))
+    )
+}
+
+internal fun Palette.matteGold3D(isDark: Boolean): MatteGold3D {
+    val goldAccent = accent.red > accent.green && accent.green > accent.blue &&
+        accent.red - accent.blue > 0.12f
+    val gold = if (goldAccent) accent else if (isDark) Color(0xFFC5A15C) else Color(0xFF9B773D)
+    return if (isDark) MatteGold3D(
+        highlight = Color(0xFFE7D09A),
+        midtone = gold.copy(red = (gold.red + 0.10f).coerceAtMost(1f), green = (gold.green + 0.08f).coerceAtMost(1f)),
+        body = gold,
+        shade = Color(0xFF80602F),
+        deepShade = Color(0xFF49351B)
+    ) else MatteGold3D(
+        highlight = Color(0xFFD9BD82),
+        midtone = gold.copy(red = (gold.red + 0.06f).coerceAtMost(1f)),
+        body = gold,
+        shade = Color(0xFF76582D),
+        deepShade = Color(0xFF4B381D)
+    )
+}
+
 internal object AzkarVisualTokens {
     const val CARD_RADIUS_DP = 16
     const val LARGE_CARD_RADIUS_DP = 20
