@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
@@ -229,6 +232,7 @@ private enum class CleanAdhkarRepeat { ONCE, DAILY, WEEKLY, MONTHLY, YEARLY }
 internal fun DailyPlanAdhkarRuleEditorDialog(
     activeDate: LocalDate, sourcePackage: ContentPackage?,
     personalDhikrOptions: List<Dhikr> = emptyList(),
+    libraryDhikrOptions: List<Dhikr> = emptyList(),
     initialRoutine: Boolean = true, initialRecurrence: PlanRecurrence? = null,
     initialActiveUntil: LocalDate? = null, initialSelection: List<SelectedAdhkarPlacement> = emptyList(),
     selectionSession: Int = 0, initialSchedulePlacement: PlanPlacement = PlanPlacement.MORNING,
@@ -238,6 +242,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
 ) {
     val context = LocalContext.current
     var linkedGroupIds by remember(selectionSession) { mutableStateOf<Set<String>>(emptySet()) }
+    var expandedSavedGroupIds by remember(selectionSession) { mutableStateOf<Set<String>>(emptySet()) }
     var groupSelectionConfirmed by remember(selectionSession) { mutableStateOf(false) }
     val userGroupRepository = remember(context) {
         ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
@@ -280,22 +285,34 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     val selected = remember(selectionSession, initialSelection) { mutableStateMapOf<String, Boolean>().apply { initialSelection.forEach { put(it.placement.id, true) } } }
     val personalContent = personalDhikrOptions.map(::personalDhikrContent)
     val canonical = (sourcePackage?.dhikr.orEmpty() + personalContent).associateBy { it.id }
+    val canonicalIdAliases = remember(libraryDhikrOptions) {
+        buildMap {
+            libraryDhikrOptions.forEach { item ->
+                put(item.id, item.canonicalDhikrId)
+                put(item.canonicalDhikrId, item.canonicalDhikrId)
+            }
+        }
+    }
+    fun canonicalIdFor(value: String): String = canonicalIdAliases[value] ?: value
     val personalPlacements = personalDhikrOptions.mapIndexed { index, item ->
         personalDhikrPlacement(item, index + 1)
     }
     val placements = (sourcePackage?.placements.orEmpty() + personalPlacements)
+        .map { placement -> placement.copy(dhikrId = canonicalIdFor(placement.dhikrId)) }
         .filter { it.dhikrId in canonical }
         .sortedWith(compareBy({ it.sectionTitleAr.orEmpty() }, { it.subgroupTitleAr.orEmpty() }, { it.position }))
     // A linked dhikr stays independent in each selected user group, even when
     // the same canonical V13 record belongs to more than one group.
-    val chosen = if (linking) {
-        linkedGroups.flatMap { group ->
-            group.dhikrIds.mapNotNull { dhikrId ->
-                val content = canonical[dhikrId] ?: return@mapNotNull null
-                val placement = placements.firstOrNull { it.dhikrId == dhikrId } ?: return@mapNotNull null
-                SelectedAdhkarPlacement(content, placement, null, group.id, group.name)
-            }
+    fun resolveSavedGroupMembers(group: ai.bfb.azkar.domain.groups.UserDhikrGroup): List<SelectedAdhkarPlacement> =
+        group.dhikrIds.mapNotNull { storedId ->
+            val canonicalId = canonicalIdFor(storedId)
+            val content = canonical[canonicalId] ?: return@mapNotNull null
+            val placement = placements.firstOrNull { it.dhikrId == canonicalId } ?: return@mapNotNull null
+            SelectedAdhkarPlacement(content, placement, null, group.id, group.name)
         }
+
+    val chosen = if (linking) {
+        linkedGroups.flatMap(::resolveSavedGroupMembers)
     } else {
         placements.filter { selected[it.id] == true }.distinctBy { it.dhikrId }.mapNotNull { placement ->
             canonical[placement.dhikrId]?.let { SelectedAdhkarPlacement(it, placement, null) }
@@ -303,7 +320,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     }
     val groupMembershipComplete = linking && linkedGroups.all { group ->
         val resolvedIds = chosen.filter { it.adhkarGroupId == group.id }.map { it.content.id }.toSet()
-        resolvedIds == group.dhikrIds.toSet()
+        resolvedIds == group.dhikrIds.map(::canonicalIdFor).toSet()
     }
     val until = untilText.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     val monthTokens = monthDays.split(',', '،', ' ')
@@ -385,30 +402,56 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         Text("لا توجد مجموعات محفوظة. أنشئ مجموعة تحتوي على أذكار من إدارة المجموعات والأذكار، ثم اضغط تحديث.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else {
                         Text("يمكنك اختيار أكثر من مجموعة؛ وسيظل عدّ كل مجموعة مستقلًا.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
-                            items(savedUserGroups, key = { it.id }) { group ->
+                        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 320.dp)) {
+                            savedUserGroups.forEach { group ->
                                 val checked = group.id in linkedGroupIds
-                                val canLink = group.dhikrIds.isNotEmpty()
-                                Row(
-                                    Modifier.fillMaxWidth().clickable(enabled = canLink) {
-                                        linkedGroupIds = if (checked) linkedGroupIds - group.id else linkedGroupIds + group.id
-                                    }.padding(vertical = 5.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Checkbox(
-                                        checked = checked,
-                                        enabled = canLink,
-                                        onCheckedChange = { value ->
-                                            linkedGroupIds = if (value) linkedGroupIds + group.id else linkedGroupIds - group.id
-                                        }
-                                    )
-                                    Column(Modifier.weight(1f)) {
-                                        Text(group.name, color = MaterialTheme.colorScheme.onSurface)
-                                        Text(
-                                            if (canLink) "${group.dhikrIds.size} ذكر • ربط مستقل" else "مجموعة فارغة • أضف أذكارًا من الإدارة",
-                                            color = if (canLink) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
-                                            style = MaterialTheme.typography.bodySmall
+                                val expanded = group.id in expandedSavedGroupIds
+                                val resolvedMembers = resolveSavedGroupMembers(group)
+                                val expectedCount = group.dhikrIds.map(::canonicalIdFor).distinct().size
+                                val canLink = expectedCount > 0 && resolvedMembers.size == expectedCount
+                                item(key = "saved-group:${group.id}") {
+                                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(
+                                            checked = checked,
+                                            enabled = canLink,
+                                            onCheckedChange = { value ->
+                                                linkedGroupIds = if (value) linkedGroupIds + group.id else linkedGroupIds - group.id
+                                            }
                                         )
+                                        Column(Modifier.weight(1f).clickable {
+                                            expandedSavedGroupIds = if (expanded) expandedSavedGroupIds - group.id else expandedSavedGroupIds + group.id
+                                        }) {
+                                            Text(group.name, color = MaterialTheme.colorScheme.onSurface)
+                                            Text(
+                                                when {
+                                                    expectedCount == 0 -> "مجموعة فارغة • أضف أذكارًا من الإدارة"
+                                                    canLink -> "${resolvedMembers.size} ذكر متاح • جاهزة للربط"
+                                                    else -> "${resolvedMembers.size} من ${expectedCount} ذكر متاح • راجع محتوى المجموعة"
+                                                },
+                                                color = if (canLink) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                                                style = MaterialTheme.typography.bodySmall
+                                            )
+                                        }
+                                        IconButton(onClick = {
+                                            expandedSavedGroupIds = if (expanded) expandedSavedGroupIds - group.id else expandedSavedGroupIds + group.id
+                                        }) {
+                                            Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                                contentDescription = if (expanded) "طي محتويات المجموعة" else "عرض محتويات المجموعة")
+                                        }
+                                    }
+                                }
+                                if (expanded) {
+                                    if (resolvedMembers.isEmpty()) {
+                                        item(key = "saved-group-empty:${group.id}") {
+                                            Text("لا توجد عناصر قابلة للقراءة من مصدر V13 الحالي داخل هذه المجموعة.", modifier = Modifier.padding(start = 54.dp, bottom = 5.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                                        }
+                                    } else {
+                                        items(resolvedMembers, key = { "saved-group-member:${group.id}:${it.content.id}" }) { member ->
+                                            Column(Modifier.fillMaxWidth().padding(start = 54.dp, top = 2.dp, bottom = 4.dp)) {
+                                                Text(member.content.titleAr, style = MaterialTheme.typography.bodySmall)
+                                                Text(member.content.bodyAr, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 2)
+                                            }
+                                        }
                                     }
                                 }
                             }
