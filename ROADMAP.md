@@ -148,3 +148,13 @@
 - [ ] Pass exact-main unit tests, Android-test compilation, Kotlin compilation, and lint.
 - [ ] Review group creation/edit/merge/delete and schedule behavior on phone and MatePad.
 - [ ] Build the authorized Debug APK after verification; no emulator.
+
+## Milestone 14 — Daily and lifetime Adhkar totals
+- [x] Keep the selected-date cumulative repetition total visible.
+- [x] Add the all-time cumulative repetition total across saved plan dates.
+- [x] Add selected-date achieved / target units.
+- [x] Add lifetime achieved / target units from immutable closed-day archives plus the current live operational day.
+- [x] Add regression tests for lifetime ledger aggregation and daily/lifetime achieved-target sums.
+- [ ] Pass exact-main unit tests, Android-test compilation, Kotlin compilation, and lint.
+- [ ] User reviews selected-date and lifetime totals on phone and MatePad.
+- APK and emulator remain disabled unless explicitly requested.
