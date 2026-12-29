@@ -85,6 +85,10 @@ internal fun PrayerDashboardScreen(
     onOpenPrayerDhikr: (List<String>) -> Unit = {}
 ) {
     val context = LocalContext.current
+    val darkGoldRelief = isDarkAppearance && background.red + background.green + background.blue < 1.5f &&
+        accent.isMatteGoldAccent()
+    val goldRelief = matteGold3D(accent, darkGoldRelief)
+    val goldBorder = if (darkGoldRelief) goldRelief.brush() else Brush.linearGradient(listOf(accent.copy(alpha = .32f), accent.copy(alpha = .32f)))
     val repository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     val initialSettingsResult = remember(repository) { runCatching { repository.load() } }
     var settings by remember(repository) { mutableStateOf(initialSettingsResult.getOrNull()) }
@@ -403,7 +407,16 @@ internal fun PrayerDashboardScreen(
                                         modifier = Modifier.fillMaxWidth(),
                                         shape = RoundedCornerShape(AzkarVisualTokens.CARD_RADIUS_DP.dp),
                                         color = if (isNextPrayer) accent.copy(alpha = .10f) else surface,
-                                        border = BorderStroke(1.dp, (if (isNextPrayer) accent else muted).copy(alpha = if (isNextPrayer) .34f else .14f))
+                                        border = BorderStroke(
+                                            if (isNextPrayer && darkGoldRelief) 0.9.dp else 1.dp,
+                                            if (isNextPrayer && darkGoldRelief) goldRelief.brush()
+                                            else Brush.linearGradient(
+                                                listOf(
+                                                    (if (isNextPrayer) accent else muted).copy(alpha = if (isNextPrayer) .34f else .14f),
+                                                    (if (isNextPrayer) accent else muted).copy(alpha = if (isNextPrayer) .34f else .14f)
+                                                )
+                                            )
+                                        )
                                     ) {
                                         Row(
                                             Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 5.dp),
@@ -1045,7 +1058,7 @@ private fun PrayerCountdownCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(AzkarVisualTokens.LARGE_CARD_RADIUS_DP.dp),
         color = surface,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.32f)),
+        border = BorderStroke(if (darkGoldRelief) 0.9.dp else 1.dp, goldBorder),
         shadowElevation = 0.dp
     ) {
         Column(
