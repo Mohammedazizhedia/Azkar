@@ -49,8 +49,8 @@ fun QuranStandaloneTopicsScreen(
         try {
             val loaded = withContext(Dispatchers.IO) { host.studyRepository.topics() }
             topics = loaded
-            linkCounts = loaded.associate { topic ->
-                topic.id to withContext(Dispatchers.IO) { host.studyRepository.topicLinks(topic.id).size }
+            linkCounts = withContext(Dispatchers.IO) {
+                loaded.associate { topic -> topic.id to host.studyRepository.topicLinks(topic.id).size }
             }
             error = null
         } catch (failure: Exception) {
