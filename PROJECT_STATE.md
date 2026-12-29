@@ -436,3 +436,10 @@
 - Updated the test to assert the active canonical light/dark palette contract across all legacy `ThemeId` values, retain font-scale coverage, and validate current matte-gold semantic tokens.
 - Fix commit: `6b46bd0fda2bc94b7d4c49d1cb117b1051043eb5`.
 - Exact-main `[verify]` rerun pending. No APK and no emulator.
+
+
+## Daily Plan V13 source round-trip test correction — 2026-12-29
+- Confirmed the failing assertion was in `DailyPlanGroupSourceSelectionTest.dailyPlanMembershipRoundTripsThroughTheSameUserGroupController`: the fixture used `v13_morning` but expected the obsolete `v12_morning` source ID after save/reload.
+- Corrected the expected source ID to `v13_morning`; no V12 content or runtime fallback was introduced.
+- Fix commit: `873db7fe74653faaa1dd6264581e69c8705d67b8`.
+- Exact-main no-APK verification is pending. No emulator and no APK.
