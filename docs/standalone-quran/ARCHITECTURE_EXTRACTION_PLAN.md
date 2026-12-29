@@ -106,3 +106,11 @@ Start with the host contract and domain boundary tests, not a new APK. First iso
 - Preserved the original source verbatim in `docs/standalone-quran/archive/legacy-quran-data/QuranCatalogSignatureVerifier.kt` before removing the old active copy.
 - Added isolated unit tests for valid Ed25519 signatures and payload tampering.
 - The pinned public key is still passed by the current host caller; the next step is to replace that BuildConfig read with an injected configuration before moving catalog parsing/repositories.
+
+
+## Catalog parser and model moved — 2026-12-29
+- Moved `QuranDownloadCatalogParser` and `QuranDownloadCatalogItem` into `:quran-data`, preserving their package and public shape for the existing host repository.
+- Introduced `QuranDownloadCatalogContract` in the data module to remove the parser's dependency on constants owned by the Android host.
+- Archived the previous parser and model source before removing their active host definitions.
+- Added parser tests for valid metadata/hash normalization, duplicate IDs, non-HTTPS URLs, and unsupported categories.
+- The host repository still owns Android preferences, HTTP fetch, WorkManager scheduling, and the current pinned-key lookup; those remain for the next decoupling slice.
