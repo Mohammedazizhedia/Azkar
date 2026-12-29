@@ -268,10 +268,15 @@ class QuranStandaloneActivity : ComponentActivity() {
                 suspend fun refreshDownloadWorkInfo() {
                     val items = downloadCatalog
                     val pinned = downloadRepository.pinnedContentPackages()
-                    downloadWorkInfos = withContext(Dispatchers.IO) {
-                        items.associate { it.packageId to downloadRepository.workInfo(it) } +
+                    val snapshot = withContext(Dispatchers.IO) {
+                        val work = items.associate { it.packageId to downloadRepository.workInfo(it) } +
                             pinned.associate { it.packageId to downloadRepository.pinnedContentWorkInfo(it.packageId) }
+                        val installed = items.associate { it.packageId to downloadRepository.isInstalled(it) } +
+                            pinned.associate { it.packageId to downloadRepository.isPinnedContentInstalled(it.packageId) }
+                        work to installed
                     }
+                    downloadWorkInfos = snapshot.first
+                    installedPackages = snapshot.second
                 }
 
                 suspend fun refreshCenterData() {
