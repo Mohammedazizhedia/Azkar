@@ -89,3 +89,5 @@
 - Reworked the reader stages: Normal keeps the full controls; Expand removes the secondary navigation and compacts the top/bottom bars; Focus hides reader chrome and keeps floating Back, page picker, settings, and search actions.
 - Removed `fillHeight` from Focus because it changes printed line spacing rather than enlarging the printed page. The page now receives the maximum viewport available in each stage while preserving its native aspect and layout.
 - Exact-head verification is pending. No APK or emulator.
+
+- Exact-head verification trigger for viewport and compiler repairs; no APK or emulator.
