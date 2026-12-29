@@ -99,8 +99,8 @@ class QuranCatalogPublisherTest(unittest.TestCase):
                     madinah_pages_archive=archive_path,
                 )
 
-    def test_reads_the_public_key_pinned_in_android_build_config(self):
-        public_key = read_pinned_public_key(Path("androidApp/build.gradle.kts"))
+    def test_reads_the_public_key_pinned_in_azkar_trust_provider(self):
+        public_key = read_pinned_public_key(Path("androidApp/src/main/java/ai/bfb/azkar/data/quran/QuranCatalogTrust.kt"))
         self.assertEqual(
             public_key,
             "MCowBQYDK2VwAyEAQwz5zTEhGNYF17xskvsN+bKYJtlBOa+d5nTOfhq197Q=",
