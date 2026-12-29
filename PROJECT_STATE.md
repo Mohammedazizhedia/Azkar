@@ -286,3 +286,5 @@
 
 - Follow-up review found and fixed two Kotlin compile blockers in Daily Plan rendering: an out-of-scope refresh token reference and an expansion key used before declaration. Legacy direct adhkar are now de-duplicated within each placement/context group (not globally across contexts) and start collapsed with an explicit expand/collapse control.
 - Earlier verification run failed on those compile errors; latest exact-main verification is required. Group-manager runtime crash remains unconfirmed without a device stack trace.
+
+- CI on the previous exact-main commit failed because MainActivity used Foundation ExperimentalFoundationApi combinedClickable without opting in. Added the required opt-in at the AzkarApp composable; rerun pending.
