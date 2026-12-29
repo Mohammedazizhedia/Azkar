@@ -1061,12 +1061,12 @@ internal fun QuranReaderScreen(
                 }
             }
             Card(
-                modifier = Modifier.quran3dLayer(effective3dDepth, surahCard3dEnabled)
+                modifier = Modifier.quran3dLayer(effective3dDepth, cardsEnabled)
                     .clickable(enabled = activePackage != null || madinahPagesInstalled) { showJuzPicker = true },
-                shape = RoundedCornerShape(9.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFA)),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)),
-                elevation = CardDefaults.cardElevation(defaultElevation = (4f * effective3dDepth).dp)
+                shape = if (cardsEnabled) RoundedCornerShape(9.dp) else RoundedCornerShape(0.dp),
+                colors = CardDefaults.cardColors(containerColor = if (cardsEnabled) Color(0xFFFFFEFA) else Color.Transparent),
+                border = if (cardsEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
+                elevation = CardDefaults.cardElevation(defaultElevation = if (cardsEnabled) (4f * effective3dDepth).dp else 0.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -1436,10 +1436,10 @@ internal fun QuranReaderScreen(
                                 Card(
                                     modifier = Modifier.quran3dLayer(effective3dDepth, cardsEnabled)
                                         .clickable { showJuzPicker = true },
-                                    shape = RoundedCornerShape(9.dp),
-                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFA)),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)),
-                                    elevation = CardDefaults.cardElevation(defaultElevation = (4f * effective3dDepth).dp)
+                                    shape = if (cardsEnabled) RoundedCornerShape(9.dp) else RoundedCornerShape(0.dp),
+                                    colors = CardDefaults.cardColors(containerColor = if (cardsEnabled) Color(0xFFFFFEFA) else Color.Transparent),
+                                    border = if (cardsEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
+                                    elevation = CardDefaults.cardElevation(defaultElevation = if (cardsEnabled) (4f * effective3dDepth).dp else 0.dp)
                                 ) {
                                     Row(
                                         Modifier.widthIn(min = if (pagePresentationStage == 1) 108.dp else 144.dp).padding(horizontal = 6.dp, vertical = 5.dp),
@@ -1455,10 +1455,10 @@ internal fun QuranReaderScreen(
                                     modifier = Modifier.size(width = if (pagePresentationStage == 1) 44.dp else 52.dp, height = 34.dp)
                                         .quran3dLayer(effective3dDepth, pageCard3dEnabled)
                                         .clickable { pageJumpText = selectedPage.toString(); showPageJumpDialog = true },
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFA)),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)),
-                                    elevation = CardDefaults.cardElevation(defaultElevation = (6f * effective3dDepth).dp)
+                                    shape = if (pageCard3dEnabled) RoundedCornerShape(10.dp) else RoundedCornerShape(0.dp),
+                                    colors = CardDefaults.cardColors(containerColor = if (pageCard3dEnabled) Color(0xFFFFFEFA) else Color.Transparent),
+                                    border = if (pageCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
+                                    elevation = CardDefaults.cardElevation(defaultElevation = if (pageCard3dEnabled) (6f * effective3dDepth).dp else 0.dp)
                                 ) {
                                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                         Text(selectedPage.toString(), color = Color(0xFF123D32), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
@@ -1468,10 +1468,10 @@ internal fun QuranReaderScreen(
                                     modifier = Modifier.widthIn(min = if (pagePresentationStage == 1) 80.dp else 92.dp, max = if (pagePresentationStage == 1) 112.dp else 132.dp).height(34.dp)
                                         .quran3dLayer(effective3dDepth, surahCard3dEnabled)
                                         .clickable { showSurahPicker = true },
-                                    shape = RoundedCornerShape(9.dp),
-                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFEFA)),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)),
-                                    elevation = CardDefaults.cardElevation(defaultElevation = (4f * effective3dDepth).dp)
+                                    shape = if (surahCard3dEnabled) RoundedCornerShape(9.dp) else RoundedCornerShape(0.dp),
+                                    colors = CardDefaults.cardColors(containerColor = if (surahCard3dEnabled) Color(0xFFFFFEFA) else Color.Transparent),
+                                    border = if (surahCard3dEnabled) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC6A45D)) else null,
+                                    elevation = CardDefaults.cardElevation(defaultElevation = if (surahCard3dEnabled) (4f * effective3dDepth).dp else 0.dp)
                                 ) {
                                     Box(
                                         Modifier.fillMaxSize().padding(horizontal = 5.dp),
