@@ -267,12 +267,15 @@ class QuranStandaloneActivity : ComponentActivity() {
                     topics.forEach { topic -> counts[topic.id] = host.studyRepository.topicLinks(topic.id).size }
                     topicLinkCounts = counts
                     if (activeHifzSession == null) {
-                        val resumable = plans.filter {
-                            (it.kind == QuranPlanKind.HIFZ || it.kind == QuranPlanKind.MURAJAAH) &&
-                                it.status == QuranPlanStatus.ACTIVE
-                        }.asSequence().flatMap { plan ->
-                            host.studyRepository.memorizationSessions(plan.id).asSequence()
-                        }.firstOrNull()
+                        var resumable: QuranMemorizationSession? = null
+                        for (plan in plans) {
+                            if ((plan.kind == QuranPlanKind.HIFZ || plan.kind == QuranPlanKind.MURAJAAH) &&
+                                plan.status == QuranPlanStatus.ACTIVE
+                            ) {
+                                resumable = host.studyRepository.memorizationSessions(plan.id).firstOrNull()
+                                if (resumable != null) break
+                            }
+                        }
                         if (resumable != null) {
                             val reference = resumable.references.firstOrNull()
                             if (reference != null) {
