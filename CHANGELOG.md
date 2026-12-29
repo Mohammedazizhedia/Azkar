@@ -1,3 +1,12 @@
+## 2026-12-29 — Follow-up unified palette audit and settings cleanup
+- Removed the retired light/dark multi-palette tables instead of leaving them as disconnected source code.
+- Fixed widget rendering to always use the canonical app palette; widget theme UI now offers only Follow app, Light, and Dark. Old saved Aurora/named themes remain readable but no longer affect colors.
+- Removed Aurora-specific widget preview rendering and old ThemeId-dependent app background/glass behavior.
+- Removed Home per-card color pickers and advanced HEX controls; all Home card renderers now ignore legacy accent/surface HEX overrides while retaining saved values.
+- Reorganized Appearance Studio so only the unified theme section opens initially; typography, glass, Home layout, and accessibility sections stay collapsed.
+- Fixed Kotlin compile blockers exposed by the previous CI run: widget references to retired private palette lists, missing matte-gold button modifier, and prayer countdown card palette scope.
+- No APK or emulator. Exact-main no-APK verification pending.
+
 ## 2026-12-29 — Single matte black + gold theme
 - Replaced the active multi-palette resolver with one canonical light/dark palette pair: warm ivory + near-black + matte gold for light mode, deep matte black + warm text + the same matte gold family for dark mode.
 - All legacy ThemeIds now resolve to the same pair; persisted IDs and old custom HEX preferences are retained for compatibility but isolated from rendered colors.
