@@ -684,6 +684,7 @@ internal fun DailyPlanDashboardV2Content(
     var showAdhkarEditor by remember { mutableStateOf(false) }
     var adhkarEditorSession by remember { mutableIntStateOf(0) }
     var pendingDeleteAdhkar by remember { mutableStateOf<ProjectedPlanItem?>(null) }
+    var pendingDeleteLegacyAdhkarGroup by remember { mutableStateOf<List<ProjectedPlanItem>?>(null) }
     var editingAdhkar by remember { mutableStateOf<ProjectedPlanItem?>(null) }
     var adhkarInitialRoutine by remember { mutableStateOf(true) }
     val adhkarRuleRepository = remember(context) {
@@ -1708,6 +1709,9 @@ internal fun DailyPlanDashboardV2Content(
                                                                     Text(groupTitle, color = sectionAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                                                     Text("${memberIds.size} أذكار • افتح المجموعة للقراءة والتسبيح", color = palette.muted, fontSize = 10.sp)
                                                                 }
+                                                                TextButton(onClick = { pendingDeleteLegacyAdhkarGroup = entries }) {
+                                                                    Text("حذف المجموعة القديمة", color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                                                                }
                                                                 TextButton(onClick = {
                                                                     onOpenAdhkar(
                                                                         memberIds,
@@ -2499,6 +2503,34 @@ internal fun DailyPlanDashboardV2Content(
                         }
                         mutationError?.let {
                             Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                        }
+                        pendingDeleteLegacyAdhkarGroup?.let { pendingEntries ->
+                            AlertDialog(
+                                onDismissRequest = { pendingDeleteLegacyAdhkarGroup = null },
+                                title = { Text("حذف المجموعة القديمة من الخطة؟") },
+                                text = { Text("سيتم حذف عناصر هذه المجموعة القديمة من قواعد الخطة المفتوحة فقط. لن تُحذف الأذكار من موسوعة V13 ولن تتغير السجلات المغلقة.") },
+                                confirmButton = {
+                                    TextButton(onClick = {
+                                        runCatching {
+                                            pendingEntries.forEach { entry ->
+                                                val ruleId = requireNotNull(entry.sourceRuleId)
+                                                if (entry.origin == PlanRuleOrigin.ROUTINE) {
+                                                    adhkarRuleRepository.removeRoutineItem(presentation.date, ruleId, entry.item.id)
+                                                } else {
+                                                    adhkarRuleRepository.removeScheduledItem(presentation.date, ruleId, entry.item.id)
+                                                }
+                                            }
+                                        }.onSuccess {
+                                            pendingDeleteLegacyAdhkarGroup = null
+                                            mutationError = "تم حذف المجموعة القديمة من الخطة فقط."
+                                            onQuranRuleChanged()
+                                        }.onFailure {
+                                            mutationError = it.message ?: "تعذر حذف المجموعة القديمة بالكامل."
+                                        }
+                                    }) { Text("حذف المجموعة") }
+                                },
+                                dismissButton = { TextButton(onClick = { pendingDeleteLegacyAdhkarGroup = null }) { Text("إلغاء") } }
+                            )
                         }
                         pendingDeleteAdhkar?.let { pending ->
                             AlertDialog(
