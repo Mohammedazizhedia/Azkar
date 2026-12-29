@@ -37,7 +37,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
 
 internal fun dailyPlanAdhkarProgressLabel(target: Int, achieved: Int): String =
-    "${target.coerceAtLeast(1)} / ${achieved.coerceAtLeast(0)}"
+    "${achieved.coerceAtLeast(0)} / ${target.coerceAtLeast(1)}"
 
 internal fun dailyPlanAdhkarIsComplete(target: Int, achieved: Int): Boolean =
     achieved >= target.coerceAtLeast(1)
@@ -53,7 +53,7 @@ internal fun dailyPlanAdhkarHeaderTitle(title: String, sequenceNumber: Int): Str
 /**
  * Dedicated Daily Plan presentation. It intentionally does not delegate its layout
  * to AdhkarReadingCard: plan cards have a compact group header, a focused reading
- * surface, and the agreed target-first counter (target / achieved).
+ * surface, and the agreed achieved-first counter (achieved / target).
  *
  * The long parameter list mirrors the existing call-site contract so session actions,
  * target editing and accessibility settings remain owned by the Daily Plan route.
