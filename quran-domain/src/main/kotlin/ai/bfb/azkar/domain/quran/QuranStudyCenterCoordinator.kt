@@ -86,7 +86,7 @@ class QuranStudyCenterCoordinator(
             val completed = sameDayEvents.flatMap { read ->
                 val first = maxOf(entry.targetStartOrdinal.value, read.firstOrdinal.value)
                 val last = minOf(entry.targetEndOrdinal.value, read.lastOrdinal.value)
-                if (first <= last) first..last else IntRange.EMPTY
+                if (first <= last) (first..last).toList() else emptyList()
             }.toSet()
             val targetCount = entry.targetEndOrdinal.value - entry.targetStartOrdinal.value + 1
             val state = when {
@@ -136,20 +136,22 @@ class QuranStudyCenterCoordinator(
         val plan = requireNotNull(repository.plans(includeArchived = true).firstOrNull { it.id == planId }) {
             "خطة القرآن غير موجودة."
         }
-        val entries = repository.dailyEntries(planId, plan.schedule.startDate, throughDate)
+        val until = if (throughDate.isBefore(plan.schedule.startDate)) plan.schedule.startDate else throughDate
+        val entries = repository.dailyEntries(planId, plan.schedule.startDate, until)
         if (status != QuranPlanStatus.ACTIVE) {
             entries.mapNotNull { it.reminderId }.forEach(calendarTime::cancelReminder)
         }
         repository.updatePlanStatus(planId, status, updatedAtEpochMillis)
         if (status == QuranPlanStatus.ACTIVE) {
             val today = calendarTime.operationalDate(updatedAtEpochMillis)
-            materializeSchedule(planId, today, throughDate)
+            if (!throughDate.isBefore(today)) materializeSchedule(planId, today, throughDate)
         }
     }
 
     suspend fun deletePlan(planId: String, throughDate: LocalDate) {
         val plan = repository.plans(includeArchived = true).firstOrNull { it.id == planId } ?: return
-        repository.dailyEntries(planId, plan.schedule.startDate, throughDate)
+        val until = if (throughDate.isBefore(plan.schedule.startDate)) plan.schedule.startDate else throughDate
+        repository.dailyEntries(planId, plan.schedule.startDate, until)
             .mapNotNull { it.reminderId }
             .forEach(calendarTime::cancelReminder)
         repository.deletePlan(planId)
