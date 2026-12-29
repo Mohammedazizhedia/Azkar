@@ -699,7 +699,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     val work = downloadWorkInfos[item.packageId]
                                     val state = work?.state
                                     val installed = installedPackages[item.packageId] == true
-                                    val downloading = state in setOf(WorkInfo.State.ENQUEUED, WorkInfo.State.RUNNING, WorkInfo.State.BLOCKED)
+                                    val downloading = state == WorkInfo.State.ENQUEUED || state == WorkInfo.State.RUNNING || state == WorkInfo.State.BLOCKED
                                     val progressValue = work?.progress?.getInt("download_progress", -1)?.takeIf { it >= 0 }
                                     add(QuranStandaloneDownloadEntry(
                                         id = item.packageId,
