@@ -6,10 +6,10 @@
 
 ## 1. Verified current repository shape
 
-- Gradle currently includes only `:core-domain` and `:androidApp`.
+- Gradle currently includes `:quran-domain`, `:core-domain` and `:androidApp`. The new `:quran-domain` is the first extracted module; the standalone app and Quran Android/UI libraries are not created yet.
 - There is no standalone Quran Android application module and no extracted Quran Android library module yet.
-- Quran domain models and engines already exist in `:core-domain` under `ai.bfb.azkar.domain.quran`: offline package models, tafsir package decoding, word meanings, reflections, and Quran wird engine/target resolution.
-- The current reader UI and Quran Android data/renderer integration live inside `:androidApp`.
+- Quran domain models and engines have been extracted into `:quran-domain` under the compatibility package `ai.bfb.azkar.domain.quran`: offline package models, tafsir package decoding, word meanings, reflections, search/reader models and Quran wird engine/target resolution. `:core-domain` depends on `:quran-domain` for transitional compatibility.
+- The current reader UI and Quran Android data/renderer integration still live inside `:androidApp`.
 - `QuranReaderScreen.kt` is a large host-coupled Compose screen. It directly constructs preferences, offline package repositories, QVP/QVL page stores, tafsir stores, recitation catalogue/player and reflection storage.
 - `MainActivity` owns the Azkar-specific entry/exit behavior: daily-plan session context, page-progress persistence, immersive orientation, appearance/theme injection, and export of selected Quran ayahs into the Azkar personal-dhikr library.
 - The standalone app therefore cannot safely be created by copying `QuranReaderScreen.kt` or by simply adding another launcher Activity to `:androidApp`.
@@ -86,3 +86,8 @@ Start with the host contract and domain boundary tests, not a new APK. First iso
 - [x] Archived every original source/test file under `docs/standalone-quran/archive/legacy-quran-domain/` before removing it from the old active source sets.
 - [ ] Exact-head CI for the new module and dependency graph.
 - Remaining extraction steps are unchanged: Android data/download/renderer library, reusable Compose reader UI, Azkar host adapter and standalone `:quranApp` host.
+
+
+## Current extraction status
+- Completed: pure Kotlin `:quran-domain` with its domain tests; original files preserved in `docs/standalone-quran/archive/legacy-quran-domain/`.
+- Still pending: `:quran-data`, `:quran-reader-ui`, Azkar host adapter, standalone `:quranApp`, and device acceptance.
