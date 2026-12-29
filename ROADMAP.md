@@ -473,3 +473,12 @@
 - [ ] Device confirmation remains with user; no APK/emulator unless explicitly requested.
 
 <!-- [verify] Daily Plan adhkar required/optional fields, save/edit transitions, V13 group management tests; no APK -->
+
+## Daily Plan «إتمام» action restoration — 2026-12-29
+- [x] Preserve the 100+ target threshold and hide the action once achieved reaches target.
+- [x] Keep the existing expanded-dashboard group/member-card action.
+- [x] Wire the same one-tap action into the Daily Plan reading-session cards, including both card presentations.
+- [x] Set achieved directly to target through the existing date/context ledger and preserve completion undo/session behavior.
+- [x] Fix missing rule-model imports found by the previous CI run.
+- [ ] Pass exact-main unit tests, Android compilation, and lint.
+- [ ] User device confirmation; no APK/emulator unless explicitly requested.
