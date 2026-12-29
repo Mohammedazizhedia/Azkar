@@ -100,3 +100,5 @@
 - Fixed the exact lint error from workflow run `52529477188`: replaced API-34-only `LocalDate.ofInstant` with `Instant.atZone(...).toLocalDate()`, compatible with the app's API 26 minimum.
 - Removed the unused `LocalDate` import. No reader layout, Quran content, or package behavior changed.
 - Fix commit: `5174d4fa5821d30e3ce6cf1441c786f230553db3`. Exact-head verification pending. No APK or emulator.
+
+- Exact-head verification trigger for the API 26 lint repair above; Kotlin/tests/lint only, no APK or emulator.
