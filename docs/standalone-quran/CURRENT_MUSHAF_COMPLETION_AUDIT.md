@@ -109,3 +109,9 @@ Before adding the standalone APK host:
 - Strengthened `QuranWsHafsTextSource.verifyPageWordSidecar` to require `w` and compare it against the Hafs shared word number resolved from each `surah:ayah:wordWithinAyah` key. Added a regression test for a mismatched `w`; the page-one fixture now includes the real shared IDs. The archive-backed CI test exercises all 604 real sidecars when the verified release archive is supplied.
 - This closes the prior gap where exact key sets were checked but the sidecar's cross-release shared IDs were not. Exact text-form and exception audit remain separate; do not infer physical-device acceptance from this unit test.
 - Source and test changes are awaiting exact-head CI. No APK/emulator.
+
+
+## QVL header/page pairing audit — 2026-12-29
+- Strengthened the pinned-release verifier to check every present QVL layer's minimum header size, QVL1 magic, format version and embedded page number against its filename; duplicate/missing page identities now fail the 604-page inventory check.
+- This complements the installer/store checks and prevents a release archive with valid-looking QVL magic but mismatched page identities from passing CI. Optional absence remains permitted by the release verifier; the installed app contract still determines whether the selected package is installable.
+- Exact-head CI pending; no APK/emulator.

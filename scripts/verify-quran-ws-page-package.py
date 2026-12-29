@@ -118,6 +118,7 @@ def main() -> None:
             surah_qvp = 0
             surah_svg = 0
             letter_layers = 0
+            letter_page_numbers: set[int] = set()
             for relative, expected_file_sha in expected_files.items():
                 if not isinstance(expected_file_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_file_sha):
                     fail(f"invalid digest in VERSION.json for {relative}")
@@ -150,8 +151,16 @@ def main() -> None:
                     surah_svg += 1
                 elif re.fullmatch(r"[0-9]{3}\.qvl", path.name) and len(path.parts) == 1:
                     letter_layers += 1
-                    if content[:4] != b"QVL1":
-                        fail(f"letter layer {relative} has invalid QVL1 magic")
+                    letter_page_number = int(path.stem)
+                    if letter_page_number in letter_page_numbers:
+                        fail(f"duplicate letter-layer page number {letter_page_number}")
+                    if len(content) < 72 or content[:4] != b"QVL1":
+                        fail(f"letter layer {relative} has an invalid or truncated QVL1 header")
+                    letter_format_version = int.from_bytes(content[4:6], "little")
+                    embedded_letter_page = int.from_bytes(content[8:10], "little")
+                    if letter_format_version != 1 or embedded_letter_page != letter_page_number:
+                        fail(f"letter layer {relative} header version/page number mismatch")
+                    letter_page_numbers.add(letter_page_number)
 
             if page_numbers != set(range(1, EXPECTED_PAGES + 1)):
                 fail(f"page coverage is incomplete: found {len(page_numbers)} of 604")
@@ -176,6 +185,8 @@ def main() -> None:
                 fail("letter-layer count disagrees with VERSION.json")
             if letter_layers not in (0, EXPECTED_PAGES):
                 fail(f"letter layers must be absent or complete; found {letter_layers}")
+            if letter_layers and letter_page_numbers != set(range(1, EXPECTED_PAGES + 1)):
+                fail("QVL letter layers do not cover the complete 1..604 page range")
             ornaments_meta = manifest.get("ornaments")
             if ornaments_meta and ornaments_meta.get("redistributable_only") is not True:
                 fail("ornament set is not marked redistributable-only")

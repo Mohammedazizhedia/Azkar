@@ -331,3 +331,7 @@
 ## Pass 66 — canonical sidecar shared-ID check (2026-12-29)
 - QVP's published data format includes `w`, the quran-text shared word number. The adapter now requires it and validates it against the Hafs mapping for every sidecar key; a mismatch regression test was added.
 - The all-604 real-sidecar archive-backed test will verify the pinned release when CI downloads it. Exact-head CI pending; no APK/emulator.
+
+
+## Pass 67 — QVL page-pair integrity gate (2026-12-29)
+- Release verifier now validates QVL1 header length, format version, embedded page number and full page identity set for all letter layers present. Exact-head CI pending.

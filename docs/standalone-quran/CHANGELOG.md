@@ -252,3 +252,6 @@
 
 
 - Strengthened QVP/Hafs mapping: require and validate each sidecar's canonical shared word number `w` against the key-derived Hafs identity; added a mismatch regression test. Exact-head CI and the 604-sidecar archive-backed run pending. No APK/emulator.
+
+
+- Hardened the real QVP release verifier: QVL layers now require a complete QVL1 header with matching format version and embedded page number; duplicate/incomplete page identities fail validation. Exact-head CI pending.

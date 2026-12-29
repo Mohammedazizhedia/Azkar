@@ -361,3 +361,9 @@
 - [ ] Run exact-head tests and all-604 archive-backed sidecar reconciliation.
 - [ ] Finish independent text-form/orthographic exception review and physical-device acceptance.
 - No APK, emulator or merge to `main`.
+
+
+## Pass 67 — verify QVL layer pairing
+- [x] Validate QVL1 magic, header length, version and embedded page number in the real release archive verifier.
+- [ ] Run exact-head CI including all 604 sidecars and the real QVP/QVL package checks.
+- No APK/emulator or main merge.
