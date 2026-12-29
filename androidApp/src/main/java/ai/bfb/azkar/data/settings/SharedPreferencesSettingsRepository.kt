@@ -106,7 +106,6 @@ class SharedPreferencesSettingsRepository(
         return AppSettings(
             appearanceMode = appearance,
             timeFormatPreference = enumOrDefault(preferences.getString(KEY_TIME_FORMAT, null), TimeFormatPreference.SYSTEM),
-            themeId = theme,
             accessibility = accessibility,
             homeAppearance = homeAppearance,
             globalRepetitionDefault = globalTarget,
