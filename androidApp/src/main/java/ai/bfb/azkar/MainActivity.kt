@@ -1522,8 +1522,7 @@ private fun AzkarApp(
         AppearanceMode.DARK -> true
         AppearanceMode.SYSTEM -> isSystemInDarkTheme()
     }
-    val basePalette = (if (isDarkAppearance) darkPalettes else palettes)
-        .getOrElse(appSettings.themeId.ordinal) { if (isDarkAppearance) darkPalettes.first() else palettes.first() }
+    val basePalette = AzkarVisualTokens.paletteFor(appSettings.themeId, isDarkAppearance)
     val customBackground = appSettings.accessibility.customBackgroundHex.takeIf { it.isNotBlank() }
         ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() }
     val customSurface = customBackground?.let { backgroundColor ->
