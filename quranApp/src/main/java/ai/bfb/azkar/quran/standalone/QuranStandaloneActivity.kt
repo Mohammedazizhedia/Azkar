@@ -132,6 +132,11 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var searchQuery by remember { mutableStateOf("") }
                 var searchResults by remember { mutableStateOf<List<QuranSearchHit>>(emptyList()) }
                 var searchError by remember { mutableStateOf<String?>(null) }
+                var bookmarkEditorOpen by remember { mutableStateOf(false) }
+                var bookmarkLabelDraft by remember { mutableStateOf("") }
+                var bookmarkTarget by remember { mutableStateOf<QuranAyahReference?>(null) }
+                var bookmarkPage by remember { mutableStateOf(1) }
+                var bookmarkError by remember { mutableStateOf<String?>(null) }
                 var noteEditorOpen by remember { mutableStateOf(false) }
                 var noteDraft by remember { mutableStateOf("") }
                 var noteTarget by remember { mutableStateOf<QuranAyahReference?>(null) }
@@ -470,16 +475,11 @@ class QuranStandaloneActivity : ComponentActivity() {
                                                     ?: error("ثبّت حزمة نص القرآن لحفظ موضع دقيق.")
                                                 val ayah = corpus.page(readerPageNumber).firstOrNull()?.ayah
                                                     ?: error("لا توجد آية في الصفحة الحالية.")
-                                                withContext(Dispatchers.IO) {
-                                                    readerLibraryStore.saveBookmark(QuranBookmark(
-                                                        surahNumber = ayah.surahNumber,
-                                                        ayahNumber = ayah.ayahNumber,
-                                                        pageNumber = readerPageNumber,
-                                                        label = "صفحة $readerPageNumber",
-                                                        createdAtEpochMillis = System.currentTimeMillis()
-                                                    ))
-                                                }
-                                                Toast.makeText(this@QuranStandaloneActivity, "تم حفظ موضع القراءة في مكتبتك.", Toast.LENGTH_SHORT).show()
+                                                bookmarkTarget = QuranAyahReference(ayah.surahNumber, ayah.ayahNumber)
+                                                bookmarkPage = readerPageNumber
+                                                bookmarkLabelDraft = ""
+                                                bookmarkError = null
+                                                bookmarkEditorOpen = true
                                             }.onFailure {
                                                 Toast.makeText(this@QuranStandaloneActivity, it.message ?: "تعذر حفظ الموضع.", Toast.LENGTH_LONG).show()
                                             }
@@ -1109,7 +1109,53 @@ class QuranStandaloneActivity : ComponentActivity() {
                         },
                         confirmButton = { TextButton(onClick = { showSearch = false }) { Text("إغلاق") } }
                     )
-                }                if (noteEditorOpen) {
+                }                if (bookmarkEditorOpen) {
+                    AlertDialog(
+                        onDismissRequest = { bookmarkEditorOpen = false },
+                        title = { Text("حفظ موضع في مكتبتي") },
+                        text = {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                bookmarkTarget?.let { Text("سورة ${it.surah} • آية ${it.ayah} • صفحة $bookmarkPage", color = androidx.compose.ui.graphics.Color(0xFFC6A66A)) }
+                                androidx.compose.material3.OutlinedTextField(
+                                    value = bookmarkLabelDraft,
+                                    onValueChange = { bookmarkLabelDraft = it.take(80); bookmarkError = null },
+                                    label = { Text("اسم الموضع (اختياري)") },
+                                    placeholder = { Text("مثال: مراجعة آيات الصبر") },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                bookmarkError?.let { Text(it, color = androidx.compose.ui.graphics.Color(0xFFE6A09A)) }
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                val reference = bookmarkTarget
+                                if (reference == null) bookmarkError = "تعذر تحديد موضع الحفظ."
+                                else {
+                                    scope.launch {
+                                        try {
+                                            withContext(Dispatchers.IO) {
+                                                readerLibraryStore.saveBookmark(QuranBookmark(
+                                                    surahNumber = reference.surah,
+                                                    ayahNumber = reference.ayah,
+                                                    pageNumber = bookmarkPage,
+                                                    label = bookmarkLabelDraft.trim(),
+                                                    createdAtEpochMillis = System.currentTimeMillis()
+                                                ))
+                                            }
+                                            bookmarkEditorOpen = false
+                                            Toast.makeText(this@QuranStandaloneActivity, "تم حفظ الموضع في مكتبتك.", Toast.LENGTH_SHORT).show()
+                                        } catch (failure: Exception) {
+                                            bookmarkError = failure.message ?: "تعذر حفظ الموضع."
+                                        }
+                                    }
+                                }
+                            }) { Text("حفظ") }
+                        },
+                        dismissButton = { TextButton(onClick = { bookmarkEditorOpen = false }) { Text("إلغاء") } }
+                    )
+                }
+                if (noteEditorOpen) {
                     AlertDialog(
                         onDismissRequest = { noteEditorOpen = false },
                         title = { Text("ملاحظة قرآنية") },
