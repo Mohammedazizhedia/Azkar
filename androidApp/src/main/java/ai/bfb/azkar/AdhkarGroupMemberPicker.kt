@@ -103,8 +103,8 @@ internal fun AdhkarGroupMemberPicker(
 ) {
     val memberBounds = remember { mutableStateMapOf<String, Rect>() }
     var search by remember { mutableStateOf("") }
-    var expandedSections by remember(options) { mutableStateOf<Set<String>>(emptySet()) }
-    var expandedSubgroups by remember(options) { mutableStateOf<Set<String>>(emptySet()) }
+    var expandedSections by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var expandedSubgroups by remember { mutableStateOf<Set<String>>(emptySet()) }
     val filtered = remember(options, search) {
         val query = search.trim()
         if (query.isBlank()) options
