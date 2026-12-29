@@ -109,9 +109,6 @@ private fun Modifier.quran3dLayer(depth: Float, enabled: Boolean = true): Modifi
         translationY = (-1.1f * strength).dp.toPx()
     }
 
-private fun Color.luminanceForStudyCard(): Float =
-    (0.2126f * red + 0.7152f * green + 0.0722f * blue)
-
 private fun tajweedRuleColor(rule: TajweedRule): Color = when (rule) {
     TajweedRule.GHUNNAH -> Color(0xFF218A63)
     TajweedRule.IDGHAM -> Color(0xFF2876B8)
@@ -186,37 +183,6 @@ private fun tafsirDisplayName(tafsirId: String): String = when (tafsirId) {
     else -> "التفسير الميسر"
 }
 
-@Composable
-private fun TafsirEditionSelector(
-    selectedId: String,
-    onSelect: (String) -> Unit,
-    accent: Color,
-    text: Color
-) {
-    val editions = listOf(
-        "ar.muyassar" to "الميسر",
-        "ar.ibn-kathir" to "ابن كثير",
-        "ar.tabari" to "الطبري",
-        "ar.saddi" to "السعدي",
-        "ar.baghawi" to "البغوي"
-    )
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        editions.forEach { (id, label) ->
-            FilterChip(
-                selected = selectedId == id,
-                onClick = { onSelect(id) },
-                label = { Text(label, fontSize = 10.sp) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = accent.copy(alpha = .16f),
-                    selectedLabelColor = text
-                )
-            )
-        }
-    }
-}
 
 private fun shareTafsirAttribution(
     commentary: String,
@@ -3640,44 +3606,7 @@ private fun QuranAyahInteractionCard(
 }
 
 
-@Composable
-private fun OfflineTafsirContent(
-    commentary: String,
-    editionLabel: String,
-    surface: Color,
-    text: Color,
-    accent: Color,
-    muted: Color
-) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = if (surface.luminanceForStudyCard() < .5f) Color(0xFF102F29) else Color(0xFFF2F7F3)),
-        shape = RoundedCornerShape(22.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC5A45D).copy(alpha = .72f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            Modifier.fillMaxWidth().heightIn(max = 340.dp).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(11.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.width(4.dp).height(30.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFFD1AE63)))
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("التفسير", color = Color(0xFFD1AE63), fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text("$editionLabel • دون إنترنت", color = muted, fontSize = 10.sp)
-                }
-            }
-            HorizontalDivider(color = Color(0xFFC5A45D).copy(alpha = .35f))
-            Text(
-                android.text.Html.fromHtml(commentary, android.text.Html.FROM_HTML_MODE_COMPACT).toString(),
-                color = if (surface.luminanceForStudyCard() < .5f) Color(0xFFE7F1EC) else Color(0xFF24483D),
-                fontSize = 14.sp,
-                lineHeight = 25.sp,
-                style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Rtl)
-            )
-        }
-    }
-}
+
 internal fun createShareCardsArchive(context: android.content.Context, files: List<File>): File {
     require(files.isNotEmpty()) { "لا توجد بطاقات لحفظها." }
     val directory = File(context.cacheDir, "quran-share")
@@ -3701,115 +3630,3 @@ internal fun createShareCardsArchive(context: android.content.Context, files: Li
         throw error
     }
 }
-
-
-@Composable
-private fun QuranReaderMediaPlayer(
-    reciterName: String,
-    recitationName: String,
-    isPlaying: Boolean,
-    isStarting: Boolean,
-    positionMs: Int,
-    durationMs: Int,
-    volume: Float,
-    error: String?,
-    onPlayPause: () -> Unit,
-    onStop: () -> Unit,
-    onSeek: (Int) -> Unit,
-    onVolumeChange: (Float) -> Unit,
-    onChooseReciter: () -> Unit,
-    onOpenLibrary: () -> Unit,
-    accent: Color,
-    depthMultiplier: Float = 1f
-) {
-    val safeDuration = durationMs.coerceAtLeast(0)
-    val progress = if (safeDuration > 0) positionMs.coerceIn(0, safeDuration).toFloat() / safeDuration else 0f
-    fun timeLabel(value: Int): String {
-        val seconds = value.coerceAtLeast(0) / 1000
-        return "%d:%02d".format(seconds / 60, seconds % 60)
-    }
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp).quran3dLayer(depthMultiplier),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFFAF8F1)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC7A45D).copy(alpha = .75f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = (3f * depthMultiplier.coerceIn(0.5f, 1.8f)).dp)
-    ) {
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(0.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("مشغل القرآن", color = Color(0xFF76551D), fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                    Text(
-                        if (recitationName.isBlank()) reciterName else "$reciterName • $recitationName",
-                        color = Color(0xFF33483F),
-                        fontSize = 10.sp,
-                        maxLines = 1
-                    )
-                }
-                TextButton(onClick = onChooseReciter) { Text("القارئ", color = accent, fontSize = 11.sp) }
-                TextButton(onClick = onOpenLibrary) { Text("التنزيلات", color = accent, fontSize = 11.sp) }
-            }
-            Slider(
-                value = progress,
-                onValueChange = { if (safeDuration > 0) onSeek((it * safeDuration).toInt()) },
-                enabled = safeDuration > 0,
-                modifier = Modifier.fillMaxWidth().height(18.dp)
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(timeLabel(positionMs), color = Color(0xFF52645B), fontSize = 9.sp)
-                Spacer(Modifier.weight(1f))
-                Text(timeLabel(safeDuration), color = Color(0xFF52645B), fontSize = 9.sp)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { onVolumeChange((volume - 0.1f).coerceAtLeast(0f)) }) { Text("−", color = accent, fontSize = 17.sp) }
-                Text("الصوت", color = Color(0xFF52645B), fontSize = 10.sp)
-                Slider(
-                    value = volume.coerceIn(0f, 1f),
-                    onValueChange = onVolumeChange,
-                    modifier = Modifier.weight(1f).height(22.dp)
-                )
-                TextButton(onClick = { onVolumeChange((volume + 0.1f).coerceAtMost(1f)) }) { Text("+", color = accent, fontSize = 17.sp) }
-                Button(onClick = onPlayPause, enabled = !isStarting) {
-                    Text(when { isStarting -> "جارٍ التجهيز"; isPlaying -> "إيقاف مؤقت"; else -> "تشغيل" }, fontSize = 10.sp)
-                }
-                TextButton(onClick = onStop, enabled = isPlaying || isStarting || positionMs > 0) { Text("إيقاف", color = accent, fontSize = 10.sp) }
-            }
-            if (error != null) Text(error, color = Color(0xFFB3261E), fontSize = 10.sp)
-        }
-    }
-}
-
-
-
-@Composable
-private fun QuranTranslationStudyCard(
-    payload: QuranAyahSharePayload,
-    surface: Color,
-    text: Color,
-    accent: Color,
-    muted: Color
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = surface),
-        border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = .45f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
-        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("ترجمة الآية", color = accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            val translation = payload.translation
-            if (translation == null) {
-                Text("لا توجد ترجمة مثبتة ومرخّصة لهذه الآية حاليًا.", color = muted, fontSize = 11.sp)
-            } else {
-                Text(translation.text, color = text, fontSize = 15.sp, lineHeight = 24.sp)
-                Text("${translation.translatorOrPublisher} • ${translation.edition}", color = accent, fontSize = 10.sp)
-                Text("${translation.sourceUrl}\n${translation.licenseName} • ${translation.licenseUrl}", color = muted, fontSize = 9.sp)
-            }
-        }
-    }
-}
-
