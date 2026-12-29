@@ -103,3 +103,5 @@
 - [ ] Licensed translation package and installer.
 - [ ] Automated Tasmee recognition/comparison after privacy, accuracy and licensing review.
 - [ ] Grouped exact-HEAD CI compile/test/lint gate remains pending; no APK or emulator.
+
+- [x] Name saved reading positions and refresh install state when package workers finish.
