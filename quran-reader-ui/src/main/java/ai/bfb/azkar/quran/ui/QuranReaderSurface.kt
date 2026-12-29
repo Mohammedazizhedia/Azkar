@@ -131,7 +131,7 @@ fun QuranReaderSurface(
                         TextButton(onClick = { settingsOpen = true }) { Text("إعدادات", color = Color(0xFFC6A66A), fontSize = 10.sp) }
                     }
                 }
-                statusMessage?.let { message ->
+                if (appearance.presentationStage < 2) statusMessage?.let { message ->
                     Text(
                         message,
                         modifier = Modifier.fillMaxWidth().background(Color(0xFF332B1B))
