@@ -4,6 +4,7 @@ name: Build current-main Debug APK (no tests)
 # [build-apk] Current-main signed Debug APK artifact gate; explicit authorized APK run.
 # 2026-12-29: Repaired Daily Plan expiry-first saved-group linking and unified group creation/color selection.
 # 2026-12-29: Daily Plan supports multi-select group links with independent per-group counters.
+# [build-apk] Rebuild review APK with scroll-safe Daily Plan linking and group manager controls.
 
 on:
   workflow_dispatch:
