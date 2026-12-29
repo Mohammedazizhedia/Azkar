@@ -1,48 +1,3 @@
-import java.io.File
-import java.net.URL
-import java.security.MessageDigest
-
-plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.plugin.compose")
-}
-
-// Pin the official Quran.ws Android renderer release asset; verify bytes before compilation.
-val qvpAarFile = layout.buildDirectory.file("quran-ws/qvp-android-0.11.0.aar")
-val qvpAarSha256 = "3205091a23a0d4b722c939424e9835957456ad82283096b2a3de43c7a8679393"
-val qvpAarUrl = "https://github.com/quran-ws/quran-engine/releases/download/v0.11.0/qvp-android-0.11.0.aar"
-
-fun sha256Hex(file: File): String =
-    MessageDigest.getInstance("SHA-256").digest(file.readBytes())
-        .joinToString("") { "%02x".format(it) }
-
-val downloadQvpAar by tasks.registering {
-    val output = qvpAarFile.get().asFile
-    outputs.file(output)
-    outputs.upToDateWhen { output.isFile && sha256Hex(output) == qvpAarSha256 }
-    doLast {
-        output.parentFile.mkdirs()
-        val temporary = File(output.parentFile, output.name + ".part")
-        temporary.delete()
-        val connection = URL(qvpAarUrl).openConnection().apply {
-            connectTimeout = 20_000
-            readTimeout = 90_000
-            setRequestProperty("User-Agent", "Azkar-Android-Build")
-        }
-        connection.getInputStream().use { input ->
-            temporary.outputStream().use { sink -> input.copyTo(sink) }
-        }
-        val actual = sha256Hex(temporary)
-        check(actual == qvpAarSha256) {
-            "Quran.ws QVP AAR SHA-256 mismatch: expected $qvpAarSha256, got $actual"
-        }
-        if (output.exists()) check(output.delete()) { "Could not replace stale QVP AAR." }
-        check(temporary.renameTo(output)) { "Could not atomically place verified QVP AAR." }
-    }
-}
-val qvpAarDependency = files(qvpAarFile).builtBy(downloadQvpAar)
-
 // Single source of truth: repository-root VERSION and BUILD_NUMBER files.
 val appVersion = rootProject.file("VERSION").readText().trim()
 val appBuildNumber = rootProject.file("BUILD_NUMBER").readText().trim().toInt()
@@ -149,7 +104,6 @@ dependencies {
     implementation("org.apache.commons:commons-compress:1.27.1")
     // Quran.ws source-verified Hafs text and native vector Mushaf page renderer.
     implementation("ws.quran:quran-text:0.1.0")
-    implementation(qvpAarDependency)
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
