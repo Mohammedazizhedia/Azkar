@@ -22,3 +22,8 @@
 - Moved the Ed25519 catalog signature verifier into `:quran-data` while preserving its package and caller API.
 - Archived the original Android-host source and added isolated tests for valid signatures and modified payload rejection.
 - Exact-head no-APK CI requested for this extraction; no APK or emulator run.
+
+## 2026-12-29 — Extract strict Quran catalog parsing
+- Moved the catalog parser and item model into `:quran-data`, with a module-owned contract for supported categories and verified Tanzil metadata.
+- Archived the original host definitions and added parser validation tests for metadata, duplicate IDs, HTTPS policy and unsupported categories.
+- Exact-head CI will verify the combined data-module extraction; no APK or emulator run.
