@@ -32,6 +32,7 @@ data class QuranStandaloneDownloadEntry(
     val progress: Float?,
     val installed: Boolean,
     val downloading: Boolean,
+    val canDownload: Boolean,
     val canRemove: Boolean,
     val pinned: Boolean
 )
@@ -69,7 +70,7 @@ fun QuranStandaloneDownloadsScreen(
                                 Text("${entry.sizeLabel} • ${entry.status}", color = Color(0xFFB8B7AB), fontSize = 10.sp)
                                 entry.progress?.let { LinearProgressIndicator(progress = { it.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth()) }
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    if (!entry.installed && !entry.downloading) {
+                                    if (entry.canDownload && !entry.installed && !entry.downloading) {
                                         Button(onClick = { onDownload(entry) }) { Text("تنزيل") }
                                     }
                                     if (entry.downloading) {
