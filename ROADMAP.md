@@ -3,7 +3,7 @@
 - [x] Replace the Android system date picker with the app's shared Islamic calendar engine and persisted Hijri offset.
 - [x] Show both Hijri and Gregorian dates; prevent choosing a date before the plan start.
 - [x] Retain direct ISO entry and the clear action.
-- [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
+- [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint (verification queued by the following [verify] commit).
 - [ ] User review on phone and tablet after an explicitly requested APK; no emulator/device run.
 
 ## Milestone 23 — Daily adhkar group linking and manager reliability
