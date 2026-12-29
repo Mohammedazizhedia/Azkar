@@ -2,7 +2,9 @@ package ai.bfb.azkar
 
 import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.ThemeId
+import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AzkarDesignTokensTest {
@@ -44,6 +46,17 @@ class AzkarDesignTokensTest {
             assertEquals(1f, light.onAccent.alpha, 0f)
             assertEquals(1f, dark.onAccent.alpha, 0f)
         }
+    }
+
+
+    @Test
+    fun deepObsidianDarkThemeExposesLayeredMatteGold3dTokens() {
+        val gold = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, true).matteGold3D(true)
+        assertEquals(Color(0xFFC5A15C), gold.body)
+        assertEquals(Color(0xFFE7D09A), gold.highlight)
+        assertEquals(Color(0xFF49351B), gold.deepShade)
+        assertTrue(gold.highlight != gold.body)
+        assertTrue(gold.body != gold.deepShade)
     }
 
 }
