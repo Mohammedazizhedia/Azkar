@@ -33,3 +33,9 @@
 - Added a reusable `QuranCatalogTrustProvider` contract in `:quran-data` and an Azkar host adapter with the unchanged Ed25519 public key.
 - Repository injection and WorkManager worker now read the same provider; removed the key BuildConfig field.
 - Verification is intentionally grouped after the next coherent coding slice. No APK, emulator/device run or main merge.
+
+
+## 2026-12-29 — Extract recitation catalogue parsing
+- Added reusable recitation option/audio metadata models and MP3Quran v4 parser to `:quran-data`.
+- Kept network/cache and playback in the Android host, delegating validation to the extracted parser without changing existing worker/UI references.
+- Verification deferred until the coherent coding batch is complete; no APK, emulator/device run or main merge.
