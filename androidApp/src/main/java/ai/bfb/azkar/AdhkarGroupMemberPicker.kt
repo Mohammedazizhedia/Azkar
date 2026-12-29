@@ -77,7 +77,9 @@ internal data class AdhkarGroupMemberOption(
     val title: String,
     val body: String = "",
     val sectionTitle: String = "أذكار متنوعة",
-    val subgroupTitle: String = "بدون مجموعة فرعية"
+    val subgroupTitle: String = "بدون مجموعة فرعية",
+    val sectionId: String = sectionTitle,
+    val subgroupId: String = subgroupTitle
 )
 
 /**
@@ -112,7 +114,7 @@ internal fun AdhkarGroupMemberPicker(
                 option.subgroupTitle.contains(query, ignoreCase = true)
         }
     }
-    val sections = remember(filtered) { filtered.groupBy { it.sectionTitle.ifBlank { "أذكار متنوعة" } } }
+    val sections = remember(filtered) { filtered.groupBy { it.sectionId.ifBlank { it.sectionTitle.ifBlank { "أذكار متنوعة" } } } }
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -140,9 +142,10 @@ internal fun AdhkarGroupMemberPicker(
                 modifier = Modifier.fillMaxWidth().heightIn(max = maxHeight.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                sections.forEach { (section, sectionOptions) ->
+                sections.forEach { (sectionKey, sectionOptions) ->
+                    val section = sectionOptions.first().sectionTitle.ifBlank { "أذكار متنوعة" }
                     val sectionIds = sectionOptions.map { it.id }.toSet()
-                    item(key = "section:$section") {
+                    item(key = "section:$sectionKey") {
                         Row(
                             Modifier.fillMaxWidth().clickable {
                                 onSelectionChange(
@@ -161,7 +164,7 @@ internal fun AdhkarGroupMemberPicker(
                             Text(section, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                             if (collapsibleTree) {
                                 IconButton(onClick = {
-                                    expandedSections = if (section in expandedSections) expandedSections - section else expandedSections + section
+                                    expandedSections = if (sectionKey in expandedSections) expandedSections - sectionKey else expandedSections + sectionKey
                                 }) {
                                     Icon(
                                         if (section in expandedSections || search.isNotBlank()) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
@@ -171,11 +174,12 @@ internal fun AdhkarGroupMemberPicker(
                             }
                         }
                     }
-                    val sectionIsExpanded = !collapsibleTree || section in expandedSections || search.isNotBlank()
-                    if (sectionIsExpanded) sectionOptions.groupBy { it.subgroupTitle.ifBlank { "بدون مجموعة فرعية" } }
-                        .forEach { (subgroup, subgroupOptions) ->
+                    val sectionIsExpanded = !collapsibleTree || sectionKey in expandedSections || search.isNotBlank()
+                    if (sectionIsExpanded) sectionOptions.groupBy { it.subgroupId.ifBlank { it.subgroupTitle.ifBlank { "بدون مجموعة فرعية" } } }
+                        .forEach { (subgroupId, subgroupOptions) ->
+                            val subgroup = subgroupOptions.first().subgroupTitle.ifBlank { "بدون مجموعة فرعية" }
                             val subgroupIds = subgroupOptions.map { it.id }.toSet()
-                            val subgroupKey = "$section:$subgroup"
+                            val subgroupKey = "$sectionKey:$subgroupId"
                             item(key = "subgroup:$subgroupKey") {
                                 Row(
                                     Modifier.fillMaxWidth().padding(start = 13.dp).clickable {
