@@ -1,3 +1,9 @@
+## 2026-12-29 — Editable unified theme palettes
+- Added persistent per-preset color editing to Appearance Studio, with separate light/dark variants and save/restore controls.
+- The single `AzkarVisualTokens.paletteFor` resolver now applies the customized palette to the app and Home dashboard; no second Home color source was introduced.
+- The «ملاذ الزمرد» identity now includes cream, white, warm gold, deep emerald, and mid emerald roles, with corresponding dark-mode colors.
+- Added persistence and palette resolution regression tests. Exact-main verification pending; no APK or emulator.
+
 ## 2026-12-29 — Unified theme contrast and Home integration
 - Kept the 12 ready-made theme identities and their light/dark variants under the single app-wide `AzkarVisualTokens.paletteFor` resolver; Home inherits the same saved theme and appearance mode.
 - Reworked foreground contrast resolution to composite alpha correctly and test candidate text colors against every supplied surface. If one AA foreground cannot satisfy mutually incompatible surfaces, it now selects the strongest worst-case contrast rather than assuming black or white.
