@@ -720,6 +720,40 @@ internal fun WidgetStudioScreen(
                             Checkbox(config!!.showSeconds, { config = config!!.copy(showSeconds = it) })
                             Text("إظهار الثواني", color = text, fontSize = 12.sp)
                         }
+                        val selected = config!!.canvasElements.firstOrNull { it.id == selectedCanvasElementId }
+                        if (selected != null) {
+                            HorizontalDivider(color = accent.copy(alpha = .2f))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("خصائص العنصر المحدد", color = accent, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
+                                TextButton(onClick = {
+                                    val copy = selected.copy(id = UUID.randomUUID().toString(), x = (selected.x + 5).coerceAtMost(100 - selected.width), zIndex = config!!.canvasElements.size)
+                                    config = config!!.copy(canvasElements = config!!.canvasElements + copy)
+                                    selectedCanvasElementId = copy.id
+                                }) { Text("نسخ") }
+                                TextButton(onClick = {
+                                    config = config!!.copy(canvasElements = config!!.canvasElements.filterNot { it.id == selected.id })
+                                    selectedCanvasElementId = null
+                                }) { Text("حذف") }
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(selected.visible, { visible -> config = config!!.copy(canvasElements = config!!.canvasElements.map { if (it.id == selected.id) it.copy(visible = visible) else it }) })
+                                Text("إظهار العنصر", color = text)
+                            }
+                            Text("حجم الخط", color = muted)
+                            Slider(selected.fontSizeSp.toFloat(), { v -> config = config!!.copy(canvasElements = config!!.canvasElements.map { if (it.id == selected.id) it.copy(fontSizeSp = v.toInt()) else it }) }, valueRange = 8f..64f)
+                            Text("الشفافية", color = muted)
+                            Slider(selected.opacityPercent.toFloat(), { v -> config = config!!.copy(canvasElements = config!!.canvasElements.map { if (it.id == selected.id) it.copy(opacityPercent = v.toInt()) else it }) }, valueRange = 0f..100f)
+                            Text("العرض", color = muted)
+                            Slider(selected.width.toFloat(), { v -> config = config!!.copy(canvasElements = config!!.canvasElements.map { if (it.id == selected.id) it.copy(width = v.toInt().coerceIn(10, 100 - it.x)) else it }) }, valueRange = 10f..100f)
+                            Text("الارتفاع", color = muted)
+                            Slider(selected.height.toFloat(), { v -> config = config!!.copy(canvasElements = config!!.canvasElements.map { if (it.id == selected.id) it.copy(height = v.toInt().coerceIn(8, 100 - it.y)) else it }) }, valueRange = 8f..100f)
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(config!!.motionEnabled, { config = config!!.copy(motionEnabled = it) })
+                            Text("الحركة والتأثيرات", color = text)
+                        }
+                        OutlinedTextField(config!!.arabicFontFamily.orEmpty(), { config = config!!.copy(arabicFontFamily = it.take(80).ifBlank { null }) }, label = { Text("الخط العربي الافتراضي") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(config!!.latinFontFamily.orEmpty(), { config = config!!.copy(latinFontFamily = it.take(80).ifBlank { null }) }, label = { Text("الخط الإنجليزي الافتراضي") }, modifier = Modifier.fillMaxWidth())
                     }
                 }
                 item {
