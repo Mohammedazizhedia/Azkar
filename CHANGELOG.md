@@ -1,3 +1,9 @@
+## 2026-12-29 — Daily plan and group manager UI reliability follow-up
+- Made the Daily Plan end-date/group-link flow scrollable so its date, saved-group selection, schedule options, and save action remain reachable on smaller screens.
+- Made the unified group editor scrollable and the color palette horizontally scrollable with larger touch targets and selected-state feedback.
+- Added explicit source-selection and saved-group storage error messages, plus a refresh action in group management.
+- Exact-main verification and APK build pending; no emulator run.
+
 ## 2026-12-29 — Daily adhkar group linking and manager reliability
 - Moved the optional repeat end date ahead of saved-group selection in Daily Plan and added a calendar picker, ISO entry, and clear action.
 - Daily Plan can now link multiple saved groups together; shared dhikr remain separate per-group entries and counters.
