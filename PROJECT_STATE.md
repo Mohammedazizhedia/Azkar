@@ -1,3 +1,10 @@
+## Theme editor persistence and translucent-surface contrast — 2026-12-29
+- The one persisted theme-customization map now stores seven semantic colors per preset and per appearance: background, card surface, accent, primary text, secondary text, deep emerald, and mid emerald. HEX values are validated before save and malformed stored variants are ignored safely.
+- Appearance Studio edits only the currently selected preset and active light/dark variant; saving updates the shared palette resolver, while reset restores the selected preset's original colors. Global appearance reset clears custom palette overrides.
+- Theme preview includes primary/secondary card text, a counter example, accent indicator, and a button whose foreground is selected for contrast.
+- Contrast evaluation now composites translucent foregrounds and translucent surfaces over both dark and light backdrops before choosing the best shared foreground. When one foreground cannot meet AA on all possible surfaces, it returns the best worst-case result rather than a false pass.
+- Added domain validation, SharedPreferences round-trip, customized palette resolution, and translucent-surface contrast tests. Latest exact-main verification is pending; no APK or emulator.
+
 ## Unified editable theme palettes — 2026-12-29
 - Added one canonical persisted customization map keyed by the 12 selectable ThemeId values. Each preset stores independent light and dark variants for background, card surface, primary accent, primary text, secondary text, deep emerald, and mid emerald.
 - The shared `AzkarVisualTokens.paletteFor` resolver now applies the selected preset's customization. The app root and Home dashboard use the same resolved palette; legacy Home HEX overrides remain retired and do not create a second color source.
