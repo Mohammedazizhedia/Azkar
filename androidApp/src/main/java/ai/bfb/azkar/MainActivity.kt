@@ -8966,8 +8966,7 @@ private fun HomeDashboardScreen(
             green = card.green * opacity + base.green * (1f - opacity),
             blue = card.blue * opacity + base.blue * (1f - opacity)
         )
-        val preferred = cardOverride(key).accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: readableHomeAccent
-        return ensureContrast(preferred, listOf(composite), minimum = 3.0)
+        return ensureContrast(readableHomeAccent, listOf(composite), minimum = 3.0)
     }
 
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
@@ -9582,7 +9581,7 @@ private fun DeepObsidianHomeActionCard(
 ) {
     val override = cardOverride ?: HomeCardOverride()
     val resolvedStyle = override.style ?: cardStyle
-    val resolvedSurface = override.surfaceHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.surface
+    val resolvedSurface = colors.surface
     val resolvedOpacity = override.opacity ?: if (resolvedStyle == HomeCardStyle.GLASS) globalCardOpacity else if (resolvedStyle == HomeCardStyle.OUTLINED) .18f else 1f
     val resolvedFontScale = override.fontScale ?: 1f
     val resolvedIconScale = iconScale * (override.iconScale ?: 1f)
@@ -9593,7 +9592,7 @@ private fun DeepObsidianHomeActionCard(
     )
     val resolvedText = ensureContrast(colors.text, listOf(composedSurface))
     val resolvedMuted = ensureContrast(colors.muted, listOf(composedSurface))
-    val resolvedAccent = ensureContrast(override.accentHex?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: colors.primary, listOf(composedSurface), minimum = 3.0)
+    val resolvedAccent = ensureContrast(colors.primary, listOf(composedSurface), minimum = 3.0)
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = 92.dp),
