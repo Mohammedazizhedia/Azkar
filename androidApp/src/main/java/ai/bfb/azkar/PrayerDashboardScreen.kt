@@ -1054,6 +1054,10 @@ private fun PrayerCountdownCard(
     val hours = seconds / 3600
     val minutes = (seconds % 3600) / 60
     val remainingSeconds = seconds % 60
+    val darkGoldRelief = surface.red + surface.green + surface.blue < 1.5f && accent.isMatteGoldAccent()
+    val goldRelief = matteGold3D(accent, darkGoldRelief)
+    val goldBorder = if (darkGoldRelief) goldRelief.brush()
+        else Brush.linearGradient(listOf(accent.copy(alpha = .32f), accent.copy(alpha = .32f)))
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(AzkarVisualTokens.LARGE_CARD_RADIUS_DP.dp),
