@@ -1,3 +1,12 @@
+## 2026-12-29 — Daily adhkar group linking and manager reliability
+- Moved the optional repeat end date ahead of saved-group selection in Daily Plan and added a calendar picker, ISO entry, and clear action.
+- Added an in-dialog refresh for saved groups so newly created or edited groups can be selected without stale data.
+- Reworked group color swatches with a clear selected outline and direct click target.
+- Group manager now displays the resolved member count and prevents empty groups from being saved.
+- Added domain-level empty-group validation and a regression test.
+- V13 remains the sole active encyclopedia source; no V12 content was introduced.
+- Exact-main source verification and review APK are pending; no emulator run.
+
 ## 2026-12-29 — Remove dormant legacy appearance APIs
 - Removed the unused palette-index state and old palette-selection callback from Appearance Studio.
 - Removed dormant app/Home HEX color callbacks from the active AppearanceSheet API; persisted legacy preference fields remain untouched for compatibility.
