@@ -16,3 +16,12 @@
 - [ ] Create Android library `:quran-data`; migrate in small batches with archive-before-move and preserve Azkar storage/work identifiers.
 - [ ] Run exact-head CI after each coherent migration batch; no APK/emulator/device test unless explicitly requested.
 - `main` remains untouched; do not merge.
+
+
+## Quran data module scaffold (2026-12-29)
+- [x] Create Android library `:quran-data` with JDK 17, minSdk 26 and a one-way dependency on `:quran-domain`.
+- [x] Wire `:androidApp` to the new library without moving or deleting current host implementations.
+- [x] Add explicit CI tasks for `:quran-data:testDebugUnitTest` and `:quran-data:lintDebug`.
+- [ ] Pass exact-head no-APK CI for the new module and Gradle graph.
+- [ ] Introduce injected catalog trust-anchor configuration and decouple recitation/QVP host contracts.
+- [ ] Add isolated tests, then migrate the verifier/parser/network helpers in the first production code batch.
