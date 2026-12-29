@@ -88,3 +88,8 @@
 - Reader bookmark action is now idempotent (save does not unexpectedly toggle/delete an existing bookmark).
 - Corrected Gradle subproject AAR references in both Android hosts to resolve through `rootProject.project(...)`.
 - The previous grouped CI run failed during Gradle configuration on the old `project(...).layout` reference. Quran source/package validation steps succeeded; a new exact-HEAD compile/lint run is pending.
+
+
+## Exact-HEAD verification request — 2026-12-29
+- Run grouped no-APK verification for shared Quran modules, standalone host and Azkar host after download-center integration and Gradle dependency correction.
+- Do not run APK packaging, emulator or device instrumentation.
