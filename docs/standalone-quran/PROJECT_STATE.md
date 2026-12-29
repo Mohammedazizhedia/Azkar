@@ -14,3 +14,12 @@
 
 
 [verify] ci(quran): verify signed catalog client, shared worker validation and extracted data modules on exact HEAD. No APK or emulator.
+
+
+## Pass 47 — Quran centers domain and reusable UI foundation (2026-12-29)
+- Added host-neutral models for concurrent wird/khatmah/hifz/muraja'ah plans, recurrence rules, date-scoped daily entries, verified reading events, mastery/review state, memorization sessions, private tasmee' attempts, topic indexing and progress snapshots.
+- Added deterministic domain operations for schedule projection, de-duplicated verified reading progress, khatmah page allocation, conservative spaced review and separate reading/hifz/tasmee' reporting.
+- Added QuranStudyCenterRepository and QuranCalendarTimeHost contracts. The Azkar adapter must delegate to the existing Azkar calendar/time/daily-plan services; standalone will provide its own implementation.
+- Created :quran-reader-ui, wired it into the current Android host, and added reusable Arabic RTL dashboard and center surfaces for wird/khatmah, hifz/revision, tasmee', content packages, Quran topics and recitation library.
+- Added focused domain tests for recurrence, verified-event de-duplication, khatmah allocation, review scheduling and separated progress metrics. Test fixture correction was applied before the grouped CI gate.
+- Important boundary: this is a domain/UI foundation, not completion of the interactive centers. Persistent Android repository adapters, reader rendering/navigation, actual source-backed topic datasets, audio rights clearance and the standalone quranApp host remain open. No APK/emulator/device run or main merge.
