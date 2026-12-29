@@ -115,3 +115,6 @@
 - Do not build APKs or run emulator/device tests.
 
 - Added an explicit removal confirmation in the standalone download center, with a warning that removing the Quran text package may also remove bundled meanings/content.
+
+## Final verification — 2026-12-29
+- Verify the removal confirmation and unsupported-installer guards with all standalone centers and shared/host modules. No APK, emulator or device tests.
