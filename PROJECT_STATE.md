@@ -288,3 +288,6 @@
 - Earlier verification run failed on those compile errors; latest exact-main verification is required. Group-manager runtime crash remains unconfirmed without a device stack trace.
 
 - CI on the previous exact-main commit failed because MainActivity used Foundation ExperimentalFoundationApi combinedClickable without opting in. Added the required opt-in at the AzkarApp composable; rerun pending.
+
+- Unified group manager picker now includes hidden V13/library records as selectable options; hidden status controls reader visibility, not whether a record can be organized into a user group. This closes a confirmed omission in the prior `filterNot(hiddenDhikrIds)` projection.
+- Legacy plan groups now retain separate identities by placement, progress context, origin, adhkar group ID, and group name; collapse state uses that identity, preventing different groups from merging.
