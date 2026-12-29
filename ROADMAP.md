@@ -442,5 +442,6 @@
 - [x] Keep group/subgroup branches collapsed initially and support selecting whole groups, subgroups, individual adhkar, or mixed selections.
 - [x] Require a display time; keep the end date optional and use the shared calendar.
 - [x] Repair stale design-token unit tests to match the canonical unified palette.
+- [x] Correct the Daily Plan save/reload test to expect the V13 source ID (`v13_morning`) rather than the stale V12 ID.
 - [ ] Pass exact-main unit tests, Android test compilation, Kotlin compilation, and lint.
 - [ ] Device review remains with the user; no APK or emulator unless explicitly requested.
