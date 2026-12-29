@@ -494,3 +494,13 @@
 - Explicit limitation: Glance renders through RemoteViews layouts (Box/Row/Column), not arbitrary Compose canvas coordinates. Current freeform mode orders elements by normalized y/x and renders them in a vertical flow; exact x/y placement, width/height geometry and true smart-grid row layout are not yet implemented.
 - Weather remains a placeholder pending a reliable source/permission/cache policy. The monthly calendar is a month/year label, not a full month grid. Quran verse blocks use user-saved library content, not an automatic live Quran verse source.
 - Next: implement responsive row/column geometry for launcher sizes, add canonical data adapters for remaining kinds, then validate multiple independent AppWidget instances. No APK or emulator.
+
+
+## Main Home Serenity identity and ready-made themes — 2026-12-29
+- Reworked the existing Main dashboard composition around a standalone Gregorian/Hijri date pill, wide prayer hero, full-width Quran resume card, balanced morning/evening cards, 7-day activity, live Daily Plan preview, and 2×2 library/tools grid.
+- Preserved the existing data sources for prayer schedule/countdown, Quran last-read page, adhkar progress, activity totals, and projected Daily Plan tasks; no sample counters or fixed prayer/date values were introduced.
+- The next-prayer calculation now refreshes from the live clock so the countdown does not remain stale between prayer boundaries.
+- Added twelve distinct ready-made theme presets, including the requested cream/emerald/gold «ملاذ الزمرد» identity, plus indigo, sandstone, jade, obsidian/gold, pearl/sage, plum, desert, rose, gray, and beige directions. Theme selection is persisted and applied app-wide in both light and dark modes; legacy theme IDs map to the nearest retained preset.
+- Fixed the missing closing brace in `AdhkarCounterSection.kt` identified by workflow `52594663330` (Kotlin parser error at line 255).
+- Commits: `6349442d388b746a216e753202c0ba3b3db21462`, `c3097207d8a5b682bfa62c29806d753de06af372`, `ff521826bf79e2ec1e92fb3f9e4ea00aa2e1d640`, `944c8f33bfb3c226af9a8597d70a453c46c821e3`, `33e596961e8e555b1e5482f6e34358a6aa1e75f8`, `07691eca53d4db3c08d4f1643387399f2f82abbc`, `02f40d79a629737e0754bcd4c17b9788bd8c3e58`, `d42874f48506a43f509230f9e015e4440aadd869`, `87ba72a9ec08adea7148c5bc61ebe576285ad1a8`, `a17ca8b1d2795b6ecb4ed4f42cf14ec1aa7a9a18`.
+- Verification pending on exact main. No APK or emulator.
