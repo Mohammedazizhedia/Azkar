@@ -187,7 +187,8 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
                                                 ))
                                                 .addTag(QuranRecitationDownloadWorker.tagName(recitation.code, surah))
                                                 .build()
-                                            WorkManager.getInstance(context).enqueueUniqueWork(workName, ExistingWorkPolicy.KEEP, request)
+                                            val policy = if (work?.state in setOf(WorkInfo.State.FAILED, WorkInfo.State.CANCELLED, WorkInfo.State.SUCCEEDED)) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP
+                                            WorkManager.getInstance(context).enqueueUniqueWork(workName, policy, request)
                                         }) {
                                             Text(
                                                 when (work?.state) {
