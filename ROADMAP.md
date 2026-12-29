@@ -307,3 +307,13 @@
 - [x] Include hidden V13/library records in the unified group manager picker without changing hidden/visible reader state.
 - [x] Keep distinct legacy group names/IDs separate while collapsing duplicate member rules.
 - [ ] Verify Android compile/tests/lint on exact main; confirm management crash and final-item scrolling on device.
+
+
+## Appearance system closure — 2026-12-29
+- [x] Ignore legacy theme IDs and palette selector values.
+- [x] Retire app/Home custom HEX color persistence and Home theme override persistence.
+- [x] Stop serializing per-card custom accent/surface overrides.
+- [x] Remove the obsolete saved-accent palette storage from AppearanceSheet.
+- [x] Repair AppearanceSheet parameter contract that caused the previous Kotlin compilation failure.
+- [ ] Audit every Compose screen, dialog, card, widget and preview for hard-coded presentation colors; route non-semantic colors through the canonical palette.
+- [ ] Pass unit tests, Android test compilation, Kotlin compilation and lint before closing.
