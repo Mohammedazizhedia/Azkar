@@ -65,9 +65,6 @@ import ai.bfb.azkar.domain.quran.QuranStudyCenterEngine
 import ai.bfb.azkar.domain.quran.QuranStudyPlan
 import ai.bfb.azkar.domain.quran.QuranSearchEngine
 import ai.bfb.azkar.domain.quran.QuranSearchHit
-import ai.bfb.azkar.domain.quran.QuranOrdinal
-import ai.bfb.azkar.domain.quran.QuranReadingEvent
-import ai.bfb.azkar.domain.quran.QuranStudyCenterCoordinator
 import ai.bfb.azkar.domain.quran.QuranTopic
 import ai.bfb.azkar.domain.quran.QuranTopicAyahLink
 import ai.bfb.azkar.domain.quran.QuranTasmeeAttempt
