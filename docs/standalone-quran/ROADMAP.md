@@ -25,3 +25,12 @@
 - [ ] Pass exact-head no-APK CI for the new module and Gradle graph.
 - [ ] Introduce injected catalog trust-anchor configuration and decouple recitation/QVP host contracts.
 - [ ] Add isolated tests, then migrate the verifier/parser/network helpers in the first production code batch.
+
+
+## First production data extraction slice
+- [x] Move the Ed25519 catalog verifier into `:quran-data` without changing its package or caller API.
+- [x] Archive the old source before removing its active copy.
+- [x] Add unit tests for valid signatures and tampered payloads.
+- [ ] Pass exact-head no-APK CI for the moved verifier and module tests.
+- [ ] Replace the application BuildConfig key read with an injected Quran data trust configuration.
+- [ ] Move strict catalog parsing and the resumable HTTP helper only after their host contracts are tested.
