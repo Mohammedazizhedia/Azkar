@@ -3664,6 +3664,12 @@ private fun AzkarApp(
                 }
             }
             if (showHomeDashboard) {
+                val homeIsDark = when (appSettings.homeAppearance.themeMode) {
+                    HomeThemeMode.DARK -> true
+                    HomeThemeMode.LIGHT -> false
+                    HomeThemeMode.FOLLOW_GLOBAL -> isDarkAppearance
+                }
+                val homePalette = AzkarVisualTokens.paletteFor(appSettings.themeId, homeIsDark)
                 AzkarAppearanceProvider(
                     fontScale = if (appSettings.homeAppearance.followGlobalTypography) appSettings.accessibility.fontScale else appSettings.homeAppearance.fontScale,
                     fontFamilyChoice = if (appSettings.homeAppearance.followGlobalTypography) appSettings.accessibility.fontFamily else appSettings.homeAppearance.fontFamily
@@ -3684,18 +3690,18 @@ private fun AzkarApp(
                     homeCardOverrides = appSettings.homeAppearance.cardOverrides,
                     timeFormatPreference = appSettings.timeFormatPreference,
                     background = appSettings.homeAppearance.backgroundHex.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF090A0B); HomeThemeMode.LIGHT -> Color(0xFFF4F0E7); HomeThemeMode.FOLLOW_GLOBAL -> if (isDarkAppearance) Color(0xFF090A0B) else Color(0xFFF4F0E7) },
+                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: homePalette.background,
                     surface = (appSettings.homeAppearance.surfaceHex.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFF171717); HomeThemeMode.LIGHT -> Color(0xFFFFFCF5); HomeThemeMode.FOLLOW_GLOBAL -> if (isDarkAppearance) Color(0xFF171717) else Color(0xFFFFFCF5) })
+                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: homePalette.surface)
                         .copy(alpha = when (appSettings.homeAppearance.cardStyle) {
                             HomeCardStyle.GLASS -> appSettings.homeAppearance.cardOpacity
                             HomeCardStyle.OUTLINED -> 0.18f
                             HomeCardStyle.SOLID, HomeCardStyle.ELEVATED -> 1f
                         }),
                     accent = appSettings.homeAppearance.accentHex.takeIf { it.isNotBlank() }
-                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFFB99A5B); HomeThemeMode.LIGHT -> Color(0xFF8A6B35); HomeThemeMode.FOLLOW_GLOBAL -> if (isDarkAppearance) Color(0xFFB99A5B) else Color(0xFF8A6B35) },
-                    text = appSettings.homeAppearance.textHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFFF4F0E6); HomeThemeMode.LIGHT -> Color(0xFF25231F); HomeThemeMode.FOLLOW_GLOBAL -> if (isDarkAppearance) Color(0xFFF4F0E6) else Color(0xFF25231F) },
-                    muted = appSettings.homeAppearance.mutedHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> Color(0xFFAAA394); HomeThemeMode.LIGHT -> Color(0xFF716B5F); HomeThemeMode.FOLLOW_GLOBAL -> if (isDarkAppearance) Color(0xFFAAA394) else Color(0xFF716B5F) },
+                        ?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: homePalette.accent,
+                    text = appSettings.homeAppearance.textHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: homePalette.text,
+                    muted = appSettings.homeAppearance.mutedHex.takeIf { it.isNotBlank() }?.let { runCatching { Color(android.graphics.Color.parseColor(it)) }.getOrNull() } ?: homePalette.muted,
                     glassIconScale = appSettings.homeAppearance.iconScale,
                     homeCardCornerRadius = appSettings.homeAppearance.cardCornerRadius,
                     homeCardPadding = appSettings.homeAppearance.cardPaddingDp,
@@ -3704,7 +3710,7 @@ private fun AzkarApp(
                     homeCardStyle = appSettings.homeAppearance.cardStyle,
                     homeCardOpacity = appSettings.homeAppearance.cardOpacity,
                     homeIconFamily = appSettings.homeAppearance.iconFamily,
-                    isDarkAppearance = when (appSettings.homeAppearance.themeMode) { HomeThemeMode.DARK -> true; HomeThemeMode.LIGHT -> false; HomeThemeMode.FOLLOW_GLOBAL -> isDarkAppearance },
+                    isDarkAppearance = homeIsDark,
                     counterEvents = counterEvents,
                     operationalDayMode = operationalDayMode,
                     allTimeAdhkarTotal = appWideLifetimeTotal,
