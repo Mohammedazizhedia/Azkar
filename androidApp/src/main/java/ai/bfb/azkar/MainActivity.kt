@@ -6107,7 +6107,7 @@ private fun FocusModeDialog(
                     }
 
                     Column(
-                        modifier = Modifier.fillMaxWidth().widthIn(max = 760.dp).weight(1f)
+                        modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth().weight(1f)
                             .verticalScroll(readingScrollState)
                             .pointerInput(Unit) {
                                 var dragDistance = 0f
