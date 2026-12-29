@@ -277,10 +277,11 @@ internal fun DailyPlanAdhkarCard(
         if (dailyPlanAdhkarShowsQuickComplete(target, count) && onCompleteTarget != null) {
             Button(
                 onClick = { onCompleteTarget() },
-                modifier = Modifier.fillMaxWidth().height(38.dp),
+                modifier = Modifier.fillMaxWidth().height(38.dp)
+                    .matteGoldReliefButton(palette, cornerRadiusDp = AzkarVisualTokens.BUTTON_RADIUS_DP.toFloat()),
                 shape = RoundedCornerShape(AzkarVisualTokens.BUTTON_RADIUS_DP.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = palette.accent.copy(alpha = 0.16f),
+                    containerColor = if (darkGoldRelief) Color.Transparent else palette.accent.copy(alpha = 0.16f),
                     contentColor = ensureContrast(palette.text, listOf(palette.surface), minimum = 4.5)
                 )
             ) { Text("إتمام", fontSize = (12 * fontScale).sp, fontWeight = FontWeight.Bold) }
@@ -289,10 +290,15 @@ internal fun DailyPlanAdhkarCard(
             Button(
                 onClick = onIncrement,
                 enabled = !stopAtTarget || count < target,
-                modifier = Modifier.fillMaxWidth().height(44.dp),
+                modifier = Modifier.fillMaxWidth().height(44.dp)
+                    .matteGoldReliefButton(
+                        palette,
+                        enabled = !stopAtTarget || count < target,
+                        cornerRadiusDp = AzkarVisualTokens.BUTTON_RADIUS_DP.toFloat()
+                    ),
                 shape = RoundedCornerShape(AzkarVisualTokens.BUTTON_RADIUS_DP.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = palette.accent.copy(alpha = 0.20f),
+                    containerColor = if (darkGoldRelief) Color.Transparent else palette.accent.copy(alpha = 0.20f),
                     contentColor = ensureContrast(palette.text, listOf(palette.surface), minimum = 4.5)
                 )
             ) {
