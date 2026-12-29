@@ -1,3 +1,8 @@
+## Unified palette follow-up — 2026-12-29
+- Latest source HEAD before this verification marker: `285a0bb5`.
+- The full palette/UI cleanup and compile fixes are on `main`; verify Kotlin compilation, unit tests, Android-test compilation, and lint against this exact tree.
+- Do not build an APK or run an emulator for this verification.
+
 - Home image protection overlay also uses canonical matte black; independent saved overlay colors are isolated from rendering. Source commit: `ce350b39`. Re-run exact-main no-APK checks; no emulator/APK.
 
 - Follow-up isolation: retired light/dark multi-theme tables are now private and disconnected; `paletteFor` is the only active palette resolver. Source commit: `1950a5e0`. Re-run no-APK verification against the exact current `main` HEAD; no emulator/APK.
