@@ -246,3 +246,12 @@ The user approved a single Widget Factory model with these decisions:
 - Added grid/freeform mode selection, blank canvas, per-element visibility/duplication/deletion/size/opacity/font-size controls, and independent Arabic/Latin font-family plus motion settings.
 - Per-widget configuration continues to be stored by Android AppWidget ID, so separate installed widgets do not share editor state.
 - The editor preview is not yet the final launcher renderer. The next required phase is mapping each canvas kind to canonical data and rendering it through Jetpack Glance, followed by multi-instance pinning/resize tests.
+
+
+### Glance renderer integration — 2026-12-29
+- The launcher renderer now consumes saved canvas compositions instead of ignoring them. Existing configurations with no canvas composition retain their legacy rendering behavior.
+- Supported live data mappings: clock, weekday, Gregorian/Hijri date, prayer times, next prayer, countdown, Qibla, V2 Quran daily-wird progress, and linked dhikr counter actions.
+- Saved-content mappings: static adhkar, rotating saved adhkar (per-element interval), saved Quran verse, and free text. Divider and spacer are also rendered. Calendar month currently renders month/year; weather is explicitly a placeholder.
+- Per-element visibility, text/background colors, opacity and font size are applied in Glance. Arabic/Latin font-family preferences remain persisted but not yet applied to RemoteViews text.
+- Geometry limitation: current Glance output uses vertical RemoteViews flow; freeform coordinates currently influence ordering only (y then x). True normalized positioning, width/height geometry and smart-grid rows remain open work. Glance supports Box/Row/Column layouts rather than an arbitrary Compose canvas.
+- Next: responsive row/column layout mapping for canvas geometry, followed by remaining data adapters and multi-instance launcher-size validation.

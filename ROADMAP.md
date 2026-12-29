@@ -504,3 +504,15 @@
 - [ ] Implement native multi-instance export/pinning and validate many simultaneous widgets.
 - [ ] Complete per-element colors, themes, adaptive default sizes and launcher resize handling.
 - [ ] Pass exact-main tests, Android compilation and lint. No APK unless explicitly requested.
+
+
+## Widget Factory — Glance renderer integration (2026-12-29)
+- [x] Prefer saved canvas composition over legacy element list; preserve legacy fallback for older configurations.
+- [x] Respect per-element visibility, including a canvas with all items hidden.
+- [x] Map clock, weekday, Gregorian/Hijri dates, prayer times, next prayer, countdown, Qibla and Quran daily-wird progress to existing app sources.
+- [x] Connect static/rotating adhkar and saved Quran verse content; connect linked dhikr counter actions.
+- [x] Render free text, divider and spacer; apply per-element text/background color, opacity and font size.
+- [ ] Implement responsive Smart Grid rows and actual normalized freeform geometry. Current freeform only orders by y/x; Glance RemoteViews does not provide arbitrary Compose-canvas positioning.
+- [ ] Implement a full monthly calendar grid and a trusted weather source.
+- [ ] Apply persisted Arabic/Latin font preferences to launcher text and define motion refresh behavior.
+- [ ] Validate multiple independent widget instances, launcher resizing, tests and lint. No APK unless explicitly requested.

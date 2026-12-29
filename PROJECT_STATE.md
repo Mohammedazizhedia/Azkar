@@ -484,3 +484,13 @@
 - This is the editor/configuration layer only. Arbitrary component data adapters and live Jetpack Glance rendering are not yet complete; do not describe these elements as already rendered on the launcher.
 - Multiple installed widget instances continue to use their independent AppWidget IDs and per-instance configuration. The factory editor edits the currently selected instance.
 - Next: verify this UI on exact main, then implement real component rendering/data adapters and adaptive launcher size behavior. No APK or emulator.
+
+
+## Widget Factory — Glance renderer integration (2026-12-29)
+- The existing Glance widget now prefers the saved canvas composition when one exists; hidden canvas items stay hidden, including the all-hidden case. Legacy widget layouts remain the fallback for configurations with no canvas composition.
+- Canvas kinds map to existing app sources: clock/day/Gregorian/Hijri date, prayer times/next prayer/countdown, Qibla, V2 Quran daily-wird progress, and linked dhikr counter actions.
+- Static adhkar and Quran verse blocks can reference saved Widget Studio content. Rotating adhkar selects from saved adhkar content using each element's configured interval. Free text, divider and spacer are rendered; month view currently shows month/year only.
+- Per-element text/background colors, opacity and font size are applied in Glance. Arabic/Latin font-family preferences are persisted but still need an actual launcher font adapter.
+- Explicit limitation: Glance renders through RemoteViews layouts (Box/Row/Column), not arbitrary Compose canvas coordinates. Current freeform mode orders elements by normalized y/x and renders them in a vertical flow; exact x/y placement, width/height geometry and true smart-grid row layout are not yet implemented.
+- Weather remains a placeholder pending a reliable source/permission/cache policy. The monthly calendar is a month/year label, not a full month grid. Quran verse blocks use user-saved library content, not an automatic live Quran verse source.
+- Next: implement responsive row/column geometry for launcher sizes, add canonical data adapters for remaining kinds, then validate multiple independent AppWidget instances. No APK or emulator.
