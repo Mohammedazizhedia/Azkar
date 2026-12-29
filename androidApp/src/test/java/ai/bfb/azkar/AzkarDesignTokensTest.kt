@@ -2,6 +2,8 @@ package ai.bfb.azkar
 
 import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.ThemeId
+import ai.bfb.azkar.domain.settings.ThemePaletteColors
+import ai.bfb.azkar.domain.settings.ThemePaletteCustomization
 import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -56,6 +58,26 @@ class AzkarDesignTokensTest {
             }
             assertEquals(12, palettes.distinct().size)
         }
+    }
+
+    @Test
+    fun editableThemeColorsOverrideOnlyTheirMatchingThemeAndAppearance() {
+        val customization = ThemePaletteCustomization(
+            light = ThemePaletteColors("#F6F4EF", "#FFFFFF", "#C2933B", "#17231D", "#5C6863", "#144D3A", "#1B664D"),
+            dark = ThemePaletteColors("#0C1713", "#14231D", "#D6B36B", "#F3F5F0", "#B7C7BE", "#1B664D", "#2A8063")
+        )
+        val light = AzkarVisualTokens.paletteFor(ThemeId.EMERALD_SANCTUARY, false, customization)
+        val dark = AzkarVisualTokens.paletteFor(ThemeId.EMERALD_SANCTUARY, true, customization)
+        val untouched = AzkarVisualTokens.paletteFor(ThemeId.MOONLIT_INDIGO, false, customization)
+
+        assertEquals(Color(0xFFF6F4EF), light.background)
+        assertEquals(Color(0xFFFFFFFF), light.surface)
+        assertEquals(Color(0xFFC2933B), light.accent)
+        assertEquals(Color(0xFF144D3A), light.secondary)
+        assertEquals(Color(0xFF1B664D), light.tertiary)
+        assertEquals(Color(0xFF0C1713), dark.background)
+        assertEquals(Color(0xFF1B664D), dark.secondary)
+        assertEquals(AzkarVisualTokens.paletteFor(ThemeId.MOONLIT_INDIGO, false).background, untouched.background)
     }
 
     @Test
