@@ -62,3 +62,11 @@ The next grouped exact-HEAD workflow is expected to run quran-domain tests, qura
 ## Exact-HEAD verification
 
 The source-validation script now reads the trust-provider public key, and the QVP renderer extraction is included in the same grouped verification request. Verification only: no APK and no emulator.
+
+## Plan execution and progress lifecycle
+
+- Added a coordinator that materializes daily entries for fixed-range and sequential plans, with khatmat always sequential.
+- Reading progress is updated only from verified events assigned to that exact plan. Duplicate event IDs are safe to replay; progress is recomputed from the persisted event ledger for the operational date.
+- Completed entries cancel their host reminder. Pause/completion/archive and plan deletion cancel associated reminders. Resume materializes missing future entries without rewriting history.
+- Missed/partial entries can be moved to a free date while retaining the original date as rescheduled history; collisions are rejected rather than merged into ambiguous ranges.
+- Monthly/yearly recurrence handles month-end and leap-day boundaries deterministically.
