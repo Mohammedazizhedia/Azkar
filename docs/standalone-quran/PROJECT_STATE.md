@@ -108,3 +108,8 @@
 
 - Recitation center remains streaming-first. Offline recording downloads are gated in the standalone UI until recording-specific redistribution rights are verified; the shared worker retains a validated host-private storage-root seam for a future permitted release.
 - Catalog entries for translations/recitations without a compatible verified installer are shown as unavailable and cannot be queued accidentally.
+
+
+## Final validation request — 2026-12-29
+- Verify the standalone download-center UI, package install guards, bookmark labels, notes, audio rights gate, both host Gradle references, shared modules and Azkar compatibility in one grouped no-APK CI run.
+- Do not build APKs or run emulator/device tests.
