@@ -451,3 +451,12 @@
 - Added the first backward-compatible Widget Factory domain/persistence foundation: normalized canvas element geometry, grid/freeform mode, element visibility and z-order, data bindings, Arabic/Latin font overrides, text/background colors, opacity, and rotating-content interval.
 - Added domain tests for freeform configuration, element bindings/style, normalized canvas bounds, and duplicate IDs.
 - Next: component palette + blank canvas + direct drag/resize editor, then Glance composition renderer and component data adapters. Exact-main tests/compile/lint pending. No APK and no emulator.
+
+
+## Daily Plan adhkar required/optional fields and edit-save audit — 2026-12-29
+- Confirmed in the V13 group-first editor: group name is required only for creating a new group; scheduled display time is mandatory; end date is optional and may be cleared; placement and recurrence are explicit selections. Weekly recurrence requires at least one day, monthly requires one or more valid days, and yearly uses the selected month/day.
+- Confirmed creation saves the unified group first, verifies saved canonical membership, adds plan rules, and rolls back the newly-created group if rule creation/linking fails. Saved-group linking does not copy or mutate the saved group.
+- Found and fixed an edit bug: changing a routine adhkar item to Once previously attempted to keep `PlanRecurrence.Once` inside `RoutineTemplateRule` (which rejects it); changing a scheduled item to a recurring cadence also left it in the scheduled collection. `DailyPlanAdhkarRuleRepository.updateItem` now migrates the edited item between routine and scheduled collections, preserving item ID, completion count, enabled state, and sibling items.
+- Added Android instrumentation coverage for both recurrence-type transitions; aligned the group controller test fixture and validation wording with V13.
+- Fix commits: `9cd07963d56a516f6a41481dc742ca8bff3b4fda`, `e2d52e12f5afcbf16fe7b2c4e7f471ada284835e`, `aeff48af46b11acd0f7978d971209e0bd348cd21`, `c64b176a7611c63f6b337b07ba25d531825b845f`.
+- Verification pending on exact `main`; no APK or emulator.
