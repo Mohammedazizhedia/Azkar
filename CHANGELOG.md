@@ -136,3 +136,9 @@
 - Emulator execution remains disabled.
 
 - Daily Plan linked-group rendering now reads the current saved group name and ordered member IDs from the central manager. Membership edits immediately affect the plan reader, counters, and reset scope without rewriting plan rules; empty/deleted groups no longer keep displaying stale members.
+
+## 2026-12-29 — Daily Plan daily and lifetime totals
+- Added separate selected-date and all-time cumulative Adhkar repetition totals.
+- Added achieved / target sums for the selected date and across archived history plus the current live day.
+- Lifetime repetition totals aggregate the saved date ledgers and exclude future-dated entries. Lifetime achieved/target totals read immutable archives and add the current operational day once.
+- Added Android regression tests for date-ledger aggregation and achieved/target totals. CI/device verification pending. No APK or emulator.
