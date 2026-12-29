@@ -435,3 +435,12 @@
 \n\n- [x] Restore source-compatible legacy Home theme enum without restoring a separate Home appearance system; re-run exact-head verification.\n\n- [x] Audit remaining Adhkar details warning tint and route it through the canonical palette.\n
 
 - 2026-12-29: Daily Plan adhkar recurrence end date is optional. Empty means no end date; a supplied date is validated against the start date. Group linking and selection flow remains unchanged.
+
+
+## Daily Plan V13 tree picker — verification follow-up
+- [x] Restore the V13 source tree picker and preserve saved-group linking.
+- [x] Keep group/subgroup branches collapsed initially and support selecting whole groups, subgroups, individual adhkar, or mixed selections.
+- [x] Require a display time; keep the end date optional and use the shared calendar.
+- [x] Repair stale design-token unit tests to match the canonical unified palette.
+- [ ] Pass exact-main unit tests, Android test compilation, Kotlin compilation, and lint.
+- [ ] Device review remains with the user; no APK or emulator unless explicitly requested.
