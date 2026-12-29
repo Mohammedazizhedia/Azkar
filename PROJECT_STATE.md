@@ -252,3 +252,12 @@
 - Compilation and device gesture validation are pending; no APK or emulator was run.
 
 - Follow-up guard: the existing Daily Plan session tap-to-reveal behavior is preserved; pinch-only stage navigation applies to ordinary opened adhkar groups.
+
+
+## Group restore and counter reset controls
+- The group reader now has one visible manual recovery action: `استرجاع المخفي` for hidden items in the current group/subgroup.
+- Removed the group-header undo/long-press restore and history shortcut, plus the drawer history shortcut, to avoid competing recovery paths. Internal visibility history remains available to support operation integrity and completion undo.
+- Added `تصفير العدادات` with confirmation. It sets all counters in the current collection/group to zero while preserving targets, dhikr text, order, and hidden/visible state. It does not reset lifetime or cumulative activity totals.
+- Daily Plan / prayer sessions cannot use the group counter reset control.
+- Source commits: `e81c0e4e2b85e5c8a95084fc4bda3b1ea0a3df27`, `ac453194da1fb9718c257948a648ea1d9733766f`.
+- Compilation and device verification pending; no APK/emulator.
