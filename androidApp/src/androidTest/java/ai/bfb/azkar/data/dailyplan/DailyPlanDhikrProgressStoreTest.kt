@@ -271,6 +271,28 @@ class DailyPlanDhikrProgressStoreTest {
         }
     }
 
+    @Test fun allTimeCumulativeTotalIncludesEverySavedDateAndExcludesFutureDates() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_dhikr_progress_v1", Context.MODE_PRIVATE)
+        val first = LocalDate.of(2099, 11, 1)
+        val second = first.plusDays(1)
+        val future = LocalDate.of(2100, 1, 1)
+        val keys = listOf(first, second, future).map { "day_$it" }
+        val originals = keys.associateWith { prefs.getString(it, null) }
+        try {
+            val store = DailyPlanDhikrProgressStore(context)
+            store.apply(first, "dhikr-total", "first-a", DailyPlanDhikrProgressStore.Action.INCREMENT)
+            store.apply(first, "dhikr-total", "first-b", DailyPlanDhikrProgressStore.Action.INCREMENT)
+            store.apply(first, "dhikr-total", "first-c", DailyPlanDhikrProgressStore.Action.INCREMENT, contextId = "group-a")
+            store.apply(second, "dhikr-total", "second-a", DailyPlanDhikrProgressStore.Action.INCREMENT)
+            store.apply(second, "dhikr-total", "second-b", DailyPlanDhikrProgressStore.Action.INCREMENT)
+            store.apply(future, "dhikr-total", "future-a", DailyPlanDhikrProgressStore.Action.INCREMENT)
+            assertEquals(5L, store.allTimeCumulativeTotal(second))
+        } finally {
+            originals.forEach { (key, value) -> restore(prefs, key, value) }
+        }
+    }
+
     private fun restore(prefs: android.content.SharedPreferences, key: String, value: String?) {
         val editor = prefs.edit()
         if (value == null) editor.remove(key) else editor.putString(key, value)
