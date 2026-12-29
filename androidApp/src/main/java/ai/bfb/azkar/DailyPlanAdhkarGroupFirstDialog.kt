@@ -345,6 +345,17 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                Text("موعد ظهور الأذكار", style = MaterialTheme.typography.titleSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    FilterChip(selected = planPlacement == PlanPlacement.MORNING, onClick = { planPlacement = PlanPlacement.MORNING }, label = { Text("صباحًا") })
+                    FilterChip(selected = planPlacement == PlanPlacement.EVENING, onClick = { planPlacement = PlanPlacement.EVENING }, label = { Text("مساءً") })
+                    FilterChip(selected = planPlacement == PlanPlacement.THROUGHOUT_DAY, onClick = { planPlacement = PlanPlacement.THROUGHOUT_DAY }, label = { Text("خلال اليوم") })
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("الوقت: " + if (time.isBlank()) "إلزامي" else time, modifier = Modifier.weight(1f))
+                    TextButton(onClick = ::pickTime) { Text(if (time.isBlank()) "اختيار الوقت *" else "تغيير الوقت") }
+                }
+                if (time.isBlank()) Text("اختيار الوقت مطلوب قبل المتابعة.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 Text("تاريخ الانتهاء", style = MaterialTheme.typography.titleSmall)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedTextField(
@@ -448,14 +459,6 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                             maxHeight = 300
                         )
                     }
-                    Text("موعد التنفيذ", style = MaterialTheme.typography.titleSmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        FilterChip(selected = planPlacement == PlanPlacement.MORNING, onClick = { planPlacement = PlanPlacement.MORNING }, label = { Text("صباحًا") })
-                        FilterChip(selected = planPlacement == PlanPlacement.EVENING, onClick = { planPlacement = PlanPlacement.EVENING }, label = { Text("مساءً") })
-                        FilterChip(selected = planPlacement == PlanPlacement.THROUGHOUT_DAY, onClick = { planPlacement = PlanPlacement.THROUGHOUT_DAY }, label = { Text("خلال اليوم") })
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) { Text("الوقت: " + if (time.isBlank()) "إلزامي" else time); TextButton(onClick = ::pickTime) { Text(if (time.isBlank()) "اختيار الوقت *" else "تغيير الوقت") } }
-                    if (time.isBlank()) Text("اختر وقت ظهور الأذكار قبل الحفظ.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     Text("التكرار", style = MaterialTheme.typography.titleSmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                         FilterChip(selected = repeat == CleanAdhkarRepeat.ONCE, onClick = { repeat = CleanAdhkarRepeat.ONCE }, label = { Text("مرة") })
