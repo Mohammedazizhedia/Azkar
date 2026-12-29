@@ -9074,6 +9074,19 @@ private fun HomeDashboardScreen(
     val remainingSeconds = nextPrayer?.remaining?.seconds?.coerceAtLeast(0) ?: 0
     val remainingHours = remainingSeconds / 3600
     val remainingMinutes = (remainingSeconds % 3600) / 60
+    val prayerPreview = remember(prayerSettings, now?.toLocalDate(), nextPrayer, formatter) {
+        val settings = prayerSettings
+        val anchorDate = nextPrayer?.at?.toLocalDate() ?: now?.toLocalDate()
+        if (settings == null || anchorDate == null) emptyList()
+        else runCatching {
+            val schedule = prayerTimesFor(settings, anchorDate)
+            listOf(PrayerName.FAJR, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA)
+                .map { name -> name to schedule.prayerTime(name) }
+                .filter { (_, time) -> anchorDate != now?.toLocalDate() || now == null || time > now.toLocalTime() }
+                .take(3)
+                .map { (name, time) -> name.arabicLabel to time.format(formatter) }
+        }.getOrDefault(emptyList())
+    }
 
     Box(Modifier.fillMaxSize().background(background)) {
         homeBackgroundImage?.let { image ->
@@ -9098,29 +9111,159 @@ private fun HomeDashboardScreen(
             Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp),
             verticalArrangement = Arrangement.spacedBy(AzkarVisualTokens.SECTION_GAP_DP.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Header
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("أذكار", color = tokens.text, fontSize = 21.sp, fontWeight = FontWeight(homeFontWeight))
+                    Text("أذكار", color = tokens.text, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                     Text("رفيقك اليومي للذكر والقرآن", color = tokens.muted, fontSize = 12.sp)
-                    Text(
-                        ArabicDashboardDate.weekday(date) + " • " + ArabicDashboardDate.gregorian(date) + " • " + ArabicDashboardDate.hijriUmmAlQura(date) + " هـ",
-                        color = tokens.muted, fontSize = 10.sp
-                    )
                 }
                 Surface(
                     onClick = onOpenSettings,
-                    modifier = Modifier.size(48.dp),
+                    modifier = Modifier.size(44.dp),
                     shape = CircleShape,
-                    color = tokens.surface2
+                    color = tokens.surface,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, tokens.line)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.Settings, contentDescription = "الإعدادات", tint = tokens.primary)
+                        Icon(Icons.Outlined.Settings, contentDescription = "الإعدادات", tint = tokens.primary, modifier = Modifier.size(21.dp))
                     }
                 }
             }
 
-            Text("متابعة سريعة", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight(homeFontWeight))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Full Hijri and Gregorian date in its own quiet pill.
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = tokens.surface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, tokens.line),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = tokens.primary, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        ArabicDashboardDate.weekday(date) + " • " + ArabicDashboardDate.gregorian(date) + " • " + ArabicDashboardDate.hijriUmmAlQura(date) + " هـ",
+                        color = tokens.text,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+
+            // Wide prayer hero.
+            Surface(
+                onClick = onOpenPrayer,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = Color.Transparent
+            ) {
+                Box(
+                    Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Brush.linearGradient(listOf(Color(0xFF144D3A), Color(0xFF1B664D))))
+                ) {
+                    Canvas(Modifier.matchParentSize()) {
+                        val step = 42.dp.toPx()
+                        val half = step / 3f
+                        var y = step / 2f
+                        while (y < size.height + step) {
+                            var x = step / 2f
+                            while (x < size.width + step) {
+                                val diamond = Path().apply {
+                                    moveTo(x, y - half)
+                                    lineTo(x + half, y)
+                                    lineTo(x, y + half)
+                                    lineTo(x - half, y)
+                                    close()
+                                }
+                                drawPath(diamond, Color.White.copy(alpha = .055f), style = Stroke(width = 1.dp.toPx()))
+                                x += step
+                            }
+                            y += step
+                        }
+                    }
+                    Column(
+                        Modifier.fillMaxWidth().padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("الصلاة القادمة", color = Color.White.copy(alpha = .82f), fontSize = 12.sp)
+                                Text(nextPrayer?.name?.arabicLabel ?: "مواقيت الصلاة", color = Color(0xFFF3E7CE), fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = Color(0xFFC2933B), modifier = Modifier.size(15.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(prayerSettings?.locationLabel ?: "اضبط موقعك", color = Color.White.copy(alpha = .88f), fontSize = 11.sp)
+                                }
+                            }
+                            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text(nextPrayer?.at?.format(formatter) ?: "—:—", color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.Bold)
+                                Text(
+                                    if (nextPrayer == null) "اضغط لإعداد مواقيت الصلاة" else "متبقي ${remainingHours} س و ${remainingMinutes} د",
+                                    color = Color.White.copy(alpha = .9f),
+                                    fontSize = 11.sp
+                                )
+                            }
+                        }
+                        LinearProgressIndicator(
+                            progress = { if (nextPrayer == null) 0f else (1f - remainingSeconds / 43_200f).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
+                            color = Color(0xFFC2933B),
+                            trackColor = Color.White.copy(alpha = .2f)
+                        )
+                        if (prayerPreview.isNotEmpty()) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                prayerPreview.forEach { (label, time) ->
+                                    Surface(
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(11.dp),
+                                        color = Color.White.copy(alpha = .10f)
+                                    ) {
+                                        Column(Modifier.padding(horizontal = 7.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text(label, color = Color.White.copy(alpha = .9f), fontSize = 9.sp)
+                                            Text(time, color = Color(0xFFF3E7CE), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Wide Quran resume card.
+            Surface(
+                onClick = onOpenQuran,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                color = tokens.surface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, tokens.line)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Surface(shape = RoundedCornerShape(14.dp), color = tokens.primary.copy(alpha = .10f)) {
+                        Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Outlined.MenuBook, contentDescription = null, tint = tokens.primary, modifier = Modifier.size(23.dp))
+                        }
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("القرآن الكريم", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text("أكمل من حيث توقفت • صفحة $lastReadPage", color = tokens.muted, fontSize = 11.sp)
+                    }
+                    Surface(shape = RoundedCornerShape(11.dp), color = tokens.primary.copy(alpha = .10f)) {
+                        Text("متابعة القراءة ←", color = tokens.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
+                    }
+                }
+            }
+
+            // Balanced morning and evening cards.
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 DeepObsidianHomeProgressCard(
                     modifier = Modifier.weight(1f),
                     title = "أذكار الصباح",
@@ -9129,7 +9272,7 @@ private fun HomeDashboardScreen(
                     icon = AzkarIconKind.MORNING,
                     onClick = onOpenMorning,
                     colors = tokens,
-                    cardCornerRadius = homeCardCornerRadius,
+                    cardCornerRadius = 18f,
                     cardPadding = effectiveCardPadding,
                     sectionSpacing = effectiveSectionSpacing,
                     iconFamily = homeIconFamily,
@@ -9139,130 +9282,6 @@ private fun HomeDashboardScreen(
                     homeFontWeight = homeFontWeight,
                     cardOverride = homeCardOverrides["morning"]
                 )
-                Surface(
-                    onClick = onOpenQuran,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(cardRadiusFor("quran").dp),
-                    color = cardSurfaceFor("quran"),
-                    border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("quran") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("quran").copy(alpha = .24f)),
-                    shadowElevation = 0.dp
-                ) {
-                    Column(Modifier.padding(cardPaddingFor("quran").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("quran").dp)) {
-                        Icon(Icons.Default.Book, contentDescription = null, tint = cardAccentFor("quran"), modifier = Modifier.size((26 * cardIconScaleFor("quran")).dp))
-                        Text("القرآن الكريم", color = cardTextFor("quran"), fontSize = 13.sp * cardFontScaleFor("quran"), fontWeight = FontWeight(homeFontWeight))
-                        Text("أكمل من حيث توقفت", color = cardMutedFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"))
-                        Text("آخر موضع: صفحة $lastReadPage", color = cardMutedFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"))
-                        Text("فتح المصحف ←", color = cardAccentFor("quran"), fontSize = 10.sp * cardFontScaleFor("quran"), fontWeight = FontWeight(homeFontWeight))
-                    }
-                }
-            }
-
-            Surface(
-                onClick = onOpenPrayer,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(cardRadiusFor("next_prayer").dp),
-                color = cardSurfaceFor("next_prayer"),
-                border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("next_prayer") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("next_prayer").copy(alpha = .24f)),
-                shadowElevation = 0.dp
-            ) {
-                Row(Modifier.fillMaxWidth().padding(cardPaddingFor("next_prayer").dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("next_prayer").dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Mosque, contentDescription = null, tint = cardAccentFor("next_prayer"), modifier = Modifier.size((19 * cardIconScaleFor("next_prayer")).dp))
-                            Spacer(Modifier.width(7.dp))
-                            Text("الصلاة القادمة", color = cardMutedFor("next_prayer"), fontSize = 11.sp * cardFontScaleFor("next_prayer"))
-                        }
-                        Text(nextPrayer?.name?.arabicLabel ?: "مواقيت الصلاة", color = cardTextFor("next_prayer"), fontSize = 18.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight(homeFontWeight))
-                        Text(prayerSettings?.locationLabel ?: "اضبط موقعك", color = cardMutedFor("next_prayer"), fontSize = 10.sp * cardFontScaleFor("next_prayer"))
-                        Text(if (nextPrayer == null) "اضغط لإعداد جدولك المحلي" else "متبقي ${remainingHours} س و ${remainingMinutes} د", color = cardAccentFor("next_prayer"), fontSize = 11.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight((homeFontWeight - 100).coerceAtLeast(400)))
-                    }
-                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Text(nextPrayer?.at?.format(formatter) ?: "—:—", color = cardTextFor("next_prayer"), fontSize = 30.sp * cardFontScaleFor("next_prayer"), fontWeight = FontWeight((homeFontWeight + 100).coerceAtMost(900)))
-                        LinearProgressIndicator(
-                            progress = { if (nextPrayer == null) 0f else (1f - (remainingSeconds / 43_200f)).coerceIn(0f, 1f) },
-                            modifier = Modifier.width(88.dp).height(5.dp).clip(CircleShape),
-                            color = cardAccentFor("next_prayer"),
-                            trackColor = tokens.surface2
-                        )
-                    }
-                }
-            }
-
-            Surface(
-                onClick = onOpenDailyPlan,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(cardRadiusFor("today_plan").dp),
-                color = cardSurfaceFor("today_plan"),
-                border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("today_plan") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("today_plan").copy(alpha = .24f)),
-                shadowElevation = 0.dp
-            ) {
-                Column(Modifier.fillMaxWidth().padding(cardPaddingFor("today_plan").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("today_plan").dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(shape = RoundedCornerShape(12.dp), color = cardAccentFor("today_plan").copy(alpha = .12f)) {
-                            HomeDashboardSemanticIcon(AzkarIconKind.PLAN, cardAccentFor("today_plan"), homeIconFamily, glassIconScale * cardIconScaleFor("today_plan"))
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("الخطة اليومية", color = cardTextFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
-                            Text("مواعيدك • تنبيهاتك • إنجازك", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"))
-                        }
-                        Text(if (todayPlanItems.isEmpty()) if (todayPlanClosed) "عرض السجل ←" else "إعداد الخطة ←" else "$planPercent%", color = cardAccentFor("today_plan"), fontSize = 15.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
-                    }
-                    if (todayPlanItems.isEmpty()) {
-                        Text(todayPlanEmptyLabel, color = cardMutedFor("today_plan"), fontSize = 11.sp * cardFontScaleFor("today_plan"), lineHeight = 17.sp * homeLineHeightMultiplier)
-                    } else {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("$planCompleted من ${todayPlanItems.size} مهام مكتملة", color = cardMutedFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), modifier = Modifier.weight(1f))
-                            Text("فتح الخطة", color = cardAccentFor("today_plan"), fontSize = 10.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight(homeFontWeight))
-                        }
-                        LinearProgressIndicator(progress = { planPercent / 100f }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape), color = cardAccentFor("today_plan"), trackColor = cardAccentFor("today_plan").copy(alpha = .13f))
-                        todayPlanItems.sortedBy { it.item.scheduledAt ?: "99:99" }.take(3).forEach { projected ->
-                            val item = projected.item
-                            val completed = todayPlanCompletionById[projected.projectionId] == true
-                            val dhikrId = item.canonicalContentId
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(if (completed) Icons.Default.CheckCircle else Icons.Default.Schedule, contentDescription = null, tint = if (completed) cardAccentFor("today_plan") else cardMutedFor("today_plan"), modifier = Modifier.size((15 * cardIconScaleFor("today_plan")).dp))
-                                Spacer(Modifier.width(7.dp))
-                                val linkedDhikrText = dhikrId?.let { id -> allAdhkar.firstOrNull { it.canonicalDhikrId == id || it.id == id }?.text }
-                                Text(linkedDhikrText ?: item.title, color = cardTextFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"), lineHeight = 13.sp * homeLineHeightMultiplier, modifier = Modifier.weight(1f), maxLines = 2)
-                                if (item.axis == ai.bfb.azkar.domain.dailyplan.PlanAxis.ADHKAR && dhikrId != null) {
-                                    val current = (dailyPlanDhikrProgress[dhikrId] ?: 0).coerceAtLeast(0)
-                                    Text("$current/" + item.target, color = cardAccentFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"), fontWeight = FontWeight((homeFontWeight - 100).coerceAtLeast(400)))
-                                }
-                                Text(item.scheduledAt ?: "بدون موعد", color = cardMutedFor("today_plan"), fontSize = 9.sp * cardFontScaleFor("today_plan"))
-                            }
-                        }
-                    }
-                }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Surface(
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(cardRadiusFor("weekly").dp),
-                    color = cardSurfaceFor("weekly"),
-                    border = androidx.compose.foundation.BorderStroke(if (cardStyleFor("weekly") == HomeCardStyle.OUTLINED) 1.5.dp else 1.dp, cardAccentFor("weekly").copy(alpha = .24f)),
-                    shadowElevation = 0.dp
-                ) {
-                    Column(Modifier.padding(cardPaddingFor("weekly").dp), verticalArrangement = Arrangement.spacedBy(cardSpacingFor("weekly").dp)) {
-            
-
-            Text("نشاط آخر 7 أيام", color = cardTextFor("weekly"), fontSize = 12.sp * cardFontScaleFor("weekly"), fontWeight = FontWeight(homeFontWeight))
-                        val maxActivity = weeklyActivity.maxOrNull()?.coerceAtLeast(1) ?: 1
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.Bottom) {
-                            weeklyActivity.forEachIndexed { index, value ->
-                                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Box(Modifier.fillMaxWidth().height(38.dp), contentAlignment = Alignment.BottomCenter) {
-                                        Box(Modifier.fillMaxWidth(.72f).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(tokens.surface2))
-                                        Box(Modifier.fillMaxWidth(.72f).fillMaxHeight(value.toFloat() / maxActivity).clip(RoundedCornerShape(4.dp)).background(cardAccentFor("weekly")))
-                                    }
-                                    Text(operationalDate.minusDays((6 - index).toLong()).dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale("ar", "EG")), color = cardMutedFor("weekly"), fontSize = 7.sp * cardFontScaleFor("weekly"))
-                                }
-                            }
-                        }
-                        Text("مواظبتك الحالية: $streakDays يوم", color = cardMutedFor("weekly"), fontSize = 9.sp * cardFontScaleFor("weekly"))
-                        Text("إجمالي اليوم: $todayAdhkarTotal • الإجمالي العام: $allTimeAdhkarTotal", color = cardTextFor("weekly"), fontSize = 9.sp * cardFontScaleFor("weekly"), fontWeight = FontWeight.SemiBold)
-                    }
-                }
                 DeepObsidianHomeProgressCard(
                     modifier = Modifier.weight(1f),
                     title = "أذكار المساء",
@@ -9271,7 +9290,7 @@ private fun HomeDashboardScreen(
                     icon = AzkarIconKind.EVENING,
                     onClick = onOpenEvening,
                     colors = tokens,
-                    cardCornerRadius = homeCardCornerRadius,
+                    cardCornerRadius = 18f,
                     cardPadding = effectiveCardPadding,
                     sectionSpacing = effectiveSectionSpacing,
                     iconFamily = homeIconFamily,
@@ -9283,14 +9302,93 @@ private fun HomeDashboardScreen(
                 )
             }
 
-            Text("مكتبتك وأدواتك", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight(homeFontWeight))
+            // Seven-day activity.
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                color = cardSurfaceFor("weekly"),
+                border = androidx.compose.foundation.BorderStroke(1.dp, cardAccentFor("weekly").copy(alpha = .22f))
+            ) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("نشاط آخر 7 أيام", color = cardTextFor("weekly"), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Text("مواظبتك الحالية: $streakDays يوم", color = cardAccentFor("weekly"), fontSize = 11.sp)
+                        }
+                        Text("اليوم: $todayAdhkarTotal", color = cardMutedFor("weekly"), fontSize = 11.sp)
+                    }
+                    val maxActivity = weeklyActivity.maxOrNull()?.coerceAtLeast(1) ?: 1
+                    Row(Modifier.fillMaxWidth().height(74.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+                        weeklyActivity.forEachIndexed { index, value ->
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.BottomCenter) {
+                                    Box(Modifier.fillMaxWidth(.62f).fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(tokens.surface2))
+                                    Box(Modifier.fillMaxWidth(.62f).fillMaxHeight((value.toFloat() / maxActivity).coerceIn(.04f, 1f)).clip(RoundedCornerShape(5.dp)).background(if (index == 6) cardAccentFor("weekly") else tokens.primary.copy(alpha = .72f)))
+                                }
+                                Text(operationalDate.minusDays((6 - index).toLong()).dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale("ar", "EG")), color = cardMutedFor("weekly"), fontSize = 9.sp)
+                            }
+                        }
+                    }
+                    Text("إجمالي اليوم: $todayAdhkarTotal • الإجمالي العام: $allTimeAdhkarTotal", color = cardTextFor("weekly"), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+
+            // Daily plan with real projected tasks and completion state.
+            Surface(
+                onClick = onOpenDailyPlan,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                color = cardSurfaceFor("today_plan"),
+                border = androidx.compose.foundation.BorderStroke(1.dp, cardAccentFor("today_plan").copy(alpha = .22f))
+            ) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Surface(shape = RoundedCornerShape(12.dp), color = cardAccentFor("today_plan").copy(alpha = .12f)) {
+                            Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
+                                HomeDashboardSemanticIcon(AzkarIconKind.PLAN, cardAccentFor("today_plan"), homeIconFamily, glassIconScale)
+                            }
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("الخطة اليومية", color = cardTextFor("today_plan"), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Text("مواعيدك • تنبيهاتك • إنجازك", color = cardMutedFor("today_plan"), fontSize = 10.sp)
+                        }
+                        Text("$planCompleted من ${todayPlanItems.size} مهام مكتملة", color = cardAccentFor("today_plan"), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    LinearProgressIndicator(
+                        progress = { planPercent / 100f },
+                        modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
+                        color = cardAccentFor("today_plan"),
+                        trackColor = tokens.surface2
+                    )
+                    if (todayPlanItems.isEmpty()) {
+                        Text(todayPlanEmptyLabel, color = cardMutedFor("today_plan"), fontSize = 11.sp)
+                    } else {
+                        todayPlanItems.sortedBy { it.item.scheduledAt ?: "99:99" }.take(3).forEach { projected ->
+                            val item = projected.item
+                            val completed = todayPlanCompletionById[projected.projectionId] == true
+                            val dhikrId = item.canonicalContentId
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(if (completed) Icons.Default.CheckCircle else Icons.Outlined.Schedule, contentDescription = null, tint = if (completed) cardAccentFor("today_plan") else cardMutedFor("today_plan"), modifier = Modifier.size(17.dp))
+                                Spacer(Modifier.width(8.dp))
+                                val linkedDhikrText = dhikrId?.let { id -> allAdhkar.firstOrNull { it.canonicalDhikrId == id || it.id == id }?.text }
+                                Text(linkedDhikrText ?: item.title, color = cardTextFor("today_plan"), fontSize = 11.sp, modifier = Modifier.weight(1f), maxLines = 2)
+                                Text(item.scheduledAt ?: "بدون موعد", color = cardMutedFor("today_plan"), fontSize = 10.sp)
+                            }
+                        }
+                    }
+                    Text("فتح الخطة ←", color = cardAccentFor("today_plan"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+
+            Text("مكتبتك وأدواتك", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DeepObsidianHomeActionCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["after_prayer"])
-                DeepObsidianHomeActionCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["favorites"])
+                DeepObsidianHomeActionCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["after_prayer"])
+                DeepObsidianHomeActionCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["favorites"])
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DeepObsidianHomeActionCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["widgets"])
-                DeepObsidianHomeActionCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, homeCardCornerRadius, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["settings"])
+                DeepObsidianHomeActionCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["widgets"])
+                DeepObsidianHomeActionCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["settings"])
             }
         }
         }
