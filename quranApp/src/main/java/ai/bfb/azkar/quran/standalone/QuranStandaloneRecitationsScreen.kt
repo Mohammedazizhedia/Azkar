@@ -68,9 +68,10 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
     LaunchedEffect(Unit) {
         loading = true
         try {
-            recitations = withContext(Dispatchers.IO) { QuranRecitationCatalog.load(context) }
+            val loadedRecitations = withContext(Dispatchers.IO) { QuranRecitationCatalog.load(context) }
+            recitations = loadedRecitations
             downloadedSurahSets = withContext(Dispatchers.IO) {
-                recitations.associate { it.code to library.downloadedSurahs(it.code) }
+                loadedRecitations.associate { it.code to library.downloadedSurahs(it.code) }
             }
             error = null
         } catch (failure: Exception) {
@@ -93,9 +94,8 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
                     }.getOrNull()
                 }
             }
-            downloadedSurahSets = withContext(Dispatchers.IO) {
-                downloadedSurahSets + (code to library.downloadedSurahs(code))
-            }
+            val downloadedNow = withContext(Dispatchers.IO) { library.downloadedSurahs(code) }
+            downloadedSurahSets = downloadedSurahSets + (code to downloadedNow)
             delay(1_200)
         }
     }
