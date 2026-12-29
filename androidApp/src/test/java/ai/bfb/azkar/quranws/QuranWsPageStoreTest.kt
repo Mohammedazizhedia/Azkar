@@ -20,7 +20,7 @@ class QuranWsPageStoreTest {
         val bytes = qvpHeader(pageNumber = 1)
         File(root, "001.qvp").writeBytes(bytes)
 
-        assertArrayEquals(bytes, QuranWsPageStore(root).readPageBytes(1))
+        assertArrayEquals(bytes, QuranWsPageStore(root, requireVerifiedManifest = false).readPageBytes(1))
     }
 
     @Test(expected = IllegalArgumentException::class)
@@ -32,14 +32,19 @@ class QuranWsPageStoreTest {
     fun rejectsFileWhoseEmbeddedPageNumberDoesNotMatchItsName() {
         val root = temporaryFolder.newFolder("mismatched-page")
         File(root, "001.qvp").writeBytes(qvpHeader(pageNumber = 2))
-        QuranWsPageStore(root).readPageBytes(1)
+        QuranWsPageStore(root, requireVerifiedManifest = false).readPageBytes(1)
     }
 
     @Test(expected = IllegalArgumentException::class)
     fun rejectsInvalidQvpMagic() {
         val root = temporaryFolder.newFolder("invalid-magic")
         File(root, "001.qvp").writeBytes(ByteArray(QuranWsPageStore.HEADER_SIZE))
-        QuranWsPageStore(root).readPageBytes(1)
+        QuranWsPageStore(root, requireVerifiedManifest = false).readPageBytes(1)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun requiresInstalledManifestByDefault() {
+        QuranWsPageStore(temporaryFolder.newFolder("missing-manifest"))
     }
 
     @Test
