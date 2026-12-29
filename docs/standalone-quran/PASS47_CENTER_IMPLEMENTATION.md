@@ -44,3 +44,9 @@
 ## Verification
 
 The next grouped exact-HEAD workflow is expected to run quran-domain tests, quran-data tests/lint and Android compilation/lint. It is a verification-only workflow: no APK and no emulator.
+
+
+## Verification checkpoint
+
+- Exact-HEAD verification requested after the persistent store and UI foundation were added.
+- No APK build and no emulator/device workflow requested.
