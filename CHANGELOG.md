@@ -147,6 +147,7 @@
 ## 2026-12-29 — Focus-mode Adhkar audit and counter correction
 - Audited the inline focused reader and the separate full-screen focus session. The previous ripple fix covered only the inline reader; the full-screen dialog had an independent counter click handler.
 - Removed the default pressed/ripple overlay from the full-screen counter, retained its accessible button role, disabled increment after target completion, and improved foreground contrast against the accent fill.
+- Made long focus text vertically scrollable, capped the reading column for tablet readability, honored the saved adhkar font and accessibility scale, and expanded the ripple-free tap target to the full circular counter.
 - Renamed the session metric to «إجمالي التسبيحات» to match its successful-increment semantics.
 - Reviewed session progress persistence, previous/next placement persistence, dismiss/resume behavior, and finish-to-history behavior without changing their storage contract.
 - Exact-main build/tests/lint and device visual verification remain pending. No APK/emulator.
