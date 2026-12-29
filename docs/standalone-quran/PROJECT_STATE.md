@@ -299,3 +299,8 @@
 - Source changes for Passes 67–69 are committed on this branch. The workflow for the preceding head was cancelled when the branch advanced; no successful CI result exists yet for the current head.
 - Do not advance this branch again until the new exact-head verification run completes, so its result cannot be invalidated by another push.
 - No APK build and no emulator run.
+
+
+## Pass 71 — final verification checkpoint
+- Source tree now includes the calendar safety fix, visible package-center loading/retry states, truthful capability labels, Tasmee comparison-state visibility, and dashboard section quick-jump navigation.
+- Kotlin compile and test fixes from Pass 67 are included. This checkpoint is the final push before CI; do not advance the branch until its run finishes.

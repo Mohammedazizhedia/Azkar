@@ -321,3 +321,8 @@
 - [ ] Wait for exact-head Kotlin compile, unit tests and lint on the current branch head.
 - [ ] If green, resume remaining center capability work; if red, fix only the reported failures and rerun.
 - [ ] Keep APK/emulator disabled unless explicitly requested.
+
+
+## Pass 71 — final verification checkpoint
+- [ ] Complete CI for the current commit (Kotlin compile, unit tests, lint).
+- [ ] Continue any remaining center work only after resolving CI results; no APK/emulator.
