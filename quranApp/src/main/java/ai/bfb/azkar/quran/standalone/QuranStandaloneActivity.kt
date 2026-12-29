@@ -689,6 +689,19 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 onSearch = { query -> searchQuery = query; selectedCenter = QuranCenterDestination.MUSHAF; showSearch = true }
                             )
                         }
+                        QuranCenterDestination.STATISTICS -> {
+                            QuranStandaloneStatisticsScreen(
+                                repository = host.studyRepository,
+                                calendarTime = host.calendarTime,
+                                onBack = { selectedCenter = null }
+                            )
+                        }
+                        QuranCenterDestination.SETTINGS -> {
+                            QuranStandaloneSettingsScreen(
+                                store = readerSettingsStore,
+                                onBack = { selectedCenter = null }
+                            )
+                        }
                         else -> QuranCenterOverviewScreen(
                             center = center.toOverviewCenter(),
                             onBack = { selectedCenter = null },
