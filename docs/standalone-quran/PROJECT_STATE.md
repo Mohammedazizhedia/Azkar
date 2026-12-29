@@ -142,3 +142,11 @@
 - The GitHub Actions run for this fix commit has not appeared in the repository's Actions run list yet; compile/test/lint therefore remains unverified. No APK or emulator.
 
 - Follow-up verification trigger: commit `951bc1a532e76ec651fd17d3afefffc74daecb0a` requests the grouped no-APK gate after Pass 50; this does not authorize APK packaging or emulator execution.
+
+
+## Pass 51 — visible center workflows (2026-12-29)
+- Reworked the standalone personal library into one continuous scroll list. Bookmarks, notes, personal collections and search history no longer occupy separate nested weighted lists that can make lower sections difficult to discover.
+- Surfaced persisted Quran study collections in the personal library: create a named collection, select saved ayah references from bookmarks/notes, view its ayah list and return to a known saved page.
+- Distinguished the Hifz and Murajaah center headings, descriptions and plan-list labels; both still share the underlying mastery ledger by design.
+- These are source changes only. Exact-HEAD compile/tests/lint are pending; no APK, emulator or device acceptance.
+- Commits: `daf778c85e424de127368aa80dc47ed38c157f73`, `00eed76447a265ed167f1d20b4d504f1dd4c2768`, `ff328d0cf3b5419550d023ea951886b20221d1f0`.

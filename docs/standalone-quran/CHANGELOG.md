@@ -92,3 +92,9 @@
 - No APK/emulator. CI for the fix commit is still pending visibility in Actions.
 
 - Verification gate requested after Pass 50 compile repairs; no APK/emulator.
+
+
+## 2026-12-29 — Pass 51
+- Personal library changed to one continuous list and now exposes persisted study collections, including create/view flows based on saved ayah references.
+- Hifz and Murajaah center identity/labels are now distinct.
+- Source commits: `daf778c`, `00eed76`, `ff328d0`. CI not yet confirmed; no APK/emulator.

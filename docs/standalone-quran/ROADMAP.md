@@ -138,3 +138,14 @@
 - [ ] Offline audio download rights verification and privacy/licensing design for automatic Tasmee comparison.
 
 - [ ] Verify Pass 50 fixes in grouped exact-HEAD no-APK CI. The `[verify]` gate is compile/test/lint only; APK and emulator remain excluded.
+
+
+## Pass 51 — center visibility and library completion slice
+- [x] Consolidate bookmarks, notes, collections and recent search history into one continuous scroll surface.
+- [x] Surface the existing Quran study-collection persistence with collection creation and selection of saved ayah references.
+- [x] Give Hifz and Murajaah distinct center labels and plan-navigation labels.
+- [ ] Exact-HEAD CI compile, tests and lint for this slice.
+- [ ] Translation package source/license/installer; until complete, translation content remains unavailable and must not be presented as downloadable.
+- [ ] Per-recording redistribution clearance before enabling offline recitation downloads.
+- [ ] Offline Tasmee comparison after an approved private/accurate/licensed recognition solution.
+- [ ] Complete accessibility, phone/tablet, landscape and lifecycle acceptance.
