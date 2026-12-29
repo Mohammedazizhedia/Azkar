@@ -79,3 +79,10 @@
 - Updated `QuranDownloadCenterRepository` to depend on the integration contract and default to the Azkar adapter. Direct Quran.ws package/store/worker imports were removed from the repository.
 - Preserved the existing unique work name, input keys, package IDs, QVP/QVL store path, version, network constraints and 604-page readiness behavior.
 - No tests run during this coding slice; grouped verification remains pending. No APK/emulator/device test; `main` untouched.
+
+
+## Pass 45 — extraction coding batch closed; grouped verification queued (2026-12-29)
+- Completed the current data-boundary coding batch: host-provided catalog trust, reusable recitation catalogue models/parser, pinned resumable HTTP download primitives, and QVP/QVL host integration.
+- Added focused `:quran-data` parser tests for published coverage normalization, invalid/unsupported recitation codes, trusted audio URLs and integrity metadata, and explicit ayah timing behavior.
+- Earlier per-commit Actions events were intentionally skipped because their commit messages were not marked `[verify]`; they are not test results. The next exact-head `[verify]` run is the first verification for this combined batch.
+- No APK, emulator/device test or main merge.
