@@ -483,7 +483,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                     )
                 }
 
-                selectedTopic?.let { topic ->
+                if (!showTopicEditor && !showTopicAyahEditor) selectedTopic?.let { topic ->
                     QuranTopicDetailDialog(
                         topic = topic,
                         links = selectedTopicLinks,
