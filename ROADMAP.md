@@ -1,3 +1,13 @@
+## Milestone 21 — Unified theme color system
+- [x] Route theme ID and appearance mode through one canonical palette resolver.
+- [x] Preserve every existing saved theme ID and its light/dark palette mapping.
+- [x] Centralize foreground-on-accent and success semantic roles.
+- [x] Migrate shared navigation, calendar selection/actions, appointment status, and adhkar/Daily Plan completion indicators.
+- [x] Keep Quran tajweed/selection, verification/status semantics, paper surface, and user-selected ornament/bubble palettes independent.
+- [x] Add regression tests for every theme in light and dark modes.
+- [ ] Pass exact-main unit tests, Kotlin compilation, Android-test compilation, and lint (no APK/emulator).
+- [ ] Review remaining intentional local colors and verify appearance on phone and Huawei MatePad.
+
 # Roadmap — 2026-12-28
 
 ## Daily Plan adhkar legacy cleanup — 2026-12-29
