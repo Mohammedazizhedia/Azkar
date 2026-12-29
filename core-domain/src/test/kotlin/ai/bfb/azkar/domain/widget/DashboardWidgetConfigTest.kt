@@ -90,6 +90,13 @@ class DashboardWidgetConfigTest {
         }
     }
 
+    @Test fun rotatingDhikrIntervalRespectsAndroidWidgetRefreshMinimum() {
+        assertEquals(900, WidgetCanvasElement(id = "rotation", kind = WidgetCanvasElementKind.DHIKR_ROTATING).rotationIntervalSeconds)
+        assertThrows(IllegalArgumentException::class.java) {
+            WidgetCanvasElement(id = "too-fast", kind = WidgetCanvasElementKind.DHIKR_ROTATING, rotationIntervalSeconds = 60)
+        }
+    }
+
     @Test fun hijriAdjustmentIsBounded() {
         assertThrows(IllegalArgumentException::class.java) {
             DashboardWidgetConfig(appWidgetId = 1, hijriAdjustmentDays = 3)

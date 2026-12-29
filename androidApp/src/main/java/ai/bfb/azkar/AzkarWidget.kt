@@ -647,7 +647,7 @@ class AzkarWidget : GlanceAppWidget() {
                                         WidgetCanvasElementKind.DHIKR_ROTATING -> {
                                             val rotating = contentItems.filter { it.kind == WidgetContentKind.DHIKR }.sortedBy { it.sortOrder }
                                             if (rotating.isEmpty()) null else {
-                                                val interval = canvasElement.rotationIntervalSeconds.coerceAtLeast(15)
+                                                val interval = canvasElement.rotationIntervalSeconds.coerceAtLeast(900)
                                                 rotating[((Instant.now().epochSecond / interval) % rotating.size).toInt()]
                                             }
                                         }

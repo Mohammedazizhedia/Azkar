@@ -37,7 +37,7 @@ data class WidgetCanvasElement(
     val textColorArgb: Int? = null,
     val backgroundColorArgb: Int? = null,
     val opacityPercent: Int = 100,
-    val rotationIntervalSeconds: Int = 60
+    val rotationIntervalSeconds: Int = 900
 ) {
     init {
         require(id.isNotBlank()) { "canvas element id must not be blank" }
@@ -52,7 +52,7 @@ data class WidgetCanvasElement(
         require(latinFontFamily == null || latinFontFamily.isNotBlank())
         require(fontSizeSp in 8..64) { "font size must be between 8 and 64 sp" }
         require(opacityPercent in 0..100) { "element opacity must be between 0 and 100 percent" }
-        require(rotationIntervalSeconds in 15..86_400) { "rotation interval must be between 15 seconds and 24 hours" }
+        require(rotationIntervalSeconds in 900..86_400) { "rotation interval must be between 15 minutes and 24 hours" }
     }
 }
 enum class DashboardWidgetTheme {

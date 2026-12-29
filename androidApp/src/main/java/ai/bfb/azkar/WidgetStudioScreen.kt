@@ -829,13 +829,14 @@ internal fun WidgetStudioScreen(
                                 }
                             }
                             if (selected.kind == WidgetCanvasElementKind.DHIKR_ROTATING) {
-                                Text("مدة التبديل: ${selected.rotationIntervalSeconds} ثانية", color = muted, fontSize = 10.sp)
+                                Text("مدة التبديل: ${selected.rotationIntervalSeconds / 60} دقيقة", color = muted, fontSize = 10.sp)
                                 Slider(
-                                    value = selected.rotationIntervalSeconds.toFloat(),
+                                    value = selected.rotationIntervalSeconds.toFloat().coerceIn(900f, 86_400f),
                                     onValueChange = { value -> config = config!!.copy(canvasElements = config!!.canvasElements.map {
-                                        if (it.id == selected.id) it.copy(rotationIntervalSeconds = value.toInt().coerceIn(15, 86_400)) else it
+                                        if (it.id == selected.id) it.copy(rotationIntervalSeconds = (value.toInt() / 900 * 900).coerceIn(900, 86_400)) else it
                                     }) },
-                                    valueRange = 15f..600f
+                                    valueRange = 900f..86_400f,
+                                    steps = 94
                                 )
                             }
                             Text("حجم الخط", color = muted)

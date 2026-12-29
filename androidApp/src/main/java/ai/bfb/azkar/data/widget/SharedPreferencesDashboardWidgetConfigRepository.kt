@@ -84,7 +84,7 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                                     textColorArgb = if (item.has("textColorArgb") && !item.isNull("textColorArgb")) item.getInt("textColorArgb") else null,
                                     backgroundColorArgb = if (item.has("backgroundColorArgb") && !item.isNull("backgroundColorArgb")) item.getInt("backgroundColorArgb") else null,
                                     opacityPercent = item.optInt("opacityPercent", 100),
-                                    rotationIntervalSeconds = item.optInt("rotationIntervalSeconds", 60)
+                                    rotationIntervalSeconds = item.optInt("rotationIntervalSeconds", 900).coerceIn(900, 86_400)
                                 )
                             } }.orEmpty(),
                             arabicFontFamily = json.optString("arabicFontFamily").takeIf { it.isNotBlank() && it != "null" },
