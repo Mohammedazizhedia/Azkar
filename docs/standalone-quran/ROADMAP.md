@@ -105,3 +105,6 @@
 - [ ] Grouped exact-HEAD CI compile/test/lint gate remains pending; no APK or emulator.
 
 - [x] Name saved reading positions and refresh install state when package workers finish.
+
+- [x] Gate offline recitation downloads until recording-specific redistribution rights are verified, and remove idle WorkManager polling from the streaming-only screen.
+- [x] Prevent unsupported translation/recitation catalog entries from exposing a download action before a compatible installer exists.
