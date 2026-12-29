@@ -54,7 +54,7 @@
 - Hifz/murajaah remains in the standalone Activity flow, with progressive masking, persisted memorization sessions, mastery updates and due-review selection.
 - Tasmee records audio privately in app storage, saves attempt metadata, supports replay and deletes the associated recording with the attempt. Automated voice recognition and ayah-by-ayah comparison are not implemented; the attempt status remains un-compared.
 - Topics center supports topic creation/editing and ayah links.
-- Added direct word-meaning lookup and translation display screens when their respective payloads are installed.
+- Added direct word-meaning lookup and translation display screens when their respective payloads are installed; translation payload installation remains pending.
 
 ### Content, downloads and audio
 - Standalone download repository now supports signed Quran text and QVP/QVL page packages, pinned tafsir packages and the verified word-meaning package, each using its own unique WorkManager identity.
@@ -69,7 +69,7 @@
 - No changes to `main`; no APK, emulator or device tests.
 
 ### Current remaining work
-- Global statistics/settings and private study notes.
+- Translation-package installation and richer offline audio support remain gated by licensing; automatic Tasmee comparison remains unimplemented.
 - Licensed translation-package installation.
 - Offline recitation download only after rights/redistribution verification.
 - Automated Tasmee comparison only after choosing a licensed, offline-capable recognition solution.
