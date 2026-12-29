@@ -352,3 +352,12 @@
 - [ ] Implement and measure any remaining width-first optimization without cropping, distorting glyphs or changing printed word order.
 - [ ] Complete 604-page QVP/QVL + sidecar validation, gestures, lifecycle/crash review and physical phone/tablet acceptance.
 - No APK, emulator or merge to `main`.
+
+
+
+## Pass 66 — verify canonical word IDs
+- [x] Require QVP sidecar `w` and validate against the shared Hafs word number derived from its word key.
+- [x] Add a negative regression test for a mismatched shared word ID.
+- [ ] Run exact-head tests and all-604 archive-backed sidecar reconciliation.
+- [ ] Finish independent text-form/orthographic exception review and physical-device acceptance.
+- No APK, emulator or merge to `main`.

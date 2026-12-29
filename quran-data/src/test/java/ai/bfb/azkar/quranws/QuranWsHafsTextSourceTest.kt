@@ -55,10 +55,34 @@ class QuranWsHafsTextSourceTest {
             val ayah = word.ayah ?: return@forEach
             val index = word.index ?: return@forEach
             val key = "${word.surah.number}:${ayah.number}:$index"
-            sidecar.put(key, JSONObject().put("rasm_uthmani", word.text))
+            val sharedNumber = mushaf.word(word.surah.number, ayah.number, index).number
+            sidecar.put(key, JSONObject().put("rasm_uthmani", word.text).put("w", sharedNumber))
         }
         val mapped = QuranWsHafsTextSource.verifyPageWordSidecar(1, sidecar.toString().toByteArray())
         assertEquals(sidecar.length(), mapped.size)
+    }
+
+
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsPageSidecarWhenSharedWordNumberDisagreesWithHafsIdentity() {
+        val mushaf = ws.quran.qurantext.Mushaf.hafs()
+        val sidecar = JSONObject()
+        var firstKey: String? = null
+        var firstNumber = 0
+        mushaf.page(1).wordList.forEach { word ->
+            val ayah = word.ayah ?: return@forEach
+            val index = word.index ?: return@forEach
+            val key = "${word.surah.number}:${ayah.number}:$index"
+            val sharedNumber = mushaf.word(word.surah.number, ayah.number, index).number
+            if (firstKey == null) {
+                firstKey = key
+                firstNumber = sharedNumber
+            }
+            sidecar.put(key, JSONObject().put("rasm_uthmani", word.text).put("w", sharedNumber))
+        }
+        sidecar.getJSONObject(requireNotNull(firstKey)).put("w", firstNumber + 1)
+        QuranWsHafsTextSource.verifyPageWordSidecar(1, sidecar.toString().toByteArray())
     }
 
     @Test(expected = IllegalArgumentException::class)

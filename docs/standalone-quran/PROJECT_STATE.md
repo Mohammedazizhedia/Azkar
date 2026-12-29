@@ -325,3 +325,9 @@
 - Stage 1 now enables QVP 0.11.0 native `fillHeight`; Stage 0 remains printed-fit and Stage 2 remains focus with no frame/chrome. QVP re-layouts and resets the view when the flag changes.
 - Important boundary: QVP `fillHeight` opens line leading to fill vertical space without stretching glyphs; it does not widen the printed page. Width-first viewport optimization and measured phone/tablet bounds remain open. No device acceptance.
 - Source commit: `9d92be772de2e0054a0b8688ed176f4c5c6952bd`. Exact-head CI pending; no APK or emulator.
+
+
+
+## Pass 66 — canonical sidecar shared-ID check (2026-12-29)
+- QVP's published data format includes `w`, the quran-text shared word number. The adapter now requires it and validates it against the Hafs mapping for every sidecar key; a mismatch regression test was added.
+- The all-604 real-sidecar archive-backed test will verify the pinned release when CI downloads it. Exact-head CI pending; no APK/emulator.

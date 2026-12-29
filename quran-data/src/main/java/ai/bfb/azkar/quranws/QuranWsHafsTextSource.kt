@@ -80,11 +80,20 @@ object QuranWsHafsTextSource {
             val unexpected = (actualKeys - expectedKeys).take(5)
             "QVP sidecar/page word identity mismatch on page $pageNumber; missing=$missing unexpected=$unexpected."
         }
+        val mappedWordNumbers = actualKeys.associateWith(::sharedWordNumber)
         actualKeys.forEach { key ->
             val forms = sidecar.getJSONObject(key)
             require(forms.length() > 0) { "QVP sidecar has no text forms for $key." }
+            require(forms.has("w")) {
+                "QVP sidecar is missing the canonical shared word number for $key."
+            }
+            val expectedWordNumber = mappedWordNumbers.getValue(key)
+            require(forms.getInt("w") == expectedWordNumber) {
+                "QVP sidecar shared word number mismatch for $key; " +
+                    "expected=$expectedWordNumber actual=${forms.opt("w")}."
+            }
         }
-        return actualKeys.associateWith(::sharedWordNumber)
+        return mappedWordNumbers
     }
 
     /** The printed ayah count for a surah in this exact Hafs edition. */
