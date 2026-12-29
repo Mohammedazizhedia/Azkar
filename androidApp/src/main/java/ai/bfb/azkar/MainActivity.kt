@@ -1504,7 +1504,7 @@ private fun AzkarApp(
         AppearanceMode.DARK -> true
         AppearanceMode.SYSTEM -> isSystemInDarkTheme()
     }
-    val basePalette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDarkAppearance)
+    val basePalette = AzkarVisualTokens.paletteFor(appSettings.themeId, isDarkAppearance)
     // Legacy custom color preferences are intentionally isolated from the canonical palette.
     val customBackground: Color? = null
     val customSurface = customBackground?.let { backgroundColor ->
@@ -3681,7 +3681,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
             if (showHomeDashboard) {
                 // Home is a presentation of the global theme, not a second theme system.
                 val homeIsDark = isDarkAppearance
-                val homePalette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, homeIsDark)
+                val homePalette = AzkarVisualTokens.paletteFor(appSettings.themeId, homeIsDark)
                 AzkarAppearanceProvider(
                     fontScale = if (appSettings.homeAppearance.followGlobalTypography) appSettings.accessibility.fontScale else appSettings.homeAppearance.fontScale,
                     fontFamilyChoice = if (appSettings.homeAppearance.followGlobalTypography) appSettings.accessibility.fontFamily else appSettings.homeAppearance.fontFamily
@@ -4383,6 +4383,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                 cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                 adhkarCardDesign = appSettings.accessibility.adhkarCardDesign,
                 appearanceMode = appSettings.appearanceMode,
+                themeId = appSettings.themeId,
                 reduceMotion = appSettings.accessibility.reduceMotion,
                 hapticsEnabled = appSettings.accessibility.hapticsEnabled,
                 soundEnabled = appSettings.accessibility.soundEnabled,
@@ -4462,6 +4463,10 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                     appSettings = appSettings.copy(appearanceMode = mode)
                     persistAppSettings(appSettings)
                 },
+                onThemeId = { theme ->
+                    appSettings = appSettings.copy(themeId = theme)
+                    persistAppSettings(appSettings)
+                },
                 onQuranFont = { value ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(quranFontScale = value))
                     persistAppSettings(appSettings)
@@ -4501,6 +4506,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                     fontScale = AccessibilitySettings().fontScale
                     appSettings = appSettings.copy(
                         appearanceMode = AppearanceMode.SYSTEM,
+                        themeId = ThemeId.EMERALD_SANCTUARY,
                         accessibility = AccessibilitySettings()
                     )
                     persistAppSettings(appSettings)
@@ -5351,6 +5357,7 @@ private fun AppearanceSheet(
     onAdhkarCardDesign: (AdhkarCardDesign) -> Unit,
     onResetAppearance: () -> Unit,
     appearanceMode: AppearanceMode,
+    themeId: ThemeId,
     reduceMotion: Boolean,
     hapticsEnabled: Boolean,
     soundEnabled: Boolean,
@@ -5387,6 +5394,7 @@ private fun AppearanceSheet(
     onHaptics: (Boolean) -> Unit,
     onSound: (Boolean) -> Unit,
     onAppearanceMode: (AppearanceMode) -> Unit,
+    onThemeId: (ThemeId) -> Unit,
 ) {
     val previewContext = LocalContext.current
     var showResetConfirmation by remember { mutableStateOf(false) }
@@ -5420,10 +5428,22 @@ private fun AppearanceSheet(
                         FilterChip(selected = appearanceMode == AppearanceMode.LIGHT, onClick = { onAppearanceMode(AppearanceMode.LIGHT) }, label = { Text("فاتح") })
                         FilterChip(selected = appearanceMode == AppearanceMode.DARK, onClick = { onAppearanceMode(AppearanceMode.DARK) }, label = { Text("داكن") })
                     }
-                    Text("الثيم الموحد: الأسود والذهب المطفي", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Text("الثيمات الجاهزة — 12 هوية متكاملة", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    AzkarVisualTokens.selectableThemes.chunked(3).forEach { themeRow ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            themeRow.forEach { option ->
+                                FilterChip(
+                                    selected = themeId == option,
+                                    onClick = { onThemeId(option) },
+                                    label = { Text(AzkarVisualTokens.themeLabel(option), fontSize = 9.sp, maxLines = 1) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val lightPreview = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, false)
-                        val darkPreview = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, true)
+                        val lightPreview = AzkarVisualTokens.paletteFor(themeId, false)
+                        val darkPreview = AzkarVisualTokens.paletteFor(themeId, true)
                         listOf("فاتح" to lightPreview, "داكن" to darkPreview).forEach { (label, preview) ->
                             Column(
                                 Modifier.weight(1f).clip(RoundedCornerShape(13.dp))
@@ -5436,12 +5456,12 @@ private fun AppearanceSheet(
                                 Box(Modifier.fillMaxWidth().height(24.dp).clip(RoundedCornerShape(7.dp)).background(preview.surface).border(1.dp, preview.accent.copy(alpha = 0.5f), RoundedCornerShape(7.dp)))
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Box(Modifier.size(12.dp).clip(CircleShape).background(preview.accent))
-                                    Text("ذهب مطفي + أسود", color = preview.text, fontSize = 9.sp)
+                                    Text(AzkarVisualTokens.themeLabel(themeId), color = preview.text, fontSize = 9.sp)
                                 }
                             }
                         }
                     }
-                    Text("تم توحيد ألوان الشاشات على هذا النظام. التخصيصات اللونية القديمة محفوظة للتوافق فقط ولا تغيّر ألوان التطبيق.", color = palette.muted, fontSize = 10.sp)
+                    Text("يُطبّق الاختيار على شاشات التطبيق مع الاحتفاظ بوضع الفاتح والداكن.", color = palette.muted, fontSize = 10.sp)
                 }
             }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.surface).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
