@@ -218,3 +218,9 @@
 - [x] Display all six daily entry states, including partial completion and rest days.
 - [ ] Exact-head no-APK CI for responsive dashboard and dedicated calendar center.
 - [ ] Translation package installer, recording-specific offline rights, approved automatic Tasmee comparison and physical phone/tablet acceptance remain open.
+
+
+## Pass 62 — coordinator compile gate
+- [x] Replace the remaining suspend `cancelReminder` callable reference in `deletePlan` with an explicit call.
+- [ ] Exact-head CI must pass domain/data/UI/standalone host compile, tests and lint, including Passes 59–61.
+- [ ] Translation installer, offline recitation rights, automatic Tasmee comparison and physical-device acceptance remain open.

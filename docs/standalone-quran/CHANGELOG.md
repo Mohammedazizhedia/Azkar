@@ -149,3 +149,8 @@
 ## 2026-12-29 — Pass 61
 - Added display labels for all persisted calendar states, including partial completion and rest days.
 - Requested exact-head Kotlin/test/lint CI for the responsive dashboard and dedicated calendar center. No APK/emulator.
+
+
+## 2026-12-29 — Pass 62
+- Fixed the remaining suspend reminder cancellation callable reference reported by `:quran-domain:compileKotlin` in run `52509540646`.
+- Exact-head no-APK CI requested. No APK/emulator.

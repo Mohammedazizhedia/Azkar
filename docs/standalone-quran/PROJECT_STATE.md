@@ -212,3 +212,9 @@
 - Added localized labels for every persisted daily-plan state: planned, partial, completed, missed, rescheduled and rest day.
 - This keeps the calendar center aligned with the domain state model rather than silently omitting partial/rest entries.
 - Exact-head CI requested after responsive dashboard and dedicated calendar work. No APK or emulator.
+
+
+## Pass 62 — final suspend reminder call-site repair
+- The latest grouped CI run (`52509540646`) reached `:quran-domain:compileKotlin` and identified one remaining suspend callable reference in `QuranStudyCenterCoordinator.deletePlan` at the reminder-cancellation loop.
+- Replaced that final callable reference with an explicit suspend invocation inside the inline loop. This is the exact compile failure reported by CI; the new exact-head verification must confirm it and compile the added calendar/dashboard screens.
+- Responsive dashboard and dedicated calendar center are included in this verification. No APK or emulator.

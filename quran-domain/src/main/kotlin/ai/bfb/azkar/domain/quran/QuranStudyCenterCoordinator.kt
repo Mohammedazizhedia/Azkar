@@ -160,7 +160,7 @@ class QuranStudyCenterCoordinator(
         val until = if (throughDate.isBefore(plan.schedule.startDate)) plan.schedule.startDate else throughDate
         repository.dailyEntries(planId, plan.schedule.startDate, until)
             .mapNotNull { it.reminderId }
-            .forEach(calendarTime::cancelReminder)
+            .forEach { reminderId -> calendarTime.cancelReminder(reminderId) }
         repository.deletePlan(planId)
     }
 }
