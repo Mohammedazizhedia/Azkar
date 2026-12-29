@@ -1,8 +1,6 @@
 package ai.bfb.azkar.quran.standalone
 
 import ai.bfb.azkar.domain.quran.QuranAyahReference
-import ai.bfb.azkar.domain.quran.QuranMemorizationMistake
-import ai.bfb.azkar.domain.quran.QuranStudyCenterDataStore
 import ai.bfb.azkar.domain.quran.QuranTasmeeAttempt
 import ai.bfb.azkar.domain.quran.QuranSurahCatalog
 import ai.bfb.azkar.domain.quran.TextComparisonStatus
