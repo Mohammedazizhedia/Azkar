@@ -3407,10 +3407,10 @@ private fun AzkarApp(
                                     if (dailyPlanSessionDhikrIds != null) {
                                         planSessionDismissedIds = planSessionDismissedIds + dhikr.id
                                         scope.launch {
-                                            val result = snackbarHostState.showSnackbar("تم إخفاء الذكر من الجلسة", "تراجع", withDismissAction = true, duration = SnackbarDuration.Long)
-                                            if (result == SnackbarResult.ActionPerformed) {
-                                                planSessionDismissedIds = planSessionDismissedIds - dhikr.id
-                                            }
+                                            snackbarHostState.showSnackbar(
+                                                "تم إخفاء الذكر من الجلسة",
+                                                duration = SnackbarDuration.Short
+                                            )
                                         }
                                     } else {
                                         val operationId = persistVisibilityOperation(DhikrVisibilityOperationKind.HIDE, listOf(dhikr.id))
@@ -3418,14 +3418,10 @@ private fun AzkarApp(
                                         prefs.edit().putStringSet(dismissedPreferenceKey, nextHidden).apply()
                                         dismissedCompletedIds = nextHidden
                                         scope.launch {
-                                            val result = snackbarHostState.showSnackbar("تم إخفاء الذكر المكتمل", "تراجع", withDismissAction = true, duration = SnackbarDuration.Long)
-                                            if (result == SnackbarResult.ActionPerformed) {
-                                                if (operationId == null || !undoLatestVisibilityChange(operationId)) {
-                                                    val restored = dismissedCompletedIds - dhikr.id
-                                                    prefs.edit().putStringSet(dismissedPreferenceKey, restored).apply()
-                                                    dismissedCompletedIds = restored
-                                                }
-                                            }
+                                            snackbarHostState.showSnackbar(
+                                                "تم إخفاء الذكر المكتمل؛ يمكنك استرجاعه من زر استرجاع المخفي بالمجموعة",
+                                                duration = SnackbarDuration.Short
+                                            )
                                         }
                                     }
                                 }
