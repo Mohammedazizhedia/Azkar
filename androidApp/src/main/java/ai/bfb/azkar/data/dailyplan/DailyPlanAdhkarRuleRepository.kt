@@ -45,31 +45,55 @@ class DailyPlanAdhkarRuleRepository(
             val targetPlacement = newPlacement ?: rule.placement
             validatePlacement(targetPlacement)
             val updatedItem = replacement.copy(id = itemId, completed = existingItem.completed)
+            val targetRecurrence = if (updateSchedule) newRecurrence ?: rule.recurrence else rule.recurrence
             val next = bundle.routines.toMutableList()
-            if ((targetPlacement == rule.placement && !updateSchedule) || rule.items.size == 1) {
-                next[routineIndex] = rule.copy(
-                    placement = targetPlacement,
-                    revision = rule.revision + 1,
-                    recurrence = if (updateSchedule) newRecurrence ?: rule.recurrence else rule.recurrence,
-                    activeUntil = if (updateSchedule) newActiveUntil else rule.activeUntil,
-                    items = rule.items.map { if (it.id == itemId) updatedItem else it }
-                )
-            } else {
+            if (targetRecurrence is PlanRecurrence.Once) {
+                require(targetRecurrence.date == date) {
+                    "تاريخ الورد لمرة واحدة يجب أن يطابق تاريخ التعديل."
+                }
                 val remainingItems = rule.items.filterNot { it.id == itemId }
-                next[routineIndex] = rule.copy(revision = rule.revision + 1, items = remainingItems)
-                next.add(
-                    routineIndex + 1,
-                    rule.copy(
-                        id = UUID.randomUUID().toString(),
-                        revision = 1,
-                        placement = targetPlacement,
-                        recurrence = if (updateSchedule) newRecurrence ?: rule.recurrence else rule.recurrence,
-                        activeUntil = if (updateSchedule) newActiveUntil else rule.activeUntil,
-                        items = listOf(updatedItem)
-                    )
+                if (remainingItems.isEmpty()) next.removeAt(routineIndex)
+                else next[routineIndex] = rule.copy(revision = rule.revision + 1, items = remainingItems)
+                val scheduledId = if (remainingItems.isEmpty()) rule.id else UUID.randomUUID().toString()
+                val scheduled = ScheduledPlanRule(
+                    id = scheduledId,
+                    placement = targetPlacement,
+                    items = listOf(updatedItem),
+                    recurrence = targetRecurrence,
+                    activeFrom = date,
+                    activeUntil = if (updateSchedule) newActiveUntil else null,
+                    enabled = rule.enabled
                 )
+                bundle.copy(routines = next, scheduledRules = bundle.scheduledRules + scheduled) to Unit
+            } else {
+                require(newActiveUntil == null || newActiveUntil >= date || !updateSchedule) {
+                    "تاريخ نهاية القاعدة يجب ألا يسبق تاريخ التعديل."
+                }
+                if ((targetPlacement == rule.placement && !updateSchedule) || rule.items.size == 1) {
+                    next[routineIndex] = rule.copy(
+                        placement = targetPlacement,
+                        revision = rule.revision + 1,
+                        recurrence = targetRecurrence,
+                        activeUntil = if (updateSchedule) newActiveUntil else rule.activeUntil,
+                        items = rule.items.map { if (it.id == itemId) updatedItem else it }
+                    )
+                } else {
+                    val remainingItems = rule.items.filterNot { it.id == itemId }
+                    next[routineIndex] = rule.copy(revision = rule.revision + 1, items = remainingItems)
+                    next.add(
+                        routineIndex + 1,
+                        rule.copy(
+                            id = UUID.randomUUID().toString(),
+                            revision = 1,
+                            placement = targetPlacement,
+                            recurrence = targetRecurrence,
+                            activeUntil = if (updateSchedule) newActiveUntil else rule.activeUntil,
+                            items = listOf(updatedItem)
+                        )
+                    )
+                }
+                bundle.copy(routines = next) to Unit
             }
-            bundle.copy(routines = next) to Unit
         } else {
             val index = bundle.scheduledRules.indexOfFirst { it.id == ruleId }
             require(index >= 0) { "قاعدة الذكر المجدولة غير موجودة." }
@@ -79,29 +103,55 @@ class DailyPlanAdhkarRuleRepository(
             val targetPlacement = newPlacement ?: rule.placement
             validatePlacement(targetPlacement)
             val updatedItem = replacement.copy(id = itemId, completed = existingItem.completed)
+            val targetRecurrence = if (updateSchedule) newRecurrence ?: rule.recurrence else rule.recurrence
             val next = bundle.scheduledRules.toMutableList()
-            if ((targetPlacement == rule.placement && !updateSchedule) || rule.items.size == 1) {
-                next[index] = rule.copy(
-                    placement = targetPlacement,
-                    recurrence = if (updateSchedule) newRecurrence ?: rule.recurrence else rule.recurrence,
-                    activeUntil = if (updateSchedule) newActiveUntil else rule.activeUntil,
-                    items = rule.items.map { if (it.id == itemId) updatedItem else it }
-                )
-            } else {
+            if (targetRecurrence !is PlanRecurrence.Once) {
+                require(updateSchedule) { "لا يمكن تحويل موعد منفرد إلى تكرار دون تحديث الجدول." }
+                require(newActiveUntil == null || newActiveUntil >= date) {
+                    "تاريخ نهاية القاعدة يجب ألا يسبق تاريخ التعديل."
+                }
                 val remainingItems = rule.items.filterNot { it.id == itemId }
-                next[index] = rule.copy(items = remainingItems)
-                next.add(
-                    index + 1,
-                    rule.copy(
-                        id = UUID.randomUUID().toString(),
-                        placement = targetPlacement,
-                        recurrence = if (updateSchedule) newRecurrence ?: rule.recurrence else rule.recurrence,
-                        activeUntil = if (updateSchedule) newActiveUntil else rule.activeUntil,
-                        items = listOf(updatedItem)
-                    )
+                if (remainingItems.isEmpty()) next.removeAt(index)
+                else next[index] = rule.copy(items = remainingItems)
+                val routineId = if (remainingItems.isEmpty()) rule.id else UUID.randomUUID().toString()
+                val routine = RoutineTemplateRule(
+                    id = routineId,
+                    revision = 1,
+                    placement = targetPlacement,
+                    items = listOf(updatedItem),
+                    activeFrom = date,
+                    activeUntil = newActiveUntil,
+                    enabled = rule.enabled,
+                    recurrence = targetRecurrence
                 )
+                bundle.copy(scheduledRules = next, routines = bundle.routines + routine) to Unit
+            } else {
+                require(targetRecurrence.date == date) {
+                    "تاريخ الورد لمرة واحدة يجب أن يطابق تاريخ التعديل."
+                }
+                if ((targetPlacement == rule.placement && !updateSchedule) || rule.items.size == 1) {
+                    next[index] = rule.copy(
+                        placement = targetPlacement,
+                        recurrence = targetRecurrence,
+                        activeUntil = if (updateSchedule) newActiveUntil else rule.activeUntil,
+                        items = rule.items.map { if (it.id == itemId) updatedItem else it }
+                    )
+                } else {
+                    val remainingItems = rule.items.filterNot { it.id == itemId }
+                    next[index] = rule.copy(items = remainingItems)
+                    next.add(
+                        index + 1,
+                        rule.copy(
+                            id = UUID.randomUUID().toString(),
+                            placement = targetPlacement,
+                            recurrence = targetRecurrence,
+                            activeUntil = if (updateSchedule) newActiveUntil else rule.activeUntil,
+                            items = listOf(updatedItem)
+                        )
+                    )
+                }
+                bundle.copy(scheduledRules = next) to Unit
             }
-            bundle.copy(scheduledRules = next) to Unit
         }
     }
 
