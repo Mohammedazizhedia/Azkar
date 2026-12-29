@@ -196,3 +196,8 @@
 
 ## 2026-12-29 — Pass 71
 - Corrected the custom weekday test fixture: its selected weekdays now match its Monday/Wednesday/Friday expected dates.
+
+
+## 2026-12-29 — Pass 72
+- Requested a new exact-head no-APK CI run after the center visibility, calendar, package loading, rights-state and Kotlin/test fixes.
+- No APK or emulator.

@@ -279,3 +279,12 @@
 ## Pass 71 — recurrence test fixture
 - [x] Align custom weekday test input with the asserted ISO weekdays (Monday=1, Wednesday=3, Friday=5); preserve production schedule semantics.
 - [ ] Re-run exact-head no-APK CI after the compile and test-fixture corrections.
+
+
+## Pass 72 — exact-head acceptance gate
+- [x] Responsive dashboard and all 16 center destinations visible/searchable.
+- [x] Dedicated calendar center and origin-preserving navigation.
+- [x] Expose loading/empty/error/rights/comparison states for centers with incomplete content or blocked capabilities.
+- [x] Correct compile and recurrence-test issues reported by the previous CI run.
+- [ ] Pass exact-head unit tests, Android test compilation, Kotlin compilation and lint.
+- [ ] Licensed translation installer, recording-specific offline audio redistribution clearance, automatic Tasmee comparison, and physical-device accessibility/lifecycle acceptance remain open.

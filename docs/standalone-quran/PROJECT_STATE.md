@@ -262,3 +262,9 @@
 
 ## Pass 71 — correct custom weekday test fixture
 - CI showed the test fixture supplied Tuesday/Wednesday/Friday (`2,3,5`) while asserting Monday/Wednesday/Friday (`1,3,5`). Updated the fixture to match its asserted Java LocalDate weekday values; the production recurrence logic correctly uses ISO weekday numbering Monday=1 through Sunday=7.
+
+
+## Pass 72 — grouped verification after center completion slice
+- Latest source head includes responsive 16-destination dashboard, dedicated standalone monthly calendar with plan-center return navigation, visible Tasmee comparison state, recitation search/loading and rights states, package-center loading/retry, and explicit pending translation/audio package status cards.
+- Compile corrections: explicit plan-list decoder generic; removed invalid explicit Compose `layout.weight` imports; corrected the custom weekday test fixture to Monday/Wednesday/Friday ISO values.
+- Requesting exact-head Kotlin tests, Android test compilation, compile and lint. No APK, emulator or device run.
