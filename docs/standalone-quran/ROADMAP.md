@@ -51,3 +51,8 @@
 
 - [x] Moved the Quran.ws native QVP page surface and QTD1 Tajweed adapter into :quran-reader-ui; preserved original source in the legacy-quran-reader archive. Host supplies the pinned QVP AAR at runtime.
 - [x] Updated the signed Quran catalog/tafsir validation script to read the public key from the host trust provider.
+
+- [x] Added QuranStudyCenterCoordinator for plan creation, schedule materialization, host reminders, verified/idempotent reading progress, controlled rescheduling, pause/resume and deletion.
+- [x] Added canonical target-to-ayah-range resolution and sequential daily allocations; khatmah plans use sequential allocation.
+- [x] Corrected month-end and leap-day recurrence behavior and added boundary tests.
+- [x] Updated catalog signing/verification scripts and tests to consume QuranCatalogTrust.kt.
