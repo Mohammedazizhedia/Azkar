@@ -2,7 +2,6 @@ package ai.bfb.azkar.quran.standalone
 
 import ai.bfb.azkar.domain.quran.QuranAyahReference
 import ai.bfb.azkar.domain.quran.QuranTasmeeAttempt
-import ai.bfb.azkar.domain.quran.QuranSurahCatalog
 import ai.bfb.azkar.domain.quran.TextComparisonStatus
 import ai.bfb.azkar.quran.ui.QuranTasmeeCardState
 import ai.bfb.azkar.quran.ui.QuranTasmeeCenterScreen
@@ -159,7 +158,7 @@ fun QuranStandaloneTasmeeScreen(host: QuranStandaloneHostServices, onBack: () ->
             }) { Text("رجوع", color = Color(0xFFC6A66A)) }
             error?.let { Text(it, color = Color(0xFFE6A09A), fontSize = 11.sp) }
             if (isRecording) {
-                Text("التسجيل جارٍ • سورة ${QuranSurahCatalog.name(requireNotNull(pendingReference).surah)} • آية ${pendingReference!!.ayah}",
+                Text("التسجيل جارٍ • سورة ${surahName(requireNotNull(pendingReference).surah)} • آية ${pendingReference!!.ayah}",
                     color = Color(0xFFE7E0D1), fontSize = 14.sp)
                 Button(onClick = {
                     val reference = pendingReference
@@ -200,7 +199,7 @@ fun QuranStandaloneTasmeeScreen(host: QuranStandaloneHostServices, onBack: () ->
                     val reference = attempt.references.first()
                     QuranTasmeeCardState(
                         id = attempt.id,
-                        title = "سورة ${QuranSurahCatalog.name(reference.surah)} • آية ${reference.ayah}",
+                        title = "سورة ${surahName(reference.surah)} • آية ${reference.ayah}",
                         dateLabel = Instant.ofEpochMilli(attempt.createdAtEpochMillis).atZone(ZoneId.systemDefault()).toLocalDate().toString(),
                         durationLabel = "${(attempt.durationMillis / 1000L)} ثانية",
                         mistakeCount = attempt.mistakes.size,
@@ -239,7 +238,7 @@ fun QuranStandaloneTasmeeScreen(host: QuranStandaloneHostServices, onBack: () ->
 
     if (recordDialogOpen) {
         QuranTasmeeRecordDialog(
-            surahAyahCount = ai.bfb.azkar.data.quranws.QuranWsHafsTextSource::surahAyahCount,
+            surahAyahCount = ai.bfb.azkar.quranws.QuranWsHafsTextSource::surahAyahCount,
             onDismiss = { recordDialogOpen = false },
             onStart = { reference ->
                 recordDialogOpen = false
