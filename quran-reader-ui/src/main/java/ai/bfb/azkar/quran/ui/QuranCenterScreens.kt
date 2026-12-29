@@ -13,9 +13,14 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -249,11 +254,27 @@ fun QuranTopicsCenterScreen(
     modifier: Modifier = Modifier,
     onCreateTopic: (() -> Unit)? = null
 ) {
+    var searchQuery by remember { mutableStateOf("") }
+    val visibleTopics = topics.filter { topic ->
+        searchQuery.isBlank() ||
+            topic.title.contains(searchQuery.trim(), ignoreCase = true) ||
+            topic.description.contains(searchQuery.trim(), ignoreCase = true) ||
+            topic.sourceEdition.contains(searchQuery.trim(), ignoreCase = true)
+    }
     CenterScaffold("موضوعات القرآن", "موضوعات موثقة مرتبطة بمواضع الآيات", modifier) {
+        item {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = { Text("ابحث في الموضوعات") }
+            )
+        }
         if (onCreateTopic != null) item {
             Button(onClick = onCreateTopic) { Text("إضافة موضوع") }
         }
-        items(topics, key = { it.id }) { topic ->
+        items(visibleTopics, key = { it.id }) { topic ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = { onOpenTopic(topic.id) },
@@ -267,6 +288,7 @@ fun QuranTopicsCenterScreen(
             }
         }
         if (topics.isEmpty()) item { EmptyCenterState("الموضوعات غير متاحة بعد", "ستُعرض الموضوعات بعد تثبيت قاعدة بيانات موثقة.") }
+        else if (visibleTopics.isEmpty()) item { EmptyCenterState("لا توجد نتائج", "جرّب كلمة بحث أخرى.") }
     }
 }
 

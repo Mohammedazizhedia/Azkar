@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -47,6 +48,7 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
     var isPlaying by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
+    var searchQuery by remember { mutableStateOf("") }
     var downloadedSurahSets by remember { mutableStateOf<Map<String, Set<Int>>>(emptyMap()) }
 
     DisposableEffect(player) {
@@ -75,8 +77,20 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
             TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
             if (loading) Text("جارٍ تحميل فهرس القراء…", color = Color(0xFFE7E0D1))
             error?.let { Text(it, color = Color(0xFFE6A09A), fontSize = 11.sp) }
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = { Text("ابحث باسم القارئ أو الرواية") }
+            )
+            val visibleRecitations = recitations.filter { item ->
+                searchQuery.isBlank() ||
+                    item.reciterName.contains(searchQuery.trim(), ignoreCase = true) ||
+                    item.recitationName.contains(searchQuery.trim(), ignoreCase = true)
+            }
             QuranRecitationCenterScreen(
-                recitations = recitations.map { item ->
+                recitations = visibleRecitations.map { item ->
                     QuranRecitationCardState(
                         code = item.code,
                         reciter = item.reciterName,
