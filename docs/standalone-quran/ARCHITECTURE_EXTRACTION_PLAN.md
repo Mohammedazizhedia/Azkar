@@ -146,3 +146,5 @@ The previous extraction-only roadmap has been superseded by the broader product 
 This does not mean the centers or standalone app are complete. The screens still need durable persistence, real reader/content/audio integrations, host navigation and end-to-end workflows. :quranApp is not yet created. Preserve the existing Azkar reader as rollback and keep main untouched.
 
 Next implementation slice: durable host-scoped center storage and event-ledger implementation, then connect the reader and center workflows to it.
+
+- The native Quran.ws QVP page surface and QTD1 Tajweed renderer adapter now live in :quran-reader-ui, with original files archived and host-provided pinned renderer runtime. This is a real reader rendering component extraction; the larger QuranReaderScreen navigation/study shell remains host-coupled and is not yet extracted.
