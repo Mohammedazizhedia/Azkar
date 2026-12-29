@@ -158,3 +158,13 @@
 - [ ] Pass exact-main unit tests, Android-test compilation, Kotlin compilation, and lint.
 - [ ] User reviews selected-date and lifetime totals on phone and MatePad.
 - APK and emulator remain disabled unless explicitly requested.
+
+
+## Milestone 15 — Focus-mode Adhkar review
+- [x] Inspect both inline focused-reader and full-screen session counter implementations.
+- [x] Remove the default press/ripple overlay from both counter surfaces.
+- [x] Improve full-screen counter text contrast and stop incrementing after target completion.
+- [x] Clarify the session total label and review progress/session persistence paths.
+- [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
+- [ ] Review counter taps, toolbar reveal/hide, target completion, previous/next navigation, resume, and finish on phone and MatePad in portrait and landscape.
+- APK and emulator remain disabled unless explicitly requested.
