@@ -54,6 +54,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var summary by remember { mutableStateOf(StandaloneCenterSummary()) }
                 var plans by remember { mutableStateOf<List<QuranStudyPlan>>(emptyList()) }
                 var selectedCenter by remember { mutableStateOf<QuranCenterDestination?>(null) }
+                var readerOpen by remember { mutableStateOf(false) }
                 var editorKind by remember { mutableStateOf<QuranPlanKind?>(null) }
                 var loadError by remember { mutableStateOf<String?>(null) }
 
@@ -84,11 +85,21 @@ class QuranStandaloneActivity : ComponentActivity() {
                 LaunchedEffect(host) { refreshCenterData() }
                 BackHandler(enabled = editorKind != null) { editorKind = null }
                 BackHandler(enabled = editorKind == null && selectedCenter != null) { selectedCenter = null }
+                BackHandler(enabled = editorKind == null && selectedCenter == null && readerOpen) { readerOpen = false }
 
                 val center = selectedCenter
-                if (center == null) {
+                if (readerOpen && center == null) {
+                    QuranStandaloneReaderScreen(
+                        host = host,
+                        onBack = { readerOpen = false },
+                        onOpenCenter = { selectedCenter = it }
+                    )
+                } else if (center == null) {
                     QuranCentersDashboard(
-                        onOpenCenter = { selectedCenter = it },
+                        onOpenCenter = {
+                            if (it == QuranCenterDestination.MUSHAF) readerOpen = true
+                            else selectedCenter = it
+                        },
                         statusSummary = loadError ?: summary.dashboardLabel()
                     )
                 } else {
