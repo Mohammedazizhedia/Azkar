@@ -1,0 +1,162 @@
+package ai.bfb.azkar.quran.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+enum class QuranCenterDestination {
+    MUSHAF, WIRD, KHATMAH, HIFZ, MURAJAAH, TASMEE,
+    TAFSIR, TRANSLATIONS, WORD_MEANINGS, TOPICS, RECITATIONS,
+    DOWNLOADS, PERSONAL_LIBRARY, STATISTICS, SETTINGS
+}
+
+private data class CenterItem(
+    val destination: QuranCenterDestination,
+    val title: String,
+    val subtitle: String,
+    val symbol: String
+)
+
+private val centerSections = listOf(
+    "القراءة والدراسة" to listOf(
+        CenterItem(QuranCenterDestination.MUSHAF, "المصحف", "قراءة وتصفح وتدبر", "۞"),
+        CenterItem(QuranCenterDestination.TAFSIR, "التفسير", "تفاسير متعددة ومقارنة", "ت"),
+        CenterItem(QuranCenterDestination.TRANSLATIONS, "الترجمات", "معاني القرآن بلغات مختلفة", "文"),
+        CenterItem(QuranCenterDestination.WORD_MEANINGS, "معاني الكلمات", "المفردات والجذور", "ك"),
+        CenterItem(QuranCenterDestination.TOPICS, "موضوعات القرآن", "فهرسة موضوعية للآيات", "◈")
+    ),
+    "الأوراد والختمات" to listOf(
+        CenterItem(QuranCenterDestination.WIRD, "مركز الأوراد", "خطط متعددة ومواعيد وإنجاز", "و"),
+        CenterItem(QuranCenterDestination.KHATMAH, "إدارة الختمات", "ختمات متوازية وتوزيع تلقائي", "خ"),
+        CenterItem(QuranCenterDestination.STATISTICS, "الإحصائيات", "الإنجاز والتقارير والسجل", "▥")
+    ),
+    "الحفظ والتسميع" to listOf(
+        CenterItem(QuranCenterDestination.HIFZ, "الحفظ الجديد", "إخفاء وكشف واختبارات", "ح"),
+        CenterItem(QuranCenterDestination.MURAJAAH, "المراجعة", "جدولة ذكية لمواضع الضعف", "م"),
+        CenterItem(QuranCenterDestination.TASMEE, "التسميع", "تسجيل ومراجعة الأخطاء", "◉")
+    ),
+    "الصوت والمكتبة" to listOf(
+        CenterItem(QuranCenterDestination.RECITATIONS, "مكتبة القراء", "الروايات والسور والتشغيل", "♫"),
+        CenterItem(QuranCenterDestination.DOWNLOADS, "مركز التنزيل", "الحزم والتحديثات والمساحة", "↓"),
+        CenterItem(QuranCenterDestination.PERSONAL_LIBRARY, "مكتبتي", "العلامات والملاحظات والمحفوظات", "▤"),
+        CenterItem(QuranCenterDestination.SETTINGS, "الإعدادات", "المظهر والخط والتنبيهات", "⚙")
+    )
+)
+
+private val Ink = Color(0xFF101512)
+private val Gold = Color(0xFFC6A66A)
+private val Muted = Color(0xFF9A9B91)
+private val Panel = Color(0xFF1B211D)
+
+/** Host-neutral entry point. Navigation, repositories and calendar/time are supplied by the host. */
+@Composable
+fun QuranCentersDashboard(
+    onOpenCenter: (QuranCenterDestination) -> Unit,
+    modifier: Modifier = Modifier,
+    title: String = "الموسوعة القرآنية",
+    subtitle: String = "المصحف • الأوراد • الحفظ • الدراسة"
+) {
+    Surface(modifier = modifier.fillMaxSize(), color = Ink) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
+            item {
+                Column(Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 4.dp)) {
+                    Text(title, color = Gold, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                    Text(subtitle, color = Muted, fontSize = 12.sp)
+                    Spacer(Modifier.size(14.dp))
+                    Card(
+                        modifier = Modifier.fillMaxWidth().clickable { onOpenCenter(QuranCenterDestination.MUSHAF) },
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = Panel)
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(20.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            Box(
+                                Modifier.size(64.dp).background(Color(0xFF242C25), RoundedCornerShape(18.dp)),
+                                contentAlignment = Alignment.Center
+                            ) { Text("۞", color = Gold, fontSize = 36.sp) }
+                            Column(Modifier.weight(1f)) {
+                                Text("متابعة القراءة", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                Text("افتح المصحف من آخر موضع وصلت إليه", color = Muted, fontSize = 11.sp)
+                            }
+                            Text("‹", color = Gold, fontSize = 28.sp)
+                        }
+                    }
+                }
+            }
+            items(centerSections) { section ->
+                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Text(section.first, color = Gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    val rows = section.second.chunked(2)
+                    rows.forEach { rowItems ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            rowItems.forEach { item ->
+                                CenterCard(item, Modifier.weight(1f)) { onOpenCenter(item.destination) }
+                            }
+                            if (rowItems.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+            item {
+                Text(
+                    "المحتوى القرآني يُعرض وفق مصدره وإصداره وتغطيته، ولا تُستبدل طبعة أو رواية بأخرى دون اختيار.",
+                    color = Muted, fontSize = 10.sp, lineHeight = 16.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CenterCard(item: CenterItem, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Card(
+        modifier = modifier.fillMaxWidth().aspectRatio(1.28f).clickable(onClick = onClick),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = Panel),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(
+            Modifier.fillMaxSize().padding(13.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(item.symbol, color = Gold, fontSize = 27.sp)
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(item.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(item.subtitle, color = Muted, fontSize = 9.sp, lineHeight = 13.sp)
+            }
+        }
+    }
+}
