@@ -6,7 +6,6 @@ import ai.bfb.azkar.domain.quran.QuranHifzMastery
 import ai.bfb.azkar.domain.quran.QuranMaskMode
 import ai.bfb.azkar.domain.quran.QuranMemorizationSession
 import ai.bfb.azkar.domain.quran.QuranStudyCenterEngine
-import ai.bfb.azkar.domain.quran.QuranSurahCatalog
 import ai.bfb.azkar.domain.quran.QuranWordMask
 import ai.bfb.azkar.quran.ui.QuranHifzCenterScreen
 import ai.bfb.azkar.quran.ui.QuranHifzEntryDialog
@@ -138,7 +137,7 @@ fun QuranStandaloneHifzScreen(
                     dueReviews = due.map { item ->
                         QuranReviewCardState(
                             key = "${item.reference.surah}:${item.reference.ayah}",
-                            referenceLabel = "سورة ${QuranSurahCatalog.name(item.reference.surah)} • آية ${item.reference.ayah}",
+                            referenceLabel = "سورة ${(corpus?.surahArabicNames?.get(item.reference.surah) ?: "سورة ${item.reference.surah}")} • آية ${item.reference.ayah}",
                             masteryPercent = item.masteryPercent,
                             dueLabel = item.nextReviewAtEpochMillis?.let {
                                 Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate().toString()
