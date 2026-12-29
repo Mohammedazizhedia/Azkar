@@ -203,3 +203,13 @@
 - [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
 - [ ] Review header spacing, truncation, and touch targets on phone and Huawei MatePad in portrait and landscape.
 - No APK or emulator unless explicitly requested.
+
+
+## Milestone 17 — Adhkar Cover Mode
+- [x] Add a dedicated Cover Mode separate from Focus Mode and Quran immersive mode.
+- [x] Hide group/app chrome and bottom navigation while reading; reclaim system-bar inset space and request immersive-sticky system bars.
+- [x] Add a visible exit affordance and Back-to-exit behavior.
+- [x] Keep existing adhkar cards, counters, targets, group membership, and persistence semantics unchanged.
+- [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
+- [ ] Verify text fit, system-bar restoration, tap-to-reveal chrome, Back exit, and rotation on phone and Huawei MatePad in portrait and landscape.
+- No APK or emulator unless explicitly requested.
