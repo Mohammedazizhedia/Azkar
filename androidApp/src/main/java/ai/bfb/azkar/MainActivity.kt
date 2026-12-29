@@ -1535,7 +1535,7 @@ private fun AzkarApp(
         )
     } ?: basePalette.surface
     val glassSettings = appSettings.accessibility
-    val useGlassSurfaces = appSettings.themeId != ThemeId.AURORA_A && glassSettings.glassEnabled
+    val useGlassSurfaces = glassSettings.glassEnabled
     val opaqueGlassSurface = customSurface
     val materialOpacityFactor = when (glassSettings.glassMaterial) {
         GlassMaterial.FROSTED -> 1.0f
@@ -5419,7 +5419,7 @@ private fun AppearanceSheet(
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
             Text("استوديو المظهر", color = palette.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text("تحكم في وضع العرض والخطوط وتنسيق البطاقات وإمكانية الاستخدام.", color = palette.muted, fontSize = 13.sp)
-            var expandedStudioSections by remember { mutableStateOf(setOf("theme", "typography", "home", "accessibility")) }
+            var expandedStudioSections by remember { mutableStateOf(setOf("theme")) }
             val savedAccentColors = remember(previewContext) {
                 androidx.compose.runtime.mutableStateListOf<String>().apply {
                     val stored = previewContext.getSharedPreferences("azkar_appearance_presets", Context.MODE_PRIVATE)
