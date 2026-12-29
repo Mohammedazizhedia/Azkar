@@ -113,6 +113,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -1898,6 +1899,12 @@ private fun AzkarApp(
         recordCounterEvent(undoPlacementId, canonicalDhikrId, -1, completedEntry.previousCount, completedEntry.target, undoEventId)
         return true
     }
+
+    fun undoAllDhikrCompletions() {
+        // Each successful call consumes exactly one stack entry; keep undoing until empty.
+        while (undoLastDhikrCompletion()) Unit
+    }
+
     val listState = rememberLazyListState()
     fun createGlobalAdhkarLaunch(
         origin: AdhkarLaunchOrigin,
@@ -2939,17 +2946,20 @@ private fun AzkarApp(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.End
                     ) {
-                        Text(
-                            "يمكنك التراجع عن آخر ${activeCompletionUndoStack.size} أذكار مكتملة",
-                            color = palette.muted,
-                            fontSize = 10.sp,
-                            modifier = Modifier.weight(1f)
-                        )
-                        TextButton(onClick = { undoLastDhikrCompletion() }) {
-                            Icon(Icons.Default.Undo, contentDescription = null)
-                            Spacer(Modifier.width(4.dp))
-                            Text("تراجع (${activeCompletionUndoStack.size})")
+                        Box(
+                            modifier = Modifier.combinedClickable(
+                                role = Role.Button,
+                                onClick = { undoLastDhikrCompletion() },
+                                onLongClick = { undoAllDhikrCompletions() }
+                            ).padding(horizontal = 12.dp, vertical = 8.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Undo, contentDescription = null, tint = palette.accent)
+                                Spacer(Modifier.width(5.dp))
+                                Text("تراجع (${activeCompletionUndoStack.size})", color = palette.accent, fontSize = 12.sp)
+                            }
                         }
+                        Text("ضغطة: خطوة · مطول: الكل", color = palette.muted, fontSize = 9.sp)
                     }
                 }
                 Surface(
@@ -3546,33 +3556,14 @@ private fun AzkarApp(
                                                 prefs.edit().putStringSet(hiddenPreferenceKey, hidden).apply()
                                                 hiddenCompletedIds = hidden
                                             }
-                                            scope.launch {
-                                                val result = snackbarHostState.showSnackbar(
-                                                    message = "اكتمل الذكر وتم إخفاؤه",
-                                                    actionLabel = "تراجع",
-                                                    withDismissAction = true,
-                                                    duration = SnackbarDuration.Long
-                                                )
-                                                if (result == SnackbarResult.ActionPerformed) {
-                                                    undoLastDhikrCompletion(undoEntry.eventId)
-                                                }
-                                            }
+                                            // Undo is centralized in the persistent group-level button.
+                                            // Do not interrupt every completion with an undo snackbar.
                                         }
                                         CompletionBehavior.ADVANCE_WITH_UNDO -> {
                                             val currentIndex = visibleAdhkar.indexOfFirst { it.id == dhikr.id }
                                             scope.launch {
                                                 if (currentIndex >= 0 && currentIndex + 1 < visibleAdhkar.size) {
                                                     listState.animateScrollToItem(currentIndex + 1)
-                                                }
-                                                val result = snackbarHostState.showSnackbar(
-                                                    message = "اكتمل الذكر",
-                                                    actionLabel = "تراجع",
-                                                    withDismissAction = true,
-                                                    duration = SnackbarDuration.Long
-                                                )
-                                                if (result == SnackbarResult.ActionPerformed) {
-                                                    undoLastDhikrCompletion(undoEntry.eventId)
-                                                    if (currentIndex >= 0) listState.animateScrollToItem(currentIndex)
                                                 }
                                             }
                                         }
