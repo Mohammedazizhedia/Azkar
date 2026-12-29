@@ -529,3 +529,6 @@
 - [ ] User device review on phone and Huawei tablet; no APK or emulator unless explicitly requested.
 
 <!-- [verify] Main Home Serenity identity + 12 ready-made themes; no APK or emulator -->
+
+- [x] Align rotating adhkar interval with Android's 15-minute periodic refresh minimum; migrate older shorter saved values upward and test the constraint.
+- [ ] Verify current-main compilation, unit tests, Android test compilation and lint after renderer integration.

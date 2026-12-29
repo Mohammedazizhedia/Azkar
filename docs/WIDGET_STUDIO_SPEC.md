@@ -255,3 +255,8 @@ The user approved a single Widget Factory model with these decisions:
 - Per-element visibility, text/background colors, opacity and font size are applied in Glance. Arabic/Latin font-family preferences remain persisted but not yet applied to RemoteViews text.
 - Geometry limitation: current Glance output uses vertical RemoteViews flow; freeform coordinates currently influence ordering only (y then x). True normalized positioning, width/height geometry and smart-grid rows remain open work. Glance supports Box/Row/Column layouts rather than an arbitrary Compose canvas.
 - Next: responsive row/column layout mapping for canvas geometry, followed by remaining data adapters and multi-instance launcher-size validation.
+
+
+### Rotation and refresh policy
+- Rotating saved adhkar uses 15-minute minimum increments up to 24 hours. This aligns with WorkManager's minimum periodic interval; older saved values below 15 minutes are clamped to 15 minutes on load.
+- Android may defer periodic work, so the configured interval is a best-effort refresh target, not a precise alarm or guaranteed exact-time rotation.
