@@ -65,3 +65,6 @@
 - Isolated standalone recitation downloads from Azkar's recitation storage while preserving existing host defaults.
 - Made reader bookmark saving idempotent.
 - Fixed QVP AAR subproject references in both host Gradle files.
+
+- Added optional labels for saved Mushaf bookmarks and made the save action non-destructive.
+- Kept download card installation status synchronized with worker completion.
