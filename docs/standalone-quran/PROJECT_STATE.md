@@ -27,3 +27,7 @@
 - The full-surah download worker checks HTTP 200/206 response size against the published byte count, checks range totals on 206, checks resumed 416 partial files against the same total and SHA-256, and verifies the completed partial file SHA-256 before atomic promotion.
 - Parser tests now cover valid provider integrity metadata, untrusted hosts and missing size/hash metadata.
 - Exact-head CI is pending. This is a transfer-integrity improvement, not a grant of redistribution rights; recording-level offline rights remain open. No APK/device test; main untouched.
+
+
+## Verification request — latest code head
+- Request exact-head CI for QVL-required installed-readiness and MP3Quran publisher byte-count/SHA-256 download enforcement. The code commits themselves did not carry the workflow's [verify] trigger, so earlier push runs were intentionally skipped; this marker queues the full no-APK verification now.
