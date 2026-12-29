@@ -1,3 +1,8 @@
+## Daily Plan quick-completion button placement — 2026-12-29
+- Restored the intended quick-completion action for adhkar targets of 100+ and moved it inline beside the achieved/target counter, not below the counter block.
+- The action remains visible only while achieved is below target; pressing it records the target value through the existing progress store and refreshes the plan. Smaller targets and completed items do not show it.
+- Code committed to main; exact-main CI verification pending. No APK and no emulator.
+
 ## Daily Plan V13 tree selection and group linking — 2026-12-29
 - Restored the original group-first workflow removed by the `Make Daily Plan link saved adhkar groups only` change: create a group from V13 selections, save it through the unified group manager, and link it to the daily plan; existing saved groups can still be linked explicitly.
 - The selector now exposes the V13 source hierarchy, starts collapsed, expands collection → subgroup → dhikr, supports selecting whole collections/subgroups or individual adhkar, and preserves multiple subgroup memberships without duplicating a selected dhikr.
