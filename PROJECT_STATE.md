@@ -1,6 +1,6 @@
 ## Unified palette follow-up — 2026-12-29
-- Latest source HEAD before this verification marker: `285a0bb5`.
-- The full palette/UI cleanup and compile fixes are on `main`; verify Kotlin compilation, unit tests, Android-test compilation, and lint against this exact tree.
+- Follow-up implementation after the first failed CI also removed dormant palette selection state and legacy HEX callbacks from the AppearanceSheet API.
+- Verify Kotlin compilation, unit tests, Android-test compilation, and lint against this exact tree.
 - Do not build an APK or run an emulator for this verification.
 
 - Home image protection overlay also uses canonical matte black; independent saved overlay colors are isolated from rendering. Source commit: `ce350b39`. Re-run exact-main no-APK checks; no emulator/APK.
@@ -8,7 +8,7 @@
 - Follow-up isolation: retired light/dark multi-theme tables are now private and disconnected; `paletteFor` is the only active palette resolver. Source commit: `1950a5e0`. Re-run no-APK verification against the exact current `main` HEAD; no emulator/APK.
 
 ## Theme consolidation implementation — exact-main verification pending
-- Source implementation commits: canonical palette `34e9f733`, app/home routing `3a8e50da`, both-mode matte relief `158709ef` / `99fb43c1`, appearance UI isolation `d3ee1349`, and compile-safety correction `75507305`.
+- Source implementation commits include canonical palette routing, retired palette-table removal, widget/Home renderer consolidation, settings cleanup, and compile-safety corrections; all are on `main`.
 - Regression test added at `androidApp/src/test/java/ai/bfb/azkar/AzkarUnifiedPaletteTest.kt`.
 - Documentation commits record the new single-theme contract. Latest main verification must compile this exact tree; previous runs were skipped because their commits did not request the no-APK verification path.
 - No APK build and no emulator requested.
