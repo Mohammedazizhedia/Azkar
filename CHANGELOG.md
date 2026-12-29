@@ -160,3 +160,10 @@
 - Uses QVP's native `viewZoomAbout` and `viewClamp`; it keeps the printed page artwork intact, clamps the page to avoid blank edge strips, reapplies the target after viewport resizing, and restores the fitted view when leaving Focus.
 - No Quran text/source, page assets, navigation, selection, bookmarks, or Daily Plan data changed.
 - Exact-main verification run `52455846383` was queued at handoff. No APK, emulator, or physical-device validation was run.
+
+
+## 2026-12-29 — Mushaf original/3D card presentation
+- Corrected the global 3D-card switch so Juz/Hizb and page-number navigation tiles actually return to their flat/original presentation when 3D is disabled.
+- Corrected the Juz tile so it follows the global 3D switch rather than the Surah-card-only switch. The page-number and Surah tiles now consistently remove their raised surface, border, and elevation when their effective 3D setting is off.
+- All navigation click actions remain active in both presentations.
+- Source commit: `3262bbc1b78173767d89a0ff19fcc23883a4179a`. Exact-main verification is pending; no APK/emulator/device acceptance.
