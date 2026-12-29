@@ -53,6 +53,12 @@ class QuranStandaloneDownloadRepository(context: Context) {
         workManager.getWorkInfosForUniqueWork(pinnedContentWorkName(packageId)).get().firstOrNull()
 
     fun enqueuePinnedContent(packageId: String) {
+        val packageInfo = pinnedContentPackages().firstOrNull { it.packageId == packageId }
+            ?: error("الحزمة غير موجودة ضمن القائمة المثبتة المعتمدة.")
+        val available = StatFs(appContext.filesDir.absolutePath).availableBytes
+        require(available >= packageInfo.sizeBytes + STORAGE_RESERVE_BYTES) {
+            "المساحة المتاحة لا تكفي لتنزيل الحزمة مع الاحتفاظ بمساحة تشغيل آمنة."
+        }
         val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build()
         val name = pinnedContentWorkName(packageId)
         val request = when {
