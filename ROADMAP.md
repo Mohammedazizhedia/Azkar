@@ -1,3 +1,13 @@
+## Daily Plan tree and group-link restoration — 2026-12-29
+- [x] Restore group creation from V13 tree selection (regression introduced by the saved-groups-only change).
+- [x] Keep explicit linking of previously saved unified-manager groups.
+- [x] Render V13 collections and every subgroup collapsed by default; expand collection, subgroup, then individual adhkar.
+- [x] Allow selecting full collection, subgroup, or individual dhikr; preserve multi-membership identity without duplicate selection.
+- [x] Normalize legacy aliases and validate complete membership before linking; rollback a newly created group if rule persistence fails.
+- [x] Require schedule time; keep end date optional and use the shared calendar.
+- [ ] [verify] Run Kotlin unit tests, debug/release compilation, Android test compilation, and lint on exact main.
+- [ ] Build APK only after explicit request.
+
 ## V13 terminology and exact-main verification — 2026-12-29
 - Verification trigger: exact-main unit tests, Android test compilation, Kotlin compilation, and lint only; no APK/emulator.
 - [x] Use V13 terminology for all source group selections and validation errors.
