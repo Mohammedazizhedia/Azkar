@@ -175,3 +175,9 @@ The earlier sections describe historical extraction stages. The current state is
 3. Add automated Tasmee comparison only after accuracy, consent, privacy and licensing requirements are specified.
 4. Consider offline Tasmee comparison only after accuracy, consent, privacy and licensing requirements are specified.
 5. Run grouped no-APK CI for both hosts and all shared modules. Do not build an APK or run emulator/device tests unless the user explicitly requests it.
+
+
+## Download-center and audio-host boundary — 2026-12-29
+- Standalone download UI now consumes the signed package catalog and pinned library definitions through the standalone download repository. It displays progress and exposes cancel/retry/removal only for stores that safely support those operations.
+- Standalone recitation downloads pass a validated relative storage root to the shared worker. The worker rejects absolute/traversal paths and confines the resolved directory to the host app's private files directory. Azkar callers that omit the input retain the legacy Azkar path.
+- Gradle host dependencies resolve the shared QVP AAR from the reader-ui subproject via the root project, avoiding Kotlin DSL dependency-handler resolution errors.
