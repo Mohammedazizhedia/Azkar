@@ -1,3 +1,10 @@
+## Unified editable theme palettes — 2026-12-29
+- Added one canonical persisted customization map keyed by the 12 selectable ThemeId values. Each preset stores independent light and dark variants for background, card surface, primary accent, primary text, secondary text, deep emerald, and mid emerald.
+- The shared `AzkarVisualTokens.paletteFor` resolver now applies the selected preset's customization. The app root and Home dashboard use the same resolved palette; legacy Home HEX overrides remain retired and do not create a second color source.
+- Appearance Studio now edits the selected preset and current light/dark variant, validates #RRGGBB input, saves persistently, and restores the preset defaults. Preview includes card title, secondary text/counter, accent, and a button with contrast-selected foreground.
+- «ملاذ الزمرد» includes the requested light identity: cream #F6F4EF, white #FFFFFF, warm gold #C2933B, deep emerald #144D3A, and mid emerald #1B664D; matching dark emerald variants are defined separately.
+- Added SharedPreferences round-trip coverage and palette resolver tests. Exact-main CI verification pending; no APK or emulator.
+
 ## Unified theme contrast and Home integration — 2026-12-29
 - The active app-wide color source is `AzkarVisualTokens.paletteFor(themeId, isDark)`: the 12 selectable presets and their light/dark variants are resolved from this one palette registry. The Home dashboard consumes the same saved theme ID and appearance mode; its remaining settings control layout/material/typography, not a separate color palette.
 - Hardened `ensureContrast` to evaluate foreground alpha after compositing, test one foreground against every supplied rendered surface, choose the nearest candidate that meets the requested contrast, and otherwise maximize worst-case contrast when the surfaces make the target mathematically impossible.
