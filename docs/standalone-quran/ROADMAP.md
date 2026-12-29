@@ -395,3 +395,6 @@
 - [ ] Exact-head Kotlin compilation, unit tests, Android test compilation and lint.
 - [ ] Runtime download/install/offline lookup acceptance remains open. All large packages remain opt-in; none are bundled or automatically downloaded.
 - No APK, emulator or merge to `main.
+
+
+- [verify] Exact-head no-APK gate after Pass 77 translation screen/import/navigation fixes; run domain/data/reader-ui/standalone/Azkar Kotlin compilation, unit tests, Android test compilation and lint. Do not package APKs or run emulator/device tests.
