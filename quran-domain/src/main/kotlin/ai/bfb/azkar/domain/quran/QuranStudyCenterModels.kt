@@ -98,8 +98,6 @@ data class QuranStudyPlan(
         require(id.isNotBlank() && title.isNotBlank())
         require(createdAtEpochMillis > 0 && updatedAtEpochMillis >= createdAtEpochMillis)
         require(notes.length <= 4_000)
-        require(kind != QuranPlanKind.KHATMAH || target == QuranTargetRange(QuranTargetUnit.PAGE, 1, 604) ||
-            target.unit != QuranTargetUnit.PAGE || target.start == 1 && target.endInclusive == 604)
     }
 }
 
