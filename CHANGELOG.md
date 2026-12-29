@@ -197,3 +197,5 @@
 - Each pinch gesture advances at most one stage. Empty-space taps no longer change presentation mode; ordinary one-finger scrolling and counter controls are preserved.
 - Source commit: `7b5477e4d4ec64dcd3bbbd49099e7226b2d14626`.
 - Verification pending; no APK/emulator/device validation.
+
+- Follow-up: retained the existing Daily Plan session tap-to-reveal behavior; staged pinch transitions apply to ordinary adhkar group reading.
