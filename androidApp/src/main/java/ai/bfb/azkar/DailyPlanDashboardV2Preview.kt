@@ -928,7 +928,7 @@ internal fun DailyPlanDashboardV2Content(
                         )
                         val allAdhkarCumulativeTotal =
                             dailyPlanAllAdhkarCumulativeTotal(dailyDhikrTotals, dailyDhikrContextTotals)
-                        LaunchedEffect(presentation.date, operationalToday, refreshToken) {
+                        LaunchedEffect(presentation.date, operationalToday, contentRevision) {
                             val totals = withContext(Dispatchers.IO) {
                                 Triple(
                                     runCatching { dhikrProgressStore.allTimeCumulativeTotal(operationalToday) }.getOrDefault(0L),
@@ -1380,6 +1380,7 @@ internal fun DailyPlanDashboardV2Content(
                                                             }
                                                         }
                                                     }
+                                                    val expandedGroupKey = (planGroupId.orEmpty() + "|" + (progressContextId ?: ""))
                                                     val groupMemberIdsForCard = groupItems
                                                         .mapNotNull { it.item.canonicalContentId }.distinct()
                                                     val savedTargetsByDhikrId = groupItems.mapNotNull { projected ->
@@ -1489,7 +1490,6 @@ internal fun DailyPlanDashboardV2Content(
                                                                 }
                                                             }
                                                             TextButton(onClick = { pendingAdhkarGroupReset = Triple(presentation.date, progressContextId, groupMemberIdsForCard) }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) { Text("تصفير المجموعة", fontSize = 10.sp, color = palette.muted) }
-                                                            val expandedGroupKey = (planGroupId.orEmpty() + "|" + (progressContextId ?: ""))
                                                             if (expandedPlanAdhkarGroups[expandedGroupKey] == true) {
                                                                 Column(
                                                                     modifier = Modifier.fillMaxWidth(),
