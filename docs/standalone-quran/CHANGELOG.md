@@ -4,3 +4,9 @@
 - Fixed the tafsir tamper-test fixture to append a byte with explicit byte-array concatenation; the prior expression did not compile under the CI Kotlin compiler.
 - CI #7357 had passed all pinned Quran source validations before reaching this single test-compilation error.
 - Exact-head no-APK CI pending; no emulator/device test or main merge.
+
+
+## 2026-12-29 — Domain verification passed; data boundary audited
+- CI #7366 passed on exact HEAD `2ddb15992a3f18202a5a17d43aa857df1c2e9640`, including Quran source/package validation, domain tests, Android compilation and lint.
+- Confirmed APK, signing and emulator jobs were skipped; no device validation is claimed.
+- Audited all 17 active Quran data files and recorded the Android/WorkManager/host dependencies that must be separated before extraction.
