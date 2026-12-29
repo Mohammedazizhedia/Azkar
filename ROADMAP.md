@@ -2,7 +2,7 @@
 - [x] Show “إتمام” for adhkar targets of 100+ while achieved is below target.
 - [x] Place the action beside the achieved/target counter inside the card.
 - [x] Preserve direct completion-to-target behavior and hide the action after completion.
-- [ ] Verify exact-main compile, tests, Android test compilation, and lint.
+- [ ] [verify] Verify exact-main compile, tests, Android test compilation, and lint.
 - [ ] Build APK only after explicit request.
 
 ## Daily Plan tree and group-link restoration — 2026-12-29
