@@ -1,8 +1,7 @@
 package ai.bfb.azkar.data.quranws
 
-import ai.bfb.azkar.BuildConfig
-import ai.bfb.azkar.data.quran.QuranCatalogSignatureVerifier
-import ai.bfb.azkar.data.quran.QuranDownloadCatalogParser
+import ai.bfb.azkar.data.quran.QuranCatalogTrust
+import ai.bfb.azkar.data.quran.QuranSignedCatalogClient
 import android.content.Context
 import android.os.StatFs
 import androidx.work.CoroutineWorker
@@ -89,13 +88,7 @@ class QuranWsMadinahPagesDownloadWorker(
         val catalogBytes = fetchSmall(catalogUrl, MAX_CATALOG_BYTES)
         val signature = fetchSmall("$catalogUrl.sig", MAX_SIGNATURE_BYTES)
             .toString(Charsets.UTF_8).trim()
-        check(QuranCatalogSignatureVerifier.verify(
-            catalogBytes,
-            signature,
-            BuildConfig.QURAN_CATALOG_PUBLIC_KEY_X509
-        )) { "Quran download catalog signature is invalid." }
-
-        val item = QuranDownloadCatalogParser.parse(catalogBytes)
+        val item = QuranSignedCatalogClient(QuranCatalogTrust).parse(catalogBytes, signature)
             .singleOrNull { it.packageId == packageId }
             ?: error("Madinah page package is absent from the signed catalog.")
         QuranWsMadinahPackageContract.validate(item)
