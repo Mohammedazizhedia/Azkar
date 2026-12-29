@@ -1,4 +1,5 @@
 ## Adhkar group header and daily-plan linking correction — 2026-12-29
+- Verification trigger: exact-main Kotlin tests, compilation, and lint; emulator and APK remain disabled.
 - [x] Remove restore/reset controls from the group-selection landing list.
 - [x] Place both controls in the opened group header for general groups, subgroups, and user-created groups; remove duplicate detached controls.
 - [x] Put required time and schedule placement before optional end date and saved-group selection.
