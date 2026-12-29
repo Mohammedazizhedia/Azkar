@@ -7052,7 +7052,9 @@ private fun SettingsDialog(
                         HorizontalDivider(color = palette.accent.copy(alpha = .16f))
                         ai.bfb.azkar.ui.groups.UserDhikrGroupManagementPanel(
                             dhikrOptions = remember(adhkar, hiddenDhikrIds) {
-                                adhkar.distinctBy { it.canonicalDhikrId }.filterNot { it.canonicalDhikrId in hiddenDhikrIds }.map { item ->
+                                // Group management must browse the complete V13/library catalog;
+                                // hidden reader items remain selectable here and are not deleted.
+                                adhkar.distinctBy { it.canonicalDhikrId }.map { item ->
                                     AdhkarGroupMemberOption(
                                         id = item.canonicalDhikrId,
                                         title = item.title,
