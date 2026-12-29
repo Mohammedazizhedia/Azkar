@@ -277,3 +277,10 @@
 - Fixed the existing standalone translation screen compile errors and connected its entry from the existing download center.
 - Kept translation packages opt-in and separate from the base APK; no new app path or module was added.
 - Exact-head no-APK CI pending. No APK/emulator.
+
+
+## 2026-12-29 — Pass 78
+- Removed automatic network fetches for Tajweed and Mushaf ornaments during reader page load. Optional data is read locally only.
+- Added explicit confirmation before optional Tajweed/ornament downloads and tests for missing/corrupt local ornament data.
+- Reaffirmed the lightweight base APK policy: no optional large content bundled or auto-downloaded.
+- Exact-head no-APK CI pending. No APK/emulator.
