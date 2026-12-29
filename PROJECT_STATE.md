@@ -106,3 +106,11 @@
 - Fixed the exact compiler findings from run `52519696534`: removed the invalid direct Compose `weight` import from the standalone activity; added the missing page-read timestamp and canonical ayah corpus state; moved the page-read recorder below its local dependencies; changed suspend topic-link counting to an explicit suspend loop; corrected two adjacent dialog branches; added atomic topic deletion with its links; mapped the calendar destination exhaustively.
 - Relocated the QVP word-alignment test into `:quran-reader-ui`, where the internal alignment helper is compiled, and made the pinned QVP artifact available to that module's test classpath. Removed stale duplicate recitation catalog tests from `:androidApp`; equivalent parser coverage remains in `:quran-data`.
 - This is a source repair only. Exact-head CI has not yet validated the patch. No APK and no emulator.
+
+
+## Standalone Quran — compile gate repair and reader presentation stages (2026-12-29)
+- Exact-head workflow `52524435902` exposed two additional compile blockers: a suspend session lookup inside a non-suspending sequence lambda in `QuranStandaloneActivity`, and an instrumentation test calling the internal `QuranRecitationLibraryStore.promotePartial` from another module.
+- Replaced the sequence flattening with an explicit suspend-safe loop and exposed the validated promotion operation to the instrumentation test module.
+- Updated `QuranReaderSurface` presentation behavior: Normal retains full controls; Expand hides the secondary navigation and compacts header/footer; Focus hides all reader chrome and provides floating Back, page picker, settings, and search controls.
+- Focus no longer enables QVP `fillHeight`; all stages preserve the printed page layout and allow QVP to fit the actual viewport rather than changing line spacing. Stage 2 also removes outer page padding.
+- Implementation is on `standalone-quran-app` only. Exact-head Kotlin/tests/lint verification is pending. No APK or emulator.
