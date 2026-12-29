@@ -165,7 +165,7 @@ The earlier sections describe historical extraction stages. The current state is
 - `:quran-reader-ui` owns reusable reader chrome/page rendering and the shared center components for plans, hifz, tasmee, topics, tafsir and content/download presentation.
 - `:quranApp` is now an actual standalone host, not only a Gradle scaffold. It owns its independent application identity, preferences, calendar/time source, notification chain, private recording files, and host navigation.
 - The Azkar host continues to own its own calendar/time, daily-plan integration, existing preference namespace and storage layout. Shared stores accept host-specific namespaces/roots; the Azkar defaults remain compatible.
-- The standalone Activity connects the reader, signed download center, tafsir, reciter library, wird/khatmah, hifz/murajaah, tasmee recording, topics, word meanings, translations when installed, bookmarks and search history.
+- The standalone Activity connects the reader, signed download center, tafsir, reciter library, wird/khatmah, hifz/murajaah, tasmee recording, topics, word meanings, translations when installed, bookmarks, private ayah notes, search history, statistics and reader settings.
 - Reader progress is fed to the domain coordinator using canonical ordinal ranges after explicit confirmation or sustained page reading followed by navigation. This is the data path that drives daily-plan progress.
 - Audio catalogue validation and streaming are available. Offline recitation download is intentionally gated pending recording-specific rights review. Tasmee currently stores private recordings; automatic speech recognition/comparison remains out of scope until a suitable licensed offline solution is chosen.
 
