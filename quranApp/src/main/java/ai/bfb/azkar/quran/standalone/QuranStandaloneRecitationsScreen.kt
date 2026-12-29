@@ -85,7 +85,7 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
         val code = selected?.code ?: return@LaunchedEffect
         while (true) {
             val surahs = selected?.availableSurahs.orEmpty()
-            downloadStates = withContext(Dispatchers.IO) {
+            val states = withContext(Dispatchers.IO) {
                 surahs.associateWith { surah ->
                     runCatching {
                         WorkManager.getInstance(context)
@@ -94,9 +94,18 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
                     }.getOrNull()
                 }
             }
-            val downloadedNow = withContext(Dispatchers.IO) { library.downloadedSurahs(code) }
-            downloadedSurahSets = downloadedSurahSets + (code to downloadedNow)
-            delay(1_200)
+            downloadStates = states
+            val knownDownloaded = downloadedSurahSets[code].orEmpty()
+            val newlyVerified = withContext(Dispatchers.IO) {
+                states.filter { (surah, work) ->
+                    surah !in knownDownloaded && work?.state == WorkInfo.State.SUCCEEDED &&
+                        library.isDownloaded(code, surah)
+                }.keys
+            }
+            if (newlyVerified.isNotEmpty()) {
+                downloadedSurahSets = downloadedSurahSets + (code to (knownDownloaded + newlyVerified))
+            }
+            delay(1_500)
         }
     }
 
