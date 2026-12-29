@@ -8754,7 +8754,7 @@ private fun CurtainActionCard(
 ) {
     val shape = RoundedCornerShape(19.dp)
     val darkSurface = surface.red + surface.green + surface.blue < 1.5f
-    val goldAccent = accent.isMatteGoldAccent()
+    val goldAccent = accent.isMatteGoldAccent() && darkSurface
     val cardBase = if (selected) androidx.compose.ui.graphics.lerp(surface, accent, 0.13f) else surface.copy(alpha = .98f)
     val cardBrush = if (goldAccent) {
         matteGold3D(accent, darkSurface).surfaceBrush(cardBase, if (selected) 0.19f else 0.065f)
