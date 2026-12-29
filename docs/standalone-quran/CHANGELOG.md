@@ -10,3 +10,9 @@
 - CI #7366 passed on exact HEAD `2ddb15992a3f18202a5a17d43aa857df1c2e9640`, including Quran source/package validation, domain tests, Android compilation and lint.
 - Confirmed APK, signing and emulator jobs were skipped; no device validation is claimed.
 - Audited all 17 active Quran data files and recorded the Android/WorkManager/host dependencies that must be separated before extraction.
+
+
+## 2026-12-29 — Scaffold reusable Quran data library
+- Created `:quran-data` Android library and wired the existing Azkar host to depend on it; production implementations remain in place pending the first safe migration batch.
+- Added explicit module unit-test and lint tasks to the no-APK verification workflow.
+- Exact-head verification requested; no APK, emulator/device run or main merge.
