@@ -276,29 +276,54 @@ private fun contrastRatio(first: Color, second: Color): Double {
 }
 
 /** Adjusts a foreground only as far as needed to meet WCAG AA on every supplied surface. */
+private fun compositeTextColor(foreground: Color, background: Color): Color {
+    val alpha = foreground.alpha
+    return Color(
+        red = foreground.red * alpha + background.red * (1f - alpha),
+        green = foreground.green * alpha + background.green * (1f - alpha),
+        blue = foreground.blue * alpha + background.blue * (1f - alpha),
+        alpha = 1f
+    )
+}
+
+private fun contrastAgainst(foreground: Color, background: Color): Double =
+    contrastRatio(compositeTextColor(foreground, background), background)
+
+/**
+ * Resolves one opaque foreground that is readable on every supplied rendered surface.
+ * Candidate colors are evaluated against alpha-composited backgrounds; when a requested
+ * contrast is mathematically impossible across all surfaces (for example pure black and
+ * pure white simultaneously), the resolver returns the candidate with the strongest
+ * worst-case contrast instead of falsely claiming that either black or white is safe.
+ */
 internal fun ensureContrast(foreground: Color, backgrounds: List<Color>, minimum: Double = 4.5): Color {
-    if (backgrounds.all { contrastRatio(foreground, it) >= minimum }) return foreground
-    val towardWhite = backgrounds.all { colorLuminance(it) < 0.5 }
-    for (step in 1..50) {
-        val amount = step / 50f
-        val candidate = if (towardWhite) {
-            Color(
-                red = foreground.red + (1f - foreground.red) * amount,
-                green = foreground.green + (1f - foreground.green) * amount,
-                blue = foreground.blue + (1f - foreground.blue) * amount,
-                alpha = foreground.alpha
-            )
-        } else {
-            Color(
-                red = foreground.red * (1f - amount),
-                green = foreground.green * (1f - amount),
-                blue = foreground.blue * (1f - amount),
-                alpha = foreground.alpha
-            )
+    val surfaces = backgrounds.ifEmpty { listOf(Color.White) }
+    val base = foreground.copy(alpha = 1f)
+    fun worstCase(candidate: Color): Double =
+        surfaces.minOf { background -> contrastAgainst(candidate, background) }
+
+    if (worstCase(foreground) >= minimum) return foreground
+    val candidates = buildList {
+        add(base)
+        for (step in 1..100) {
+            val fraction = step / 100f
+            add(androidx.compose.ui.graphics.lerp(base, Color.White, fraction))
+            add(androidx.compose.ui.graphics.lerp(base, Color.Black, fraction))
         }
-        if (backgrounds.all { contrastRatio(candidate, it) >= minimum }) return candidate
+        add(Color.White)
+        add(Color.Black)
     }
-    return if (towardWhite) Color.White else Color.Black
+    val passing = candidates.filter { worstCase(it) >= minimum }
+    val selected = if (passing.isNotEmpty()) {
+        passing.minBy { candidate ->
+            kotlin.math.abs(candidate.red - base.red) +
+                kotlin.math.abs(candidate.green - base.green) +
+                kotlin.math.abs(candidate.blue - base.blue)
+        }
+    } else {
+        candidates.maxBy { worstCase(it) }
+    }
+    return selected.copy(alpha = 1f)
 }
 
 private fun bestOnColor(background: Color): Color =
