@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
@@ -159,6 +160,40 @@ internal fun Palette.matteGold3D(isDark: Boolean): MatteGold3D = matteGold3D(acc
 
 internal fun Color.isMatteGoldAccent(): Boolean =
     red > green && green > blue && red - blue > 0.12f
+
+/** Embossed primary-button face for dark gold palettes; leaves every other theme untouched. */
+internal fun Modifier.matteGoldReliefButton(
+    palette: Palette,
+    enabled: Boolean = true,
+    cornerRadiusDp: Float = 9f
+): Modifier {
+    val darkGold = palette.background.red + palette.background.green + palette.background.blue < 1.5f &&
+        palette.accent.isMatteGoldAccent()
+    if (!darkGold) return this
+    val gold = matteGold3D(palette.accent, true)
+    return drawBehind {
+        val radius = cornerRadiusDp.dp.toPx()
+        val corner = androidx.compose.ui.geometry.CornerRadius(radius, radius)
+        if (enabled) {
+            drawRoundRect(brush = gold.brush(), cornerRadius = corner)
+            drawRoundRect(
+                color = gold.deepShade.copy(alpha = 0.58f),
+                topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 1.6.dp.toPx()),
+                size = androidx.compose.ui.geometry.Size(size.width, 1.6.dp.toPx()),
+                cornerRadius = corner
+            )
+            drawRoundRect(
+                color = gold.highlight.copy(alpha = 0.38f),
+                topLeft = androidx.compose.ui.geometry.Offset(1.dp.toPx(), 1.dp.toPx()),
+                size = androidx.compose.ui.geometry.Size(size.width - 2.dp.toPx(), size.height - 2.dp.toPx()),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius * 0.82f, radius * 0.82f),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(0.7.dp.toPx())
+            )
+        } else {
+            drawRoundRect(color = palette.surface, cornerRadius = corner)
+        }
+    }
+}
 
 internal object AzkarVisualTokens {
     const val CARD_RADIUS_DP = 16
