@@ -460,3 +460,12 @@
 - Added Android instrumentation coverage for both recurrence-type transitions; aligned the group controller test fixture and validation wording with V13.
 - Fix commits: `9cd07963d56a516f6a41481dc742ca8bff3b4fda`, `e2d52e12f5afcbf16fe7b2c4e7f471ada284835e`, `aeff48af46b11acd0f7978d971209e0bd348cd21`, `c64b176a7611c63f6b337b07ba25d531825b845f`.
 - Verification pending on exact `main`; no APK or emulator.
+
+## Daily Plan large-target completion action — 2026-12-29
+- Restored the one-tap «إتمام» action in the Daily Plan reading-session card path, in addition to the existing expanded-dashboard member cards.
+- The action is available only for targets of 100 or more while achieved is below target; pressing it sets achieved directly to the target through the existing date/context progress ledger.
+- Session completion still uses the established completion/undo behavior, records the achieved delta, and preserves the daily-plan session lifecycle.
+- The existing unit test covers the 99/100 threshold and hides the action after completion.
+- Also fixed missing RoutineTemplateRule and ScheduledPlanRule imports discovered by exact-main CI.
+- Source commits: 50ac73fd47fa9c5b9a81e37b3457efa7ace9a78a, 8f31ea8d62a61e87d9faccec87c085fbe2032134, 364a5e007f9ffc16066220725d32a548875fd9bd.
+- Exact-main verification pending. No APK or emulator.
