@@ -310,3 +310,5 @@
 - Exact-head verification run `52532921866` passed on commit `f1a6f4d98092ac975246673f94b2d6367bb9dba4`: unit tests, Android test compilation, Kotlin Debug/Release compilation, lint, and Quran source/package validation all succeeded. APK and emulator jobs were skipped.
 - Static reader review found the Focus floating Back button bypassed the staged Back handler and exited the reader immediately. Updated it to use the same staged handler as Normal/Expand, so Focus → Expand → Normal → exit is consistent.
 - Fix commit: `0ffb3299218e16b1467ea6f5f16f510b22605c70`. Exact-head verification is pending. No APK/emulator/device test.
+
+- Follow-up: added a reader-scoped system BackHandler while presentation stage is expanded/focus, so Android system Back now unwinds stages before the host's generic center-exit handler. Commit `c32a85ba865df02176fad698564d35a1e6267a3e`; exact-head verification pending.
