@@ -262,3 +262,13 @@ The user approved a single Widget Factory model with these decisions:
 - Android may defer periodic work, so the configured interval is a best-effort refresh target, not a precise alarm or guaranteed exact-time rotation.
 
 - The inspector now edits per-element text and background colors through HEX inputs and can restore inherited theme colors. Glance applies the saved colors, opacity and font size.
+
+
+## Single shared calendar and date source — binding rule (2026-12-29)
+
+The app has one canonical Hijri/Gregorian calendar engine: `core-domain/calendar/IslamicCalendarEngine`.
+All app surfaces must reuse it for Hijri date conversion, weekday/date labels, month navigation, and Islamic occasion markers. Daily Plan may keep its own **progress projection** (planned/completed adhkar, Quran, and prayer counts), but it must obtain every calendar date from the canonical engine; it is not a second calendar implementation.
+
+Widget Studio and launcher widgets must consume the same date/weekday facade backed by that engine. Do not add a widget-specific Hijri conversion, a second calendar preference store, or a separate date-boundary calculation. The app's existing operational-day resolver and saved prayer timezone remain the shared source for day boundaries and timezone-sensitive schedules. A feature may add presentation or progress data, never a competing calendar/time authority.
+
+Any future calendar changes must be implemented once in the domain engine, then exposed through thin adapters. Add cross-surface tests proving the same Gregorian date and Hijri adjustment produce identical Hijri year/month/day in the Islamic calendar, Daily Plan, and widgets.

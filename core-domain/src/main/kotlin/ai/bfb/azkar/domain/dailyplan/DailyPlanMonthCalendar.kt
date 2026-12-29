@@ -3,8 +3,7 @@ package ai.bfb.azkar.domain.dailyplan
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
-import java.time.chrono.HijrahChronology
-import java.time.temporal.ChronoField
+import ai.bfb.azkar.domain.calendar.IslamicCalendarEngine
 
 enum class CalendarDaySource { TODAY_LIVE, TODAY_UNAVAILABLE, HISTORICAL_CLOSED, HISTORICAL_UNAVAILABLE, FUTURE_PLANNED, FUTURE_UNAVAILABLE }
 
@@ -96,11 +95,11 @@ object DailyPlanMonthCalendarEngine {
                         facts.source == CalendarDaySource.FUTURE_UNAVAILABLE
                 ) { "Future dates may expose planned items only, or be explicitly unavailable." }
             }
-            val hijri = HijrahChronology.INSTANCE.date(date.plusDays(hijriOffsetDays.toLong()))
+            val calendarDay = IslamicCalendarEngine.dayFor(date, hijriOffsetDays)
             DailyPlanCalendarDay(
                 date, date == selectedDate, date == operationalToday, date.dayOfMonth,
-                hijri.get(ChronoField.YEAR), hijri.get(ChronoField.MONTH_OF_YEAR),
-                hijri.get(ChronoField.DAY_OF_MONTH), facts.source, facts.plannedItemCount,
+                calendarDay.hijriYear, calendarDay.hijriMonth,
+                calendarDay.hijriDay, facts.source, facts.plannedItemCount,
                 facts.recordedItemCount, facts.achievementScore,
                 facts.adhkarItemCount, facts.quranItemCount, facts.prayerItemCount
             )

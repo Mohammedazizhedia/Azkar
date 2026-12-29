@@ -8,6 +8,7 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
+import ai.bfb.azkar.domain.calendar.IslamicCalendarEngine
 
 class DailyPlanMonthCalendarTest {
     private val zone = ZoneId.of("Africa/Cairo")
@@ -27,6 +28,12 @@ class DailyPlanMonthCalendarTest {
         assertEquals(selected, calendar.selectedDate)
         assertTrue(calendar.days.first().isSelected)
         assertTrue(calendar.days.all { it.hijriYear > 0 && it.hijriMonth in 1..12 && it.hijriDay in 1..30 })
+        calendar.days.forEach { day ->
+            val canonical = IslamicCalendarEngine.dayFor(day.date)
+            assertEquals(canonical.hijriYear, day.hijriYear)
+            assertEquals(canonical.hijriMonth, day.hijriMonth)
+            assertEquals(canonical.hijriDay, day.hijriDay)
+        }
         assertEquals(CalendarDaySource.HISTORICAL_CLOSED, calendar.days[0].source)
         assertEquals(CalendarDaySource.TODAY_LIVE, calendar.days[14].source)
         assertEquals(CalendarDaySource.FUTURE_PLANNED, calendar.days[15].source)

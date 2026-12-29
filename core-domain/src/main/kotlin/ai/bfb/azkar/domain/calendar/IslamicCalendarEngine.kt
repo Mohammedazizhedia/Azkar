@@ -2,10 +2,12 @@ package ai.bfb.azkar.domain.calendar
 
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.time.chrono.HijrahChronology
 import java.time.chrono.HijrahDate
 import java.time.temporal.ChronoField
 import java.time.temporal.ChronoUnit
+import java.util.Locale
 
 enum class IslamicCalendarEvent(val arabicLabel: String) {
     NONE(""),
@@ -47,6 +49,19 @@ object IslamicCalendarEngine {
         "محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة",
         "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"
     )
+
+    private val arabicLocale = Locale("ar", "EG")
+    private val arabicWeekdays = listOf(
+        "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"
+    )
+
+    /** Canonical weekday and Gregorian/Hijri date formatting for every app surface. */
+    fun weekdayLabel(date: LocalDate): String = arabicWeekdays[date.dayOfWeek.value - 1]
+
+    fun gregorianDateLabel(date: LocalDate, arabicDigits: Boolean = true): String {
+        val locale = if (arabicDigits) arabicLocale else Locale.US
+        return DateTimeFormatter.ofPattern("d MMMM yyyy", locale).format(date)
+    }
 
     fun monthFor(date: LocalDate, offsetDays: Int = 0): Pair<Int, Int> {
         require(offsetDays in -2..2) { "Hijri date adjustment must be between -2 and +2 days." }
