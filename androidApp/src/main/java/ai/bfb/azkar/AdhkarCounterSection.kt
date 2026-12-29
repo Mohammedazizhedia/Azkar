@@ -163,6 +163,7 @@ internal fun AdhkarCounterSection(
                     }
                 }
                 quickCompleteAction?.invoke()
+                }
             }
             LinearProgressIndicator(
                 progress = { fraction },
