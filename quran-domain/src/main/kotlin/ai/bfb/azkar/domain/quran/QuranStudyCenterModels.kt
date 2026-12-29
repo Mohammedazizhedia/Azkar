@@ -40,6 +40,9 @@ data class QuranTargetRange(
 }
 
 @Serializable
+enum class QuranAllocationMode { FIXED_RANGE, SEQUENTIAL }
+
+@Serializable
 enum class QuranPlanKind { WIRD, KHATMAH, HIFZ, MURAJAAH }
 @Serializable
 enum class QuranPlanStatus { ACTIVE, PAUSED, COMPLETED, ARCHIVED }
@@ -84,6 +87,7 @@ data class QuranStudyPlan(
     val kind: QuranPlanKind,
     val target: QuranTargetRange,
     val schedule: QuranScheduleRule,
+    val allocationMode: QuranAllocationMode = QuranAllocationMode.FIXED_RANGE,
     val status: QuranPlanStatus = QuranPlanStatus.ACTIVE,
     val createdAtEpochMillis: Long,
     val updatedAtEpochMillis: Long = createdAtEpochMillis,
@@ -128,6 +132,7 @@ data class QuranDailyPlanEntry(
     val targetEndOrdinal: QuranOrdinal,
     val completedOrdinals: Set<Int> = emptySet(),
     val state: QuranDailyState = QuranDailyState.PLANNED,
+    val reminderId: String? = null,
     @kotlinx.serialization.Serializable(with = QuranNullableLocalDateSerializer::class)
     val rescheduledTo: LocalDate? = null
 ) {
