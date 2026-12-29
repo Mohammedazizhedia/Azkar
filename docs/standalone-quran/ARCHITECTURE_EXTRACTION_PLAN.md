@@ -91,3 +91,11 @@ Start with the host contract and domain boundary tests, not a new APK. First iso
 ## Current extraction status
 - Completed: pure Kotlin `:quran-domain` with its domain tests; original files preserved in `docs/standalone-quran/archive/legacy-quran-domain/`.
 - Still pending: `:quran-data`, `:quran-reader-ui`, Azkar host adapter, standalone `:quranApp`, and device acceptance.
+
+
+## Data module scaffold — 2026-12-29
+- Created Android library module `:quran-data` with namespace `ai.bfb.azkar.quran.data`, minSdk 26, Java/Kotlin 17 and an explicit dependency on `:quran-domain`.
+- Added WorkManager, BouncyCastle Ed25519 and Commons Compress as module runtime dependencies required by the current Quran data layer.
+- Wired `:androidApp` to consume `:quran-data`; existing data implementations remain in the host temporarily so this is a non-destructive transitional boundary.
+- No production data file has moved yet. The next code slice will establish injected trust-anchor and host-owned catalogue contracts before moving the first verifier/parser helpers.
+- CI now explicitly runs `:quran-data:testDebugUnitTest` and `:quran-data:lintDebug` in addition to compiling the Android host (which compiles the library transitively).
