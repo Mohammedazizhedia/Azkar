@@ -1,8 +1,47 @@
+import java.io.File
+import java.net.URL
+import java.security.MessageDigest
+
 plugins {
     id("com.android.library")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// Pin the official Quran.ws renderer here so both hosts consume one verified artifact.
+val qvpAarFile = layout.buildDirectory.file("quran-ws/qvp-android-0.11.0.aar")
+val qvpAarSha256 = "3205091a23a0d4b722c939424e9835957456ad82283096b2a3de43c7a8679393"
+val qvpAarUrl = "https://github.com/quran-ws/quran-engine/releases/download/v0.11.0/qvp-android-0.11.0.aar"
+
+fun sha256Hex(file: File): String =
+    MessageDigest.getInstance("SHA-256").digest(file.readBytes())
+        .joinToString("") { "%02x".format(it) }
+
+val downloadQvpAar by tasks.registering {
+    val output = qvpAarFile.get().asFile
+    outputs.file(output)
+    outputs.upToDateWhen { output.isFile && sha256Hex(output) == qvpAarSha256 }
+    doLast {
+        output.parentFile.mkdirs()
+        val temporary = File(output.parentFile, output.name + ".part")
+        temporary.delete()
+        val connection = URL(qvpAarUrl).openConnection().apply {
+            connectTimeout = 20_000
+            readTimeout = 90_000
+            setRequestProperty("User-Agent", "Azkar-Quran-UI-Build")
+        }
+        connection.getInputStream().use { input ->
+            temporary.outputStream().use { sink -> input.copyTo(sink) }
+        }
+        val actual = sha256Hex(temporary)
+        check(actual == qvpAarSha256) {
+            "Quran.ws QVP AAR SHA-256 mismatch: expected $qvpAarSha256, got $actual"
+        }
+        if (output.exists()) check(output.delete()) { "Could not replace stale QVP AAR." }
+        check(temporary.renameTo(output)) { "Could not atomically place verified QVP AAR." }
+    }
+}
+val qvpAarDependency = files(qvpAarFile).builtBy(downloadQvpAar)
 
 android {
     namespace = "ai.bfb.azkar.quran.ui"
@@ -19,6 +58,7 @@ kotlin { jvmToolchain(17) }
 
 dependencies {
     implementation(project(":quran-domain"))
+    implementation(qvpAarDependency)
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
