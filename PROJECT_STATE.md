@@ -305,3 +305,5 @@
 
 - Unified group manager picker now includes hidden V13/library records as selectable options; hidden status controls reader visibility, not whether a record can be organized into a user group. This closes a confirmed omission in the prior `filterNot(hiddenDhikrIds)` projection.
 - Legacy plan groups now retain separate identities by placement, progress context, origin, adhkar group ID, and group name; collapse state uses that identity, preventing different groups from merging.
+
+- Exact-main verification requested after the expanded matte-gold integration; the workflow must run with the `[verify]` commit marker. No APK build and no emulator run requested.
