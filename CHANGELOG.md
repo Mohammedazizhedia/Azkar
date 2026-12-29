@@ -207,3 +207,5 @@
 - Daily Plan and prayer sessions are excluded from this group reset action.
 - Commits: `e81c0e4e2b85e5c8a95084fc4bda3b1ea0a3df27`, `ac453194da1fb9718c257948a648ea1d9733766f`.
 - Build/tests/device verification pending; no APK/emulator.
+
+- Follow-up code commit: `96b274f4406eb847d7b0b244b1e543e23cbede0e` (reset handler ordering cleanup).
