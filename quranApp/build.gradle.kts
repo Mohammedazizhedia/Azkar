@@ -29,10 +29,14 @@ dependencies {
     implementation(project(":quran-domain"))
     implementation(project(":quran-data"))
     implementation(project(":quran-reader-ui"))
-    implementation(files(project(":quran-reader-ui").layout.buildDirectory.file("quran-ws/qvp-android-0.11.0.aar"))\n        .builtBy(project(":quran-reader-ui").tasks.named("downloadQvpAar"))
+    implementation(
+        files(project(":quran-reader-ui").layout.buildDirectory.file("quran-ws/qvp-android-0.11.0.aar"))
+            .builtBy(project(":quran-reader-ui").tasks.named("downloadQvpAar"))
+    )
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.10.0")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
 }
