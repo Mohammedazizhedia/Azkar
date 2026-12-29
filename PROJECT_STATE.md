@@ -182,3 +182,8 @@
 - Historical archives remain read-only. The calculation uses Long totals to avoid overflow and does not combine active session counters with cumulative repetition totals.
 - Added Android regression coverage for all-time repetition aggregation and daily/lifetime achieved-to-target aggregation. Exact-main CI verification is pending; no APK or emulator.
 - Push workflow runs `52454259957` and `52454259966` were skipped by workflow conditions; no automated tests, Android compilation, lint, or APK build ran for this commit.
+
+## Focus-mode adhkar counter press effect — 2026-12-29
+- Removed the default Material ripple/pressed overlay from the circular focus-mode tasbeeh hit area, which could appear as a dark shadow over the counter.
+- Kept the same tap target, increment callback, stop-at-target behavior, and accessible button role.
+- Visual device verification and Android build/tests remain pending; no APK or emulator.
