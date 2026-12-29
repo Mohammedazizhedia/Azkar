@@ -12,6 +12,19 @@ import java.security.MessageDigest
  * and keeps it outside the strict page-package inventory so page verification remains unchanged.
  */
 class QuranWsOrnamentsRepository(private val storageRoot: File) {
+    /** Read only an already-installed, checksum-verified ornament package; never access the network. */
+    fun readInstalledBytes(): ByteArray? {
+        val directory = File(storageRoot, "ornaments-data-v0.7.0")
+        val target = File(directory, "ornaments.qvo")
+        if (!target.isFile || target.length() != ASSET_SIZE_BYTES.toLong()) return null
+        val bytes = runCatching { target.readBytes() }.getOrNull() ?: return null
+        if (isVerified(bytes)) return bytes
+        target.delete()
+        return null
+    }
+
+    fun isInstalled(): Boolean = readInstalledBytes() != null
+
     suspend fun loadBytes(): ByteArray? = withContext(Dispatchers.IO) {
         synchronized(LOCK) {
             val directory = File(storageRoot, "ornaments-data-v0.7.0")
