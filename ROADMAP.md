@@ -1,4 +1,6 @@
 ## Milestone 21 — Unified theme color system
+- [x] Make Home Follow-global/Light/Dark modes inherit the selected ThemeId palette while retaining explicit Home overrides.
+
 - [x] Remove unused duplicate visual-token color tables and route legacy helper accessors through the canonical palette resolver.
 - [x] Make the selected custom-accent swatch icon contrast-safe.
 
