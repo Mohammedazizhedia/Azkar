@@ -306,3 +306,4 @@
 ## 2026-12-29 — In-card semantic text palette
 - Reconnected the existing `adhkarText` token to the established multi-tone Arabic reading surface shared by ordinary and Daily Plan cards.
 - Enforced contrast-safe foreground colors for body text, divine-name emphasis, basmala, reference labels and muted leading text.
+\n\n## 2026-12-29 — Build compatibility fix\n- Restored `HomeThemeMode` as a legacy compatibility enum after CI found unresolved references in `MainActivity` and the settings repository. Active Home appearance remains bound to the global palette.\n
