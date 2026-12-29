@@ -239,5 +239,5 @@
 - Added a persistent-in-session close affordance while chrome is hidden and Back handling that exits Cover Mode before leaving the reader.
 - The reader surface remains the existing Adhkar list/cards and counter behavior; no counter, target, group, or persistence semantics were changed.
 - Cover Mode is available only from an opened adhkar list and is mutually exclusive with Focus Mode.
-- Source commits: `d0356221b9529f771a84ee39c1cc02f4ee50afaa`, `e94dc6e8d708851355fb73d6f00699e58c44427d`.
+- Source commits: `d0356221b9529f771a84ee39c1cc02f4ee50afaa`, `e94dc6e8d708851355fb73d6f00699e58c44427d`, `ea66065e1c7c8adb59ab5808b760984c9e13b724`.
 - Source-level implementation only. Exact-main compilation, tests, lint, and phone/MatePad visual acceptance remain pending. No APK or emulator.
