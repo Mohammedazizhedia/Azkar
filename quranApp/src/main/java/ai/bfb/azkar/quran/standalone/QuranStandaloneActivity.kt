@@ -370,6 +370,11 @@ class QuranStandaloneActivity : ComponentActivity() {
                     )) refreshDownloadCatalog()
                 }
                 LaunchedEffect(readerPageNumber) { readerSettingsStore.saveLastPage(readerPageNumber) }
+                LaunchedEffect(selectedCenter) {
+                    if (selectedCenter == null || selectedCenter == QuranCenterDestination.MUSHAF) {
+                        readerAppearance = readerSettingsStore.load()
+                    }
+                }
                 LaunchedEffect(selectedCenter, downloadCatalog) {
                     if (selectedCenter in setOf(QuranCenterDestination.DOWNLOADS, QuranCenterDestination.TAFSIR, QuranCenterDestination.TRANSLATIONS, QuranCenterDestination.WORD_MEANINGS)) {
                         while (true) { refreshDownloadWorkInfo(); delay(1_200) }
