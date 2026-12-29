@@ -44,7 +44,11 @@ import ai.bfb.azkar.data.quranws.QuranWsMadinahPackageContract
 import ai.bfb.azkar.data.quranws.QuranWsPageStore
 import ai.bfb.azkar.data.quranws.QuranWsTajweedSchemeStore
 import ai.bfb.azkar.data.quranws.QuranWsOrnamentsRepository
+import ai.bfb.azkar.domain.quran.QuranAyah
 import ai.bfb.azkar.domain.quran.QuranAyahReference
+import ai.bfb.azkar.domain.quran.QuranOrdinal
+import ai.bfb.azkar.domain.quran.QuranReadingEvent
+import ai.bfb.azkar.domain.quran.QuranStudyCenterCoordinator
 import ai.bfb.azkar.domain.quran.QuranHifzMastery
 import ai.bfb.azkar.domain.quran.QuranMaskMode
 import ai.bfb.azkar.domain.quran.QuranMemorizationSession
@@ -156,6 +160,33 @@ class QuranStandaloneActivity : ComponentActivity() {
                     if (!granted) Toast.makeText(this, "يمكن تفعيل إشعارات الأوراد من إعدادات التطبيق.", Toast.LENGTH_LONG).show()
                 }
 
+                suspend fun recordReaderPage(pageNumber: Int) {
+                    val startedAt = readerPageOpenedAt
+                    val completedAt = System.currentTimeMillis()
+                    if (startedAt <= 0L || completedAt - startedAt < 5_000L || readerCorpus.isEmpty()) return
+                    val pageAyahs = readerCorpus.withIndex().filter { it.value.pageNumber == pageNumber }
+                    if (pageAyahs.isEmpty()) return
+                    val activePlanIds = plans.filter { it.status == QuranPlanStatus.ACTIVE }.map { it.id }.toSet()
+                    if (activePlanIds.isEmpty()) return
+                    val coordinator = QuranStudyCenterCoordinator(host.studyRepository, host.calendarTime, readerCorpus)
+                    val today = host.calendarTime.operationalDate(completedAt)
+                    activePlanIds.forEach { planId ->
+                        withContext(Dispatchers.IO) { coordinator.materializeSchedule(planId, today, today.plusDays(30)) }
+                    }
+                    val event = QuranReadingEvent(
+                        sessionId = "standalone-page-$pageNumber-$startedAt",
+                        startedAtEpochMillis = startedAt,
+                        completedAtEpochMillis = completedAt,
+                        firstOrdinal = QuranOrdinal(pageAyahs.first().index + 1),
+                        lastOrdinal = QuranOrdinal(pageAyahs.last().index + 1),
+                        verifiedRead = true,
+                        assignedPlanIds = activePlanIds
+                    )
+                    withContext(Dispatchers.IO) { coordinator.recordVerifiedReading(event) }
+                    readerPageOpenedAt = 0L
+                    refreshCenterData()
+                }
+
                 suspend fun loadReaderPage(pageNumber: Int) {
                     readerLoading = true
                     readerPage = null
@@ -165,6 +196,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                             it.category == QuranWsMadinahPackageContract.CATEGORY &&
                                 installedPackages[it.packageId] == true
                         } ?: error("نزّل حزمة صفحات مصحف المدينة من مركز التنزيل أولًا.")
+                        val packageData = withContext(Dispatchers.IO) { host.offlineQuranPackageRepository.load() }
+                        readerCorpus = packageData?.ayahs.orEmpty()
                         val directory = File(filesDir, "quran-ws/madinah-pages-${packageItem.version}")
                         val pagePayload = withContext(Dispatchers.IO) {
                             QuranWsPageStore(directory).readPageAndLetterLayerBytes(pageNumber)
@@ -189,6 +222,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                             tajweedSchemeBytes = tajweedBytes,
                             ornamentsBytes = ornamentBytes
                         )
+                        readerPageOpenedAt = System.currentTimeMillis()
                         readerPageOpenedAtEpochMillis = System.currentTimeMillis()
                         readerPageReadConfirmed = false
                     } catch (error: Exception) {
@@ -808,7 +842,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                             TextButton(onClick = {
                                 val requested = pagePickerText.toIntOrNull()
                                 if (requested != null && requested in 1..604) {
-                                    readerPageNumber = requested
+                                    scope.launch { recordReaderPage(readerPageNumber); readerPageNumber = requested }
                                     showPagePicker = false
                                 } else readerError = "رقم الصفحة يجب أن يكون بين 1 و604."
                             }) { Text("انتقال") }
