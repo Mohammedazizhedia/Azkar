@@ -23,6 +23,9 @@ import ai.bfb.azkar.domain.widget.DashboardWidgetBackground
 import ai.bfb.azkar.domain.widget.DashboardWidgetElement
 import ai.bfb.azkar.domain.widget.DashboardWidgetLayout
 import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
+import ai.bfb.azkar.domain.widget.WidgetCanvasElement
+import ai.bfb.azkar.domain.widget.WidgetCanvasElementKind
+import ai.bfb.azkar.domain.widget.WidgetContentKind
 import ai.bfb.azkar.domain.widget.PrayerCountdownCalculator
 import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
 import ai.bfb.azkar.domain.widget.PrayerTimeSource
@@ -369,9 +372,36 @@ class AzkarWidget : GlanceAppWidget() {
         val useArabicDigits = config?.useArabicDigits ?: true
         val selectedTexts = config?.selectedContentIds.orEmpty()
             .mapNotNull { selectedId -> contentItems.firstOrNull { it.id == selectedId } }
-        val linkedDhikr = if (DashboardWidgetElement.LINKED_COUNTER in elementsSafe(config)) loadLinkedDhikrWidgetData(context, config?.linkedDhikrPlacementId) else null
+        val canvasElements = config?.canvasElements.orEmpty().filter { it.visible }.let { visible ->
+            if (config?.canvasLayoutMode == ai.bfb.azkar.domain.widget.WidgetCanvasLayoutMode.FREEFORM) {
+                visible.sortedWith(compareBy<WidgetCanvasElement> { it.y }.thenBy { it.x }.thenBy { it.zIndex })
+            } else {
+                visible.sortedBy { it.zIndex }
+            }
+        }
+        val canvasCounterPlacementId = canvasElements.firstOrNull { it.kind == WidgetCanvasElementKind.DHIKR_COUNTER }?.linkedPlacementId
+        val linkedDhikr = if (canvasCounterPlacementId != null || DashboardWidgetElement.LINKED_COUNTER in elementsSafe(config)) {
+            loadLinkedDhikrWidgetData(context, canvasCounterPlacementId ?: config?.linkedDhikrPlacementId)
+        } else null
+        val renderItems: List<Pair<DashboardWidgetElement, WidgetCanvasElement?>> =
+            if (canvasElements.isNotEmpty()) canvasElements.map { canvas ->
+                val legacy = when (canvas.kind) {
+                    WidgetCanvasElementKind.CLOCK -> DashboardWidgetElement.CLOCK
+                    WidgetCanvasElementKind.WEEKDAY -> DashboardWidgetElement.ARABIC_WEEKDAY
+                    WidgetCanvasElementKind.GREGORIAN_DATE -> DashboardWidgetElement.GREGORIAN_DATE
+                    WidgetCanvasElementKind.HIJRI_DATE -> DashboardWidgetElement.HIJRI_DATE
+                    WidgetCanvasElementKind.PRAYER_TIMES -> DashboardWidgetElement.PRAYER_TIMES
+                    WidgetCanvasElementKind.NEXT_PRAYER -> DashboardWidgetElement.NEXT_PRAYER
+                    WidgetCanvasElementKind.COUNTDOWN -> DashboardWidgetElement.COUNTDOWN
+                    WidgetCanvasElementKind.DHIKR_COUNTER -> DashboardWidgetElement.LINKED_COUNTER
+                    WidgetCanvasElementKind.QURAN_PROGRESS -> DashboardWidgetElement.QURAN_WIRD_PROGRESS
+                    WidgetCanvasElementKind.QIBLA -> DashboardWidgetElement.QIBLA_BEARING
+                    else -> DashboardWidgetElement.SELECTED_TEXT
+                }
+                legacy to canvas
+            } else elements.map { it to null }
         // Quran wird progress is read from V2 projection identities and the V2 page-progress ledger.
-        val quranWirdEnabled = DashboardWidgetElement.QURAN_WIRD_PROGRESS in elements
+        val quranWirdEnabled = DashboardWidgetElement.QURAN_WIRD_PROGRESS in elements || canvasElements.any { it.kind == WidgetCanvasElementKind.QURAN_PROGRESS }
         val quranWirdResult = if (quranWirdEnabled) {
             val planDate = runCatching { currentDailyPlanOperationalDate(context, Instant.now()) }
                 .getOrDefault(LocalDate.now(ZoneId.systemDefault()))
@@ -409,7 +439,7 @@ class AzkarWidget : GlanceAppWidget() {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                elements.forEach { element ->
+                renderItems.forEach { (element, canvasElement) ->
                     Column(
                         modifier = GlanceModifier.fillMaxWidth()
                             .background(ColorProvider(palette.foreground.copy(alpha = 0.045f)))
@@ -578,21 +608,76 @@ class AzkarWidget : GlanceAppWidget() {
                             }
                         }
                         DashboardWidgetElement.SELECTED_TEXT -> {
-                            if (selectedTexts.isEmpty()) {
-                                Text("اختر نصًا من استوديو الويدجت", style = TextStyle(color = ColorProvider(palette.muted), fontSize = fontSize.sp))
-                            } else {
-                                selectedTexts.forEach { item ->
-                                    Spacer(GlanceModifier.height(3.dp))
-                                    if (item.title.isNotBlank()) Text(
-                                        item.title,
-                                        style = TextStyle(color = ColorProvider(palette.accent), fontSize = (fontSize - 1).coerceAtLeast(8).sp)
+                            when (canvasElement?.kind) {
+                                WidgetCanvasElementKind.DIVIDER -> Text(
+                                    "━━━━━━━━━━━━━━━━",
+                                    style = TextStyle(color = ColorProvider(palette.accent), fontSize = 9.sp)
+                                )
+                                WidgetCanvasElementKind.SPACER -> Spacer(
+                                    GlanceModifier.height((canvasElement.height.coerceIn(2, 30)).dp)
+                                )
+                                WidgetCanvasElementKind.CALENDAR_MONTH -> {
+                                    Text(
+                                        today.month.getDisplayName(java.time.format.TextStyle.FULL, Locale("ar", "EG")),
+                                        style = TextStyle(color = ColorProvider(palette.accent), fontSize = (fontSize + 1).sp)
                                     )
                                     Text(
-                                        item.body,
-                                        style = TextStyle(color = ColorProvider(palette.foreground), fontSize = fontSize.sp)
+                                        today.year.toString().withArabicDigits(useArabicDigits),
+                                        style = TextStyle(color = ColorProvider(palette.muted), fontSize = fontSize.sp)
                                     )
-                                    item.sourceOrReference?.let {
-                                        Text(it, style = TextStyle(color = ColorProvider(palette.muted), fontSize = 8.sp))
+                                }
+                                WidgetCanvasElementKind.WEATHER -> Text(
+                                    "الطقس: اربط مزود الطقس عند إتاحة مصدر بيانات موثوق",
+                                    style = TextStyle(color = ColorProvider(palette.muted), fontSize = fontSize.sp)
+                                )
+                                WidgetCanvasElementKind.FREE_TEXT,
+                                WidgetCanvasElementKind.DHIKR_STATIC,
+                                WidgetCanvasElementKind.DHIKR_ROTATING,
+                                WidgetCanvasElementKind.QURAN_VERSE -> {
+                                    val selectedContent = when (canvasElement.kind) {
+                                        WidgetCanvasElementKind.DHIKR_ROTATING -> {
+                                            val rotating = contentItems.filter { it.kind == WidgetContentKind.DHIKR }.sortedBy { it.sortOrder }
+                                            if (rotating.isEmpty()) null else {
+                                                val interval = canvasElement.rotationIntervalSeconds.coerceAtLeast(15)
+                                                rotating[((Instant.now().epochSecond / interval) % rotating.size).toInt()]
+                                            }
+                                        }
+                                        else -> canvasElement.contentId?.let { id -> contentItems.firstOrNull { it.id == id } }
+                                    }
+                                    val body = selectedContent?.body ?: canvasElement.text
+                                    if (!body.isNullOrBlank()) {
+                                        selectedContent?.title?.takeIf { it.isNotBlank() }?.let {
+                                            Text(it, style = TextStyle(color = ColorProvider(palette.accent), fontSize = (fontSize - 1).coerceAtLeast(8).sp))
+                                        }
+                                        Text(body, style = TextStyle(color = ColorProvider(palette.foreground), fontSize = fontSize.sp))
+                                        selectedContent?.sourceOrReference?.let {
+                                            Text(it, style = TextStyle(color = ColorProvider(palette.muted), fontSize = 8.sp))
+                                        }
+                                    } else {
+                                        val prompt = when (canvasElement.kind) {
+                                            WidgetCanvasElementKind.DHIKR_STATIC -> "اختر ذكرًا محفوظًا من مكتبة المحتوى"
+                                            WidgetCanvasElementKind.DHIKR_ROTATING -> "أضف أذكارًا إلى مكتبة المحتوى لتدويرها"
+                                            WidgetCanvasElementKind.QURAN_VERSE -> "اختر آية محفوظة من مكتبة المحتوى"
+                                            else -> "اكتب النص في خصائص العنصر"
+                                        }
+                                        Text(prompt, style = TextStyle(color = ColorProvider(palette.muted), fontSize = fontSize.sp))
+                                    }
+                                }
+                                else -> {
+                                    if (selectedTexts.isEmpty()) {
+                                        Text("اختر نصًا من استوديو الويدجت", style = TextStyle(color = ColorProvider(palette.muted), fontSize = fontSize.sp))
+                                    } else {
+                                        selectedTexts.forEach { item ->
+                                            Spacer(GlanceModifier.height(3.dp))
+                                            if (item.title.isNotBlank()) Text(
+                                                item.title,
+                                                style = TextStyle(color = ColorProvider(palette.accent), fontSize = (fontSize - 1).coerceAtLeast(8).sp)
+                                            )
+                                            Text(item.body, style = TextStyle(color = ColorProvider(palette.foreground), fontSize = fontSize.sp))
+                                            item.sourceOrReference?.let {
+                                                Text(it, style = TextStyle(color = ColorProvider(palette.muted), fontSize = 8.sp))
+                                            }
+                                        }
                                     }
                                 }
                             }
