@@ -47,8 +47,10 @@ data class QuranStandaloneDownloadEntry(
 fun QuranStandaloneDownloadsScreen(
     entries: List<QuranStandaloneDownloadEntry>,
     catalogError: String?,
+    catalogLoading: Boolean = false,
     availableStorageLabel: String,
     onBack: () -> Unit,
+    onRetry: () -> Unit = {},
     onDownload: (QuranStandaloneDownloadEntry) -> Unit,
     onCancel: (QuranStandaloneDownloadEntry) -> Unit,
     onRemove: (QuranStandaloneDownloadEntry) -> Unit
@@ -60,8 +62,13 @@ fun QuranStandaloneDownloadsScreen(
             Text("مركز التنزيل والمكتبات", color = Color(0xFFC6A66A), fontSize = 22.sp)
             Text("المساحة المتاحة: $availableStorageLabel", color = Color(0xFFB8B7AB), fontSize = 11.sp)
             Text("الحزم لا تُعتمد إلا بعد التحقق من المصدر والبصمة والترخيص.", color = Color(0xFF9FA99D), fontSize = 10.sp)
-            catalogError?.let { Text(it, color = Color(0xFFE6A09A), fontSize = 11.sp) }
-            if (entries.isEmpty()) {
+            catalogError?.let {
+                Text(it, color = Color(0xFFE6A09A), fontSize = 11.sp)
+                TextButton(onClick = onRetry) { Text("إعادة تحميل الكتالوج", color = Color(0xFFC6A66A)) }
+            }
+            if (catalogLoading && entries.isEmpty()) {
+                Text("جارٍ تحميل كتالوج الحزم والمكتبات…", color = Color(0xFFE7E0D1), modifier = Modifier.padding(16.dp))
+            } else if (entries.isEmpty()) {
                 Text("لا توجد حزم متاحة حاليًا. تعذر عرض أي حزمة غير موثقة.", color = Color(0xFFE7E0D1), modifier = Modifier.padding(16.dp))
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {

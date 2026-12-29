@@ -164,3 +164,9 @@
 
 ## 2026-12-29 — Pass 64
 - Prevented historical calendar browsing from materializing past plan entries or triggering past reminders; current/future scheduling remains intact.
+
+
+## 2026-12-29 — Pass 65
+- Added visible loading and retry states to the download center.
+- Added explicit loading/error states to translation and word-meaning centers so package checks are not mistaken for missing content.
+- No APK/emulator; exact-head CI pending.

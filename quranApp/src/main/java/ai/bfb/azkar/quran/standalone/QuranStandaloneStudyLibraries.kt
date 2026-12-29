@@ -144,8 +144,17 @@ fun QuranStandaloneWordMeaningsScreen(onBack: () -> Unit, onOpenDownloads: () ->
     var selectedAyahText by remember { mutableStateOf<String?>(null) }
     var meanings by remember { mutableStateOf<List<ai.bfb.azkar.domain.quran.QuranWordMeaning>>(emptyList()) }
 
+    var loading by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
-        packageData = withContext(Dispatchers.IO) { ai.bfb.azkar.data.quran.QuranOfflinePackageRepository(context).load() }
+        loading = true
+        try {
+            packageData = withContext(Dispatchers.IO) { ai.bfb.azkar.data.quran.QuranOfflinePackageRepository(context).load() }
+            error = null
+        } catch (failure: Exception) {
+            error = failure.message ?: "تعذر فحص حزمة النص ومعاني الكلمات."
+        } finally {
+            loading = false
+        }
     }
 
     Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
@@ -154,8 +163,10 @@ fun QuranStandaloneWordMeaningsScreen(onBack: () -> Unit, onOpenDownloads: () ->
             TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
             Text("معاني الكلمات", color = Color(0xFFC6A66A), fontSize = 23.sp, fontWeight = FontWeight.Bold)
             Text("معاني مرتبطة بمواضع الكلمات في نص حفص المثبت، دون تعديل النص القرآني.", color = Color(0xFFB8B7AB), fontSize = 11.sp)
-            if (packageData == null) {
-                Text("حزمة نص القرآن ومعاني الكلمات غير مثبتة.", color = Color(0xFFE7E0D1))
+            if (loading) {
+                Text("جارٍ فحص حزمة النص ومعاني الكلمات…", color = Color(0xFFE7E0D1))
+            } else if (packageData == null) {
+                Text(error ?: "حزمة نص القرآن ومعاني الكلمات غير مثبتة.", color = Color(0xFFE7E0D1))
                 Button(onClick = onOpenDownloads) { Text("فتح مركز التنزيل") }
             } else {
                 OutlinedTextField(surahInput, { surahInput = it.filter(Char::isDigit) }, label = { Text("رقم السورة") }, singleLine = true)
@@ -201,8 +212,17 @@ fun QuranStandaloneTranslationsScreen(onBack: () -> Unit, onOpenDownloads: () ->
     var ayahInput by remember { mutableStateOf("1") }
     var translation by remember { mutableStateOf<ai.bfb.azkar.domain.quran.QuranTranslationAttribution?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var loading by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
-        packageData = withContext(Dispatchers.IO) { ai.bfb.azkar.data.quran.QuranOfflinePackageRepository(context).load() }
+        loading = true
+        try {
+            packageData = withContext(Dispatchers.IO) { ai.bfb.azkar.data.quran.QuranOfflinePackageRepository(context).load() }
+            error = null
+        } catch (failure: Exception) {
+            error = failure.message ?: "تعذر فحص حزمة الترجمة."
+        } finally {
+            loading = false
+        }
     }
     Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
@@ -210,8 +230,10 @@ fun QuranStandaloneTranslationsScreen(onBack: () -> Unit, onOpenDownloads: () ->
             TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
             Text("ترجمات معاني القرآن", color = Color(0xFFC6A66A), fontSize = 23.sp, fontWeight = FontWeight.Bold)
             val packageTranslation = packageData?.translation
-            if (packageTranslation == null) {
-                Text("لا توجد حزمة ترجمة مثبتة حاليًا.", color = Color(0xFFE7E0D1))
+            if (loading) {
+                Text("جارٍ فحص حزم الترجمة…", color = Color(0xFFE7E0D1))
+            } else if (packageTranslation == null) {
+                Text(error ?: "لا توجد حزمة ترجمة مثبتة حاليًا.", color = Color(0xFFE7E0D1))
                 Button(onClick = onOpenDownloads) { Text("فتح مركز التنزيل") }
             } else {
                 OutlinedTextField(surahInput, { surahInput = it.filter(Char::isDigit) }, label = { Text("رقم السورة") }, singleLine = true)

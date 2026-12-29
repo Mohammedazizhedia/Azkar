@@ -124,6 +124,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var installedPackages by remember { mutableStateOf<Map<String, Boolean>>(emptyMap()) }
                 var downloadWorkInfos by remember { mutableStateOf<Map<String, WorkInfo?>>(emptyMap()) }
                 var downloadCatalogError by remember { mutableStateOf<String?>(null) }
+                var downloadCatalogLoading by remember { mutableStateOf(true) }
                 var readerAppearance by remember { mutableStateOf(readerSettingsStore.load()) }
                 var readerPageNumber by remember { mutableStateOf(readerSettingsStore.lastPage()) }
                 var readerPageOpenedAtEpochMillis by remember { mutableStateOf(System.currentTimeMillis()) }
@@ -259,6 +260,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                 }
 
                 suspend fun refreshDownloadCatalog() {
+                    downloadCatalogLoading = true
                     try {
                         val items = withContext(Dispatchers.IO) { downloadRepository.loadCatalog() }
                         val pinned = downloadRepository.pinnedContentPackages()
@@ -271,6 +273,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                         downloadCatalogError = null
                     } catch (error: Exception) {
                         downloadCatalogError = error.message ?: "تعذر تحميل كتالوج التنزيل."
+                    } finally {
+                        downloadCatalogLoading = false
                     }
                 }
 
@@ -743,8 +747,10 @@ class QuranStandaloneActivity : ComponentActivity() {
                             QuranStandaloneDownloadsScreen(
                                 entries = entries,
                                 catalogError = downloadCatalogError,
+                                catalogLoading = downloadCatalogLoading,
                                 availableStorageLabel = "%.1f MB".format(downloadRepository.availableStorageBytes() / (1024.0 * 1024.0)),
                                 onBack = { selectedCenter = null },
+                                onRetry = { scope.launch { refreshDownloadCatalog() } },
                                 onDownload = { entry ->
                                     scope.launch(Dispatchers.IO) {
                                         runCatching {

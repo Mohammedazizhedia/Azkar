@@ -229,3 +229,9 @@
 ## Pass 64 — calendar history safety
 - Calendar schedule materialization now starts no earlier than the standalone operational date. Browsing historical months reads saved daily entries only and cannot create past reminders or mutate plan history.
 - Current/future months still materialize missing entries for active plans when the verified offline Quran package is installed.
+
+
+## Pass 65 — package-center loading and retry visibility
+- Download center now distinguishes an empty verified catalogue from an initial catalogue load, and exposes a retry action when catalogue loading fails.
+- Translation and word-meaning centers now show an explicit loading state while checking installed offline content instead of briefly claiming no package is installed during the read.
+- Package/content availability remains governed by verified catalog entries and installed payloads; no unlicensed content was added.

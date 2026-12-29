@@ -237,3 +237,11 @@
 - [x] Prevent calendar browsing in past months from creating historical plan entries or scheduling past reminders.
 - [x] Continue materializing only current/future entries for active plans.
 - [ ] Exact-head CI for all responsive dashboard/calendar/center-state changes.
+
+
+## Pass 65 — package center visibility
+- [x] Show download-catalog loading state separately from a genuinely empty catalogue.
+- [x] Add an explicit catalogue retry action after load errors.
+- [x] Show loading/error states while translation and word-meaning package data is checked.
+- [ ] Exact-head no-APK CI for Passes 59–65.
+- [ ] Translation package installer, offline audio redistribution rights, automatic Tasmee comparison and physical-device acceptance remain open.
