@@ -1,7 +1,7 @@
 ## Milestone 21 — Unified theme color system
 - [x] Connect the layered relief brush to shared glass surfaces and semantic icon tiles.
 - [x] Remove the glass opacity/glow gate that hid gold edging at full opacity and zero glow.
-- [x] Apply dark-gold relief to primary action buttons, Daily Plan/adhkar reading cards, Home/drawer cards, appointment cards, and prayer dashboard cards.
+- [x] Apply dark-gold relief to primary action buttons, Daily Plan/adhkar reading cards, Home/drawer cards, settings navigation/content-management cards, appointment cards, and prayer dashboard cards.
 - [x] Limit the treatment to dark gold-accent palettes; preserve light/non-gold themes and Quran paper/tajweed semantics.
 - [x] Add regression coverage for Deep Obsidian relief brushes and non-gold theme gating.
 - [ ] Audit remaining bespoke surfaces and text/icon treatments that bypass the shared components; close only after exact-main CI passes.
