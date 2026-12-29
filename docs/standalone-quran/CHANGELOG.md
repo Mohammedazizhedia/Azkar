@@ -271,3 +271,9 @@
 ## 2026-12-29 — Tasmee and audio rights assessment
 - Identified a viable optional offline ASR candidate: Tilawi FastConformer Quran (CC BY 4.0 model) and MIT-licensed matching core. No model has been integrated or downloaded; Android/Kotlin ONNX adaptation and target-device profiling remain.
 - Kept offline recitation redistribution as a rights gate; an API endpoint or audio URL alone is not treated as a per-recording redistribution license.
+
+
+## 2026-12-29 — Pass 77
+- Fixed the existing standalone translation screen compile errors and connected its entry from the existing download center.
+- Kept translation packages opt-in and separate from the base APK; no new app path or module was added.
+- Exact-head no-APK CI pending. No APK/emulator.
