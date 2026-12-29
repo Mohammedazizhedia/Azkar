@@ -33,6 +33,22 @@ class QuranReaderLibraryStore(context: Context, preferencesName: String = PREFER
         }.distinctBy(QuranBookmark::key).sortedByDescending(QuranBookmark::createdAtEpochMillis)
     }
 
+    @Synchronized
+    fun saveBookmark(bookmark: QuranBookmark) {
+        val current = (bookmarks().filterNot { it.key == bookmark.key } + bookmark)
+        val array = JSONArray()
+        current.forEach { item ->
+            array.put(JSONObject().apply {
+                put("surahNumber", item.surahNumber)
+                put("ayahNumber", item.ayahNumber)
+                put("pageNumber", item.pageNumber)
+                put("label", item.label)
+                put("createdAtEpochMillis", item.createdAtEpochMillis)
+            })
+        }
+        prefs.edit().putString(KEY_BOOKMARKS, array.toString()).apply()
+    }
+
     /** Returns true when saved, false when an existing bookmark was removed. */
     @Synchronized
     fun toggleBookmark(bookmark: QuranBookmark): Boolean {
