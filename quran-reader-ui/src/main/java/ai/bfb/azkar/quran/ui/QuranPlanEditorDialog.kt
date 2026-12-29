@@ -9,6 +9,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedButton
@@ -33,6 +38,8 @@ import ai.bfb.azkar.domain.quran.QuranTargetRange
 import ai.bfb.azkar.domain.quran.QuranTargetUnit
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.Instant
+import java.time.ZoneOffset
 
 @Composable
 fun QuranPlanEditorDialog(
@@ -51,9 +58,16 @@ fun QuranPlanEditorDialog(
     var recurrence by remember(kind) { mutableStateOf(QuranRecurrence.DAILY) }
     var startDate by remember(kind) { mutableStateOf(today.toString()) }
     var endDate by remember(kind) { mutableStateOf("") }
-    var hourText by remember(kind) { mutableStateOf("09") }
-    var minuteText by remember(kind) { mutableStateOf("00") }
-    var period by remember(kind) { mutableStateOf("AM") }
+    var startDatePickerOpen by remember(kind) { mutableStateOf(false) }
+    var endDatePickerOpen by remember(kind) { mutableStateOf(false) }
+    var timePickerOpen by remember(kind) { mutableStateOf(false) }
+    val startDatePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = today.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    )
+    val endDatePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = today.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    )
+    val timePickerState = rememberTimePickerState(initialHour = 9, initialMinute = 0, is24Hour = false)
     var weekdays by remember(kind) { mutableStateOf(setOf(today.dayOfWeek.value)) }
     var reminderEnabled by remember(kind) { mutableStateOf(false) }
     var unitMenu by remember { mutableStateOf(false) }
@@ -134,10 +148,17 @@ fun QuranPlanEditorDialog(
                         }
                     }
                 }
-                OutlinedTextField(startDate, { startDate = it; error = null },
-                    label = { Text("تاريخ البداية (YYYY-MM-DD)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(endDate, { endDate = it; error = null },
-                    label = { Text("تاريخ النهاية (اختياري)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(onClick = { startDatePickerOpen = true }) {
+                        Text("البداية • $startDate")
+                    }
+                    OutlinedButton(onClick = { endDatePickerOpen = true }) {
+                        Text(if (endDate.isBlank()) "تاريخ النهاية" else "النهاية • $endDate")
+                    }
+                    if (endDate.isNotBlank()) {
+                        TextButton(onClick = { endDate = ""; error = null }) { Text("مسح") }
+                    }
+                }
                 if (recurrence == QuranRecurrence.WEEKLY || recurrence == QuranRecurrence.CUSTOM_DAYS) {
                     Text("أيام التكرار")
                     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -157,11 +178,11 @@ fun QuranPlanEditorDialog(
                     Text("تفعيل التذكير")
                 }
                 if (reminderEnabled) {
-                    Text("وقت التذكير")
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OutlinedTextField(hourText, { hourText = it.filter(Char::isDigit).take(2); error = null }, label = { Text("الساعة") }, singleLine = true, modifier = Modifier.weight(1f))
-                        OutlinedTextField(minuteText, { minuteText = it.filter(Char::isDigit).take(2); error = null }, label = { Text("الدقيقة") }, singleLine = true, modifier = Modifier.weight(1f))
-                        OutlinedButton(onClick = { period = if (period == "AM") "PM" else "AM" }) { Text(if (period == "AM") "ص" else "م") }
+                    val timeHour = timePickerState.hour
+                    val timePeriod = if (timeHour < 12) "ص" else "م"
+                    val displayHour = (timeHour % 12).let { if (it == 0) 12 else it }
+                    OutlinedButton(onClick = { timePickerOpen = true }) {
+                        Text("اختيار الوقت • %02d:%02d %s".format(displayHour, timePickerState.minute, timePeriod))
                     }
                 }
                 error?.let { Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error) }
@@ -175,12 +196,7 @@ fun QuranPlanEditorDialog(
                     val last = end.trim().toInt()
                     val parsedStart = LocalDate.parse(startDate.trim())
                     val parsedEnd = endDate.trim().takeIf(String::isNotBlank)?.let { LocalDate.parse(it) }
-                    val time = if (reminderEnabled) {
-                        val hour12 = hourText.toInt()
-                        val minute = minuteText.toInt()
-                        require(hour12 in 1..12 && minute in 0..59) { "وقت التذكير غير صحيح." }
-                        LocalTime.of((hour12 % 12) + if (period == "PM") 12 else 0, minute)
-                    } else null
+                    val time = if (reminderEnabled) LocalTime.of(timePickerState.hour, timePickerState.minute) else null
                     val selectedDays = if (recurrence == QuranRecurrence.WEEKLY || recurrence == QuranRecurrence.CUSTOM_DAYS) weekdays else emptySet()
                     require(selectedDays.isNotEmpty() || recurrence !in setOf(QuranRecurrence.WEEKLY, QuranRecurrence.CUSTOM_DAYS)) { "اختر يومًا واحدًا على الأقل." }
                     QuranStudyPlan(
@@ -208,4 +224,44 @@ fun QuranPlanEditorDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
     )
+
+    if (startDatePickerOpen) {
+        DatePickerDialog(
+            onDismissRequest = { startDatePickerOpen = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    startDatePickerState.selectedDateMillis?.let {
+                        startDate = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString()
+                        error = null
+                    }
+                    startDatePickerOpen = false
+                }) { Text("اختيار") }
+            },
+            dismissButton = { TextButton(onClick = { startDatePickerOpen = false }) { Text("إلغاء") } }
+        ) { DatePicker(state = startDatePickerState) }
+    }
+    if (endDatePickerOpen) {
+        DatePickerDialog(
+            onDismissRequest = { endDatePickerOpen = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    endDatePickerState.selectedDateMillis?.let {
+                        endDate = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString()
+                        error = null
+                    }
+                    endDatePickerOpen = false
+                }) { Text("اختيار") }
+            },
+            dismissButton = { TextButton(onClick = { endDatePickerOpen = false }) { Text("إلغاء") } }
+        ) { DatePicker(state = endDatePickerState) }
+    }
+    if (timePickerOpen) {
+        AlertDialog(
+            onDismissRequest = { timePickerOpen = false },
+            title = { Text("وقت التذكير") },
+            text = { TimePicker(state = timePickerState) },
+            confirmButton = { TextButton(onClick = { timePickerOpen = false }) { Text("تأكيد") } },
+            dismissButton = { TextButton(onClick = { timePickerOpen = false }) { Text("إلغاء") } }
+        )
+    }
 }
