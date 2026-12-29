@@ -237,3 +237,5 @@
 - No APK or emulator unless explicitly requested.
 
 - [x] Keep the reset handler ordered after its helper dependencies; follow-up code commit `96b274f4406eb847d7b0b244b1e543e23cbede0e`.
+
+- [x] Route hide-only recovery through the single group restore control; retain only counter-completion undo as rollback of the associated counter action. Latest source commit `efea31149b8587541058da3530b6f5ea8facc7a3`.
