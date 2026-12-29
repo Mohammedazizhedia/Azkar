@@ -199,3 +199,11 @@
 - Verification pending; no APK/emulator/device validation.
 
 - Follow-up: retained the existing Daily Plan session tap-to-reveal behavior; staged pinch transitions apply to ordinary adhkar group reading.
+
+
+## 2026-12-29 — Unified group recovery and counter reset
+- Consolidated visible group recovery into one `استرجاع المخفي` action; removed competing group-header undo/long-press and history shortcuts, including the drawer shortcut.
+- Added confirmed `تصفير العدادات` for the current collection/group. It resets counters only, retaining targets, content, order, and hidden state; cumulative/lifetime totals remain unchanged.
+- Daily Plan and prayer sessions are excluded from this group reset action.
+- Commits: `e81c0e4e2b85e5c8a95084fc4bda3b1ea0a3df27`, `ac453194da1fb9718c257948a648ea1d9733766f`.
+- Build/tests/device verification pending; no APK/emulator.
