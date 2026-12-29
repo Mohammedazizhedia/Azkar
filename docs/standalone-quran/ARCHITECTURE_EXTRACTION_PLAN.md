@@ -170,8 +170,8 @@ The earlier sections describe historical extraction stages. The current state is
 - Audio catalogue validation and streaming are available. Offline recitation download is intentionally gated pending recording-specific rights review. Tasmee currently stores private recordings; automatic speech recognition/comparison remains out of scope until a suitable licensed offline solution is chosen.
 
 ### Remaining boundaries
-1. Complete the global settings/statistics and private notes surfaces.
-2. Add a licensed translation-package installer.
+1. Add a licensed translation-package installer and keep offline audio download gated by recording-specific rights.
+2. Add automated Tasmee comparison only after accuracy, consent, privacy and licensing requirements are specified.
 3. Revisit offline audio downloads only after recording-specific redistribution permissions are verified.
 4. Consider offline Tasmee comparison only after accuracy, consent, privacy and licensing requirements are specified.
 5. Run grouped no-APK CI for both hosts and all shared modules. Do not build an APK or run emulator/device tests unless the user explicitly requests it.
