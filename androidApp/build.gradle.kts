@@ -1,3 +1,9 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
 // Single source of truth: repository-root VERSION and BUILD_NUMBER files.
 val appVersion = rootProject.file("VERSION").readText().trim()
 val appBuildNumber = rootProject.file("BUILD_NUMBER").readText().trim().toInt()
