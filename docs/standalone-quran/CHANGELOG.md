@@ -16,3 +16,9 @@
 - Created `:quran-data` Android library and wired the existing Azkar host to depend on it; production implementations remain in place pending the first safe migration batch.
 - Added explicit module unit-test and lint tasks to the no-APK verification workflow.
 - Exact-head verification requested; no APK, emulator/device run or main merge.
+
+
+## 2026-12-29 — Extract catalog signature verifier
+- Moved the Ed25519 catalog signature verifier into `:quran-data` while preserving its package and caller API.
+- Archived the original Android-host source and added isolated tests for valid signatures and modified payload rejection.
+- Exact-head no-APK CI requested for this extraction; no APK or emulator run.
