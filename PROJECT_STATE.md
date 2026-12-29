@@ -1,3 +1,9 @@
+## Theme consolidation implementation — exact-main verification pending
+- Source implementation commits: canonical palette `34e9f733`, app/home routing `3a8e50da`, both-mode matte relief `158709ef` / `99fb43c1`, appearance UI isolation `d3ee1349`, and compile-safety correction `75507305`.
+- Regression test added at `androidApp/src/test/java/ai/bfb/azkar/AzkarUnifiedPaletteTest.kt`.
+- Documentation commits record the new single-theme contract. Latest main verification must compile this exact tree; previous runs were skipped because their commits did not request the no-APK verification path.
+- No APK build and no emulator requested.
+
 ## Current theme contract — 2026-12-29 (supersedes prior multi-palette notes)
 - The active app theme is now one canonical system: matte black + matte gold in both appearance modes.
 - Light mode uses a warm ivory canvas, near-black text/surfaces, and restrained matte-gold accents; dark mode uses deep matte-black canvas/surfaces, warm light text, and the same gold family.
