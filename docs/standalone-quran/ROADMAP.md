@@ -5,3 +5,14 @@
 - [ ] Pass exact-head no-APK CI after the repair.
 - [ ] Only after CI passes, begin `:quran-data` extraction; preserve existing Azkar host behavior and archive-before-move discipline.
 - No APK, emulator/device test or merge to `main`.
+
+
+## Next milestone — extract `:quran-data` safely (2026-12-29)
+- [x] Pass exact-head no-APK CI after the extracted-domain test repair (run #7366).
+- [x] Inventory all 17 active Quran data files and inspect Gradle/module boundaries.
+- [ ] Define an injected Quran data configuration for the pinned Ed25519 public key; remove all reads of app `BuildConfig` from extracted code.
+- [ ] Separate recitation catalogue/audio contracts from app-owned classes and make QVP/QVL integration an explicit interface/module dependency.
+- [ ] Add isolated tests for catalog parsing/signature verification, HTTP policy, package validation and storage recovery before moving production files.
+- [ ] Create Android library `:quran-data`; migrate in small batches with archive-before-move and preserve Azkar storage/work identifiers.
+- [ ] Run exact-head CI after each coherent migration batch; no APK/emulator/device test unless explicitly requested.
+- `main` remains untouched; do not merge.
