@@ -48,3 +48,8 @@
 ## Recitation catalogue boundary
 - [x] Extract recitation catalogue models and pure MP3Quran v4 parsing/validation into `:quran-data`.
 - [x] Extract the host-independent resumable HTTP download helper and retryable HTTP policy; keep MP3Quran API calls and app storage orchestration in their current owners until boundaries are explicit.
+
+
+## Quran.ws QVP/QVL host boundary
+- [x] Add a `:quran-data` integration contract for Madinah pages validation, scheduling and installed-state checks.
+- [x] Move Azkar-specific QVP/QVL worker/store operations behind the host adapter; keep package IDs, paths, version and WorkManager identifiers unchanged.
