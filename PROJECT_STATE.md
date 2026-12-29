@@ -98,7 +98,7 @@
 - Added a single draft-to-saved synchronization path for all appearance controls. Opening settings loads every committed value, including 3D depth; cancel/back/dismiss restores saved values and discards unsaved edits.
 - Corrected the alternate native QVP printed-page card to use the page-card 3D toggle and matching page-card presentation. The text-card toggle is no longer wired to a printed page.
 - QVP dependency remains pinned to `qvp-android-0.11.0.aar` with SHA-256 verification. No unsupported magnify setter, reflection, or synthetic gestures were introduced.
-- Text-card 3D still requires a renderer-specific confirmation before claiming it affects a dedicated text-mode card. Printed-page zoom API remains open; word zoom is not a substitute.
+- Text-card 3D is renderer-bound to the text-reading surface; page-card 3D is renderer-bound to native printed pages. Native Focus presentation now uses QVP's page-view transform to fill the available viewport width; word zoom remains a separate control.
 - No Quran text/assets, V13, progress, bookmarks, APK, or emulator were changed.
 
 - Completed renderer-specific 3D binding: text-card 3D applies to the text-reading surface; page-card 3D applies to both native printed-page rendering branches. The two preferences are no longer cross-wired.
@@ -190,3 +190,11 @@
 - Clarified the session metric label as «إجمالي التسبيحات» because it records successful increments, not decrements or every raw touch.
 - Source review confirmed counter changes still use the existing global placement progress, successful increments update the recoverable session total, previous/next navigation persists the active placement, dismissing retains the active session, and finishing archives the session summary.
 - Verification is source-level only. Exact-main compilation/tests/lint and visual review on phone and MatePad remain pending. No APK or emulator.
+
+
+## Mushaf focus-stage viewport width — 2026-12-29
+- Expand remains the intermediate native presentation with its existing fit/line-leading behavior and controls.
+- Focus now computes the page scale from the current QVP fitted width and the actual measured viewport, then applies the native QVP zoom-about-center and clamp operations. It does not create a second renderer or alter the printed Quran artwork.
+- The Focus scale is reapplied after viewport-size changes and the fitted view is restored when returning to Expand/Normal.
+- Source commit: `9d75e89369501415ee8422af24d87d123bcc4449`.
+- Exact-main verification run `52455846383` was queued at handoff. Device visual acceptance on phone and Huawei MatePad, portrait and landscape, remains open. No APK or emulator.
