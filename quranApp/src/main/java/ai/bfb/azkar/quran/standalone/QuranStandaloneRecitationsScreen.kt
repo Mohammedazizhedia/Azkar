@@ -10,6 +10,7 @@ import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -63,8 +64,8 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
         }
     }
 
-    Surface(color = Color(0xFF101512)) {
-        Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+    Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp)) {
             TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
             if (loading) Text("جارٍ تحميل فهرس القراء…", color = Color(0xFFE7E0D1))
             error?.let { Text(it, color = Color(0xFFE6A09A), fontSize = 11.sp) }
@@ -79,7 +80,8 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
                         totalAvailable = item.surahCount
                     )
                 },
-                onOpenLibrary = { code -> selected = recitations.firstOrNull { it.code == code } }
+                onOpenLibrary = { code -> selected = recitations.firstOrNull { it.code == code } },
+                modifier = Modifier.weight(1f)
             )
         }
     }
