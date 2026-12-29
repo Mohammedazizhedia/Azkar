@@ -41,8 +41,8 @@ import ws.quran.qvp.QvpDressSpec
 import ws.quran.qvp.QvpOrnamentRef
 
 /**
- * In focus presentation, bring the fitted native page to the widest scale that fills the
- * viewport. The engine clamps the result, so no blank strips appear at the page edges.
+ * In focus presentation, target the full measured viewport width while retaining the
+ * printed QVP page geometry. The engine clamps the result, so no blank edge strips appear.
  */
 private fun applyQvpFocusWidthZoom(view: QvpPageView, page: QvpPage) {
     if (!page.isOpen || view.width <= 0 || view.height <= 0) return
