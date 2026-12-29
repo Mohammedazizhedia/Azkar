@@ -181,6 +181,7 @@ jobs:
             return "$status"
           }
           run_gradle_with_transient_retry \
+            :quran-domain:test \
             :androidApp:testDebugUnitTest \
             :androidApp:compileDebugKotlin \
             :androidApp:compileReleaseKotlin \
