@@ -1,25 +1,19 @@
 package ai.bfb.azkar.data.quran
 
-import ai.bfb.azkar.data.quranws.QuranWsMadinahPackageContract
-import ai.bfb.azkar.data.quranws.QuranWsMadinahPagesDownloadWorker
-import ai.bfb.azkar.data.quranws.QuranWsPageStore
 import android.content.Context
 import android.os.StatFs
 import androidx.work.Constraints
-import androidx.work.Data
-import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkInfo
 import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import java.net.HttpURLConnection
 import java.net.URL
-import java.io.File
 
 /** Fetches publisher-signed metadata and schedules integrity-checked downloads. */
 class QuranDownloadCenterRepository(
     private val context: Context,
-    private val trustProvider: QuranCatalogTrustProvider = QuranCatalogTrust
+    private val trustProvider: QuranCatalogTrustProvider = QuranCatalogTrust,
+    private val madinahPagesIntegration: QuranMadinahPagesIntegration = QuranWsMadinahPagesIntegration()
 ) {
     private val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
 
@@ -54,7 +48,7 @@ class QuranDownloadCenterRepository(
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(if (allowMetered) NetworkType.CONNECTED else NetworkType.UNMETERED)
             .build()
-        val request = when (item.category) {
+        when (item.category) {
             CATEGORY_QURAN_TEXT -> {
                 require(item.sourceName == TANZIL_SOURCE_NAME &&
                     item.sourceUrl == TANZIL_SOURCE_URL &&
@@ -64,56 +58,36 @@ class QuranDownloadCenterRepository(
                 require(item.sizeBytes <= MAX_INSTALLABLE_QURAN_BYTES) {
                     "حجم حزمة النص القرآني يتجاوز الحد الحالي."
                 }
-                OneTimeWorkRequestBuilder<QuranPackageDownloadWorker>()
+                val request = androidx.work.OneTimeWorkRequestBuilder<QuranPackageDownloadWorker>()
                     .setConstraints(constraints)
                     .setInputData(
-                        Data.Builder()
+                        androidx.work.Data.Builder()
                             .putString(QuranPackageDownloadWorker.KEY_CATALOG_URL, catalogUrl)
                             .putString(QuranPackageDownloadWorker.KEY_PACKAGE_ID, item.packageId)
                             .putLong(QuranPackageDownloadWorker.KEY_EXPECTED_SIZE, item.sizeBytes)
                             .build()
                     )
                     .build()
+                WorkManager.getInstance(context).enqueueUniqueWork(
+                    workName(item.packageId),
+                    if (restartWaitingWork) androidx.work.ExistingWorkPolicy.REPLACE else androidx.work.ExistingWorkPolicy.KEEP,
+                    request
+                )
             }
             CATEGORY_MADINAH_PAGES -> {
-                QuranWsMadinahPackageContract.validate(item)
+                madinahPagesIntegration.validate(item)
                 check(availableStorageBytes() >= item.sizeBytes + MADINAH_EXPANSION_RESERVE_BYTES) {
                     "تحتاج صفحات المصحف إلى مساحة إضافية لاستخراج الحزمة والتحقق منها بأمان."
                 }
-                OneTimeWorkRequestBuilder<QuranWsMadinahPagesDownloadWorker>()
-                    .setConstraints(constraints)
-                    .setInputData(
-                        Data.Builder()
-                            .putString(QuranWsMadinahPagesDownloadWorker.KEY_CATALOG_URL, catalogUrl)
-                            .putString(QuranWsMadinahPagesDownloadWorker.KEY_PACKAGE_ID, item.packageId)
-                            .putLong(QuranWsMadinahPagesDownloadWorker.KEY_EXPECTED_SIZE, item.sizeBytes)
-                            .build()
-                    )
-                    .build()
+                madinahPagesIntegration.enqueue(
+                    context, workName(item.packageId), catalogUrl, item, constraints, restartWaitingWork
+                )
             }
             else -> error("هذا النوع يحتاج مخزنًا ومثبتًا مستقلين قبل السماح بتنزيله.")
         }
-
-        WorkManager.getInstance(context).enqueueUniqueWork(
-            workName(item.packageId),
-            if (restartWaitingWork) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP,
-            request
-        )
     }
 
-    fun isMadinahPagesInstalled(): Boolean {
-        val directory = File(context.filesDir, "quran-ws/madinah-pages-${QuranWsMadinahPackageContract.VERSION}")
-        return runCatching {
-            val store = QuranWsPageStore(directory)
-            // A page is ready only when both its QVP image and required QVL letter layer
-            // are readable. The reader deliberately fails closed rather than silently
-            // dropping letter-level interaction when a QVL layer is absent or corrupt.
-            val firstPage = store.readPageAndLetterLayerBytes(1)
-            val lastPage = store.readPageAndLetterLayerBytes(604)
-            firstPage.first.isNotEmpty() && firstPage.second.isNotEmpty() &&
-                lastPage.first.isNotEmpty() && lastPage.second.isNotEmpty()
-        }.getOrDefault(false)
-    }
+    fun isMadinahPagesInstalled(): Boolean = madinahPagesIntegration.isInstalled(context)
 
     fun cancelDownload(packageId: String) {
         require(packageId.matches(PACKAGE_ID_PATTERN))
