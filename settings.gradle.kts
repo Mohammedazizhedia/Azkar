@@ -18,4 +18,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Azkar"
-include(":quran-domain", ":core-domain", ":androidApp")
+include(":quran-domain", ":quran-data", ":core-domain", ":androidApp")
