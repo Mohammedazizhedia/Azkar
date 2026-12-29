@@ -824,6 +824,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                         QuranCenterDestination.PERSONAL_LIBRARY -> {
                             QuranStandalonePersonalLibraryScreen(
                                 store = readerLibraryStore,
+                                studyRepository = host.studyRepository,
                                 onBack = { selectedCenter = null },
                                 onOpenPage = { page -> readerPageNumber = page; selectedCenter = QuranCenterDestination.MUSHAF },
                                 onSearch = { query -> searchQuery = query; selectedCenter = QuranCenterDestination.MUSHAF; showSearch = true }

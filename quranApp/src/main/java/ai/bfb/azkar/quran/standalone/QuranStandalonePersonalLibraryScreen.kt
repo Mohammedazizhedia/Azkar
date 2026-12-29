@@ -3,16 +3,23 @@ package ai.bfb.azkar.quran.standalone
 import ai.bfb.azkar.data.quran.QuranReaderLibraryStore
 import ai.bfb.azkar.domain.quran.QuranBookmark
 import ai.bfb.azkar.domain.quran.QuranReaderNote
+import ai.bfb.azkar.domain.quran.QuranAyahReference
+import ai.bfb.azkar.domain.quran.QuranStudyCollection
+import ai.bfb.azkar.domain.quran.QuranStudyCenterRepository
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,6 +41,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun QuranStandalonePersonalLibraryScreen(
     store: QuranReaderLibraryStore,
+    studyRepository: QuranStudyCenterRepository,
     onBack: () -> Unit,
     onOpenPage: (Int) -> Unit,
     onSearch: (String) -> Unit
@@ -42,6 +50,11 @@ fun QuranStandalonePersonalLibraryScreen(
     var bookmarks by remember { mutableStateOf<List<QuranBookmark>>(emptyList()) }
     var history by remember { mutableStateOf<List<String>>(emptyList()) }
     var notes by remember { mutableStateOf<List<QuranReaderNote>>(emptyList()) }
+    var collections by remember { mutableStateOf<List<QuranStudyCollection>>(emptyList()) }
+    var createCollection by remember { mutableStateOf(false) }
+    var collectionTitle by remember { mutableStateOf("") }
+    var selectedReferences by remember { mutableStateOf<Set<QuranAyahReference>>(emptySet()) }
+    var openedCollection by remember { mutableStateOf<QuranStudyCollection?>(null) }
 
     suspend fun refresh() {
         val snapshot = withContext(Dispatchers.IO) {
@@ -50,6 +63,7 @@ fun QuranStandalonePersonalLibraryScreen(
         bookmarks = snapshot.first
         notes = snapshot.second
         history = snapshot.third
+        collections = studyRepository.collections()
     }
 
     LaunchedEffect(store) { refresh() }
@@ -131,6 +145,39 @@ fun QuranStandalonePersonalLibraryScreen(
                 }
             }
 
+
+            item(key = "collections-heading") {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    SectionHeading("مجموعاتي القرآنية", collections.size)
+                    TextButton(onClick = {
+                        collectionTitle = ""
+                        selectedReferences = (bookmarks.map { QuranAyahReference(it.surahNumber, it.ayahNumber) } +
+                            notes.map { QuranAyahReference(it.surahNumber, it.ayahNumber) }).toSet()
+                        createCollection = true
+                    }) { Text("إنشاء مجموعة", color = Color(0xFFE0C78F), fontSize = 10.sp) }
+                }
+            }
+            if (collections.isEmpty()) {
+                item(key = "collections-empty") {
+                    EmptyLibrarySection("أنشئ مجموعة لتجميع مواضع الآيات التي تتابعها.")
+                }
+            } else {
+                items(collections, key = { "collection-${it.id}" }) { collection ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1B241E))
+                    ) {
+                        TextButton(onClick = { openedCollection = collection }, modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.fillMaxWidth()) {
+                                Text(collection.title, color = Color(0xFFE7E0D1), fontSize = 13.sp)
+                                Text("${collection.ayahs.size} موضع آية • ${collection.topicIds.size} موضوع مرتبط",
+                                    color = Color(0xFFC6A66A), fontSize = 10.sp)
+                            }
+                        }
+                    }
+                }
+            }
+
             item(key = "history-heading") {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     SectionHeading("عمليات البحث الأخيرة", history.size)
@@ -157,6 +204,80 @@ fun QuranStandalonePersonalLibraryScreen(
             }
         }
     }
+
+    if (createCollection) {
+        val candidates = (bookmarks.map { QuranAyahReference(it.surahNumber, it.ayahNumber) } +
+            notes.map { QuranAyahReference(it.surahNumber, it.ayahNumber) }).distinct()
+        AlertDialog(
+            onDismissRequest = { createCollection = false },
+            title = { Text("إنشاء مجموعة قرآنية") },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = collectionTitle,
+                        onValueChange = { collectionTitle = it.take(80) },
+                        label = { Text("اسم المجموعة") },
+                        singleLine = true
+                    )
+                    Text("اختر مواضع الآيات المحفوظة لإضافتها:", color = Color(0xFFB8B7AB), fontSize = 11.sp)
+                    LazyColumn(Modifier.heightIn(max = 260.dp)) {
+                        items(candidates, key = { "candidate-${it.surah}-${it.ayah}" }) { reference ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("سورة ${reference.surah} • آية ${reference.ayah}", color = Color(0xFFE7E0D1), modifier = Modifier.weight(1f))
+                                Checkbox(
+                                    checked = reference in selectedReferences,
+                                    onCheckedChange = { checked ->
+                                        selectedReferences = if (checked) selectedReferences + reference else selectedReferences - reference
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val title = collectionTitle.trim()
+                    if (title.isNotEmpty()) {
+                        scope.launch {
+                            withContext(Dispatchers.IO) {
+                                studyRepository.saveCollection(
+                                    QuranStudyCollection(title = title, ayahs = selectedReferences, createdAtEpochMillis = System.currentTimeMillis())
+                                )
+                            }
+                            createCollection = false
+                            refresh()
+                        }
+                    }
+                }) { Text("حفظ المجموعة") }
+            },
+            dismissButton = { TextButton(onClick = { createCollection = false }) { Text("إلغاء") } }
+        )
+    }
+    openedCollection?.let { collection ->
+        AlertDialog(
+            onDismissRequest = { openedCollection = null },
+            title = { Text(collection.title) },
+            text = {
+                LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                    items(collection.ayahs.sortedWith(compareBy<QuranAyahReference> { it.surah }.thenBy { it.ayah }),
+                        key = { "collection-ayah-${it.surah}-${it.ayah}" }) { reference ->
+                        val page = bookmarks.firstOrNull { it.surahNumber == reference.surah && it.ayahNumber == reference.ayah }?.pageNumber
+                            ?: notes.firstOrNull { it.surahNumber == reference.surah && it.ayahNumber == reference.ayah }?.pageNumber
+                        TextButton(
+                            onClick = { if (page != null) { openedCollection = null; onOpenPage(page) } },
+                            enabled = page != null
+                        ) {
+                            Text("سورة ${reference.surah} • آية ${reference.ayah}${page?.let { " • صفحة $it" } ?: ""}",
+                                color = if (page != null) Color(0xFFE0C78F) else Color(0xFF9A9B91))
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { openedCollection = null }) { Text("إغلاق") } }
+        )
+    }
+
 }
 
 @Composable
@@ -168,3 +289,4 @@ private fun SectionHeading(title: String, count: Int) {
 private fun EmptyLibrarySection(message: String) {
     Text(message, color = Color(0xFFB8B7AB), fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
 }
+
