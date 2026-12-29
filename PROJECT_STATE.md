@@ -200,3 +200,10 @@
 - The Focus scale is reapplied after viewport-size changes and the fitted view is restored when returning to Expand/Normal.
 - Source commit: `9d75e89369501415ee8422af24d87d123bcc4449`.
 - Exact-main verification run `52455846383` was queued at handoff. Device visual acceptance on phone and Huawei MatePad, portrait and landscape, remains open. No APK or emulator.
+
+
+## Mushaf original/3D navigation presentation — 2026-12-29
+- The global 3D switch now controls raised styling for the Juz/Hizb navigation surface; the page-number and Surah tiles obey their effective page/Surah 3D settings.
+- When 3D is disabled, the tiles lose the raised face, gold border, and elevation while their existing navigation actions remain available.
+- Source commit: `3262bbc1b78173767d89a0ff19fcc23883a4179a`.
+- Exact-main verification and visual acceptance remain pending. No APK or emulator.
