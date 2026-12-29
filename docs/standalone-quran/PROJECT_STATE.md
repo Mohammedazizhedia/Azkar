@@ -235,3 +235,7 @@
 - Download center now distinguishes an empty verified catalogue from an initial catalogue load, and exposes a retry action when catalogue loading fails.
 - Translation and word-meaning centers now show an explicit loading state while checking installed offline content instead of briefly claiming no package is installed during the read.
 - Package/content availability remains governed by verified catalog entries and installed payloads; no unlicensed content was added.
+
+
+## Pass 66 — dashboard capability labels
+- Updated dashboard subtitles so Tafsir does not imply side-by-side comparison, and translation, recitation-download and Tasmee availability boundaries are visible before entering each center.

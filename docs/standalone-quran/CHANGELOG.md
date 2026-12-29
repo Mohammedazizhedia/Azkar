@@ -170,3 +170,7 @@
 - Added visible loading and retry states to the download center.
 - Added explicit loading/error states to translation and word-meaning centers so package checks are not mistaken for missing content.
 - No APK/emulator; exact-head CI pending.
+
+
+## 2026-12-29 — Pass 66
+- Corrected dashboard descriptions to reflect actual center capabilities and visible licensing/availability boundaries.

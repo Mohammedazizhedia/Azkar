@@ -245,3 +245,8 @@
 - [x] Show loading/error states while translation and word-meaning package data is checked.
 - [ ] Exact-head no-APK CI for Passes 59–65.
 - [ ] Translation package installer, offline audio redistribution rights, automatic Tasmee comparison and physical-device acceptance remain open.
+
+
+## Pass 66 — accurate center descriptions
+- [x] Make dashboard descriptions distinguish installed Tafsir editions, licensed translation packages, local/manual Tasmee and rights-gated offline recitation downloads.
+- [ ] Exact-head no-APK CI for all dashboard/calendar/package-center updates.

@@ -51,8 +51,8 @@ private data class CenterItem(
 private val centerSections = listOf(
     "القراءة والدراسة" to listOf(
         CenterItem(QuranCenterDestination.MUSHAF, "المصحف", "قراءة وتصفح وتدبر", "۞"),
-        CenterItem(QuranCenterDestination.TAFSIR, "التفسير", "تفاسير متعددة ومقارنة", "ت"),
-        CenterItem(QuranCenterDestination.TRANSLATIONS, "الترجمات", "معاني القرآن بلغات مختلفة", "文"),
+        CenterItem(QuranCenterDestination.TAFSIR, "التفسير", "تفاسير مثبتة مع المصدر والطبعة", "ت"),
+        CenterItem(QuranCenterDestination.TRANSLATIONS, "الترجمات", "حزم مرخصة تُعرض بعد التثبيت", "文"),
         CenterItem(QuranCenterDestination.WORD_MEANINGS, "معاني الكلمات", "المفردات والجذور", "ك"),
         CenterItem(QuranCenterDestination.TOPICS, "موضوعات القرآن", "فهرسة موضوعية للآيات", "◈")
     ),
@@ -63,10 +63,10 @@ private val centerSections = listOf(
     "الحفظ والتسميع" to listOf(
         CenterItem(QuranCenterDestination.HIFZ, "الحفظ الجديد", "إخفاء وكشف واختبارات", "ح"),
         CenterItem(QuranCenterDestination.MURAJAAH, "المراجعة", "جدولة ذكية لمواضع الضعف", "م"),
-        CenterItem(QuranCenterDestination.TASMEE, "التسميع", "تسجيل ومراجعة الأخطاء", "◉")
+        CenterItem(QuranCenterDestination.TASMEE, "التسميع", "تسجيل محلي ومراجعة يدوية", "◉")
     ),
     "الصوت والمكتبة" to listOf(
-        CenterItem(QuranCenterDestination.RECITATIONS, "مكتبة القراء", "الروايات والسور والتشغيل", "♫"),
+        CenterItem(QuranCenterDestination.RECITATIONS, "مكتبة القراء", "التلاوات المتاحة • التنزيل حسب الحقوق", "♫"),
         CenterItem(QuranCenterDestination.DOWNLOADS, "مركز التنزيل", "الحزم والتحديثات والمساحة", "↓"),
         CenterItem(QuranCenterDestination.PERSONAL_LIBRARY, "مكتبتي", "العلامات والملاحظات والمحفوظات", "▤")
     ),
