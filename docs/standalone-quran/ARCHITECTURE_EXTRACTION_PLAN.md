@@ -99,3 +99,10 @@ Start with the host contract and domain boundary tests, not a new APK. First iso
 - Wired `:androidApp` to consume `:quran-data`; existing data implementations remain in the host temporarily so this is a non-destructive transitional boundary.
 - No production data file has moved yet. The next code slice will establish injected trust-anchor and host-owned catalogue contracts before moving the first verifier/parser helpers.
 - CI now explicitly runs `:quran-data:testDebugUnitTest` and `:quran-data:lintDebug` in addition to compiling the Android host (which compiles the library transitively).
+
+
+## First data implementation moved — catalog signature verification (2026-12-29)
+- Moved `QuranCatalogSignatureVerifier` into `:quran-data` under its existing package name so the Azkar host can consume it without call-site renaming.
+- Preserved the original source verbatim in `docs/standalone-quran/archive/legacy-quran-data/QuranCatalogSignatureVerifier.kt` before removing the old active copy.
+- Added isolated unit tests for valid Ed25519 signatures and payload tampering.
+- The pinned public key is still passed by the current host caller; the next step is to replace that BuildConfig read with an injected configuration before moving catalog parsing/repositories.
