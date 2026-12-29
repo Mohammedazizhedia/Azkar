@@ -98,6 +98,22 @@ class QuranStandaloneActivity : ComponentActivity() {
                     mastery = host.studyRepository.mastery()
                     attempts = host.studyRepository.tasmeeAttempts()
                     topics = host.studyRepository.topics()
+                    if (activeHifzSession == null) {
+                        val resumable = plans.filter {
+                            (it.kind == QuranPlanKind.HIFZ || it.kind == QuranPlanKind.MURAJAAH) &&
+                                it.status == QuranPlanStatus.ACTIVE
+                        }.asSequence().flatMap { plan ->
+                            host.studyRepository.memorizationSessions(plan.id).asSequence()
+                        }.firstOrNull()
+                        if (resumable != null) {
+                            val reference = resumable.references.firstOrNull()
+                            if (reference != null) {
+                                activeHifzSession = resumable
+                                activeHifzReference = reference
+                                activeHifzText = QuranWsHafsTextSource.ayahText(reference.surah, reference.ayah)
+                            }
+                        }
+                    }
                 }
 
                 suspend fun startHifzSession(planId: String, reference: QuranAyahReference) {
