@@ -50,3 +50,7 @@
 - Preserved all original source/test contents in `docs/standalone-quran/archive/legacy-quran-domain/`; stable Kotlin package names retained for compatibility.
 - `:core-domain` and `:androidApp` now depend on `:quran-domain`. The Android data, renderer, reader UI and host coupling remain in `:androidApp`; standalone app module does not exist yet.
 - Exact-head CI pending. No APK/emulator/device test; `main` untouched.
+
+
+## Exact-head verification request
+- Run the complete no-APK CI against the extracted :quran-domain module, QVP/QVL runtime manifest checks, MP3Quran publisher-integrity parsing and download verification, and all host-independent tests.
