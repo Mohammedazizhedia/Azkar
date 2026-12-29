@@ -225,3 +225,13 @@
 - No APK or emulator unless explicitly requested.
 
 - [x] Preserve the separate Daily Plan session tap-to-reveal behavior; staged pinch navigation applies to ordinary group reading.
+
+
+## Milestone 19 — Unified group recovery and reset
+- [x] Replace competing manual group restore controls with one `استرجاع المخفي` action.
+- [x] Remove group-header undo/long-press and history shortcut, plus drawer history shortcut.
+- [x] Add confirmed reset of all current group counters to zero without changing targets, text, order, hidden state, or cumulative/lifetime totals.
+- [x] Exclude Daily Plan and prayer sessions from the group reset action.
+- [ ] Verify Kotlin compilation, unit tests, Android-test compilation, and lint on exact `main`.
+- [ ] Verify restore and reset on ordinary categories and user-created groups on phone/tablet.
+- No APK or emulator unless explicitly requested.
