@@ -16,6 +16,8 @@ import ai.bfb.azkar.domain.settings.HomeIconFamily
 import ai.bfb.azkar.domain.settings.HomeDensity
 import ai.bfb.azkar.domain.settings.HomeBackgroundFit
 import ai.bfb.azkar.domain.settings.ThemeId
+import ai.bfb.azkar.domain.settings.ThemePaletteColors
+import ai.bfb.azkar.domain.settings.ThemePaletteCustomization
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -156,6 +158,24 @@ class SharedPreferencesSettingsRepositoryTest {
         org.junit.Assert.assertFalse(preferences.contains("home_theme_mode_v1"))
         org.junit.Assert.assertFalse(preferences.contains("home_text_hex_v1"))
         org.junit.Assert.assertFalse(preferences.contains("home_muted_hex_v1"))
+    }
+
+    @Test
+    fun perThemeLightAndDarkColorCustomizationsRoundTripWithoutChangingOtherSettings() {
+        val expectedCustomization = ThemePaletteCustomization(
+            light = ThemePaletteColors("#F6F4EF", "#FFFFFF", "#C2933B", "#17231D", "#5C6863", "#144D3A", "#1B664D"),
+            dark = ThemePaletteColors("#0C1713", "#14231D", "#D6B36B", "#F3F5F0", "#B7C7BE", "#1B664D", "#2A8063")
+        )
+        val expected = AppSettings(
+            themeId = ThemeId.EMERALD_SANCTUARY,
+            themePaletteCustomizations = mapOf(ThemeId.EMERALD_SANCTUARY to expectedCustomization),
+            globalRepetitionDefault = 47
+        )
+
+        repository.save(expected)
+
+        assertEquals(expected, repository.load())
+        assertEquals(47, repository.load().globalRepetitionDefault)
     }
 
     @Test
