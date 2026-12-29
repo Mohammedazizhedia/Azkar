@@ -27,6 +27,8 @@
 - [x] Added domain contracts/models for concurrent plans, recurrence, reading events, calendar entries, hifz mastery, memorization sessions, tasmee' attempts, topics, collections and progress snapshots.
 - [x] Added pure engines for recurrence projection, unique verified reading progress, khatmah allocation, review intervals and statistics snapshots.
 - [x] Added host-neutral repository and calendar/time contracts.
+- [x] Added host-namespaced AndroidX DataStore persistence for plans, reading ledger, daily entries, memorization sessions, mastery, tasmee' attempts, topics, topic links and collections.
+- [x] Added JSON round-trip coverage for date/time scheduling, tasmee' metadata and progressive word masks.
 - [x] Created :quran-reader-ui and wired it into :androidApp.
 - [x] Added reusable dashboard and center screens for reading/study, wird/khatmah, hifz/revision, tasmee', content packages, topics and recitations.
 - [x] Added focused domain tests for the new scheduling/progress rules.
