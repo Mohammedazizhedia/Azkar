@@ -48,6 +48,7 @@ class QuranStandaloneActivity : ComponentActivity() {
         setContent {
             QuranAppTheme {
                 val host = remember { QuranStandaloneHostServices(applicationContext) }
+                val downloadRepository = remember { QuranStandaloneDownloadRepository(applicationContext) }
                 val scope = rememberCoroutineScope()
                 var plans by remember { mutableStateOf<List<QuranStudyPlan>>(emptyList()) }
                 var mastery by remember { mutableStateOf<List<QuranHifzMastery>>(emptyList()) }
