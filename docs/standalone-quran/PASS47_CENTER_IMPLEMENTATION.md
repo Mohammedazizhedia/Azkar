@@ -75,3 +75,10 @@ The source-validation script now reads the trust-provider public key, and the QV
 ## Verification request — current coding batch
 
 Includes host-isolated DataStore persistence, coordinator lifecycle, reusable center UI, extracted QVP page surface/QTD1 adapter, and updated trust-provider catalog scripts. Verification only: no APK and no emulator.
+
+## Additional shared reader/data extraction
+
+- quran-data now owns the pinned Madinah package contract, verified TAR.GZ installer, QVP/QVL page store and source-verified Hafs text adapter; tests moved with the implementation.
+- quran-reader-ui now owns the QVP page surface, QTD1 Tajweed rendering adapter, tafsir edition selector, offline tafsir panel, translation study card and audio control panel.
+- QuranReaderScreen delegates these reusable panels to the shared UI module. Its navigation/state orchestration, app-specific settings, personal library and host stores still need staged extraction.
+- Azkar-specific WorkManager scheduling and the Madinah download worker remain in the host while the worker trust-provider injection seam is designed; the worker no longer reads a BuildConfig key and uses the shared signed catalog client.
