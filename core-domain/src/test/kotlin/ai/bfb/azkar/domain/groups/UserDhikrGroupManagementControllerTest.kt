@@ -42,6 +42,16 @@ class UserDhikrGroupManagementControllerTest {
         assertEquals("أورادي", updated.groups.single().name)
     }
 
+    @Test fun rejectsEmptyGroupsAndDoesNotPersistThem() {
+        val repository = InMemoryRepository()
+        val controller = UserDhikrGroupManagementController(repository)
+        assertThrows(IllegalArgumentException::class.java) {
+            controller.saveGroup(null, "empty", "مجموعة فارغة", "", "#2F8F78", emptyList(), 10)
+        }
+        assertEquals(0, repository.saves)
+        assertEquals(emptyList<UserDhikrGroup>(), repository.tree.groups)
+    }
+
     @Test fun rejectsDuplicateMembersAndPreservesRepositoryState() {
         val repository = InMemoryRepository()
         val controller = UserDhikrGroupManagementController(repository)
