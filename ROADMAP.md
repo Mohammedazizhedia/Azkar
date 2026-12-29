@@ -1,4 +1,13 @@
 ## Milestone 23 — Daily adhkar group linking and manager reliability
+- [x] Make both Daily Plan and group-manager dialogs vertically scrollable on phones and narrow screens.
+- [x] Keep end date first, before saved-group selection; report saved-group loading failures explicitly.
+- [x] Make group color swatches horizontally scrollable, large enough to tap, and visibly selected.
+- [x] Expose source-membership resolution errors rather than silently treating them as an empty selection.
+- [x] Add a manager refresh action and surface the actual persistence/load error.
+- [ ] Pass exact-main Kotlin compilation, unit tests, Android-test compilation, and lint.
+- [ ] Produce the review APK after source verification; no emulator/device run.
+
+## Milestone 23 — Daily adhkar group linking and manager reliability
 - [x] Move the optional repeat end date to the first step of Daily Plan group linking.
 - [x] Provide date picker, direct ISO date entry, and clear action.
 - [x] Refresh the saved-group list from Daily Plan after changes in the unified manager.
