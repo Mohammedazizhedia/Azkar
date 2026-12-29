@@ -598,7 +598,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         } else scope.launch { startHifzSession(activePlan.id, reference) }
                                     },
                                     onStartRandomTest = {
-                                        val weakest = mastery.minByOrNull { it.masteryPercent }
+                                        val weakest = mastery.randomOrNull()
                                         if (weakest != null) {
                                             val kind = if (center == QuranCenterDestination.MURAJAAH) QuranPlanKind.MURAJAAH else QuranPlanKind.HIFZ
                                             val activePlan = plans.firstOrNull { it.kind == kind && it.status == QuranPlanStatus.ACTIVE }
