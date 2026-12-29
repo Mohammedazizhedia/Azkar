@@ -364,7 +364,7 @@ class DailyPlanV2AchievementRepository(
                 score?.targetUnits?.toLong() ?: 0L
             )
         }
-        if (date == operationalToday && !closureStore.isClosed(date)) {
+        if (!closureStore.isClosed(date)) {
             return adhkarTotals(closureCoordinator.preview(date, timezoneId))
         }
         return AchievementUnitsTotal(0L, 0L)
