@@ -320,3 +320,5 @@
 
 
 <!-- [verify] unified palette cleanup validation -->
+
+<!-- [verify] latest unified appearance settings tests -->
