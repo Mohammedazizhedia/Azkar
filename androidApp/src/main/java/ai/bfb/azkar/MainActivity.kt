@@ -5540,6 +5540,9 @@ private fun AppearanceSheet(
                             Text("نص ثانوي • عداد ٣٣ / ١٠٠", color = themeBase.muted, fontSize = 10.sp)
                         }
                         Box(Modifier.size(13.dp).clip(CircleShape).background(themeBase.accent))
+                        Surface(color = themeBase.accent, shape = RoundedCornerShape(8.dp)) {
+                            Text("زر", color = bestOnColor(themeBase.accent), fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                        }
                     }
                     Text("يُطبّق الاختيار على شاشات التطبيق مع الاحتفاظ بوضع الفاتح والداكن.", color = palette.muted, fontSize = 10.sp)
                 }
