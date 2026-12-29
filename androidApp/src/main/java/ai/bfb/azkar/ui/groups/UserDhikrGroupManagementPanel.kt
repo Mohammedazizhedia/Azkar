@@ -284,6 +284,8 @@ internal fun UserDhikrGroupManagementPanel(
                 sourceSelections = emptyList()
                 expandedSourceGroupIds = emptySet()
                 effectiveMemberOrder = emptyList()
+                expandedSourceGroupIds = emptySet()
+                expandedSourceSubgroupKeys = emptySet()
                 groupEditorOpen = true
             },
             modifier = Modifier.fillMaxWidth(),
@@ -333,6 +335,8 @@ internal fun UserDhikrGroupManagementPanel(
                             sourceSelections = group.sourceSelections
                             expandedSourceGroupIds = emptySet()
                             effectiveMemberOrder = group.dhikrIds
+                            expandedSourceGroupIds = emptySet()
+                            expandedSourceSubgroupKeys = emptySet()
                             groupEditorOpen = true
                         },
                         onDelete = { pendingDelete = group },
@@ -619,6 +623,7 @@ internal fun UserDhikrGroupManagementPanel(
                             memberOrder = emptyList()
                             sourceSelections = emptyList()
                             expandedSourceGroupIds = emptySet()
+                            expandedSourceSubgroupKeys = emptySet()
                             effectiveMemberOrder = emptyList()
                         }
                     }
