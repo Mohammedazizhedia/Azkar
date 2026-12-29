@@ -6362,8 +6362,8 @@ private fun FocusModeDialog(
                             }
                             Button(
                                 onClick = onFinish,
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
+                                modifier = Modifier.fillMaxWidth().matteGoldPrimaryButton(palette),
+                                colors = matteGoldPrimaryButtonColors(palette)
                             ) { Text("إنهاء الجلسة") }
                             TextButton(onClick = onDismiss) { Text("إخفاء مؤقتًا") }
                         }
@@ -7413,8 +7413,8 @@ private fun ContentManagementScreen(
                         Button(
                             enabled = storageError == null,
                             onClick = { errorMessage = null; infoMessage = null; showImportDialog = true },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
+                            modifier = Modifier.fillMaxWidth().matteGoldPrimaryButton(palette, enabled = storageError == null),
+                            colors = matteGoldPrimaryButtonColors(palette)
                         ) {
                             Icon(Icons.Default.FileOpen, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
@@ -7484,8 +7484,8 @@ private fun ContentManagementScreen(
                                         errorMessage = null
                                     }.onFailure { errorMessage = it.message ?: "تعذر تطبيق النسخة على الجهاز." }
                                 },
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background),
+                                modifier = Modifier.fillMaxWidth().matteGoldPrimaryButton(palette, enabled = staged!!.contentVersion == "encyclopedia-v13"),
+                                colors = matteGoldPrimaryButtonColors(palette),
                                 enabled = staged!!.contentVersion == "encyclopedia-v13"
                             ) { Text("تطبيق هذه النسخة على الجهاز (مسودة)") }
                             Text(
@@ -7554,8 +7554,9 @@ private fun ContentManagementScreen(
                                                     errorMessage = null
                                                 }.onFailure { errorMessage = it.message ?: "تعذر اعتماد الحزمة. أعد معاينة الفروقات." }
                                             },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.background)
+                                            modifier = Modifier.fillMaxWidth().matteGoldPrimaryButton(palette, enabled = unverifiedCount == 0),
+                                            colors = matteGoldPrimaryButtonColors(palette),
+                                            enabled = unverifiedCount == 0
                                         ) { Text("اعتماد هذه النسخة") }
                                         if (unverifiedCount > 0) {
                                             Text(
@@ -8726,6 +8727,53 @@ private fun Modifier.drawerFreeReorderDragHandle(
         if (direction != 0) scrollState.scrollBy(direction * 8f)
     }
 )
+
+private fun Modifier.matteGoldPrimaryButton(palette: Palette, enabled: Boolean = true): Modifier {
+    val darkSurface = palette.background.red + palette.background.green + palette.background.blue < 1.5f
+    if (!darkSurface || !palette.accent.isMatteGoldAccent()) return this
+    val gold = matteGold3D(palette.accent, true)
+    return drawBehind {
+        val radius = 9.dp.toPx()
+        val bounds = androidx.compose.ui.geometry.Size(size.width, size.height)
+        val corner = androidx.compose.ui.geometry.CornerRadius(radius, radius)
+        if (enabled) {
+            drawRoundRect(
+                brush = gold.brush(),
+                size = bounds,
+                cornerRadius = corner
+            )
+            drawRoundRect(
+                color = gold.deepShade.copy(alpha = 0.58f),
+                topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 1.6.dp.toPx()),
+                size = androidx.compose.ui.geometry.Size(size.width, 1.6.dp.toPx()),
+                cornerRadius = corner
+            )
+            drawRoundRect(
+                color = gold.highlight.copy(alpha = 0.38f),
+                topLeft = androidx.compose.ui.geometry.Offset(1.dp.toPx(), 1.dp.toPx()),
+                size = androidx.compose.ui.geometry.Size(size.width - 2.dp.toPx(), size.height - 2.dp.toPx()),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius * 0.82f, radius * 0.82f),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(0.7.dp.toPx())
+            )
+        } else {
+            drawRoundRect(
+                color = palette.surface,
+                size = bounds,
+                cornerRadius = corner
+            )
+        }
+    }
+}
+
+@Composable
+private fun matteGoldPrimaryButtonColors(palette: Palette) =
+    ButtonDefaults.buttonColors(
+        containerColor = if (
+            palette.background.red + palette.background.green + palette.background.blue < 1.5f &&
+            palette.accent.isMatteGoldAccent()
+        ) Color.Transparent else palette.accent,
+        contentColor = palette.onAccent
+    )
 
 @Composable
 private fun CurtainActionCard(
