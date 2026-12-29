@@ -336,3 +336,11 @@
 - [ ] Physical phone/MatePad acceptance remains required for viewport, touch alignment, RTL, accessibility and lifecycle. No APK/emulator unless explicitly requested.
 
 - [x] Route Android system Back through the same staged handler while the reader is in Expand/Focus.
+
+
+## Pass 64 — staged reader back repair and gate status (2026-12-29)
+- [x] Add `androidx.activity:activity-compose:1.10.0` to `:quran-reader-ui`, resolving the missing compile dependency for the shared system BackHandler.
+- [ ] Re-run exact-head no-APK CI on the updated branch head; prior run `52540227224` failed because that dependency was absent.
+- [ ] Complete the distinct width-first Stage 1 viewport behavior; current source uses the same MAGNIFY mode for stages 1 and 2 and does not enable QVP fillHeight.
+- [ ] Validate 604-page QVP/QVL inventory, canonical word mapping, gestures, lifecycle/crash paths and phone/tablet physical acceptance.
+- No APK, emulator or merge to `main`.
