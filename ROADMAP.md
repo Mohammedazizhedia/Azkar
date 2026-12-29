@@ -1,4 +1,7 @@
 ## Milestone 21 — Unified theme color system
+- [x] Add layered matte 3D gold tokens and apply restrained metallic edging to shared glass surfaces/icon tiles in gold-accent themes.
+- [x] Add regression coverage for Deep Obsidian dark gold layers.
+
 - [x] Make Home Follow-global/Light/Dark modes inherit the selected ThemeId palette while retaining explicit Home overrides.
 
 - [x] Remove unused duplicate visual-token color tables and route legacy helper accessors through the canonical palette resolver.
