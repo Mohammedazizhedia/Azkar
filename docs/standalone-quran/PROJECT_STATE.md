@@ -50,3 +50,11 @@
 - Archived old parser/model files before deleting their active app-host definitions.
 - Added parser tests for valid metadata and hash normalization, duplicate package IDs, insecure HTTP package URLs, and unknown categories.
 - Pending exact-head CI. The application still owns catalog fetching/preferences and currently passes the pinned public key through BuildConfig; no worker or repository migration yet.
+
+
+## Pass 41 — remove BuildConfig coupling from catalog verification (2026-12-29)
+- Added `:quran-data`'s `QuranCatalogTrustProvider` contract; the reusable data module no longer needs an application BuildConfig reference.
+- Added the Azkar host adapter `QuranCatalogTrust` containing the unchanged pinned Ed25519 public key.
+- Updated `QuranDownloadCenterRepository` to accept the provider (with the existing Azkar provider as its default), and updated `QuranPackageDownloadWorker` to use that same provider.
+- Removed the public key from `androidApp/build.gradle.kts` BuildConfig generation. No key rotation, signature behavior, WorkManager input, stored preference, package ID or file path changes.
+- Coding slice complete; grouped verification is deferred until the next coherent extraction slice. No APK/emulator/device test; `main` untouched.
