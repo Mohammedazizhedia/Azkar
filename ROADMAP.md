@@ -43,10 +43,10 @@
 - [ ] User installs and reviews the APK on phone and Huawei MatePad; capture only concrete defects for the next focused patch.
 
 ## Closed-work rules
-- Work only from the latest `main` state; do not reopen completed work without new evidence.
+- Work only from the latest `standalone-quran-app` state; do not modify `main` or reopen completed work without new evidence.
 - Do not add new product paths or content unless requested.
 - Verification-only commits use the `[verify]` prefix.
-- APK builds and emulator runs require explicit user authorization; this request authorized Build 41 only.
+- APK builds and emulator runs require explicit user authorization; this continuation does not authorize either.
 
 ## Milestone 6 — Daily Plan group and Mushaf navigation fixes
 - [x] Reset adhkar group expansion when entering the View workspace; all groups begin collapsed.
@@ -76,3 +76,11 @@
 - [ ] Device-check dashboard visibility and navigation on phone/tablet, portrait/landscape.
 - [ ] Complete licensed translation installer, rights-cleared recitation downloads, and privacy-preserving automatic Tasmee comparison.
 - APK and emulator remain disabled unless explicitly requested.
+
+
+## Standalone Quran — CI repair gate (2026-12-29)
+- [x] Identify the exact Kotlin compilation error from failed run `52517240356`: invalid direct import of Compose `weight` scope extension in `QuranReaderSurface.kt`.
+- [x] Remove the import without changing layout behavior or Quran content.
+- [ ] Pass exact-head `[verify]` workflow: unit tests, Android test compilation, Kotlin Debug/Release compilation, and lint.
+- [ ] Only after CI passes, continue the P0 reader completion audit: viewport geometry, 604-page/letter-layer integrity, canonical mapping, gesture/crash paths, accessibility and responsive acceptance.
+- [ ] Device acceptance remains user-owned; no emulator, APK, or claim of device acceptance.
