@@ -195,7 +195,7 @@ def main() -> None:
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--madinah-pages", type=Path, help="Verified Quran.ws data-v0.7.0 TAR.GZ archive")
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL)
-    parser.add_argument("--trust-provider", type=Path, default=Path("androidApp/src/main/java/ai/bfb/azkar/data/quran/QuranCatalogTrust.kt"))
+    parser.add_argument("--trust-provider", type=Path, default=Path("quran-data/src/main/java/ai/bfb/azkar/data/quran/QuranCatalogTrust.kt"))
     args = parser.parse_args()
 
     manifest = read_package_manifest(args.package)
