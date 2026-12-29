@@ -6092,7 +6092,7 @@ private fun FocusModeDialog(
                             }
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("وضع التركيز", color = palette.text, fontWeight = FontWeight.Bold)
-                                Text("إجمالي ضغطات الجلسة: $totalIncrements", color = palette.muted, fontSize = 11.sp)
+                                Text("إجمالي التسبيحات: $totalIncrements", color = palette.muted, fontSize = 11.sp)
                             }
                             IconButton(onClick = onFinish) {
                                 Icon(Icons.Default.Check, contentDescription = "إنهاء الجلسة", tint = palette.accent)
