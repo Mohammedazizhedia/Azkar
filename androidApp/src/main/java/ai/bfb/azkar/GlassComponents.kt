@@ -16,6 +16,24 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+private fun Color.isMatteGoldAccent(): Boolean =
+    red > green && green > blue && red - blue > 0.12f
+
+private fun matteGoldBorder(accent: Color, darkSurface: Boolean): Brush =
+    if (accent.isMatteGoldAccent()) {
+        val gold = if (darkSurface) Color(0xFFC5A15C) else accent
+        Brush.linearGradient(
+            listOf(
+                if (darkSurface) Color(0xFFE7D09A) else Color(0xFFD9BD82),
+                gold.copy(red = (gold.red + 0.08f).coerceAtMost(1f)),
+                gold,
+                if (darkSurface) Color(0xFF49351B) else Color(0xFF76582D)
+            )
+        )
+    } else {
+        Brush.linearGradient(listOf(Color.White.copy(alpha = 0.30f), accent.copy(alpha = 0.42f)))
+    }
+
 /**
  * Shared surface primitive. Opacity/glow preferences are translated into subtle opaque
  * color and border adjustments; no translucent haze or automatic drop shadow is painted.
@@ -53,12 +71,8 @@ internal fun AzkarGlassSurface(
                 if (borderWidth > 0.dp) Modifier.border(
                     BorderStroke(
                         borderWidth.coerceIn(0.dp, 1.dp),
-                        if (glassActive) Brush.linearGradient(
-                            listOf(
-                                Color.White.copy(alpha = (0.24f + safeGlow * 0.32f).coerceIn(0.24f, 0.56f)),
-                                accent.copy(alpha = (0.12f + safeGlow * 0.28f).coerceIn(0.12f, 0.40f))
-                            )
-                        ) else SolidColor(accent.copy(alpha = 0.10f))
+                        if (glassActive) matteGoldBorder(accent, tint.red + tint.green + tint.blue < 1.5f)
+                        else SolidColor(accent.copy(alpha = 0.10f))
                     ),
                     shape
                 ) else Modifier
@@ -99,9 +113,8 @@ internal fun AzkarGlassIconTile(
             .border(
                 BorderStroke(
                     borderWidth.coerceIn(0.dp, 1.dp),
-                    if (enabled) Brush.linearGradient(
-                        listOf(Color.White.copy(alpha = (0.48f + safeGlow * 0.10f).coerceIn(0.48f, 0.58f)), accent.copy(alpha = (0.24f + safeGlow * 0.20f).coerceIn(0.24f, 0.44f)))
-                    ) else SolidColor(accent.copy(alpha = 0.16f))
+                    if (enabled) matteGoldBorder(accent, surface.red + surface.green + surface.blue < 1.5f)
+                    else SolidColor(accent.copy(alpha = 0.16f))
                 ),
                 shape
             ),
