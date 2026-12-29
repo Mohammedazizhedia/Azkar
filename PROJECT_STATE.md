@@ -261,3 +261,5 @@
 - Daily Plan / prayer sessions cannot use the group counter reset control.
 - Source commits: `e81c0e4e2b85e5c8a95084fc4bda3b1ea0a3df27`, `ac453194da1fb9718c257948a648ea1d9733766f`.
 - Compilation and device verification pending; no APK/emulator.
+
+- Implementation follow-up commit `96b274f4406eb847d7b0b244b1e543e23cbede0e` places the collection reset handler after its widget-refresh helper and is the latest code commit for this change.
