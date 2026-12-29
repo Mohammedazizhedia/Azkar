@@ -494,7 +494,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                             QuranStandalonePlansScreen(
                                 host = host,
                                 kind = QuranPlanKind.WIRD,
-                                onBack = { selectedCenter = null },
+                                onBack = { scope.launch { refreshCenterData(); selectedCenter = null } },
                                 onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS }
                             )
                         }
@@ -502,7 +502,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                             QuranStandalonePlansScreen(
                                 host = host,
                                 kind = QuranPlanKind.KHATMAH,
-                                onBack = { selectedCenter = null },
+                                onBack = { scope.launch { refreshCenterData(); selectedCenter = null } },
                                 onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS }
                             )
                         }
@@ -511,7 +511,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 QuranStandalonePlansScreen(
                                     host = host,
                                     kind = if (center == QuranCenterDestination.MURAJAAH) QuranPlanKind.MURAJAAH else QuranPlanKind.HIFZ,
-                                    onBack = { showHifzPlanList = false },
+                                    onBack = { scope.launch { refreshCenterData(); showHifzPlanList = false } },
                                     onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS }
                                 )
                             } else {
