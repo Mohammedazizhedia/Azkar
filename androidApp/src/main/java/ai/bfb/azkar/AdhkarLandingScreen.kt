@@ -172,8 +172,14 @@ internal fun AdhkarLandingScreen(
                             }
                             LandingDragHandle(collection.id, collections.map { it.id }, rowCenters, accentColor, { target -> onReorder(collection.id, target) }, { activeDragTarget = it })
                             Icon(Icons.Default.ArrowForwardIos, contentDescription = "فتح ${collection.title}", tint = accentColor, modifier = Modifier.size(14.dp))
+                            GroupHeaderActions(
+                                hiddenCount = collection.hiddenCount,
+                                accentColor = accentColor,
+                                onRestore = { onRestoreHidden(collection.id, null) },
+                                onReset = { onResetCounters(collection.id, null) }
+                            )
                             if (collection.subgroups.isNotEmpty()) {
-                                IconButton(onClick = { onToggleExpanded(collection.id) }) {
+                                IconButton(onClick = { onToggleExpanded(collection.id) }, modifier = Modifier.size(32.dp)) {
                                     Icon(
                                         if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                                         contentDescription = if (expanded) "طي الأقسام الفرعية" else "عرض الأقسام الفرعية",
@@ -182,13 +188,6 @@ internal fun AdhkarLandingScreen(
                                 }
                             }
                         }
-                        }
-                        GroupHeaderActions(
-                            hiddenCount = collection.hiddenCount,
-                            accentColor = accentColor,
-                            onRestore = { onRestoreHidden(collection.id, null) },
-                            onReset = { onResetCounters(collection.id, null) }
-                        )
                         }
                     }
                     if (expanded && collection.subgroups.isNotEmpty()) {
@@ -223,15 +222,14 @@ internal fun AdhkarLandingScreen(
                                         )
                                         Text("${subgroup.count} ذكر", color = mutedColor, fontSize = 10.sp)
                                         LandingDragHandle("subgroup:${collection.id}:${subgroup.id}", collection.subgroups.map { "subgroup:${collection.id}:${it.id}" }, rowCenters, accentColor, { target -> onReorder("subgroup:${collection.id}:${subgroup.id}", target) }, { activeDragTarget = it })
-                                        Spacer(Modifier.size(8.dp))
+                                        GroupHeaderActions(
+                                            hiddenCount = subgroup.hiddenCount,
+                                            accentColor = accentColor,
+                                            onRestore = { onRestoreHidden(collection.id, subgroup.id) },
+                                            onReset = { onResetCounters(collection.id, subgroup.id) }
+                                        )
                                         Icon(Icons.Default.ArrowForwardIos, contentDescription = null, tint = mutedColor, modifier = Modifier.size(11.dp))
                                     }
-                                    GroupHeaderActions(
-                                        hiddenCount = subgroup.hiddenCount,
-                                        accentColor = accentColor,
-                                        onRestore = { onRestoreHidden(collection.id, subgroup.id) },
-                                        onReset = { onResetCounters(collection.id, subgroup.id) }
-                                    )
                                 }
                             }
                         }
@@ -267,14 +265,14 @@ internal fun AdhkarLandingScreen(
                         val siblings = userGroups.map { "usergroup:${it.id}" }
                         LandingDragHandle("usergroup:${group.id}", siblings, rowCenters, accentColor, { target -> onReorder("usergroup:${group.id}", target) }, { activeDragTarget = it })
                         Spacer(Modifier.size(8.dp))
+                        GroupHeaderActions(
+                            hiddenCount = group.hiddenCount,
+                            accentColor = accentColor,
+                            onRestore = { onRestoreHidden("usergroup:" + group.id, null) },
+                            onReset = { onResetCounters("usergroup:" + group.id, null) }
+                        )
                         Icon(Icons.Default.ArrowForwardIos, contentDescription = null, tint = accentColor, modifier = Modifier.size(12.dp).clickable { onOpenUserGroup(group.id) })
                     }
-                    GroupHeaderActions(
-                        hiddenCount = group.hiddenCount,
-                        accentColor = accentColor,
-                        onRestore = { onRestoreHidden("usergroup:" + group.id, null) },
-                        onReset = { onResetCounters("usergroup:" + group.id, null) }
-                    )
                 }
             }
         }
@@ -288,19 +286,31 @@ private fun GroupHeaderActions(
     onReset: () -> Unit
 ) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 42.dp, end = 8.dp, bottom = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(1.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        TextButton(onClick = onRestore, enabled = hiddenCount > 0) {
-            Icon(Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(15.dp), tint = accentColor)
-            Spacer(Modifier.size(3.dp))
-            Text(if (hiddenCount > 0) "استعادة المخفي ($hiddenCount)" else "استعادة المخفي", fontSize = 10.sp)
+        IconButton(
+            onClick = onRestore,
+            enabled = hiddenCount > 0,
+            modifier = Modifier.size(30.dp)
+        ) {
+            Icon(
+                Icons.Default.Visibility,
+                contentDescription = if (hiddenCount > 0) "استعادة المخفي ($hiddenCount)" else "استعادة المخفي",
+                modifier = Modifier.size(17.dp),
+                tint = accentColor
+            )
         }
-        TextButton(onClick = onReset) {
-            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(15.dp), tint = accentColor)
-            Spacer(Modifier.size(3.dp))
-            Text("تصفير العدادات", fontSize = 10.sp)
+        IconButton(
+            onClick = onReset,
+            modifier = Modifier.size(30.dp)
+        ) {
+            Icon(
+                Icons.Default.Refresh,
+                contentDescription = "تصفير العدادات",
+                modifier = Modifier.size(17.dp),
+                tint = accentColor
+            )
         }
     }
 }
