@@ -5509,7 +5509,9 @@ private fun AppearanceSheet(
                     var draftAccent by remember(themeId, isDarkAppearance, themePaletteCustomizations) { mutableStateOf(activeThemeColors?.accent ?: themeBase.accent.toHexRgb()) }
                     var draftText by remember(themeId, isDarkAppearance, themePaletteCustomizations) { mutableStateOf(activeThemeColors?.text ?: themeBase.text.toHexRgb()) }
                     var draftMuted by remember(themeId, isDarkAppearance, themePaletteCustomizations) { mutableStateOf(activeThemeColors?.muted ?: themeBase.muted.toHexRgb()) }
-                    val draftColorsValid = listOf(draftBackground, draftSurface, draftAccent, draftText, draftMuted).all { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }
+                    var draftSecondary by remember(themeId, isDarkAppearance, themePaletteCustomizations) { mutableStateOf(activeThemeColors?.secondary ?: themeBase.secondary.toHexRgb()) }
+                    var draftTertiary by remember(themeId, isDarkAppearance, themePaletteCustomizations) { mutableStateOf(activeThemeColors?.tertiary ?: themeBase.tertiary.toHexRgb()) }
+                    val draftColorsValid = listOf(draftBackground, draftSurface, draftAccent, draftText, draftMuted, draftSecondary, draftTertiary).all { it.matches(Regex("^#[0-9A-Fa-f]{6}$")) }
                     Text("تعديل ألوان الثيم المحدد — ${if (isDarkAppearance) "الوضع الداكن" else "الوضع الفاتح"}", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     Text("صيغة HEX مثل #F6F4EF. التعديل محفوظ لهذا الثيم ولهذا الوضع فقط.", color = palette.muted, fontSize = 10.sp)
                     OutlinedTextField(value = draftBackground, onValueChange = { draftBackground = it.uppercase(Locale.US).take(7) }, label = { Text("الخلفية") }, singleLine = true, isError = draftBackground.isNotEmpty() && !draftBackground.matches(Regex("^#[0-9A-Fa-f]{6}$")), modifier = Modifier.fillMaxWidth())
@@ -5517,9 +5519,11 @@ private fun AppearanceSheet(
                     OutlinedTextField(value = draftAccent, onValueChange = { draftAccent = it.uppercase(Locale.US).take(7) }, label = { Text("اللون البارز") }, singleLine = true, isError = draftAccent.isNotEmpty() && !draftAccent.matches(Regex("^#[0-9A-Fa-f]{6}$")), modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(value = draftText, onValueChange = { draftText = it.uppercase(Locale.US).take(7) }, label = { Text("النص الأساسي") }, singleLine = true, isError = draftText.isNotEmpty() && !draftText.matches(Regex("^#[0-9A-Fa-f]{6}$")), modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(value = draftMuted, onValueChange = { draftMuted = it.uppercase(Locale.US).take(7) }, label = { Text("النص الثانوي") }, singleLine = true, isError = draftMuted.isNotEmpty() && !draftMuted.matches(Regex("^#[0-9A-Fa-f]{6}$")), modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = draftSecondary, onValueChange = { draftSecondary = it.uppercase(Locale.US).take(7) }, label = { Text("الزمردي العميق") }, singleLine = true, isError = draftSecondary.isNotEmpty() && !draftSecondary.matches(Regex("^#[0-9A-Fa-f]{6}$")), modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = draftTertiary, onValueChange = { draftTertiary = it.uppercase(Locale.US).take(7) }, label = { Text("الزمردي المتوسط") }, singleLine = true, isError = draftTertiary.isNotEmpty() && !draftTertiary.matches(Regex("^#[0-9A-Fa-f]{6}$")), modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Button(onClick = {
-                            val edited = ThemePaletteColors(draftBackground, draftSurface, draftAccent, draftText, draftMuted)
+                            val edited = ThemePaletteColors(draftBackground, draftSurface, draftAccent, draftText, draftMuted, draftSecondary, draftTertiary)
                             val existing = themePaletteCustomizations[themeId]
                             val next = if (isDarkAppearance) {
                                 if (existing == null) ThemePaletteCustomization(dark = edited) else existing.copy(dark = edited)
