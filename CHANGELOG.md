@@ -284,3 +284,10 @@
 - Replaced repeated completion snackbar undo prompts with one persistent undo control: tap = undo one completion; long press = undo all available completion steps.
 - Kept the existing completion undo stack and its visibility/counter rollback behavior.
 - Source commit: `7ef070b0006cd7a2a9699c8f70d5296a65890e56`.
+
+
+## 2026-12-29 — Unified appearance cleanup
+- Retired persisted legacy theme and custom color selections; legacy values no longer select or override the active palette.
+- Removed per-card accent/surface override persistence and old saved accent palette storage.
+- Kept typography, layout, image selection, accessibility and semantic Quran/status colors separate from the app-wide palette.
+- Fixed the AppearanceSheet parameter contract identified by CI.
