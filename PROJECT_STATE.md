@@ -341,3 +341,11 @@
 - Exact-main verification requested after the expanded matte-gold integration; the workflow must run with the `[verify]` commit marker. No APK build and no emulator run requested.
 
 - Final no-APK verification queued against the complete matte-gold implementation and current `main` HEAD; no emulator run requested.
+
+
+## Unified appearance cleanup — 2026-12-29
+- One active palette resolver remains the source for app UI surfaces; legacy `theme_id` / `palette` values are ignored.
+- Settings persistence no longer loads or writes custom HEX colors for the app or Home, nor per-Home theme overrides. Legacy color keys are removed on the next settings save; unrelated typography, layout, image-library, and accessibility preferences remain intact.
+- Per-card custom accent/surface overrides are no longer serialized or restored.
+- The AppearanceSheet contract was repaired (palette, font scale, Quran font scale, dismiss callback) after the prior CI run exposed unresolved references.
+- Remaining work: complete a repository-wide Compose color-literal audit and ensure every screen/card consumes the canonical palette; validate with CI. No APK or emulator run.
