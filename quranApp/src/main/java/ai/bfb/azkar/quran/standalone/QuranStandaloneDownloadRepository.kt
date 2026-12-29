@@ -17,6 +17,7 @@ import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
 import ai.bfb.azkar.data.quran.TafsirOfflinePackageDownloadWorker
 import ai.bfb.azkar.data.quran.QuranpediaTafsirPackageDownloadWorker
 import ai.bfb.azkar.data.quran.QuranicsWordMeaningPackageDownloadWorker
+import ai.bfb.azkar.data.quran.isSupportedQuranpediaTafsirPackage
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.data.quranws.QuranWsPageStore
 import java.io.File
@@ -98,7 +99,7 @@ class QuranStandaloneDownloadRepository(context: Context) {
                         .setConstraints(constraints)
                         .addTag(TAG).addTag(uniqueName).build()
                 } else {
-                    require(item.packageId in QuranpediaTafsirPackageDownloadWorker.PACKAGES) {
+                    require(isSupportedQuranpediaTafsirPackage(item.packageId)) {
                         "معرّف حزمة التفسير غير موجود في قائمة الإصدارات المثبتة."
                     }
                     OneTimeWorkRequestBuilder<QuranpediaTafsirPackageDownloadWorker>()
