@@ -2,6 +2,7 @@ package ai.bfb.azkar.data.quran
 
 import android.content.Context
 import ai.bfb.azkar.domain.quran.QuranBookmark
+import ai.bfb.azkar.domain.quran.QuranReaderNote
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -70,6 +71,61 @@ class QuranReaderLibraryStore(context: Context, preferencesName: String = PREFER
     }
 
     @Synchronized
+    fun notes(): List<QuranReaderNote> {
+        val array = runCatching { JSONArray(prefs.getString(KEY_NOTES, "[]")) }.getOrNull() ?: return emptyList()
+        return buildList {
+            for (index in 0 until array.length()) {
+                val item = array.optJSONObject(index) ?: continue
+                runCatching {
+                    QuranReaderNote(
+                        id = item.getString("id"),
+                        surahNumber = item.getInt("surahNumber"),
+                        ayahNumber = item.getInt("ayahNumber"),
+                        pageNumber = item.getInt("pageNumber"),
+                        content = item.getString("content"),
+                        createdAtEpochMillis = item.getLong("createdAtEpochMillis"),
+                        updatedAtEpochMillis = item.getLong("updatedAtEpochMillis")
+                    )
+                }.getOrNull()?.let(::add)
+            }
+        }.sortedByDescending(QuranReaderNote::updatedAtEpochMillis)
+    }
+
+    @Synchronized
+    fun saveNote(note: QuranReaderNote) {
+        val current = notes().filterNot { it.id == note.id } + note
+        val array = JSONArray()
+        current.forEach { item ->
+            array.put(JSONObject().apply {
+                put("id", item.id)
+                put("surahNumber", item.surahNumber)
+                put("ayahNumber", item.ayahNumber)
+                put("pageNumber", item.pageNumber)
+                put("content", item.content)
+                put("createdAtEpochMillis", item.createdAtEpochMillis)
+                put("updatedAtEpochMillis", item.updatedAtEpochMillis)
+            })
+        }
+        prefs.edit().putString(KEY_NOTES, array.toString()).apply()
+    }
+
+    @Synchronized
+    fun deleteNote(noteId: String) {
+        val array = JSONArray()
+        notes().filterNot { it.id == noteId }.forEach { item ->
+            array.put(JSONObject().apply {
+                put("id", item.id)
+                put("surahNumber", item.surahNumber)
+                put("ayahNumber", item.ayahNumber)
+                put("pageNumber", item.pageNumber)
+                put("content", item.content)
+                put("createdAtEpochMillis", item.createdAtEpochMillis)
+                put("updatedAtEpochMillis", item.updatedAtEpochMillis)
+            })
+        }
+        prefs.edit().putString(KEY_NOTES, array.toString()).apply()
+    }
+    @Synchronized
     fun recordSearch(query: String) {
         val normalized = query.trim().replace(Regex("\\s+"), " ")
         if (normalized.isBlank()) return
@@ -96,6 +152,7 @@ class QuranReaderLibraryStore(context: Context, preferencesName: String = PREFER
         const val PREFERENCES = "azkar_quran_library"
         const val KEY_BOOKMARKS = "bookmarks"
         const val KEY_SEARCH_HISTORY = "search_history"
+        const val KEY_NOTES = "notes"
         const val MAX_SEARCH_HISTORY = 20
     }
 }
