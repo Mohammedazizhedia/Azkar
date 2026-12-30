@@ -92,11 +92,11 @@ class QuranTasmeeOnnxRunner(
         val optionsClass = Class.forName(ORT_SESSION_OPTIONS, true, loader)
         val options = optionsClass.getConstructor().newInstance()
         try {
-            optionsClass.getMethod("setIntraOpNumThreads", Int::class.javaPrimitiveType)
+            optionsClass.getMethod("setIntraOpNumThreads", Int::class.javaPrimitiveType!!)
                 .invoke(options, INTRA_OP_THREADS)
-            optionsClass.getMethod("setInterOpNumThreads", Int::class.javaPrimitiveType)
+            optionsClass.getMethod("setInterOpNumThreads", Int::class.javaPrimitiveType!!)
                 .invoke(options, INTER_OP_THREADS)
-            optionsClass.getMethod("setMemoryPatternOptimization", Boolean::class.javaPrimitiveType)
+            optionsClass.getMethod("setMemoryPatternOptimization", Boolean::class.javaPrimitiveType!!)
                 .invoke(options, false)
             val session = environmentClass.getMethod(
                 "createSession", String::class.java, optionsClass
