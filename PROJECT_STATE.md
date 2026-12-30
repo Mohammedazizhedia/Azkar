@@ -167,3 +167,10 @@
 - Tajweed uses the verified QTD1 Dar al-Ma'arifa/Hafs scheme, exact edition fingerprint, and QVP word-character selectors. The optional scheme is manually installed and controlled by reader appearance settings.
 - Tasmee runtime now uses direct ONNX Runtime API with app-packaged native runtime and a separately downloadable data-only model package. CI success does not prove device inference or battery/thermal suitability.
 - Next: audit remaining Quran centers and close only actual integration gaps. No APK, emulator, or merge to `main` unless explicitly requested.
+
+
+## Standalone Quran — center routing audit (2026-12-30)
+- Audited the dashboard's 16 declared destinations against `QuranStandaloneActivity` routing. Every destination has an explicit specialized screen or a shared, intentional content-center route; no duplicate legacy screen was introduced.
+- The latest exact-head Android verification passed on `6b2d286bcca64aa20caace152a91e4df19a20ab3`, run `52807073587`. Kotlin, tests, and lint passed; emulator instrumentation and APK jobs were skipped.
+- Recitation download is still a rights gate, not a technical omission: no new audio package is offered for download until redistribution rights are documented. Existing local playback/streaming paths remain separate.
+- Remaining acceptance is physical-device layout and ASR resource/performance testing. No APK, emulator, or merge to `main`.
