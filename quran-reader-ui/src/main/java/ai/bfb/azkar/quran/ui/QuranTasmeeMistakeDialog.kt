@@ -1,10 +1,16 @@
 package ai.bfb.azkar.quran.ui
 
 import ai.bfb.azkar.domain.quran.QuranAyahReference
+import ai.bfb.azkar.domain.quran.QuranTasmeeAttempt
+import ai.bfb.azkar.domain.quran.QuranTasmeeWordStatus
+import ai.bfb.azkar.domain.quran.TextComparisonStatus
 import ai.bfb.azkar.domain.quran.QuranMemorizationMistake
 import ai.bfb.azkar.domain.quran.QuranMistakeKind
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -17,8 +23,86 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+@Composable
+fun QuranTasmeeAttemptReviewDialog(
+    attempt: QuranTasmeeAttempt,
+    surahAyahCount: (Int) -> Int,
+    onDismiss: () -> Unit,
+    onSaveMistake: (QuranMemorizationMistake) -> Unit
+) {
+    var showMistakeEditor by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("مراجعة جلسة التسميع") },
+        text = {
+            Column(
+                modifier = Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    when (attempt.textComparisonStatus) {
+                        TextComparisonStatus.NOT_RUN -> "لم تُجرَ مقارنة آلية. يمكنك تثبيت محرك التسميع الاختياري من مركز التنزيل."
+                        TextComparisonStatus.UNAVAILABLE -> "تعذر إكمال التحليل في هذه الجلسة."
+                        TextComparisonStatus.ASSISTIVE_ONLY -> "نتيجة مساعدة فقط؛ لا تُعتمد وحدها للحكم على صحة التلاوة."
+                    },
+                    fontSize = 12.sp
+                )
+                attempt.scorePercent?.let { Text("دقة الكلمات التي وصل إليها: $it%") }
+                    ?: Text("دقة الكلمات المقروءة: غير محسومة بالكامل")
+                attempt.overallPercent?.let { Text("نتيجة المقطع كاملًا: $it%") }
+                    ?: Text("نتيجة المقطع كاملًا: غير متاحة")
+                Text("النص الذي التقطه المحرك", fontSize = 13.sp)
+                Text(attempt.recognizedTranscript ?: "لا يوجد نص تعرف محفوظ لهذه الجلسة.", fontSize = 14.sp)
+                if (attempt.wordFeedback.isNotEmpty()) {
+                    Text("مراجعة الكلمات", fontSize = 13.sp)
+                    attempt.wordFeedback.take(MAX_VISIBLE_WORD_FEEDBACK).forEach { word ->
+                        val expected = word.expectedWord ?: "—"
+                        val heard = word.recognizedWord ?: "—"
+                        Text("${word.passageWordIndex + 1}. $expected  ←  $heard", fontSize = 14.sp)
+                        Text(
+                            "${word.status.arabicLabel()} • سورة ${word.reference.surah} • آية ${word.reference.ayah}",
+                            fontSize = 11.sp,
+                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    if (attempt.wordFeedback.size > MAX_VISIBLE_WORD_FEEDBACK) {
+                        Text("يظهر أول $MAX_VISIBLE_WORD_FEEDBACK موضعًا؛ بقية الكلمات محفوظة ضمن الجلسة.")
+                    }
+                } else {
+                    Text("لا توجد مطابقة موثوقة داخل الآيات المحددة، لذلك لم تُحتسب أخطاء أو درجة.")
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("إغلاق") } },
+        dismissButton = {
+            TextButton(onClick = { showMistakeEditor = true }) { Text("إضافة موضع يدوي") }
+        }
+    )
+    if (showMistakeEditor) {
+        QuranTasmeeMistakeDialog(
+            surahAyahCount = surahAyahCount,
+            onDismiss = { showMistakeEditor = false },
+            onSave = {
+                onSaveMistake(it)
+                showMistakeEditor = false
+            }
+        )
+    }
+}
+
+private fun QuranTasmeeWordStatus.arabicLabel(): String = when (this) {
+    QuranTasmeeWordStatus.CORRECT -> "مطابقة"
+    QuranTasmeeWordStatus.APPARENT_OMISSION -> "سقط محتمل"
+    QuranTasmeeWordStatus.APPARENT_INSERTION -> "زيادة محتملة"
+    QuranTasmeeWordStatus.UNCERTAIN -> "غير محسوم"
+    QuranTasmeeWordStatus.UNATTEMPTED -> "لم يُقرأ بعد"
+}
+
+private const val MAX_VISIBLE_WORD_FEEDBACK = 120
 
 @Composable
 fun QuranTasmeeMistakeDialog(
