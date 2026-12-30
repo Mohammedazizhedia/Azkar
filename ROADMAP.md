@@ -1,3 +1,10 @@
+## Daily Plan group-linking regression — 2026-12-30
+- [x] Refresh the canonical saved-group snapshot after successful Daily Plan mutations.
+- [x] Preserve persisted plan members when a group snapshot is temporarily unavailable; do not treat a missing group as an empty group.
+- [x] Add Compose instrumentation coverage for selecting a saved group and invoking the real Daily Plan link action.
+- [ ] Verify exact-main unit tests, Android instrumentation test compilation, Kotlin debug/release compilation, and lint.
+- [ ] Build update-compatible Build 48 with the pinned signing certificate after verification; emulator intentionally skipped per user request.
+
 ## Widget Factory — MET Norway weather integration — 2026-12-30
 - [x] Select a global weather provider whose data may be used commercially under CC BY 4.0; use MET Norway Locationforecast 2.0.
 - [x] Reuse the already configured prayer-dashboard location; do not request GPS/location permission or poll device location.
