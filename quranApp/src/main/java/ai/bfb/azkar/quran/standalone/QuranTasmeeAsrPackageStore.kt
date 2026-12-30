@@ -6,7 +6,7 @@ import java.io.FileOutputStream
 import java.util.zip.ZipInputStream
 import org.json.JSONObject
 
-/** Owns the optional ASR package lifecycle under the app-private files directory. */
+/** Owns the optional model/text assets; executable runtime code is never installed from this archive. */
 class QuranTasmeeAsrPackageStore(context: Context) {
     private val root = File(context.applicationContext.filesDir, ROOT_DIRECTORY)
     private val staging = File(context.applicationContext.filesDir, STAGING_DIRECTORY)
@@ -20,36 +20,37 @@ class QuranTasmeeAsrPackageStore(context: Context) {
         manifest.optString("package_id") == QuranTasmeeAsrPackageContract.PACKAGE_ID &&
             manifest.optString("package_version") == QuranTasmeeAsrPackageContract.VERSION &&
             File(root, MODEL_PATH).isFile &&
-            File(root, RUNTIME_API_PATH).isFile
+            File(root, VOCAB_PATH).isFile &&
+            File(root, CTC_PATH).isFile &&
+            File(root, QURAN_PATH).isFile
     }.getOrDefault(false)
 
     @Synchronized
     fun install(archive: File) {
         require(archive.isFile && archive.length() in 1..QuranTasmeeAsrPackageContract.MAX_PACKAGE_BYTES)
         deleteDirectory(staging)
-        check(staging.mkdirs()) { "تعذر إنشاء مساحة تثبيت حزمة التسميع." }
+        check(staging.mkdirs()) { "تعذر إنشاء مساحة تثبيت بيانات التسميع." }
         try {
             extractSafely(archive, staging)
             QuranTasmeeAsrAssetLoader().load(staging)
-
             if (backup.exists()) deleteDirectory(backup)
             val hadPrevious = root.exists()
             if (hadPrevious) check(root.renameTo(backup)) {
-                "تعذر الاحتفاظ بالنسخة المثبتة السابقة من محرك التسميع."
+                "تعذر الاحتفاظ بالنسخة المثبتة السابقة من بيانات التسميع."
             }
             if (!staging.renameTo(root)) {
                 if (hadPrevious) backup.renameTo(root)
-                error("تعذر تفعيل حزمة التسميع الجديدة.")
+                error("تعذر تفعيل بيانات التسميع الجديدة.")
             }
             if (!isInstalled()) {
                 deleteDirectory(root)
                 if (hadPrevious) check(backup.renameTo(root)) {
-                    "فشل تفعيل الحزمة الجديدة وتعذر استرجاع النسخة السابقة."
+                    "فشل تفعيل البيانات الجديدة وتعذر استرجاع النسخة السابقة."
                 }
-                error("تعذر التحقق من تفعيل حزمة التسميع بعد نقلها.")
+                error("تعذر التحقق من تفعيل بيانات التسميع بعد نقلها.")
             }
             if (backup.exists()) check(deleteDirectory(backup)) {
-                "الحزمة الجديدة مثبتة لكن تعذر حذف النسخة الاحتياطية القديمة."
+                "البيانات الجديدة مثبتة لكن تعذر حذف النسخة الاحتياطية القديمة."
             }
         } catch (error: Throwable) {
             deleteDirectory(staging)
@@ -59,8 +60,8 @@ class QuranTasmeeAsrPackageStore(context: Context) {
 
     @Synchronized
     fun remove() {
-        if (root.exists()) check(deleteDirectory(root)) { "تعذر إزالة حزمة التسميع." }
-        if (backup.exists()) check(deleteDirectory(backup)) { "تعذر إزالة النسخة الاحتياطية لحزمة التسميع." }
+        if (root.exists()) check(deleteDirectory(root)) { "تعذر إزالة بيانات التسميع." }
+        if (backup.exists()) check(deleteDirectory(backup)) { "تعذر إزالة النسخة الاحتياطية لبيانات التسميع." }
         if (staging.exists()) check(deleteDirectory(staging)) { "تعذر إزالة ملفات التثبيت المؤقتة." }
     }
 
@@ -77,10 +78,10 @@ class QuranTasmeeAsrPackageStore(context: Context) {
                 ) { "مسار غير آمن داخل حزمة التسميع." }
                 val target = File(destination, name)
                 require(target.canonicalFile.path.startsWith(destination.canonicalPath + File.separator)) {
-                    "ملف خارج مجلد حزمة التسميع."
+                    "ملف خارج مجلد بيانات التسميع."
                 }
                 target.parentFile?.let { parent ->
-                    check(parent.exists() || parent.mkdirs()) { "تعذر إنشاء مجلد حزمة التسميع." }
+                    check(parent.exists() || parent.mkdirs()) { "تعذر إنشاء مجلد بيانات التسميع." }
                 }
                 require(!target.exists()) { "ملف مكرر داخل حزمة التسميع." }
                 FileOutputStream(target).use { output ->
@@ -101,7 +102,7 @@ class QuranTasmeeAsrPackageStore(context: Context) {
                 zip.closeEntry()
             }
         }
-        require(entryCount >= MIN_FILES) { "حزمة التسميع ناقصة." }
+        require(entryCount >= MIN_FILES) { "حزمة بيانات التسميع ناقصة." }
         val manifest = JSONObject(File(destination, MANIFEST_FILE).readText(Charsets.UTF_8))
         val listed = manifest.getJSONObject("files")
         val actual = destination.walkTopDown().filter { it.isFile && it.name != MANIFEST_FILE }
@@ -111,6 +112,9 @@ class QuranTasmeeAsrPackageStore(context: Context) {
             while (keys.hasNext()) add(keys.next())
         }
         require(actual == expected) { "محتويات ZIP لا تطابق قائمة ملفات البيان." }
+        require(actual.none { it.startsWith("runtime/") || it.endsWith(".so") || it.endsWith(".jar") }) {
+            "لا يسمح بحزم ملفات تشغيل أو كود تنفيذي ضمن بيانات التسميع."
+        }
     }
 
     private fun deleteDirectory(directory: File): Boolean =
@@ -122,9 +126,11 @@ class QuranTasmeeAsrPackageStore(context: Context) {
         const val BACKUP_DIRECTORY = "tasmee-asr.backup"
         const val MANIFEST_FILE = "manifest.json"
         const val MODEL_PATH = "model/fastconformer_full_mixed.onnx"
-        const val RUNTIME_API_PATH = "runtime/classes.jar"
-        const val MAX_FILES = 20
-        const val MIN_FILES = 10
-        const val MAX_EXPANDED_BYTES = 160L * 1024L * 1024L
+        const val VOCAB_PATH = "data/vocab.json"
+        const val CTC_PATH = "data/quran_ctc_tokens.json"
+        const val QURAN_PATH = "data/quran.json"
+        const val MAX_FILES = 10
+        const val MIN_FILES = 7
+        const val MAX_EXPANDED_BYTES = 120L * 1024L * 1024L
     }
 }
