@@ -381,3 +381,12 @@
 - رُفض إدخال حزمة ONNX Runtime Android القياسية في التطبيق الأساسي مبدئيًا: بيانات Maven العامة تعرض AAR بحجم يقارب 43.5 MB للإصدار 1.28.0؛ هذا حجم ملف AAR المنشور وليس قياسًا لزيادة APK النهائية.
 - الخطوة الفنية التالية المحددة: استخراج قائمة العمليات المطلوبة فعليًا من نموذج FastConformer ثم تقييم ONNX Runtime Mobile ببناء مخفّض العمليات أو تسليم محرك مستقل اختياريًا، مع قياس الحجم النهائي ودعم ARM64/HarmonyOS قبل أي اعتماد.
 - لم تُضف أي dependency أو module، ولم يُنزّل النموذج، ولم يُنشأ APK أو يُشغّل محاكي. لا تغيير في التسجيل المحلي الحالي.
+
+
+## Pass 81 — ASR model operator audit and first Kotlin decoding core (2026-12-30)
+- Added an isolated no-APK GitHub Actions audit. It resolves and verifies the official Tilawi model at immutable revision `e9448a0e84f3adb64c28b7a8db501dd8e0e59a84`, SHA-256 `4767182cd92975869f81a7e32700b14ca2b04e8dc97a15ff220a8697f4639488`, size 88,307,366 bytes. Audit workflow run `52688574322` passed and uploaded artifact `tasmee-asr-runtime-audit`.
+- Exact model graph uses 40 operators across `ai.onnx:17` and `com.microsoft:1`; critical custom-domain op: `MatMulNBits`. Model I/O: 16 kHz mono raw waveform contract `audio_signal FLOAT[batch,time]`, `length INT64[batch]`, output `log_probs FLOAT[batch,frames,1025]`.
+- Added pure Kotlin `QuranTasmeeArabicNormalizer` and `QuranTasmeeCtcDecoder`, plus unit tests. These provide normalization and greedy CTC token decoding only; no neural inference or automatic attempt grading is connected yet.
+- Delivery architecture corrected for Android security: no arbitrary network-downloaded native libraries. Build a pinned, reduced-operator runtime into the app only after footprint/ABI proof; keep the 88 MB model and tokenizer/Quran assets optional, checksum-verified user downloads.
+- Exact-head Android no-APK CI for the new Kotlin decoder tests is pending. Next: custom Android ORT build using the generated operator config, with special verification of `com.microsoft::MatMulNBits`; then wire local inference and word-level judge.
+- No APK, emulator, user-device model download or main merge.
