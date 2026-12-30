@@ -144,7 +144,11 @@ internal fun DailyPlanDashboardV2Screen(
     onOpenQuran: (ProjectedPlanItem, LocalDate) -> Unit,
 ) {
     val context = LocalContext.current
-    val userDhikrGroupsById = remember(context, userGroupTreeRevision) {
+    // A successful plan save may also create a user group. Refresh the group
+    // snapshot with the same mutation token so the new link is rendered from
+    // the canonical group repository immediately, not as an empty stale group.
+    var refreshToken by remember { mutableIntStateOf(0) }
+    val userDhikrGroupsById = remember(context, userGroupTreeRevision, refreshToken) {
         runCatching {
             UserDhikrGroupManagementController(
                 SharedPreferencesUserDhikrGroupRepository(context.applicationContext)
@@ -180,7 +184,6 @@ internal fun DailyPlanDashboardV2Screen(
     LaunchedEffect(selectedDate) {
         planUiPreferences.edit().putString("selected_date", selectedDate.toString()).apply()
     }
-    var refreshToken by remember { mutableIntStateOf(0) }
     var showMonthCalendar by remember { mutableStateOf(false) }
     var showAppointments by remember { mutableStateOf(false) }
     var calendarMonth by remember { mutableStateOf(YearMonth.from(operationalToday)) }
@@ -377,7 +380,10 @@ internal fun DailyPlanDashboardV2Screen(
             palette = palette,
             loading = loading,
             contentRevision = contentRevision,
-            userDhikrGroupMemberIds = { groupId -> userDhikrGroupsById[groupId]?.dhikrIds ?: emptyList() },
+            // Keep "group missing" distinct from a real empty membership.
+            // Returning an empty list for an uncached/new group erased its
+            // persisted plan members before the group snapshot could refresh.
+            userDhikrGroupMemberIds = { groupId -> userDhikrGroupsById[groupId]?.dhikrIds },
             userDhikrGroupName = { groupId -> userDhikrGroupsById[groupId]?.name },
             operationalToday = operationalToday,
             showAppointments = showAppointments,
