@@ -302,3 +302,10 @@
 - Added focused regression tests. Exact-head no-APK CI is pending; the custom ARM64 ORT AAR build is also pending after an initial Python 3.8 container compatibility failure and Ubuntu 22.04/Python 3.10 correction.
 - No ASR inference is connected to the UI yet. No APK or emulator.
 - Added mid-ayah word-offset location and safe partial-start feedback; ambiguous repeated starts are rejected rather than guessed.
+
+
+
+## 2026-12-30 — Pass 88: consecutive-ayah Tasmee matching
+- Added bounded multi-ayah transcript matching across up to six consecutive ayahs within a surah, with start/end ayah and word offsets.
+- Added conservative ambiguity rejection and regression tests for cross-ayah matching and duplicate locations.
+- This does not yet perform ONNX inference or CTC-table-assisted acoustic candidate retrieval. Exact-head no-APK CI pending; no APK/emulator.
