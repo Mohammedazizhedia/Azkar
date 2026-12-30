@@ -24,6 +24,8 @@ interface QuranStudyCenterRepository {
     suspend fun mastery(): List<QuranHifzMastery>
     suspend fun saveMastery(item: QuranHifzMastery)
     suspend fun tasmeeAttempts(limit: Int = 100): List<QuranTasmeeAttempt>
+    /** Exact total across the complete local history, independent of the recent-attempt list limit. */
+    suspend fun tasmeeAttemptCount(): Int = tasmeeAttempts(limit = 1_000).size
     suspend fun saveTasmeeAttempt(attempt: QuranTasmeeAttempt)
     suspend fun deleteTasmeeRecording(attemptId: String)
 
