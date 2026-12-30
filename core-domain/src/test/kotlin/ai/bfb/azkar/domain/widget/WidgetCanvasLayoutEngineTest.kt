@@ -51,6 +51,29 @@ class WidgetCanvasLayoutEngineTest {
         assertEquals("next", rows[1].elements.single().id)
     }
 
+    @Test fun freeformMergesEveryRowConnectedByABridgingElement() {
+        val rows = WidgetCanvasLayoutEngine.arrange(
+            listOf(
+                element("first", 0, 0, height = 20),
+                element("second", 0, 20, height = 20),
+                element("bridge", 50, 15, height = 20)
+            ),
+            WidgetCanvasLayoutMode.FREEFORM
+        )
+        assertEquals(1, rows.size)
+        assertEquals(0, rows.single().top)
+        assertEquals(40, rows.single().height)
+        assertEquals(listOf("first", "second", "bridge"), rows.single().elements.map { it.id })
+    }
+
+    @Test fun freeformDoesNotMergeRowsThatOnlyTouchAtTheirEdges() {
+        val rows = WidgetCanvasLayoutEngine.arrange(
+            listOf(element("first", 0, 0), element("second", 0, 20)),
+            WidgetCanvasLayoutMode.FREEFORM
+        )
+        assertEquals(2, rows.size)
+    }
+
     @Test fun hiddenElementsAreExcludedAndEmptyCanvasProducesNoRows() {
         assertTrue(
             WidgetCanvasLayoutEngine.arrange(

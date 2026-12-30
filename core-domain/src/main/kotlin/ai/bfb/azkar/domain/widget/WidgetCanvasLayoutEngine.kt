@@ -1,12 +1,11 @@
 package ai.bfb.azkar.domain.widget
 
 /**
- * Converts the editor's normalized canvas geometry into rows that can be
- * represented by Android RemoteViews through Jetpack Glance.
+ * Converts normalized editor geometry into responsive rows for the Glance renderer.
  *
- * This is intentionally a responsive row/column approximation, not an
- * arbitrary-position canvas. Coordinates and widths remain normalized so
- * the same design adapts to different launcher sizes.
+ * Freeform elements that overlap vertically belong to the same render row. Connected
+ * overlap groups are calculated transitively so a tall/bridging element cannot leave
+ * two visually intersecting rows as separate RemoteViews rows.
  */
 data class WidgetCanvasLayoutRow(
     val top: Int,
@@ -28,7 +27,7 @@ object WidgetCanvasLayoutEngine {
         val visible = elements.filter { it.visible }
         if (visible.isEmpty()) return emptyList()
 
-        val rows = when (mode) {
+        return when (mode) {
             WidgetCanvasLayoutMode.SMART_GRID -> visible
                 .groupBy { it.y }
                 .toSortedMap()
@@ -36,39 +35,67 @@ object WidgetCanvasLayoutEngine {
                     WidgetCanvasLayoutRow(
                         top = top,
                         height = rowElements.maxOf { it.height },
-                        elements = rowElements.sortedWith(compareBy<WidgetCanvasElement> { it.x }.thenBy { it.zIndex })
+                        elements = rowElements.sortedWith(elementOrder)
                     )
                 }
-            WidgetCanvasLayoutMode.FREEFORM -> {
-                val mutableRows = mutableListOf<MutableRow>()
-                visible.sortedWith(compareBy<WidgetCanvasElement> { it.y }.thenBy { it.x }.thenBy { it.zIndex })
-                    .forEach { element ->
-                        val overlapping = mutableRows.lastOrNull { row ->
-                            element.y < row.bottom && element.y + element.height > row.top
-                        }
-                        if (overlapping == null) {
-                            mutableRows += MutableRow(element.y, element.y + element.height, mutableListOf(element))
-                        } else {
-                            overlapping.top = minOf(overlapping.top, element.y)
-                            overlapping.bottom = maxOf(overlapping.bottom, element.y + element.height)
-                            overlapping.elements += element
-                        }
-                    }
-                mutableRows.sortedBy { it.top }.map { row ->
-                    WidgetCanvasLayoutRow(
-                        top = row.top,
-                        height = (row.bottom - row.top).coerceAtLeast(1),
-                        elements = row.elements.sortedWith(compareBy<WidgetCanvasElement> { it.x }.thenBy { it.zIndex })
-                    )
-                }
-            }
+
+            WidgetCanvasLayoutMode.FREEFORM -> arrangeFreeform(visible)
         }
-        return rows
     }
 
-    private data class MutableRow(
-        var top: Int,
-        var bottom: Int,
-        val elements: MutableList<WidgetCanvasElement>
-    )
+    private fun arrangeFreeform(elements: List<WidgetCanvasElement>): List<WidgetCanvasLayoutRow> {
+        val parents = IntArray(elements.size) { it }
+
+        fun root(index: Int): Int {
+            var current = index
+            while (parents[current] != current) {
+                parents[current] = parents[parents[current]]
+                current = parents[current]
+            }
+            return current
+        }
+
+        fun join(first: Int, second: Int) {
+            val firstRoot = root(first)
+            val secondRoot = root(second)
+            if (firstRoot != secondRoot) {
+                // Stable root selection keeps grouping deterministic for the same input.
+                parents[maxOf(firstRoot, secondRoot)] = minOf(firstRoot, secondRoot)
+            }
+        }
+
+        for (first in elements.indices) {
+            val firstElement = elements[first]
+            val firstBottom = firstElement.y + firstElement.height
+            for (second in first + 1 until elements.size) {
+                val secondElement = elements[second]
+                val secondBottom = secondElement.y + secondElement.height
+                val overlapsVertically =
+                    firstElement.y < secondBottom && firstBottom > secondElement.y
+                if (overlapsVertically) join(first, second)
+            }
+        }
+
+        return elements.indices
+            .groupBy(::root)
+            .values
+            .map { indices ->
+                val rowElements = indices.map(elements::get).sortedWith(elementOrder)
+                val top = rowElements.minOf { it.y }
+                val bottom = rowElements.maxOf { it.y + it.height }
+                WidgetCanvasLayoutRow(
+                    top = top,
+                    height = (bottom - top).coerceAtLeast(1),
+                    elements = rowElements
+                )
+            }
+            .sortedWith(compareBy<WidgetCanvasLayoutRow> { it.top }
+                .thenBy { it.elements.minOf { element -> element.x } }
+                .thenBy { it.elements.minOf { element -> element.zIndex } })
+    }
+
+    private val elementOrder =
+        compareBy<WidgetCanvasElement> { it.x }
+            .thenBy { it.zIndex }
+            .thenBy { it.id }
 }
