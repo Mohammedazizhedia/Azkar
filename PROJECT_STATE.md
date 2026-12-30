@@ -187,3 +187,10 @@
 - Fixed the Tasmee statistics total: it now reads the exact count of all locally saved attempts, rather than treating the most recent 500-row display/query window as the complete history.
 - Added a repository count contract with an exact DataStore implementation; recent-attempt retrieval remains bounded for review screens.
 - Exact-head CI is required before marking this correction verified. No APK, emulator, or merge to `main`.
+
+
+## 2026-12-31 — Tanzil CI source pin reliability
+- Replaced the CI-time live Tanzil fetch with the reviewed 308,299-byte Tanzil v1.1 package already pinned in the read-only content-source commit.
+- Added strict ZIP member, manifest, SHA-256, ayah/surah count, page/juz/hizb coverage, and attribution checks before atomically promoting the package to the workflow artifact path.
+- The live-source builder remains available for an intentional reviewed refresh; normal verification no longer depends on Tanzil TLS availability.
+- Exact-head Kotlin/tests/lint verification is pending. No APK, emulator, or merge to main.
