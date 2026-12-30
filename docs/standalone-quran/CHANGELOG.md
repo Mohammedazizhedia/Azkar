@@ -332,3 +332,10 @@
 - Added full ordered 6,236-ayah / 114-surah coverage checks and per-ayah token ID validation. Derived ASR text is isolated from the Quran reader display source.
 - Package install, inference connection and golden/device validation remain pending. No APK/emulator.
 - Exact-head no-APK verification requested for the runner and ASR asset loader.
+
+
+## 2026-12-30 — Pass 91: optional ASR package lifecycle
+- Added secure extraction, full manifest/file hash checks, atomic install/rollback and removal for the optional ASR package.
+- Added resumable WorkManager download handling and surfaced the package in the existing Downloads center.
+- Extended the pinned asset audit and added a reproducible ARM64 package builder with license notices and versioned prerelease publishing.
+- Package build and release are pending; app-side expected size/SHA remain disabled until verified. Recording inference/review integration remains pending. No APK/emulator.
