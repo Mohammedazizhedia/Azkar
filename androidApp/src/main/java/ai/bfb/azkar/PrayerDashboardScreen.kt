@@ -185,8 +185,8 @@ internal fun PrayerDashboardScreen(
         }.getOrNull()
     }
     Column(
-        (if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().emeraldSanctuaryBackground(background, accent)
-         else with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) })
+        (if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().emeraldSanctuaryBackground(background, surface, accent)
+         else Modifier.fillMaxSize().background(background))
             .padding(horizontal = AzkarDesignTokens.SCREEN_HORIZONTAL_PADDING_DP.dp)
     ) {
         Spacer(Modifier.height(12.dp))

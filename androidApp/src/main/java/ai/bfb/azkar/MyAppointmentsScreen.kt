@@ -102,7 +102,7 @@ internal fun MyAppointmentsScreen(
     Dialog(onDismissRequest = onBack, properties = DialogProperties(usePlatformDefaultWidth = false)) {
     Column(
         modifier = Modifier.fillMaxSize()
-            .then(if (isEmeraldSanctuaryBackground(palette.background)) Modifier.emeraldSanctuaryBackground(palette.background, palette.accent) else Modifier.background(palette.background))
+            .then(if (isEmeraldSanctuaryBackground(palette.background)) Modifier.emeraldSanctuaryBackground(palette.background, palette.surface, palette.accent) else Modifier.background(palette.background))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)

@@ -963,8 +963,8 @@ internal fun QuranReaderScreen(
         SideEffect { studyPaneAvailable = showStudyPane }
         val currentHizbNumber = displayedPage.firstOrNull()?.ayah?.hizbQuarter?.let { (it + 3) / 4 } ?: 0
         Column(
-            if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().emeraldSanctuaryBackground(background, accent)
-            else with(AzkarVisualTokens) { Modifier.fillMaxSize().auroraBackground(isDarkAppearance, background) }
+            if (isEmeraldSanctuaryBackground(background)) Modifier.fillMaxSize().emeraldSanctuaryBackground(background, surface, accent)
+            else Modifier.fillMaxSize().background(background)
         ) {
             Row(Modifier.weight(1f).fillMaxWidth()) {
             if (quranContentMode == "text" || showStudyPane) {

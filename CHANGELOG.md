@@ -489,3 +489,5 @@
 ## 2026-12-30 — Fix widget theme preview initialization order
 - Moved the preview palette calculation below the selected widget config state, preventing an initialization-order reference to `config` before declaration.
 - Kept the default app-theme inheritance behavior and independent palette option unchanged. Exact-main CI pending; no APK or emulator.
+
+- Replaced hardcoded dark/light gradient colors in the shared geometric canvas with the active caller's background and surface colors; updated Prayer, Quran reader, and appointments call sites.

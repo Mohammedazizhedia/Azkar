@@ -6,7 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 
 /**
@@ -18,15 +17,10 @@ internal fun isEmeraldSanctuaryBackground(background: Color): Boolean =
 
 internal fun Modifier.emeraldSanctuaryBackground(
     background: Color,
+    surface: Color,
     ornament: Color
 ): Modifier = this
-    .background(
-        when (background) {
-            Color(0xFF080909) -> Brush.linearGradient(listOf(Color(0xFF080909), Color(0xFF151615)))
-            Color(0xFFF4F1E8) -> Brush.linearGradient(listOf(Color(0xFFF4F1E8), Color(0xFFFFFEFA)))
-            else -> SolidColor(background)
-        }
-    )
+    .background(Brush.linearGradient(listOf(background, surface)))
     .drawBehind {
         val step = 32.dp.toPx()
         val half = step * 0.47f

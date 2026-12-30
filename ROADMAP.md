@@ -679,3 +679,7 @@
 - [ ] Verify Kotlin compilation, unit tests, Android test compilation, and lint on exact main.
 - [ ] Continue source-wide audit for any remaining legacy fixed-theme wrappers; preserve Quran-specific semantic and ornamental colors as independent roles.
 - No APK or emulator.
+
+- [x] Replace fixed hex gradient colors in the shared geometric canvas with the caller-provided background/surface roles.
+- [x] Route Prayer, Quran reader, and appointments canvas backgrounds directly through their supplied palette values.
+- [ ] Verify exact-main Kotlin compilation, unit tests, Android test compilation, and lint.

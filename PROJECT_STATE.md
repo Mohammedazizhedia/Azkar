@@ -627,3 +627,5 @@
 - Moved the Widget Studio preview palette derivation below the selected widget configuration state, so it reads the active widget's `followAppTheme` value only after that state is initialized.
 - The widget inherits the app palette by default; turning inheritance off retains the independent widget palette path. Per-element customizations remain separate.
 - Exact-main verification is pending. No APK or emulator.
+
+- Follow-up palette cleanup: the shared geometric canvas gradient now interpolates the caller-provided background and surface colors instead of embedding fixed dark/light hex colors. Prayer, Quran reader, and appointments pass their own resolved surface role; the fallback canvas paints the supplied background directly.
