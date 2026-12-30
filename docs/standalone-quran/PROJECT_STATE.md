@@ -441,3 +441,4 @@
 - Recording compatibility fallback added after Pass 86: prefer 16 kHz mono AAC, fall back to 44.1 kHz mono AAC if unsupported; request exact-head no-APK verification.
 - Calibrated the resampler passband regression threshold against the 1 kHz reference tone; exact-head no-APK verification requested again.
 - Audio safety: recordings beyond the 3-minute processing limit are rejected with a clear message; the decoder never silently truncates a recitation.
+- Exact-head Pass 86 verification requested after adding explicit duration rejection; tests/compilation/lint only, no APK.
