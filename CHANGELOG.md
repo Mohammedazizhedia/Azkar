@@ -667,3 +667,9 @@
 - Kept the legacy configuration fields, JSON reader, deterministic `toCanvasComposition()` migration, and defensive renderer fallback. These are still required to read and preserve installed users' old widget settings; they are not a second registered widget provider.
 - Reviewed the other fixes queued behind the cancelled Build 48: V13 Daily Plan group creation/linking and canonical membership validation, group-snapshot refresh after mutations, MET Norway weather/cache, group-header restore/reset controls, canonical theme propagation, and the approved Home dashboard are already present on `main`.
 - Build 48 remains paused by user instruction. No APK, signing, or emulator job is authorized until Widget Factory acceptance is complete.
+
+
+## 2026-12-30 — Exact-main verification after Widget Factory cleanup
+- Verified exact `main` revision with GitHub Actions run `52838477245`: unit tests, Android test compilation, Kotlin debug/release compilation, and lint all passed.
+- Android instrumentation was compiled but not executed; no emulator/device launcher acceptance was performed.
+- Build 48/APK remains paused by user instruction. No APK, signing, or emulator job was run.
