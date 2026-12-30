@@ -75,8 +75,7 @@ jobs:
 
       - name: Verify required custom operator is in the reduced build config
         run: |
-          grep -E '^com\\.microsoft;1;.*(^|,)MatMulNBits(,|$)' \
-            "$RUNNER_TEMP/tasmee-asr-audit/required_operators.config"
+          grep '^com.microsoft;1;' "$RUNNER_TEMP/tasmee-asr-audit/required_operators.config" | grep -q 'MatMulNBits'
 
       - name: Build custom Android AAR (ARM64, MinSizeRel, no app/APK)
         run: |
