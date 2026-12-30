@@ -46,6 +46,23 @@ class QuranTasmeeMatchingTest {
 
 
     @Test
+    fun locatesASingleAyahThroughTheConsecutiveSpanApi() {
+        val result = QuranTasmeeVerseMatcher().locateConsecutive(
+            "بسم الله الرحمن الرحيم الم",
+            listOf(
+                QuranTasmeeVerseMatcher.VerseText(2, 1, "بسم الله الرحمن الرحيم الم")
+            )
+        )
+
+        assertNotNull(result)
+        assertEquals(2, result?.startSurah)
+        assertEquals(1, result?.startAyah)
+        assertEquals(1, result?.endAyah)
+        assertEquals(0, result?.wordStartIndex)
+        assertEquals(4, result?.wordEndIndex)
+    }
+
+    @Test
     fun locatesARecitationThatCrossesTwoConsecutiveAyahs() {
         val result = QuranTasmeeVerseMatcher().locateConsecutive(
             "ذلك الكتاب لا ريب فيه هدى للمتقين الذين يؤمنون بالغيب",
