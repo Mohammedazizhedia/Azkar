@@ -134,3 +134,11 @@
 - Stage 2 QuranEnc translation installer has been added on standalone-quran-app; it validates full Hafs coverage and retains source edition/version/footnotes. Exact-head CI is pending.
 - Tafsir offline library remains available from verified pinned packages.
 - Next: finish automatic difficult-word highlighting, then complete remaining center gates. No APK/emulator.
+
+## Standalone Quran — Tasmee runtime security migration (2026-12-30)
+- Confirmed and downloaded the already-built ONNX Runtime v1.28.0 ARM64 AAR from workflow run `52726323967`, artifact `18232202361`; no new AAR build is needed. The AAR is 2,014,268 bytes, SHA-256 `633b2d79bb7f55d06487bb46083057e23156078bd61d3d0bbe174bd7cb79ea99`, and contains `classes.jar`, `libonnxruntime.so`, and `libonnxruntime4j_jni.so`.
+- Replaced the downloaded-code `DexClassLoader`/reflection runner with direct `ai.onnxruntime` API calls. Runtime classes and ARM64 libraries are now intended to ship inside the signed application.
+- Added a build-time Gradle dependency downloader with exact AAR size and SHA-256 checks and temporary-file promotion. It does not download runtime code on the installed device.
+- Split the optional user package: v1.1.0 contains only the model and text-side data. The installer and manifest validator reject JARs, native libraries, and runtime directories. The old v1.0.0 archive is not enabled for new installation.
+- Workflow run `52780376884` is validating the model and assembling/publishing the new package using the previously verified AAR artifact; it does not rebuild ONNX Runtime.
+- Exact-head Kotlin/tests/Android-test compilation/lint are still pending. The package download remains disabled until its final v1.1.0 size and SHA-256 are pinned. No APK, emulator, device inference, or merge to `main`.
