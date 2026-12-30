@@ -204,6 +204,42 @@ data class QuranMemorizationSession(
 }
 
 @Serializable
+enum class QuranTasmeeWordStatus {
+    CORRECT,
+    APPARENT_OMISSION,
+    APPARENT_INSERTION,
+    UNCERTAIN,
+    UNATTEMPTED
+}
+
+/** Local word-level feedback; the canonical Quran text remains unchanged. */
+@Serializable
+data class QuranTasmeeWordFeedback(
+    val passageWordIndex: Int,
+    val reference: QuranAyahReference,
+    val expectedWord: String?,
+    val recognizedWord: String?,
+    val status: QuranTasmeeWordStatus
+) {
+    init {
+        require(passageWordIndex >= 0)
+        require(expectedWord == null || expectedWord.isNotBlank() && expectedWord.length <= 100)
+        require(recognizedWord == null || recognizedWord.isNotBlank() && recognizedWord.length <= 100)
+        require(expectedWord != null || recognizedWord != null)
+        when (status) {
+            QuranTasmeeWordStatus.CORRECT,
+            QuranTasmeeWordStatus.UNCERTAIN ->
+                require(expectedWord != null && recognizedWord != null)
+            QuranTasmeeWordStatus.APPARENT_OMISSION,
+            QuranTasmeeWordStatus.UNATTEMPTED ->
+                require(expectedWord != null && recognizedWord == null)
+            QuranTasmeeWordStatus.APPARENT_INSERTION ->
+                require(expectedWord == null && recognizedWord != null)
+        }
+    }
+}
+
+@Serializable
 data class QuranTasmeeAttempt(
     val id: String = UUID.randomUUID().toString(),
     val planId: String?,
@@ -213,12 +249,27 @@ data class QuranTasmeeAttempt(
     val durationMillis: Long,
     val mistakes: List<QuranMemorizationMistake>,
     val textComparisonStatus: TextComparisonStatus,
-    val createdAtEpochMillis: Long
+    val createdAtEpochMillis: Long,
+    /** Local recognizer transcript only; never uploaded or synced. */
+    val recognizedTranscript: String? = null,
+    val recognitionScore: Double? = null,
+    val scorePercent: Int? = null,
+    val overallPercent: Int? = null,
+    val wordFeedback: List<QuranTasmeeWordFeedback> = emptyList()
 ) {
     init {
         require(id.isNotBlank() && references.isNotEmpty())
         require(privateRecordingLocation == null || privateRecordingLocation.isNotBlank())
         require(durationMillis >= 0 && createdAtEpochMillis > 0)
+        require(recognizedTranscript == null || recognizedTranscript.length <= 20_000)
+        require(recognitionScore == null || recognitionScore.isFinite() && recognitionScore in 0.0..1.0)
+        require(scorePercent == null || scorePercent in 0..100)
+        require(overallPercent == null || overallPercent in 0..100)
+        require(wordFeedback.all { it.reference in references })
+        require(
+            recognizedTranscript == null && wordFeedback.isEmpty() ||
+                textComparisonStatus == TextComparisonStatus.ASSISTIVE_ONLY
+        )
     }
 }
 
