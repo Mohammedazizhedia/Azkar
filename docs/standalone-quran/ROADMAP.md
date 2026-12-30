@@ -517,3 +517,12 @@
 - [ ] Complete the first package build/release and pin its exact byte size/SHA-256 in the app.
 - [ ] Connect recording save/review to chunked ONNX inference, CTC decode, verse matching and word feedback.
 - [ ] Run upstream golden tests and later device acceptance; no APK/emulator until explicitly requested.
+
+
+## Pass 92 — recognition and saved attempt review
+- [x] Orchestrate private audio decode, bounded overlapping ONNX inference, CTC decode, overlap stitching and multi-ayah matching.
+- [x] Run optional recognition after recording save only when the user has installed the package; no network upload.
+- [x] Map results to canonical Hafs word feedback only when the match is inside the selected contiguous passage; keep uncertain substitutions conservative.
+- [ ] Complete reduced ARM64 runtime build, combined package assembly and versioned release.
+- [ ] Pin the verified package size/SHA in the app and validate the full installation lifecycle.
+- [ ] Run upstream golden-recitation suite and later device acceptance; no APK/emulator until explicitly requested.
