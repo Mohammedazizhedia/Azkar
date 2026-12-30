@@ -879,3 +879,12 @@
 ## Widget Factory auto-migration exact-main verification — 2026-12-30
 - [ ] Run unit tests, debug/release Kotlin compilation, Android test compilation, and lint on the migration implementation.
 - [ ] Android instrumentation execution and launcher acceptance remain device-gated; no APK or emulator without explicit approval.
+
+
+## Widget template geometry and battery component — 2026-12-30
+- Catalog templates now create canvas elements directly from their normalized x/y/width/height values instead of flattening them into a generic vertical legacy list.
+- Applied templates retain element order, font presets and sizes, explicit text colors, digit preference, background mode/opacity, and freeform geometry. The template preview now uses the same normalized canvas coordinates.
+- Counter/ring/progress decorative parts are consolidated into one functional counter or Quran-progress canvas element instead of generating duplicate controls.
+- Dedicated battery element is live through Android BatteryManager without adding a permission. Quran templates bind to the offline Quran verse selector; adhkar templates bind to the saved dhikr selector; custom text templates open the free-text property.
+- Instrumentation coverage checks template geometry, theme/background settings, battery/Quran/dhikr semantics, and that every catalog template produces valid canvas elements.
+- Exact-main verification is pending. No APK or emulator.

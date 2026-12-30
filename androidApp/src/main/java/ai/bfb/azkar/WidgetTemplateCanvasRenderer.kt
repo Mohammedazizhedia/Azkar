@@ -82,8 +82,6 @@ internal object WidgetTemplateCanvasRenderer {
         val bitmap = renderBackground(theme, isDark, widthPx, heightPx, palette = palette)
         val canvas = Canvas(bitmap)
         val colors = palette.toCanvasColors()
-        val horizontalPadding = widthPx * 0.07f
-        val contentWidth = widthPx - horizontalPadding * 2
         template.canvasElements.forEach { element ->
             val left = widthPx * (element.x / 100f)
             val top = heightPx * (element.y / 100f)

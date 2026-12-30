@@ -781,3 +781,12 @@
 - [ ] Exact-main unit tests, Android test compilation, debug/release compilation, and lint for this migration commit.
 - [ ] Run Android instrumentation and verify launcher behavior on the Huawei MatePad/HarmonyOS target and a phone only after user approval.
 - [ ] Remove the now-defensive compatibility renderer only after device acceptance confirms migrated instances render correctly. No APK is required for this gate.
+
+
+## Widget template geometry and battery component — 2026-12-30
+- Catalog templates now create canvas elements directly from their normalized x/y/width/height values instead of flattening them into a generic vertical legacy list.
+- Applied templates retain element order, font presets and sizes, explicit text colors, digit preference, background mode/opacity, and freeform geometry. The template preview now uses the same normalized canvas coordinates.
+- Counter/ring/progress decorative parts are consolidated into one functional counter or Quran-progress canvas element instead of generating duplicate controls.
+- Dedicated battery element is live through Android BatteryManager without adding a permission. Quran templates bind to the offline Quran verse selector; adhkar templates bind to the saved dhikr selector; custom text templates open the free-text property.
+- Instrumentation coverage checks template geometry, theme/background settings, battery/Quran/dhikr semantics, and that every catalog template produces valid canvas elements.
+- Exact-main verification is pending. No APK or emulator.
