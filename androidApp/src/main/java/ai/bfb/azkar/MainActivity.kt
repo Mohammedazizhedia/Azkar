@@ -152,6 +152,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.drawWithContent
@@ -9221,6 +9222,7 @@ private fun HomeDashboardScreen(
         Modifier.fillMaxSize()
             .then(if (homeBackgroundImage != null) Modifier.background(Color.Transparent) else Modifier.background(background))
             .verticalScroll(rememberScrollState())
+            .testTag("home.dashboard.root")
             .padding(horizontal = AzkarVisualTokens.SCREEN_HORIZONTAL_PADDING_DP.dp, vertical = 16.dp)
             .padding(bottom = 104.dp),
         verticalArrangement = Arrangement.spacedBy(effectiveSectionSpacing.dp),
