@@ -105,6 +105,7 @@ class SharedPreferencesDashboardWidgetConfigRepositoryTest {
 
         val migrated = requireNotNull(repository.load(505))
 
+        assertEquals(505, migrated.appWidgetId)
         assertEquals(true, migrated.canvasCompositionEnabled)
         assertEquals(
             listOf(

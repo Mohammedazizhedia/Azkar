@@ -45,7 +45,7 @@ class SharedPreferencesDashboardWidgetConfigRepository(
 
     private fun readAll(): List<DashboardWidgetConfig> {
         val raw = preferences.getString(KEY_CONFIGS, null) ?: return emptyList()
-        return runCatching {
+        val decoded = runCatching {
             val array = JSONArray(raw)
             buildList {
                 for (i in 0 until array.length()) {

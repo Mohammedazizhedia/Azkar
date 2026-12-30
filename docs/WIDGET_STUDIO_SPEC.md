@@ -1,5 +1,7 @@
 # Widget Studio — Product and Engineering Specification
 
+> Historical implementation snapshots are retained below for traceability. The latest status section at the end supersedes earlier implementation notes where they differ.
+
 Status: Widget Factory canvas implementation is integrated; current merge gate is exact-main verification plus launcher acceptance on target devices.
 Version: 0.2
 Date: 2026-12-04
@@ -300,7 +302,7 @@ Widget designs are persisted in a dedicated design-library preference store, sep
 ### Periodic content behavior
 - The periodic-content toggle controls `DHIKR_ROTATING`: enabled content advances in configured slots; disabled content remains on the first sorted library item.
 - Refresh is best-effort and subject to Android WorkManager/launcher scheduling, with a 15-minute minimum; it is not an exact timer or animated transition.
-- Custom font-family fields are persisted but not yet rendered by the current Glance renderer. They are not considered implemented until supported typeface mapping is verified and tested.
+- Historical snapshot: custom font-family rendering was still pending at this point; see the current status section below for the completed bundled/system font path.
 
 
 ## Current Widget Factory status — 2026-12-30
