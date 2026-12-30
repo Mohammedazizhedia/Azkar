@@ -398,3 +398,4 @@
 - Added `QuranTasmeeAttemptJudge` for word alignment: exact matches, uncertain substitutions, internal omissions, insertions and unattempted tail. It withholds score when substitutions remain uncertain.
 - Added regression tests for matching and feedback edge cases. These classes are not wired to audio inference or UI yet.
 - Exact-head no-APK CI is required before treating this pass as verified. No APK/emulator/device tests.
+- Verification requested for Pass 82 exact branch head: unit tests, Kotlin compilation, Android test compilation and lint only; no APK.
