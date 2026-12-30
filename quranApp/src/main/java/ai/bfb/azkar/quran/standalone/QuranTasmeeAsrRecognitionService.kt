@@ -62,7 +62,7 @@ class QuranTasmeeAsrRecognitionService(context: Context) {
             }
             val transcript = QuranTasmeeTranscriptStitcher.stitch(chunkTexts)
             require(transcript.isNotBlank()) { "تعذر استخراج نص واضح من التلاوة. أعد التسجيل بصوت أوضح." }
-            val match = if (chunkMatches.size == chunkTexts.size) {
+            val match = if (chunkTexts.size == windows.size && chunkMatches.size == chunkTexts.size) {
                 QuranTasmeeSpanMatchStitcher.stitch(chunkMatches, loaded.verses)
             } else {
                 null
