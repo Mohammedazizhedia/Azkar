@@ -118,3 +118,9 @@
 - Replaced dynamic `DexClassLoader`/reflection loading with direct ONNX Runtime API usage. Added the AAR as a build-time, size- and SHA-pinned dependency so executable runtime code is packaged into the signed app, not downloaded to app-private storage.
 - Changed the optional Tasmee archive to v1.1.0 and removed runtime JAR/native libraries from its builder. The installer and asset validator reject executable code in the optional archive.
 - The v1.1.0 archive is not enabled until CI publishes it and its final size/SHA-256 are pinned. Exact-head Kotlin/tests/lint verification remains pending. No APK or emulator.
+
+## 2026-12-30 — Tasmee ASR secure runtime and data-only package v1.1.0
+- Reused the previously built reduced ONNX Runtime v1.28.0 ARM64 AAR (2,014,268 bytes; SHA-256 `633b2d79bb7f55d06487bb46083057e23156078bd61d3d0bbe174bd7cb79ea99`) and verified its Java API and both native JNI libraries.
+- Removed downloaded executable runtime loading; the app now references ONNX Runtime directly, with the AAR downloaded and checksum-verified only during Gradle build.
+- Published [Tasmee v1.1.0](https://github.com/Mohammedazizhedia/Azkar/releases/tag/tasmee-asr-package-v1.1.0), a model/text-only optional package (89,586,951 bytes; SHA-256 `bd414c1bf8b5be077d0852b10fa6da855fbe10b435a6af7cd480a12efd9964d8`). The archive was inspected and contains no JAR or native runtime files.
+- Audit workflow `52780376884` passed using the existing AAR artifact. Exact-head Kotlin/tests/lint verification is the next gate. No APK or emulator.
