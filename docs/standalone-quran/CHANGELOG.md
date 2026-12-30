@@ -339,3 +339,4 @@
 - Added resumable WorkManager download handling and surfaced the package in the existing Downloads center.
 - Extended the pinned asset audit and added a reproducible ARM64 package builder with license notices and versioned prerelease publishing.
 - Package build and release are pending; app-side expected size/SHA remain disabled until verified. Recording inference/review integration remains pending. No APK/emulator.
+- Exact-head no-APK CI requested for the optional package worker, installer and Downloads center wiring.
