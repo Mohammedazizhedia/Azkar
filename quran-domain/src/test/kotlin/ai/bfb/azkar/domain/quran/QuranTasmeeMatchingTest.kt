@@ -101,6 +101,45 @@ class QuranTasmeeMatchingTest {
     }
 
     @Test
+    fun stitchesOverlappingWindowMatchesIntoOneContiguousPassage() {
+        val verses = listOf(
+            QuranTasmeeVerseMatcher.VerseText(2, 2, "ذلك الكتاب لا ريب فيه هدى للمتقين"),
+            QuranTasmeeVerseMatcher.VerseText(2, 3, "الذين يؤمنون بالغيب ويقيمون الصلاة"),
+            QuranTasmeeVerseMatcher.VerseText(2, 4, "ومما رزقناهم ينفقون")
+        )
+        val first = QuranTasmeeVerseMatcher.SpanMatch(
+            2, 2, 2, 3, "span 2-3", 0.92, 0.12, 0, 2, 0, 9
+        )
+        val second = QuranTasmeeVerseMatcher.SpanMatch(
+            2, 3, 2, 4, "span 3-4", 0.88, 0.10, 0, 2, 0, 8
+        )
+
+        val result = QuranTasmeeSpanMatchStitcher.stitch(listOf(first, second), verses)
+
+        assertNotNull(result)
+        assertEquals(2, result?.startAyah)
+        assertEquals(4, result?.endAyah)
+        assertEquals(0.90, result?.similarity ?: 0.0, 0.0001)
+        assertEquals(0.10, result?.margin ?: 0.0, 0.0001)
+        assertEquals(2, result?.wordEndIndex)
+        assertEquals(13, result?.passageWordEndIndex)
+    }
+
+    @Test
+    fun rejectsAWindowSequenceWithAnUnmatchedAyahGap() {
+        val verses = listOf(
+            QuranTasmeeVerseMatcher.VerseText(2, 2, "ذلك الكتاب لا ريب فيه"),
+            QuranTasmeeVerseMatcher.VerseText(2, 3, "هدى للمتقين الذين يؤمنون"),
+            QuranTasmeeVerseMatcher.VerseText(2, 4, "بالغيب ويقيمون الصلاة"),
+            QuranTasmeeVerseMatcher.VerseText(2, 5, "ومما رزقناهم ينفقون")
+        )
+        val first = QuranTasmeeVerseMatcher.SpanMatch(2, 2, 2, 3, "a", 0.9, 0.1, 0, 2, 0, 7)
+        val second = QuranTasmeeVerseMatcher.SpanMatch(2, 5, 2, 5, "b", 0.9, 0.1, 0, 2, 0, 2)
+
+        assertNull(QuranTasmeeSpanMatchStitcher.stitch(listOf(first, second), verses))
+    }
+
+    @Test
     fun rejectsAnAmbiguousConsecutiveAyahMatchAcrossSurahs() {
         val result = QuranTasmeeVerseMatcher().locateConsecutive(
             "الحمد لله رب العالمين الرحمن الرحيم",
