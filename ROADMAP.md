@@ -196,3 +196,5 @@
 - [x] Validation checks payload hashes, metadata, all 6,236 ayahs, 114 surahs, 604 pages, 30 juz, 240 hizb quarters, and attribution before artifact publication.
 - [ ] Exact-head verification must pass before closing the statistics correction.
 - No APK, emulator, or merge to main.
+
+- [verify] Exact-head run for deterministic Tanzil package validation and full-history Tasmee statistics; Kotlin/tests/lint only, no APK or emulator.
