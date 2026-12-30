@@ -101,22 +101,27 @@ class QuranTasmeeOnnxRunner(
             val session = environmentClass.getMethod(
                 "createSession", String::class.java, optionsClass
             ).invoke(environment, modelFile.absolutePath, options)
-            val inputNames = session.javaClass.getMethod("getInputNames").invoke(session) as Set<*>
-            val outputNames = session.javaClass.getMethod("getOutputNames").invoke(session) as Set<*>
-            require(inputNames.containsAll(setOf(
-                QuranTasmeeModelContract.AUDIO_INPUT_NAME,
-                QuranTasmeeModelContract.LENGTH_INPUT_NAME
-            ))) { "مدخلات نموذج التسميع لا تطابق العقد المعتمد." }
-            require(QuranTasmeeModelContract.OUTPUT_NAME in outputNames) {
-                "مخرج نموذج التسميع لا يطابق العقد المعتمد."
+            try {
+                val inputNames = session.javaClass.getMethod("getInputNames").invoke(session) as Set<*>
+                val outputNames = session.javaClass.getMethod("getOutputNames").invoke(session) as Set<*>
+                require(inputNames.containsAll(setOf(
+                    QuranTasmeeModelContract.AUDIO_INPUT_NAME,
+                    QuranTasmeeModelContract.LENGTH_INPUT_NAME
+                ))) { "مدخلات نموذج التسميع لا تطابق العقد المعتمد." }
+                require(QuranTasmeeModelContract.OUTPUT_NAME in outputNames) {
+                    "مخرج نموذج التسميع لا يطابق العقد المعتمد."
+                }
+                return RuntimeHandle(
+                    classLoader = loader,
+                    environment = environment,
+                    session = session,
+                    tensorClass = Class.forName(ORT_TENSOR, true, loader),
+                    environmentClass = environmentClass
+                )
+            } catch (error: Throwable) {
+                closeQuietly(session)
+                throw error
             }
-            return RuntimeHandle(
-                classLoader = loader,
-                environment = environment,
-                session = session,
-                tensorClass = Class.forName(ORT_TENSOR, true, loader),
-                environmentClass = environmentClass
-            )
         } finally {
             closeQuietly(options)
         }
