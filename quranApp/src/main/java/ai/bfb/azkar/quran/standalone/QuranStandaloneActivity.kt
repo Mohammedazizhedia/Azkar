@@ -1380,30 +1380,34 @@ class QuranStandaloneActivity : ComponentActivity() {
         val directory = File(filesDir, "quran-tasmee-recordings")
         if (!directory.exists() && !directory.mkdirs()) return false
         val output = File(directory, "tasmee-${System.currentTimeMillis()}.m4a")
-        var recorder: MediaRecorder? = null
-        return try {
-            val activeRecorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(this) else MediaRecorder()
-            recorder = activeRecorder
-            activeRecorder.setAudioSource(MediaRecorder.AudioSource.MIC)
-            activeRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-            activeRecorder.setAudioChannels(1)
-            activeRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-            activeRecorder.setAudioEncodingBitRate(64_000)
-            // New recordings match the pinned ASR input rate; older 44.1 kHz recordings are resampled locally.
-            activeRecorder.setAudioSamplingRate(16_000)
-            activeRecorder.setOutputFile(output.absolutePath)
-            activeRecorder.prepare()
-            activeRecorder.start()
-            mediaRecorder = activeRecorder
-            recordingFile = output
-            recordingStartedAt = System.currentTimeMillis()
-            true
-        } catch (error: Exception) {
-            runCatching { recorder?.release() }
-            output.delete()
-            Toast.makeText(this, "تعذر بدء التسجيل: ${error.localizedMessage ?: "خطأ غير معروف"}", Toast.LENGTH_LONG).show()
-            false
+        var lastError: Exception? = null
+        // Prefer the model's native 16 kHz input; fall back to a widely supported AAC rate if needed.
+        for ((sampleRate, bitRate) in listOf(16_000 to 64_000, 44_100 to 96_000)) {
+            var recorder: MediaRecorder? = null
+            try {
+                val activeRecorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(this) else MediaRecorder()
+                recorder = activeRecorder
+                activeRecorder.setAudioSource(MediaRecorder.AudioSource.MIC)
+                activeRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+                activeRecorder.setAudioChannels(1)
+                activeRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                activeRecorder.setAudioEncodingBitRate(bitRate)
+                activeRecorder.setAudioSamplingRate(sampleRate)
+                activeRecorder.setOutputFile(output.absolutePath)
+                activeRecorder.prepare()
+                activeRecorder.start()
+                mediaRecorder = activeRecorder
+                recordingFile = output
+                recordingStartedAt = System.currentTimeMillis()
+                return true
+            } catch (error: Exception) {
+                lastError = error
+                runCatching { recorder?.release() }
+                output.delete()
+            }
         }
+        Toast.makeText(this, "تعذر بدء التسجيل: ${lastError?.localizedMessage ?: "خطأ غير معروف"}", Toast.LENGTH_LONG).show()
+        return false
     }
 
     private fun stopTasmeeRecording(): Pair<File, Long>? {
