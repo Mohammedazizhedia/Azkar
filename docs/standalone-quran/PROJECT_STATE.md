@@ -437,3 +437,4 @@
 - Added Android MediaExtractor/MediaCodec decoder for private M4A/AAC recordings, with 3-minute and 64 MiB bounds, local downmix/resampling and silence rejection.
 - New recordings are configured for mono 16 kHz AAC/64 kbps; older 44.1 kHz recordings are supported by the resampler.
 - Audio decoder is not yet connected to attempt save/review; ONNX runner and device acceptance remain pending. No APK/emulator.
+- Exact-head Pass 86 verification requested: Kotlin tests/compilation, Android test compilation and lint only. No APK or emulator.
