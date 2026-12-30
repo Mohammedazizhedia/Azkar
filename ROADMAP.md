@@ -163,3 +163,11 @@
 - [ ] Continue the closed roadmap with the remaining Quran centers audit and integration gaps; do not create duplicate screens or parallel legacy paths.
 - [ ] Device acceptance (including inference performance, memory/thermal/battery, phone/tablet layout) remains pending user APK testing.
 - No APK, emulator, or merge to `main` without explicit request.
+
+
+## Standalone Quran — center routing audit (2026-12-30)
+- [x] Audit all 16 dashboard destinations against the standalone activity's exhaustive center router: Mushaf, Wird, Khatmah, Hifz, Murajaah, Tasmee, Tafsir, Translations, Word Meanings, Topics, Recitations, Downloads, Personal Library, Calendar, Statistics, Settings.
+- [x] Confirm specialized routes for the Quran reader, study plans, content centers, Tasmee, recitations, topic library, personal library, calendar, statistics, and settings; shared content-center navigation remains explicit.
+- [x] Exact-head verification passed on `6b2d286bcca64aa20caace152a91e4df19a20ab3`, run `52807073587` (Kotlin/tests/lint; APK and emulator jobs skipped).
+- [ ] Recitation downloads remain intentionally disabled until redistribution rights are documented per source/edition; streaming and locally held files remain separate.
+- [ ] Physical-device acceptance remains pending for phone/tablet, portrait/landscape, and Tasmee inference performance. No APK/emulator or merge to `main`.
