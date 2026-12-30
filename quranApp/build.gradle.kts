@@ -1,3 +1,8 @@
+import java.net.URL
+import java.security.MessageDigest
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -35,7 +40,7 @@ val downloadTasmeeOrtAar = tasks.register("downloadPinnedTasmeeOrtAar") {
         destination.parentFile.mkdirs()
         val temporary = File(destination.parentFile, destination.name + ".part")
         temporary.delete()
-        val connection = java.net.URL(
+        val connection = URL(
             "https://github.com/Mohammedazizhedia/Azkar/releases/download/tasmee-asr-package-v1.1.0/tasmee-onnxruntime-android-arm64.aar"
         ).openConnection().apply {
             connectTimeout = 30_000
@@ -49,15 +54,15 @@ val downloadTasmeeOrtAar = tasks.register("downloadPinnedTasmeeOrtAar") {
         check(temporary.isFile && temporary.length() == expectedSize) {
             "Pinned ONNX Runtime AAR size mismatch."
         }
-        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        val digest = MessageDigest.getInstance("SHA-256")
             .digest(temporary.readBytes())
             .joinToString("") { "%02x".format(it) }
         check(digest == expectedSha256) { "Pinned ONNX Runtime AAR SHA-256 mismatch." }
-        java.nio.file.Files.move(
+        Files.move(
             temporary.toPath(),
             destination.toPath(),
-            java.nio.file.StandardCopyOption.REPLACE_EXISTING,
-            java.nio.file.StandardCopyOption.ATOMIC_MOVE
+            StandardCopyOption.REPLACE_EXISTING,
+            StandardCopyOption.ATOMIC_MOVE
         )
     }
 }
