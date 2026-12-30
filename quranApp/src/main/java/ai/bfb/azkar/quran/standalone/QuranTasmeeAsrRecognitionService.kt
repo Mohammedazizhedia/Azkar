@@ -31,16 +31,14 @@ class QuranTasmeeAsrRecognitionService(context: Context) {
 
     suspend fun recognize(recording: File): RecognitionResult = withContext(Dispatchers.Default) {
         pipelineMutex.withLock {
-            check(packageStore.isInstalled()) { "نزّل محرك التسميع الاختياري من مركز التنزيل أولًا." }
+            check(packageStore.isInstalled()) { "نزّل بيانات التسميع الاختيارية من مركز التنزيل أولًا." }
             val installed = packageStore.installedDirectory()
             val loaded = assets ?: withContext(Dispatchers.IO) {
                 QuranTasmeeAsrAssetLoader().load(installed)
             }.also { assets = it }
             val ctcDecoder = decoder ?: loaded.decoder.also { decoder = it }
             val onnx = runner ?: QuranTasmeeOnnxRunner(
-                modelFile = File(installed, MODEL_PATH),
-                runtimeDirectory = File(installed, RUNTIME_PATH),
-                optimizedDirectory = File(appContext.codeCacheDir, OPTIMIZED_DIRECTORY)
+                modelFile = File(installed, MODEL_PATH)
             ).also { runner = it }
 
             val pcm = audioDecoder.decodeForModel(recording)
@@ -52,9 +50,7 @@ class QuranTasmeeAsrRecognitionService(context: Context) {
             for (window in windows) {
                 val output = onnx.infer(pcm.copyOfRange(window.startInclusive, window.endExclusive))
                 val decoded = ctcDecoder.decode(
-                    output.logProbabilities,
-                    output.timeSteps,
-                    output.vocabularySize
+                    output.logProbabilities, output.timeSteps, output.vocabularySize
                 )
                 if (decoded.text.isNotBlank()) {
                     chunkTexts += decoded.text
@@ -65,15 +61,8 @@ class QuranTasmeeAsrRecognitionService(context: Context) {
             require(transcript.isNotBlank()) { "تعذر استخراج نص واضح من التلاوة. أعد التسجيل بصوت أوضح." }
             val match = if (chunkTexts.size == windows.size && chunkMatches.size == chunkTexts.size) {
                 QuranTasmeeSpanMatchStitcher.stitch(chunkMatches, loaded.verses)
-            } else {
-                null
-            }
-            RecognitionResult(
-                transcript = transcript,
-                match = match,
-                chunkCount = windows.size,
-                referenceRoundTripMismatchCount = loaded.roundTripMismatchCount
-            )
+            } else null
+            RecognitionResult(transcript, match, windows.size, loaded.roundTripMismatchCount)
         }
     }
 
@@ -88,7 +77,5 @@ class QuranTasmeeAsrRecognitionService(context: Context) {
 
     private companion object {
         const val MODEL_PATH = "model/fastconformer_full_mixed.onnx"
-        const val RUNTIME_PATH = "runtime"
-        const val OPTIMIZED_DIRECTORY = "tasmee-onnx-runtime"
     }
 }
