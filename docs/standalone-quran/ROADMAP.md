@@ -469,3 +469,12 @@
 - [x] Configure new recordings for mono 16 kHz AAC at 64 kbps; retain local resampling for legacy 44.1 kHz recordings.
 - [ ] Connect decoder to the Tasmee attempt save/review flow with safe failure handling.
 - [ ] Connect ONNX Runtime Java session and CTC inference to bounded audio windows.
+
+
+## Pass 87 — mid-ayah recognition alignment
+- [x] Return exact canonical word offset for a recognized ayah fragment.
+- [x] Reject equal-scoring repeated phrase starts within an ayah.
+- [x] Treat words before the detected start as unattempted rather than omissions.
+- [x] Add partial-start regression tests.
+- [ ] Exact-head tests/compilation/lint.
+- [ ] Extend locator to consecutive multi-ayah spans using the pinned Quran CTC reference table.
