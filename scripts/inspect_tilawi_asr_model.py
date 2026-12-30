@@ -239,12 +239,13 @@ def main() -> None:
     ):
         raise RuntimeError(f"Expected rank-3 CTC output with {EXPECTED_VOCAB_SIZE} classes: {outputs}")
 
+    model_sha256 = verified_assets[MODEL_FILE]["sha256"]
     report = {
         "model_repository": HF_REPOSITORY,
         "model_revision": revision,
         "model_file": MODEL_FILE,
         "model_size_bytes": model_path.stat().st_size,
-        "model_sha256": actual,
+        "model_sha256": model_sha256,
         "onnx_ir_version": int(model.ir_version),
         "opsets": opset_by_domain,
         "operator_count": sum(len(values) for values in operators.values()),
