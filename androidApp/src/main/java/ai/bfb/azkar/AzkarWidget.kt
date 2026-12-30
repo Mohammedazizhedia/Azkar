@@ -785,9 +785,7 @@ class AzkarWidget : GlanceAppWidget() {
                                     "━━━━━━━━━━━━━━━━",
                                     style = TextStyle(color = ColorProvider(elementAccent), fontSize = 9.sp)
                                 )
-                                WidgetCanvasElementKind.SPACER -> Spacer(
-                                    GlanceModifier.height(innerWidgetHeight * (canvasElement.height.coerceIn(1, 100) / 100f))
-                                )
+                                WidgetCanvasElementKind.SPACER -> Spacer(GlanceModifier.fillMaxSize())
                                 WidgetCanvasElementKind.CALENDAR_MONTH -> {
                                     val hijriMonthKey = runCatching {
                                         IslamicCalendarEngine.monthFor(today, config?.hijriAdjustmentDays ?: 0)
@@ -987,4 +985,5 @@ class AzkarWidget : GlanceAppWidget() {
             }
         }
     }
+}
 }

@@ -800,3 +800,9 @@
 - [x] Exact-main unit tests, Android test compilation, Kotlin debug/release compilation, and lint passed in run 52748118503.
 - [ ] Re-run Android instrumentation on emulator; previous emulator step was cancelled before test execution completed.
 - [ ] Build and deliver the update-compatible signed APK only after emulator success.
+
+
+## Widget Factory renderer compile correction — 2026-12-30
+- Closed the widget class scope after the positioned Box refactor and constrained SPACER content to its own normalized element bounds.
+- Added instrumentation coverage for the reusable design library: independent save/load, updating one design without overwriting another, and deletion isolation.
+- Previous exact-main verify identified the missing class brace in the new renderer; this revision triggers verify-only CI. No APK or emulator.

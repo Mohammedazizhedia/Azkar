@@ -575,3 +575,9 @@
 ## Widget design library persistence coverage — 2026-12-30
 - Added Android instrumentation coverage for saving and reloading multiple reusable widget designs with independent configurations, updating one design without overwriting another, and deleting one without affecting the rest.
 - These tests complement the existing per-AppWidget instance round-trip and deletion-isolation tests. Execution remains part of the verification/device gate; no APK.
+
+
+## Widget Factory renderer compile correction — 2026-12-30
+- Closed the widget class scope after the positioned Box refactor and constrained SPACER content to its own normalized element bounds.
+- Added instrumentation coverage for the reusable design library: independent save/load, updating one design without overwriting another, and deletion isolation.
+- Previous exact-main verify identified the missing class brace in the new renderer; this revision triggers verify-only CI. No APK or emulator.
