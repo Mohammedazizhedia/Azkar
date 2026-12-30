@@ -113,6 +113,7 @@ def main() -> None:
     checksums = fetch_bytes(f"{base_url}/{CHECKSUMS_FILE}").decode("utf-8")
 
     verified_assets: dict[str, dict[str, object]] = {}
+    model_path = output_dir / MODEL_FILE
     for filename in (MODEL_FILE, *TEXT_ASSETS):
         destination = output_dir / filename
         download_file(f"{base_url}/{filename}?download=true", destination)
