@@ -482,3 +482,5 @@
 - Added Amiri Quran, IBM Plex Arabic, Noto Naskh Arabic, Noto Kufi Arabic and Readex Pro for Arabic, plus Readex Pro and IBM Plex for Latin.
 - Glance widgets rasterize bundled-font text with Android StaticLayout/TextPaint and display it as bounded bitmap images; system font choices remain native Glance text and short action glyphs remain native for interaction.
 - No second font asset collection was added. Verification pending; no APK or emulator.
+
+- Fixed bundled-font sizing for Hijri month-grid weekday/day cells so rasterized labels respect each cell's 1/7 widget width.

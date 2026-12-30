@@ -671,4 +671,4 @@
 - [x] Add curated bundled Arabic and Latin font choices to Widget Studio, with the same typefaces in preview and widget rendering.
 - [x] Render bundled font text to bounded bitmaps for Glance RemoteViews using Android text shaping; keep system fonts and short interactive glyphs native.
 - [ ] Verify exact-main Kotlin compilation, unit tests and lint; no APK or emulator.
-- [ ] After user-approved APK, visually inspect Arabic diacritics, mixed-direction text, clipping and launcher memory/payload behavior on phone and MatePad. Bitmap renderer now caps dimensions and caches up to 3 MiB.
+- [ ] After user-approved APK, visually inspect Arabic diacritics, mixed-direction text, clipping and launcher memory/payload behavior on phone and MatePad. Bitmap renderer caps dimensions, caches up to 3 MiB, and uses actual Hijri calendar cell widths.

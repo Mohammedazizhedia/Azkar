@@ -743,11 +743,13 @@ class AzkarWidget : GlanceAppWidget() {
                                         val cellWidth = itemWidth / 7f
                                         Row(modifier = GlanceModifier.fillMaxWidth()) {
                                             weekdayHeaders.forEach { label ->
-                                                Text(
-                                                    label,
-                                                    modifier = GlanceModifier.width(cellWidth),
-                                                    style = TextStyle(color = ColorProvider(elementMuted), fontSize = (elementFontSize - 2).coerceAtLeast(8).sp)
-                                                )
+                                                CompositionLocalProvider(LocalWidgetTextWidth provides cellWidth) {
+                                                    Text(
+                                                        label,
+                                                        modifier = GlanceModifier.width(cellWidth),
+                                                        style = TextStyle(color = ColorProvider(elementMuted), fontSize = (elementFontSize - 2).coerceAtLeast(8).sp)
+                                                    )
+                                                }
                                             }
                                         }
                                         paddedCells.chunked(7).forEach { week ->
@@ -763,11 +765,13 @@ class AzkarWidget : GlanceAppWidget() {
                                                             day.isFriday -> elementAccent
                                                             else -> elementForeground
                                                         }
-                                                        Text(
-                                                            day.hijriDay.toString().withArabicDigits(useArabicDigits),
-                                                            modifier = GlanceModifier.width(cellWidth).padding(vertical = 2.dp),
-                                                            style = TextStyle(color = ColorProvider(dayColor), fontSize = (elementFontSize - 2).coerceAtLeast(8).sp)
-                                                        )
+                                                        CompositionLocalProvider(LocalWidgetTextWidth provides cellWidth) {
+                                                            Text(
+                                                                day.hijriDay.toString().withArabicDigits(useArabicDigits),
+                                                                modifier = GlanceModifier.width(cellWidth).padding(vertical = 2.dp),
+                                                                style = TextStyle(color = ColorProvider(dayColor), fontSize = (elementFontSize - 2).coerceAtLeast(8).sp)
+                                                            )
+                                                        }
                                                     }
                                                 }
                                             }
