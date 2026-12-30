@@ -1,3 +1,9 @@
+## 2026-12-31 — Widget Factory closeout and Build 48 request
+- Confirmed the canvas-based Widget Studio is the active editor and removed the obsolete legacy editor panel; retained old saved-config decoding/rendering only for safe migration of existing widgets.
+- Verified the latest exact-main code in GitHub Actions run `52844514031`: unit tests, Android instrumentation test compilation, Kotlin debug/release compilation, and lint all passed on `56afdf9186c6233c8860236623aec2a2c768a4bf`.
+- Integrated MET Norway weather into the Home dashboard using the same repository/cache and saved prayer-dashboard location as the widget.
+- Build 48 (`13.0.0`, code 48) requested with the pinned installed-app-compatible debug certificate; no emulator run. Physical device review remains pending.
+
 ## Unreleased — Daily Plan group linking
 - Fixed saved-group links appearing empty when the Daily Plan dashboard held a stale group snapshot.
 - Refresh the canonical group snapshot after plan mutations and distinguish an unavailable group from a genuinely empty membership.
