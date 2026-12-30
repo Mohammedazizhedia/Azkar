@@ -92,7 +92,7 @@ class QuranTasmeeVerseMatcher(
         require(seedLimit in 16..512)
         val heard = QuranTasmeeArabicNormalizer.normalize(recognizedText)
             .split(WHITESPACE).filter(String::isNotBlank)
-        if (heard.size < minimumWords || verses.size < 2) return null
+        if (heard.size < minimumWords || verses.isEmpty()) return null
 
         val ordered = verses.sortedWith(compareBy<VerseText> { it.surah }.thenBy { it.ayah })
         val queryCompact = heard.joinToString("")
@@ -126,8 +126,6 @@ class QuranTasmeeVerseMatcher(
                     if (verse.surah != previous.surah || verse.ayah != previous.ayah + 1) break
                 }
                 chunk += verse
-                if (chunk.size < 2) continue
-
                 val expected = ArrayList<String>()
                 val owners = ArrayList<Triple<Int, Int, Int>>()
                 chunk.forEach { item ->
