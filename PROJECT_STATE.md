@@ -150,3 +150,11 @@
 - Workflow run `52780376884` completed successfully: model audit, package assembly, and release publication. It reused the prior AAR artifact and did not rebuild ONNX Runtime.
 - Remaining gate: exact-head Kotlin/unit tests/Android-test compilation/lint. No APK, emulator, physical-device inference, or merge to `main`.
 - Included the upstream ONNX Runtime v1.28.0 MIT license notice in the app assets. The Gradle dependency task rechecks the pinned AAR on each invocation and promotes the verified temporary file with an atomic move.
+
+
+## Standalone Quran — Tasmee Gradle verification repair (2026-12-30)
+- Tasmee model/data package v1.1.0 and separately pinned ORT AAR are published and verified; package size/SHA-256 are pinned in the app contract.
+- Exact-head verification at commit `6c283da231b62762647dd7a63a245dd6d01e5b2e` exposed a Gradle Kotlin DSL script compilation issue: Java package references in the build script were not resolved as written. The failure occurred before Kotlin compilation; no app source or model validation failure was reported.
+- Added explicit imports for URL, MessageDigest, Files, and StandardCopyOption and switched the build task to those imported types. Fix commit: `9d0afd0ecf0852dea8050f596e7b5e54dac03b82`.
+- Exact-head verification must be rerun on this fix. Do not mark Tasmee runtime integration complete until unit tests, Android-test compilation, Kotlin Debug/Release compilation, and lint pass.
+- No APK, emulator, physical-device inference, or merge to `main`.
