@@ -170,3 +170,9 @@ Provide a dedicated Home Studio inside Appearance Studio so the user can control
 - Preserved the 2026-12-27 Deep Obsidian Matte decision: removed duplicate «ورد اليوم» and duplicate «آخر موضع قراءة» cards; the single live Daily Plan card and single Quran resume card remain. The older Penpot board remains a visual source, but its duplicate daily-wird hero is superseded by this later decision.
 - Exact-main CI run `52725313960` passed Kotlin compilation, unit tests, Android test compilation, and lint. This workflow skipped emulator instrumentation and APK generation.
 - Remaining acceptance: add focused Home rendering/interaction regression coverage where practical, then visually inspect the actual rendered Home on a compact phone and Huawei MatePad/tablet in portrait/landscape, RTL, light/dark, and large-font modes. Source/CI success is not device visual acceptance. No APK or emulator was created.
+
+
+## Home dashboard regression coverage — 2026-12-30
+- Added a stable Compose test tag to the existing Home dashboard root; no visual/layout behavior or navigation changed.
+- Expanded the existing Activity Compose instrumentation test to assert the Home root and its primary sections (header, next prayer, Quran, weekly activity, daily plan, and library/tools) are present.
+- This is source-level test coverage pending CI compilation and explicit device execution; it does not establish visual acceptance across phone/tablet configurations.
