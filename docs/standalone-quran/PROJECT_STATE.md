@@ -508,3 +508,10 @@
 - Removing the package closes the active ONNX session before deleting installed files.
 - Package audit passed for the pinned Hugging Face model and all text assets; the ARM64 custom runtime build is still in progress. No package release/hash has been claimed.
 - Exact-head no-APK CI is pending for the recognition pipeline, package store/worker, and UI wiring. No APK/emulator/device test.
+
+
+### Pass 93 — Tasmee review presentation (2026-12-30)
+- Replaced the review action's manual-mistake-only dialog with a session review view showing the locally recognized transcript, attempted/full-passage scores when defensible, and word-by-word statuses.
+- Word statuses are deliberately cautious: apparent omission/insertion, uncertain, unattempted, and exact match; no automatic “wrong” judgment for an uncertain acoustic substitution.
+- Manual mistake entry remains available from the same review dialog.
+- Exact-head no-APK CI pending. Optional ASR package build/release remains in progress; download stays disabled until the exact package size and SHA-256 are pinned. No APK/emulator/device test.
