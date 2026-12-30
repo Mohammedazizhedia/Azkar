@@ -22,7 +22,6 @@ internal object AzkarFonts {
     @Volatile private var ibmPlexFamily: FontFamily? = null
     @Volatile private var notoNaskhFamily: FontFamily? = null
     @Volatile private var notoKufiFamily: FontFamily? = null
-    @Volatile private var readexTypefaceCache: Typeface? = null
     @Volatile private var ibmPlexTypefaceCache: Typeface? = null
     @Volatile private var notoNaskhTypefaceCache: Typeface? = null
     @Volatile private var notoKufiTypefaceCache: Typeface? = null
@@ -55,11 +54,7 @@ internal object AzkarFonts {
                 .also { ibmPlexTypefaceCache = it }
         }
 
-    fun readexTypefaceBundled(context: Context): Typeface =
-        readexTypefaceCache ?: synchronized(this) {
-            readexTypefaceCache ?: Typeface.createFromFile(load(context, "fonts/readex-pro.ttf.base64", "readex-pro.ttf"))
-                .also { readexTypefaceCache = it }
-        }
+    fun readexTypefaceBundled(context: Context): Typeface = readexTypeface(context)
 
     fun notoNaskhTypeface(context: Context): Typeface =
         notoNaskhTypefaceCache ?: synchronized(this) {
@@ -103,13 +98,13 @@ internal object AzkarFonts {
 
     fun notoNaskhArabic(context: Context): FontFamily =
         notoNaskhFamily ?: synchronized(this) {
-            notoNaskhFamily ?: FontFamily(Typeface.createFromFile(load(context, "fonts/noto-naskh-arabic.ttf.base64", "noto-naskh-arabic.ttf")))
+            notoNaskhFamily ?: FontFamily(notoNaskhTypeface(context))
                 .also { notoNaskhFamily = it }
         }
 
     fun notoKufiArabic(context: Context): FontFamily =
         notoKufiFamily ?: synchronized(this) {
-            notoKufiFamily ?: FontFamily(Typeface.createFromFile(load(context, "fonts/noto-kufi-arabic.ttf.base64", "noto-kufi-arabic.ttf")))
+            notoKufiFamily ?: FontFamily(notoKufiTypeface(context))
                 .also { notoKufiFamily = it }
         }
 

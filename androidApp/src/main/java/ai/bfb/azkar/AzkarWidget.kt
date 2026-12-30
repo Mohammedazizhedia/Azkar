@@ -77,6 +77,7 @@ import androidx.glance.text.Text as GlanceText
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.Composable
@@ -103,7 +104,7 @@ private fun Text(text: String, modifier: GlanceModifier = GlanceModifier, style:
         val widthDp = LocalWidgetTextWidth.current
         val widthPx = (widthDp.value * density).toInt().coerceIn(48, 1600)
         val sizePx = ((style.fontSize?.value ?: 14f) * scaledDensity).toInt().coerceIn(10, 192)
-        val color = runCatching { style.color?.getColor(context) }.getOrNull() ?: android.graphics.Color.WHITE
+        val color = runCatching { style.color.getColor(context).toArgb() }.getOrDefault(android.graphics.Color.WHITE)
         val bitmap = runCatching {
             WidgetBitmapTextRenderer.render(text, widthPx, sizePx, color, customTypeface)
         }.getOrNull()
