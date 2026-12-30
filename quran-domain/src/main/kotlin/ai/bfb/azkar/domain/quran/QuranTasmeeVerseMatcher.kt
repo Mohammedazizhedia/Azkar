@@ -34,7 +34,11 @@ class QuranTasmeeVerseMatcher(
         /** Zero-based offset in the ayah where the recognized fragment begins. */
         val wordStartIndex: Int,
         /** Zero-based offset in the ayah where the recognized fragment ends, inclusive. */
-        val wordEndIndex: Int
+        val wordEndIndex: Int,
+        /** Start offset in the concatenated canonical span, for word-judge alignment. */
+        val passageWordStartIndex: Int,
+        /** Inclusive end offset in the concatenated canonical span. */
+        val passageWordEndIndex: Int
     )
 
     init {
@@ -146,6 +150,8 @@ class QuranTasmeeVerseMatcher(
                     endAyah = lastOwner.second,
                     wordStartIndex = firstOwner.third,
                     wordEndIndex = lastOwner.third,
+                    passageWordStartIndex = fragment.wordStartIndex,
+                    passageWordEndIndex = fragment.wordStartIndex + fragment.wordCount - 1,
                     canonicalText = chunk.joinToString(" ") { it.canonicalText },
                     similarity = fragment.similarity,
                     ambiguousStart = fragment.ambiguousStart
@@ -173,7 +179,9 @@ class QuranTasmeeVerseMatcher(
             similarity = best.similarity,
             margin = margin,
             wordStartIndex = best.wordStartIndex,
-            wordEndIndex = best.wordEndIndex
+            wordEndIndex = best.wordEndIndex,
+            passageWordStartIndex = best.passageWordStartIndex,
+            passageWordEndIndex = best.passageWordEndIndex
         )
     }
 
@@ -188,6 +196,8 @@ class QuranTasmeeVerseMatcher(
         val endAyah: Int,
         val wordStartIndex: Int,
         val wordEndIndex: Int,
+        val passageWordStartIndex: Int,
+        val passageWordEndIndex: Int,
         val canonicalText: String,
         val similarity: Double,
         val ambiguousStart: Boolean
