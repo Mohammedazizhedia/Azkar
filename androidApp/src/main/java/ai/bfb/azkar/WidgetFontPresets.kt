@@ -15,7 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontFamily as ComposeFontFamily
+import androidx.glance.text.FontFamily as GlanceFontFamily
 import androidx.compose.ui.unit.sp
 
 internal data class WidgetFontOption(val id: String, val label: String)
@@ -37,16 +38,26 @@ internal val latinWidgetFontOptions = listOf(
 )
 
 /** Glance 1.1.x exposes Android system families in RemoteViews; custom app fonts are not supported. */
-internal fun widgetSystemFontFamily(preset: String?, arabic: Boolean): FontFamily = when (preset) {
-    WidgetFontPreset.ARABIC_NASKH, WidgetFontPreset.LATIN_SERIF -> FontFamily.Serif
-    WidgetFontPreset.ARABIC_KUFI, WidgetFontPreset.LATIN_SANS -> FontFamily.SansSerif
+internal fun widgetGlanceFontFamily(preset: String?, arabic: Boolean): GlanceFontFamily = when (preset) {
+    WidgetFontPreset.ARABIC_NASKH, WidgetFontPreset.LATIN_SERIF -> GlanceFontFamily.Serif
+    WidgetFontPreset.ARABIC_KUFI -> GlanceFontFamily("sans-serif-medium")
+    WidgetFontPreset.LATIN_SANS -> GlanceFontFamily.SansSerif
+    WidgetFontPreset.ARABIC_CONDENSED, WidgetFontPreset.LATIN_CONDENSED -> GlanceFontFamily("sans-serif-condensed")
+    WidgetFontPreset.ARABIC_MONO, WidgetFontPreset.LATIN_MONO -> GlanceFontFamily.Monospace
+    WidgetFontPreset.ARABIC_CURSIVE, WidgetFontPreset.LATIN_CURSIVE -> GlanceFontFamily.Cursive
+    WidgetFontPreset.ARABIC_SYSTEM, WidgetFontPreset.LATIN_SYSTEM, null -> GlanceFontFamily.SansSerif
+    else -> GlanceFontFamily.SansSerif
+}
+
+internal fun widgetPreviewFontFamily(preset: String?, arabic: Boolean): ComposeFontFamily = when (preset) {
+    WidgetFontPreset.ARABIC_NASKH, WidgetFontPreset.LATIN_SERIF -> ComposeFontFamily.Serif
+    WidgetFontPreset.ARABIC_KUFI -> ComposeFontFamily(Typeface.create("sans-serif-medium", Typeface.NORMAL))
+    WidgetFontPreset.LATIN_SANS -> ComposeFontFamily.SansSerif
     WidgetFontPreset.ARABIC_CONDENSED, WidgetFontPreset.LATIN_CONDENSED ->
-        FontFamily(Typeface.create("sans-serif-condensed", Typeface.NORMAL))
-    WidgetFontPreset.ARABIC_MONO, WidgetFontPreset.LATIN_MONO -> FontFamily.Monospace
-    WidgetFontPreset.ARABIC_CURSIVE, WidgetFontPreset.LATIN_CURSIVE -> FontFamily.Cursive
-    WidgetFontPreset.ARABIC_SYSTEM, WidgetFontPreset.LATIN_SYSTEM -> FontFamily.Default
-    null -> FontFamily.SansSerif
-    else -> FontFamily.SansSerif
+        ComposeFontFamily(Typeface.create("sans-serif-condensed", Typeface.NORMAL))
+    WidgetFontPreset.ARABIC_MONO, WidgetFontPreset.LATIN_MONO -> ComposeFontFamily.Monospace
+    WidgetFontPreset.ARABIC_CURSIVE, WidgetFontPreset.LATIN_CURSIVE -> ComposeFontFamily.Cursive
+    else -> ComposeFontFamily.SansSerif
 }
 
 @Composable
@@ -62,6 +73,6 @@ internal fun WidgetFontSelector(title: String, selectedId: String?, options: Lis
             }
         }
         Text(if (arabic) "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ" else "The quick brown fox • 0123456789",
-            style = TextStyle(fontFamily = widgetSystemFontFamily(selected.id, arabic), fontSize = 17.sp))
+            style = TextStyle(fontFamily = widgetPreviewFontFamily(selected.id, arabic), fontSize = 17.sp))
     }
 }

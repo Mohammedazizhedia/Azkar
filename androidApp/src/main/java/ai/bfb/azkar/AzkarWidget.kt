@@ -91,7 +91,7 @@ private fun Text(text: String, modifier: GlanceModifier = GlanceModifier, style:
         char.code in 0x0600..0x06FF || char.code in 0x0750..0x077F ||
             char.code in 0x08A0..0x08FF || char.code in 0xFB50..0xFDFF || char.code in 0xFE70..0xFEFF
     }
-    val family = widgetSystemFontFamily(if (isArabic) selection.arabic else selection.latin, isArabic)
+    val family = widgetGlanceFontFamily(if (isArabic) selection.arabic else selection.latin, isArabic)
     GlanceText(text = text, modifier = modifier, style = style.copy(fontFamily = family))
 }
 
