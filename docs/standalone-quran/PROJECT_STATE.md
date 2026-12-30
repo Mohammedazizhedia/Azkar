@@ -501,3 +501,10 @@
 - Added a mapper that scores only when the recognized span is fully inside the selected contiguous ayahs. Word feedback is mapped against the reader's canonical Hafs text; substitutions remain uncertain, and the original Quran display text is not modified.
 - The pinned model/text asset audit now passes. The custom ARM64 runtime AAR build is queued/in progress; package release and the app's pinned download size/SHA remain pending.
 - Exact-head no-APK CI required. No APK/emulator/device test; no main merge.
+
+
+### Pass 92 follow-up — package lifecycle hardening
+- The Downloads center only enables ASR download when both the package byte size and a valid 64-character SHA-256 are pinned. They remain disabled until the first package release is built and inspected.
+- Removing the package closes the active ONNX session before deleting installed files.
+- Package audit passed for the pinned Hugging Face model and all text assets; the ARM64 custom runtime build is still in progress. No package release/hash has been claimed.
+- Exact-head no-APK CI is pending for the recognition pipeline, package store/worker, and UI wiring. No APK/emulator/device test.
