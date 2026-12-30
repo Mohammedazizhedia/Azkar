@@ -533,3 +533,10 @@
 - [x] Close active inference session before package removal.
 - [ ] Finish ARM64 runtime/package build and publish the prerelease; pin exact size/SHA in the app.
 - [ ] Complete exact-head no-APK CI, then validate the optional package install/remove/re-download flow.
+
+
+## Pass 93 — visible Tasmee review
+- [x] Show local transcript, scores when available, and canonical word feedback in the existing attempt review flow.
+- [x] Preserve manual mistake entry alongside automated assistive feedback.
+- [ ] Complete no-APK CI and resolve any compile/test issues.
+- [ ] Complete and pin the optional package release; verify install/remove/re-download.
