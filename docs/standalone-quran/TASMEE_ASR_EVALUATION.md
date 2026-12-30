@@ -57,3 +57,11 @@ Date: 2026-12-29
 - Added regression tests for unambiguous fragment location, short/ambiguous rejection, internal omissions, unattempted tails and uncertain substitutions.
 - These are deterministic text-side foundations, not an ASR engine: they consume recognized text and are not yet connected to ONNX inference, audio preprocessing, or the existing recording UI. They must be evaluated against the upstream goldens and real recitations before production grading.
 - Exact-head CI requested; no APK or emulator.
+
+
+## Reduced Android runtime build — Pass 83 (2026-12-30)
+- Added a pinned ONNX Runtime v1.28.0 Android custom-build job after the verified model audit.
+- Build target is ARM64-only (`arm64-v8a`), Android API 26 minimum, `MinSizeRel`, extended minimal build, Java API + shared native runtime, and the exact reduced operator config generated from the SHA-verified FastConformer graph.
+- The job explicitly checks that `com.microsoft::MatMulNBits` is present in the config, then validates the resulting AAR contains only the ARM64 native library and Java classes. It records exact AAR bytes and SHA-256 as a CI artifact.
+- Runtime build job for run `52690063480` is currently in progress. No AAR size or successful build is claimed until the job completes and the artifact is verified.
+- No runtime dependency has been added to the app; no APK or emulator is built/run by this ASR audit workflow.
