@@ -131,8 +131,6 @@ class QuranTasmeeAsrAssetLoader {
         require(manifest.optString("package_id") == PACKAGE_ID &&
             manifest.optString("package_version") == PACKAGE_VERSION &&
             manifest.optString("model_revision") == MODEL_REVISION &&
-            manifest.optString("onnx_runtime_version") == ORT_VERSION &&
-            manifest.optString("abi") == "arm64-v8a" &&
             manifest.optInt("quran_ayah_count") == EXPECTED_AYAH_COUNT &&
             manifest.optInt("quran_surah_count") == 114 &&
             manifest.optInt("vocabulary_size") == QuranTasmeeModelContract.VOCABULARY_SIZE &&
@@ -188,10 +186,9 @@ class QuranTasmeeAsrAssetLoader {
 
     private companion object {
         const val MANIFEST_FILE = "manifest.json"
-        const val PACKAGE_ID = "tilawi-fastconformer-quran-asr-arm64"
-        const val PACKAGE_VERSION = "1.0.0"
+        const val PACKAGE_ID = "tilawi-fastconformer-quran-asr"
+        const val PACKAGE_VERSION = "1.1.0"
         const val MODEL_REVISION = "e9448a0e84f3adb64c28b7a8db501dd8e0e59a84"
-        const val ORT_VERSION = "1.28.0"
         const val DATA_DIRECTORY = "data"
         const val MODEL_RELATIVE_PATH = "model/fastconformer_full_mixed.onnx"
         const val VOCAB_FILE = "vocab.json"
