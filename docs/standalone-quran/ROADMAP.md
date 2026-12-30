@@ -526,3 +526,10 @@
 - [ ] Complete reduced ARM64 runtime build, combined package assembly and versioned release.
 - [ ] Pin the verified package size/SHA in the app and validate the full installation lifecycle.
 - [ ] Run upstream golden-recitation suite and later device acceptance; no APK/emulator until explicitly requested.
+
+
+## Pass 92 follow-up — install safety and verification
+- [x] Require a verified size and SHA-256 before enabling package download.
+- [x] Close active inference session before package removal.
+- [ ] Finish ARM64 runtime/package build and publish the prerelease; pin exact size/SHA in the app.
+- [ ] Complete exact-head no-APK CI, then validate the optional package install/remove/re-download flow.
