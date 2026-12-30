@@ -911,3 +911,9 @@
 - [ ] Run instrumentation and visually accept migrated/new widgets on Huawei MatePad/HarmonyOS and a phone only with user approval.
 - [ ] Retire migration/fallback code only after device acceptance and proof that no installed legacy configurations remain at risk.
 - [ ] Keep APK builds frozen until the Widget Factory is fully accepted; no `[build]` or emulator job in this gate.
+
+
+## Saved-group link persistence regression — 2026-12-30
+- [x] Strengthen the existing-group Daily Plan UI regression: selecting a saved group now flows into a real `DailyPlanRuleAuthoringRepository` write and is read back from `DailyPlanRuleStore`.
+- [x] Assert persisted group ID/name, canonical dhikr ID, scheduled time, placement, and daily recurrence; clear isolated test preferences after the assertion.
+- [ ] [verify] Compile and run unit/Android test compilation, Kotlin debug/release compilation, and lint on this exact main revision. No APK or emulator.
