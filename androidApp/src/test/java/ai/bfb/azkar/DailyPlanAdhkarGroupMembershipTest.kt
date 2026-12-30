@@ -64,4 +64,22 @@ class DailyPlanAdhkarGroupMembershipTest {
         assertEquals(emptyList<UserDhikrSourceSelection>(), membership.sourceSelections)
         assertEquals(listOf("dhikr-1"), membership.directDhikrIds)
     }
+    @Test
+    fun emptySelectionCreatesNoGroupMembership() {
+        val membership = resolveDailyPlanGroupMembership(
+            sourceGroups = listOf(
+                AdhkarSourceGroupOption(
+                    id = "morning",
+                    name = "الصباح",
+                    itemIds = listOf("dhikr-1"),
+                    subgroups = emptyList()
+                )
+            ),
+            selectedCanonicalIds = emptyList()
+        )
+
+        assertEquals(emptyList<UserDhikrSourceSelection>(), membership.sourceSelections)
+        assertEquals(emptyList<String>(), membership.directDhikrIds)
+    }
+
 }
