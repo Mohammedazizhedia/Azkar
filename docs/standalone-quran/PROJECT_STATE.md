@@ -450,3 +450,5 @@
 - Added regression tests for the detected offset, ambiguous repeated phrases and partial-start scoring.
 - Exact-head no-APK CI pending.
 - Exact-head Pass 87 verification requested: domain tests, Kotlin compilation, Android test compilation and lint only; no APK/emulator.
+- Latest exact-head verification: run `52692230354` (Pass 87), queued/in progress; unit tests, Kotlin compilation, Android test compilation and lint only. No APK/emulator.
+- Reduced ARM64 ONNX Runtime retry: run `52690499231`; model audit passed, custom AAR compilation is still in progress. No size or AAR success claimed yet.
