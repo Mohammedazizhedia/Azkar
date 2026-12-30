@@ -917,3 +917,11 @@
 - [x] Strengthen the existing-group Daily Plan UI regression: selecting a saved group now flows into a real `DailyPlanRuleAuthoringRepository` write and is read back from `DailyPlanRuleStore`.
 - [x] Assert persisted group ID/name, canonical dhikr ID, scheduled time, placement, and daily recurrence; clear isolated test preferences after the assertion.
 - [x] [verify] Exact-main run `52838477245` passed unit tests, Android test compilation, Kotlin debug/release compilation, and lint on this revision. No APK or emulator.
+
+
+## Shared MET Norway provider — app and widgets — 2026-12-30
+- [x] Use the same `MetNoWeatherRepository`, coordinate key, cache, freshness policy, Arabic condition mapping, and provider attribution in the app home dashboard and native widgets.
+- [x] Load the last successful forecast first for offline display, then refresh stale data asynchronously on the IO dispatcher using the explicitly configured prayer-dashboard coordinates; no GPS permission or second provider.
+- [x] Show location, current temperature/condition, humidity, wind, daily range, source attribution, and cached update time on the home dashboard.
+- [ ] [verify] Run unit tests, Android test compilation, Kotlin debug/release compilation, and lint on exact main. No APK or emulator.
+- App-wide display is source-integrated; live network behavior and layout acceptance remain pending device review. APK remains frozen until Widget Factory acceptance.
