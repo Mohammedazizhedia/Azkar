@@ -515,3 +515,11 @@
 - Word statuses are deliberately cautious: apparent omission/insertion, uncertain, unattempted, and exact match; no automatic “wrong” judgment for an uncertain acoustic substitution.
 - Manual mistake entry remains available from the same review dialog.
 - Exact-head no-APK CI pending. Optional ASR package build/release remains in progress; download stays disabled until the exact package size and SHA-256 are pinned. No APK/emulator/device test.
+
+
+### Pass 94 — long-recitation and Basmala alignment
+- The span locator now accepts a single-ayah recording as well as multi-ayah passages.
+- Added a conservative stitcher for matched overlapping 20-second windows. It combines only same-surah contiguous spans and rejects gaps or cross-surah jumps; this supports recordings longer than one six-ayah window without an unbounded quadratic search.
+- Corrected the model/reference alignment for the four-word Basmala prefix included by the Tilawi CTC reference on surah openings (except Al-Fatiha and At-Tawbah). Scoring strips only the model-side prefix when it is present; displayed Quran text remains unchanged.
+- Added tests for single-ayah matching, contiguous long-window stitching, and gap rejection.
+- Package build/release and exact-head no-APK CI remain pending. No APK/emulator/device validation.
