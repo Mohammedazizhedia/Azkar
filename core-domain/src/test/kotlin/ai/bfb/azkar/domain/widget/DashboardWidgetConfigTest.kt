@@ -153,7 +153,7 @@ class DashboardWidgetConfigTest {
         )
         assertEquals(listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11), migrated.canvasElements.map { it.zIndex })
         assertEquals(100, migrated.canvasElements.sumOf { it.height })
-        assertTrue(migrated.canvasElements.first { it.kind == WidgetCanvasElementKind.PRAYER_TIMES }.height > migrated.canvasElements.first { it.kind == WidgetCanvasElementKind.WEEKDAY }.height)
+        assertEquals(true, migrated.canvasElements.first { it.kind == WidgetCanvasElementKind.PRAYER_TIMES }.height > migrated.canvasElements.first { it.kind == WidgetCanvasElementKind.WEEKDAY }.height)
         assertEquals(100, migrated.canvasElements.first().width)
         assertEquals(100, migrated.canvasElements.last().x + migrated.canvasElements.last().width)
     }
