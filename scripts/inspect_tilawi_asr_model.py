@@ -19,7 +19,10 @@ from typing import Iterable
 HF_REPOSITORY = "muhdur/tilawi-fastconformer-quran"
 MODEL_FILE = "fastconformer_full_mixed.onnx"
 CHECKSUMS_FILE = "SHA256SUMS"
+PINNED_REVISION = "e9448a0e84f3adb64c28b7a8db501dd8e0e59a84"
+TEXT_ASSETS = ("vocab.json", "quran_ctc_tokens.json", "quran.json", "TANZIL-NOTICE.txt")
 EXPECTED_VOCAB_SIZE = 1025
+EXPECTED_AYAH_COUNT = 6236
 
 
 def fetch_bytes(url: str, timeout: int = 180) -> bytes:
@@ -101,19 +104,78 @@ def main() -> None:
         f"https://huggingface.co/api/models/{HF_REPOSITORY}"
     ))
     revision = model_info.get("sha")
-    if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision):
-        raise RuntimeError("Hugging Face did not return an immutable 40-character model revision")
+    if revision != PINNED_REVISION:
+        raise RuntimeError(
+            f"Model revision changed: expected pinned {PINNED_REVISION}, received {revision}"
+        )
 
-    base_url = f"https://huggingface.co/{HF_REPOSITORY}/resolve/{revision}"
+    base_url = f"https://huggingface.co/{HF_REPOSITORY}/resolve/{PINNED_REVISION}"
     checksums = fetch_bytes(f"{base_url}/{CHECKSUMS_FILE}").decode("utf-8")
-    expected = expected_checksum(checksums, MODEL_FILE)
 
-    model_path = output_dir / MODEL_FILE
-    download_file(f"{base_url}/{MODEL_FILE}?download=true", model_path)
-    actual = sha256(model_path)
-    if actual != expected:
-        model_path.unlink(missing_ok=True)
-        raise RuntimeError(f"Model SHA-256 mismatch: expected {expected}, received {actual}")
+    verified_assets: dict[str, dict[str, object]] = {}
+    for filename in (MODEL_FILE, *TEXT_ASSETS):
+        destination = output_dir / filename
+        download_file(f"{base_url}/{filename}?download=true", destination)
+        expected = expected_checksum(checksums, filename)
+        actual = sha256(destination)
+        if actual != expected:
+            destination.unlink(missing_ok=True)
+            raise RuntimeError(
+                f"{filename} SHA-256 mismatch: expected {expected}, received {actual}"
+            )
+        verified_assets[filename] = {
+            "size_bytes": destination.stat().st_size,
+            "sha256": actual,
+        }
+
+    vocab = json.loads((output_dir / "vocab.json").read_text(encoding="utf-8"))
+    if not isinstance(vocab, dict) or len(vocab) not in (1024, EXPECTED_VOCAB_SIZE):
+        raise RuntimeError(f"Unexpected SentencePiece vocabulary size: {len(vocab) if isinstance(vocab, dict) else 'invalid'}")
+    token_ids = {int(key) for key in vocab}
+    if min(token_ids) < 0 or max(token_ids) >= EXPECTED_VOCAB_SIZE:
+        raise RuntimeError("Vocabulary contains token IDs outside the model output range")
+
+    quran = json.loads((output_dir / "quran.json").read_text(encoding="utf-8"))
+    if not isinstance(quran, list) or len(quran) != EXPECTED_AYAH_COUNT:
+        raise RuntimeError("quran.json must contain exactly 6,236 ayahs")
+    expected_refs: set[str] = set()
+    previous_surah = 0
+    previous_ayah = 0
+    for verse in quran:
+        surah = int(verse["surah"])
+        ayah = int(verse["ayah"])
+        if surah not in range(1, 115) or ayah < 1:
+            raise RuntimeError(f"Invalid Quran reference: {surah}:{ayah}")
+        if (surah == previous_surah and ayah != previous_ayah + 1) or (
+            surah != previous_surah and (surah != previous_surah + 1 or ayah != 1)
+        ):
+            raise RuntimeError("quran.json is not a complete, ordered 114-surah corpus")
+        previous_surah, previous_ayah = surah, ayah
+        expected_refs.add(f"{surah}:{ayah}:{ayah}")
+
+    ctc = json.loads((output_dir / "quran_ctc_tokens.json").read_text(encoding="utf-8"))
+    if not isinstance(ctc, dict):
+        raise RuntimeError("quran_ctc_tokens.json must be an object")
+    single_refs = {
+        key: ids for key, ids in ctc.items()
+        if len(key.split(":")) == 3 and key.split(":")[1] == key.split(":")[2]
+    }
+    if set(single_refs) != expected_refs:
+        missing = len(expected_refs - set(single_refs))
+        extra = len(set(single_refs) - expected_refs)
+        raise RuntimeError(f"CTC verse table coverage mismatch: missing={missing}, extra={extra}")
+    for reference, ids in single_refs.items():
+        if not isinstance(ids, list) or not ids or any(
+            not isinstance(token, int) or token < 0 or token >= EXPECTED_VOCAB_SIZE
+            for token in ids
+        ):
+            raise RuntimeError(f"Invalid CTC token sequence for {reference}")
+
+    notice = (output_dir / "TANZIL-NOTICE.txt").read_text(encoding="utf-8")
+    if "Tanzil" not in notice:
+        raise RuntimeError("Tanzil attribution notice is missing from the ASR text assets")
+    if "Creative Commons" not in notice and "CC BY" not in notice:
+        raise RuntimeError("Tanzil license notice is missing from the ASR text assets")
 
     model = onnx.load(str(model_path), load_external_data=False)
     onnx.checker.check_model(model)
@@ -177,9 +239,17 @@ def main() -> None:
         "operators": {domain: sorted(values) for domain, values in sorted(operators.items())},
         "inputs": inputs,
         "outputs": outputs,
+        "verified_assets": verified_assets,
+        "text_asset_validation": {
+            "vocabulary_entries": len(vocab),
+            "quran_ayahs": len(quran),
+            "quran_surahs": len({int(verse["surah"]) for verse in quran}),
+            "ctc_single_ayah_references": len(single_refs),
+        },
         "runtime_build_next_step": (
             "Build a pinned Android ONNX Runtime custom package using this exact "
-            "required_operators.config; measure ABI-specific AAR and APK deltas."
+            "required_operators.config; keep model and native runtime in a manually "
+            "installed optional package, never in the base APK."
         ),
     }
     (output_dir / "model-audit.json").write_text(
