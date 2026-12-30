@@ -7,6 +7,7 @@ on:
     paths:
       - .github/workflows/audit-tasmee-asr-runtime.yml
       - scripts/inspect_tilawi_asr_model.py
+      - scripts/build_tasmee_asr_package.py
       - scripts/onnxruntime-tasmee-build-settings.json
   workflow_dispatch:
 
@@ -43,11 +44,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tasmee-asr-runtime-audit
-          path: |
-            ${{ runner.temp }}/tasmee-asr-audit/model-audit.json
-            ${{ runner.temp }}/tasmee-asr-audit/required_operators.config
+          path: ${{ runner.temp }}/tasmee-asr-audit/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
 
   build-android-runtime:
     name: Build minimal ARM64 Android runtime AAR
@@ -116,6 +115,13 @@ jobs:
             echo "Model operator config SHA-256: $(sha256sum "$RUNNER_TEMP/tasmee-asr-audit/required_operators.config" | cut -d' ' -f1)"
           } | tee "$RUNNER_TEMP/tasmee-ort-build-report.txt"
 
+      - name: Assemble optional offline Tasmee ASR package
+        run: |
+          python3 app/scripts/build_tasmee_asr_package.py \
+            --assets-dir "$RUNNER_TEMP/tasmee-asr-audit" \
+            --runtime-aar "$RUNNER_TEMP/tasmee-onnxruntime-android-arm64.aar" \
+            --output "$RUNNER_TEMP/tasmee-asr-package.zip" | tee "$RUNNER_TEMP/tasmee-asr-package-report.json"
+
       - name: Upload custom runtime AAR and build report
         uses: actions/upload-artifact@v4
         with:
@@ -125,4 +131,14 @@ jobs:
             ${{ runner.temp }}/tasmee-ort-build-report.txt
             ${{ runner.temp }}/tasmee-aar-contents.txt
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
+
+      - name: Upload complete optional Tasmee ASR package
+        uses: actions/upload-artifact@v4
+        with:
+          name: tasmee-asr-optional-package-v1.0.0
+          path: |
+            ${{ runner.temp }}/tasmee-asr-package.zip
+            ${{ runner.temp }}/tasmee-asr-package-report.json
+          if-no-files-found: error
+          retention-days: 90
