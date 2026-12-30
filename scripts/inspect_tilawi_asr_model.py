@@ -116,9 +116,20 @@ def main() -> None:
     for filename in (MODEL_FILE, *TEXT_ASSETS):
         destination = output_dir / filename
         download_file(f"{base_url}/{filename}?download=true", destination)
-        expected = expected_checksum(checksums, filename)
         actual = sha256(destination)
-        if actual != expected:
+        publisher_checksum = True
+        try:
+            expected = expected_checksum(checksums, filename)
+        except RuntimeError:
+            if filename != "TANZIL-NOTICE.txt":
+                raise
+            # The pinned publisher revision contains this attribution notice,
+            # but its SHA256SUMS intentionally omits the notice file itself.
+            # The immutable revision and the notice-content checks below are
+            # retained, and the computed digest is recorded in our package manifest.
+            expected = None
+            publisher_checksum = False
+        if expected is not None and actual != expected:
             destination.unlink(missing_ok=True)
             raise RuntimeError(
                 f"{filename} SHA-256 mismatch: expected {expected}, received {actual}"
@@ -126,6 +137,7 @@ def main() -> None:
         verified_assets[filename] = {
             "size_bytes": destination.stat().st_size,
             "sha256": actual,
+            "publisher_checksum": publisher_checksum,
         }
 
     vocab = json.loads((output_dir / "vocab.json").read_text(encoding="utf-8"))
