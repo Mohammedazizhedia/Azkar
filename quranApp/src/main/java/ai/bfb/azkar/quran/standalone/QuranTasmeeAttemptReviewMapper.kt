@@ -15,13 +15,14 @@ object QuranTasmeeAttemptReviewMapper {
         attempt: QuranTasmeeAttempt,
         recognition: QuranTasmeeAsrRecognitionService.RecognitionResult
     ): QuranTasmeeAttempt {
-        val normalizedVerseTexts = attempt.references.map { reference ->
-            QuranTasmeeArabicNormalizer.normalize(
-                QuranWsHafsTextSource.ayahText(reference.surah, reference.ayah)
-            )
+        val canonicalVerseTexts = attempt.references.map { reference ->
+            QuranWsHafsTextSource.ayahText(reference.surah, reference.ayah)
         }
-        val expectedWordsByVerse = normalizedVerseTexts.map { text ->
-            text.split(WHITESPACE).filter(String::isNotBlank)
+        val expectedWordsByVerse = canonicalVerseTexts.map { text ->
+            QuranTasmeeArabicNormalizer.normalize(text).split(WHITESPACE).filter(String::isNotBlank)
+        }
+        val displayWordsByVerse = canonicalVerseTexts.map { text ->
+            text.trim().split(WHITESPACE).filter(String::isNotBlank)
         }
         val expectedWords = expectedWordsByVerse.flatten()
         val expectedText = expectedWords.joinToString(" ")
@@ -55,6 +56,7 @@ object QuranTasmeeAttemptReviewMapper {
                     val wordReferences = attempt.references.flatMapIndexed { index, reference ->
                         List(expectedWordsByVerse[index].size) { reference }
                     }
+                    val displayWords = displayWordsByVerse.flatten()
                     val insertionReference = attempt.references[startIndex]
                     feedback = judged.words.mapNotNull { word ->
                         val reference = word.expectedIndex?.let(wordReferences::getOrNull)
@@ -72,7 +74,7 @@ object QuranTasmeeAttemptReviewMapper {
                         else QuranTasmeeWordFeedback(
                             passageWordIndex = passageIndex,
                             reference = reference,
-                            expectedWord = word.expectedWord,
+                            expectedWord = word.expectedIndex?.let(displayWords::getOrNull) ?: word.expectedWord,
                             recognizedWord = word.recognizedWord,
                             status = status
                         )
