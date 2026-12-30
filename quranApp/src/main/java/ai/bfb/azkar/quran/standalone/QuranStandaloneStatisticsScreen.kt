@@ -66,7 +66,7 @@ fun QuranStandaloneStatisticsScreen(
                 val plans = repository.plans(includeArchived = true)
                 val entries = plans.flatMap { plan -> repository.dailyEntries(plan.id, fromDate, today) }
                 val mastery = repository.mastery()
-                val attempts = repository.tasmeeAttempts(limit = 500)
+                val tasmeeAttemptCount = repository.tasmeeAttemptCount()
                 val topics = repository.topics()
                 val activePlans = plans.count { it.status == QuranPlanStatus.ACTIVE }
                 val completedEntries = entries.count { it.state == QuranDailyState.COMPLETED }
@@ -82,7 +82,7 @@ fun QuranStandaloneStatisticsScreen(
                     QuranStatistic("الأهداف اليومية المكتملة", completedEntries.toString(), "خلال آخر 30 يومًا"),
                     QuranStatistic("الأهداف الفائتة", missedEntries.toString(), "تظهر لإعادة الجدولة"),
                     QuranStatistic("إتقان الحفظ", "$averageMastery%", "متوسط سجل الإتقان الحالي"),
-                    QuranStatistic("جلسات التسميع", attempts.size.toString(), "تسجيلات محفوظة على الجهاز"),
+                    QuranStatistic("محاولات التسميع", tasmeeAttemptCount.toString(), "إجمالي المحاولات المحفوظة على الجهاز"),
                     QuranStatistic("الموضوعات", topics.size.toString(), "موضوعات قرآنية محفوظة")
                 )
             }
