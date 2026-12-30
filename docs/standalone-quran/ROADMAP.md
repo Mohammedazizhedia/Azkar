@@ -411,3 +411,17 @@
 - No APK, emulator or main merge.
 
 - [verify] Exact-head no-APK gate for Pass 78: optional Tajweed/ornament assets are read from local verified cache only; explicit user confirmation is required before download. Verify Kotlin compilation, tests, Android test compilation and lint.
+
+
+## Pass 81 — Tasmee ASR first implementation and runtime gate
+- [x] Add an isolated CI audit that resolves an immutable official model revision, verifies the publisher SHA-256, validates model inputs/outputs and emits the reduced-operator config.
+- [x] Confirm the exact model footprint and operator inventory: 88,307,366-byte ONNX model; 39 standard ONNX ops plus `com.microsoft::MatMulNBits`.
+- [x] Add the first Kotlin domain layer: Arabic normalization and greedy CTC/SentencePiece decoder, with regression tests.
+- [ ] Exact-head no-APK Kotlin compilation, unit tests, Android test compilation and lint for the new decoder.
+- [ ] Build a pinned reduced-operator Android ORT AAR and verify `MatMulNBits`, ARM64/HarmonyOS support, reproducible build and measured size.
+- [ ] Add optional verified model/tokenizer/Quran asset download, cancellation, atomic install, removal and attribution after runtime compatibility is proven.
+- [ ] Port verse matching and word-level attempt judge; run upstream goldens and held-out live-recitation tests.
+- [ ] Integrate local inference with existing private recording/attempt storage; do not upload audio or transcript.
+- [ ] Profile RAM, CPU, thermal and battery use on target MatePad and phone before enabling.
+- **Delivery rule:** do not dynamically load a network-downloaded native runtime. Only optional model/data assets may be downloaded; a reduced runtime may be bundled after measured size and compatibility acceptance.
+- No APK, emulator, or merge to `main`.
