@@ -452,3 +452,13 @@
 - Exact-head Pass 87 verification requested: domain tests, Kotlin compilation, Android test compilation and lint only; no APK/emulator.
 - Latest exact-head verification: run `52692230354` (Pass 87), queued/in progress; unit tests, Kotlin compilation, Android test compilation and lint only. No APK/emulator.
 - Reduced ARM64 ONNX Runtime retry: run `52690499231`; model audit passed, custom AAR compilation is still in progress. No size or AAR success claimed yet.
+
+
+
+## Pass 88 — consecutive-ayah Tasmee matching (2026-12-30)
+- Added a bounded multi-ayah transcript locator for up to six consecutive ayahs within one surah. Character n-gram overlap narrows candidates before word-level fragment alignment.
+- The result reports the actual starting and ending ayah plus exact word offsets, including when the recognized fragment starts midway through an ayah.
+- Ambiguous repeated starts and equally plausible matches at different locations are rejected; cross-surah spans are intentionally not guessed.
+- Added tests for a phrase spanning ayahs 2:2–2:3 and duplicate candidate rejection across surahs.
+- This is text-level matching only. CTC reference-table-assisted acoustic candidate retrieval and upstream golden-suite parity remain pending.
+- Exact-head no-APK CI required. No APK/emulator/device test; no main merge.
