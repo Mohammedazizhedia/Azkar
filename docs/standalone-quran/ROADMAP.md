@@ -507,3 +507,13 @@
 - [ ] Extend the build workflow to produce a signed, reproducible optional package containing model, data assets and the reduced ARM64 runtime.
 - [ ] Add resumable user-initiated install, atomic promote, update and remove to the existing Downloads center.
 - [ ] Connect the loader/runner to recording review and validate against upstream golden recitations.
+
+
+## Pass 91 — optional ASR package and Downloads integration
+- [x] Add safe package extraction, file-set/hash validation, atomic promotion and rollback.
+- [x] Add resumable WorkManager download/cancel/remove lifecycle.
+- [x] Add the optional ASR package card to the existing Downloads center.
+- [x] Pin and audit all model/text-side assets; prepare reproducible ARM64 package assembly and versioned prerelease publishing.
+- [ ] Complete the first package build/release and pin its exact byte size/SHA-256 in the app.
+- [ ] Connect recording save/review to chunked ONNX inference, CTC decode, verse matching and word feedback.
+- [ ] Run upstream golden tests and later device acceptance; no APK/emulator until explicitly requested.
