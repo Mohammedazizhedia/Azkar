@@ -1,6 +1,5 @@
 package ai.bfb.azkar.quran.standalone
 
-import ai.bfb.azkar.domain.quran.QuranAyahReference
 import ai.bfb.azkar.domain.quran.QuranTasmeeArabicNormalizer
 import ai.bfb.azkar.domain.quran.QuranTasmeeAttempt
 import ai.bfb.azkar.domain.quran.QuranTasmeeAttemptJudge
@@ -22,7 +21,9 @@ object QuranTasmeeAttemptReviewMapper {
             QuranTasmeeArabicNormalizer.normalize(text).split(WHITESPACE).filter(String::isNotBlank)
         }
         val displayWordsByVerse = canonicalVerseTexts.map { text ->
-            text.trim().split(WHITESPACE).filter(String::isNotBlank)
+            text.split(WHITESPACE).filter {
+                QuranTasmeeArabicNormalizer.normalize(it).isNotBlank()
+            }
         }
         val expectedWords = expectedWordsByVerse.flatten()
         val expectedText = expectedWords.joinToString(" ")
