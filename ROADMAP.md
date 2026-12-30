@@ -648,3 +648,11 @@
 
 
 <!-- [verify] Verify selected-theme palette propagation to launcher widgets and widget previews; no APK or emulator -->
+
+
+## Widget Factory — typography
+- [x] Replace inert free-text font names with curated Arabic and Latin system-family selectors.
+- [x] Add six Arabic and six English/Latin choices with sample previews.
+- [x] Apply the selected system family to Glance text according to detected script, preserving per-instance preferences.
+- [ ] Verify Android compilation, unit tests and lint on exact main.
+- [ ] Reassess custom-font support only if a future Glance release officially supports app-bundled typefaces in RemoteViews.

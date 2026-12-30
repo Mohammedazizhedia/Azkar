@@ -595,3 +595,11 @@
 - Per-widget user-selected text/background colors remain intentional local overrides. Quran paper, tajweed, editorial status, and error/success roles remain semantic or content-specific colors, not alternate global theme sources.
 
 - Follow-up hardening: widget Canvas renderer APIs now require an explicit resolved `Palette`; they cannot silently fall back to a fixed Obsidian theme when a caller omits the app palette.
+
+
+## Widget Factory — curated Arabic and Latin font controls (2026-12-30)
+- Replaced arbitrary free-text font names with six curated Arabic and six Latin system-family presets, each with a live sample preview in Widget Studio.
+- Connected Glance text rendering to the selected family and detects Arabic-script text separately from Latin text; per-widget defaults remain independent, and element-level saved overrides take precedence when present.
+- Uses Android system font families supported by Glance RemoteViews. Custom bundled fonts (Amiri, IBM Plex Arabic, Noto Naskh/Kufi, Readex Pro) remain available to app Compose screens but are not advertised as available inside launcher widgets.
+- Existing arbitrary saved font strings remain readable; unknown values safely fall back to the system default.
+- Verification pending on this exact main update. No APK or emulator.

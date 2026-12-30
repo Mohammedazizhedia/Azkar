@@ -1,3 +1,10 @@
+## 2026-12-30 — Widget typography presets
+- Added six Arabic and six English/Latin font-family presets to Widget Studio, with in-place sample previews.
+- Applied the selected system font to native Glance widget text based on Arabic/Latin script detection; each widget instance retains its own selections.
+- Replaced free-text font-name entry fields that accepted unsupported names without changing launcher output. Unknown legacy values safely use the system default.
+- Clarified that bundled app fonts remain app-only because Glance RemoteViews does not support custom app font files.
+- Verification pending; no APK or emulator.
+
 ## 2026-12-29 — Complete editable theme palette controls
 - Expanded the unified theme editor to seven roles: background, card surface, accent, primary text, secondary text, deep emerald, and mid emerald, each independently editable for light and dark mode.
 - Persisted per-preset customization safely in the existing settings repository; added save, restore-original, and global appearance reset behavior.

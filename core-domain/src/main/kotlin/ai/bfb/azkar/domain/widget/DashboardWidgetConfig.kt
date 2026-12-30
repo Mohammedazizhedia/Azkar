@@ -18,6 +18,24 @@ enum class WidgetCanvasElementKind {
     FREE_TEXT, DIVIDER, SPACER
 }
 
+/** Stable IDs for system font families supported by Glance RemoteViews. */
+object WidgetFontPreset {
+    const val ARABIC_SYSTEM = "arabic_system"
+    const val ARABIC_NASKH = "arabic_naskh"
+    const val ARABIC_KUFI = "arabic_kufi"
+    const val ARABIC_CONDENSED = "arabic_condensed"
+    const val ARABIC_MONO = "arabic_mono"
+    const val ARABIC_CURSIVE = "arabic_cursive"
+    const val LATIN_SYSTEM = "latin_system"
+    const val LATIN_SANS = "latin_sans"
+    const val LATIN_CONDENSED = "latin_condensed"
+    const val LATIN_SERIF = "latin_serif"
+    const val LATIN_MONO = "latin_mono"
+    const val LATIN_CURSIVE = "latin_cursive"
+    val arabicChoices = listOf(ARABIC_SYSTEM, ARABIC_NASKH, ARABIC_KUFI, ARABIC_CONDENSED, ARABIC_MONO, ARABIC_CURSIVE)
+    val latinChoices = listOf(LATIN_SYSTEM, LATIN_SANS, LATIN_CONDENSED, LATIN_SERIF, LATIN_MONO, LATIN_CURSIVE)
+}
+
 data class WidgetCanvasElement(
     val id: String,
     val kind: WidgetCanvasElementKind,

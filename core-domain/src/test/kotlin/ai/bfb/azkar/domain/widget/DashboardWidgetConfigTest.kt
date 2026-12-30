@@ -102,6 +102,15 @@ class DashboardWidgetConfigTest {
             DashboardWidgetConfig(appWidgetId = 1, hijriAdjustmentDays = 3)
         }
     }
+    @Test fun widgetFontPresetsOfferDistinctArabicAndLatinSystemFamilies() {
+        assertEquals(6, WidgetFontPreset.arabicChoices.size)
+        assertEquals(6, WidgetFontPreset.latinChoices.size)
+        assertEquals(6, WidgetFontPreset.arabicChoices.distinct().size)
+        assertEquals(6, WidgetFontPreset.latinChoices.distinct().size)
+        assertEquals(WidgetFontPreset.ARABIC_KUFI, WidgetFontPreset.arabicChoices[2])
+        assertEquals(WidgetFontPreset.LATIN_SERIF, WidgetFontPreset.latinChoices[3])
+    }
+
     @Test fun rotatingDhikrCanBeFrozenOrAdvancedByConfiguredInterval() {
         assertEquals(-1, WidgetContentRotation.index(0, 0L, 900, true))
         assertEquals(0, WidgetContentRotation.index(4, 0L, 900, false))

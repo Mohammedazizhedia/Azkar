@@ -24,6 +24,7 @@ import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
 import ai.bfb.azkar.domain.widget.WidgetCanvasLayoutMode
 import ai.bfb.azkar.domain.widget.WidgetCanvasElement
 import ai.bfb.azkar.domain.widget.WidgetCanvasElementKind
+import ai.bfb.azkar.domain.widget.WidgetFontPreset
 import ai.bfb.azkar.domain.widget.AsrJuristicMethod
 import ai.bfb.azkar.domain.widget.HighLatitudeRule
 import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
@@ -908,8 +909,10 @@ internal fun WidgetStudioScreen(
                                 fontSize = 10.sp
                             )
                         }
-                        OutlinedTextField(config!!.arabicFontFamily.orEmpty(), { config = config!!.copy(arabicFontFamily = it.take(80).ifBlank { null }) }, label = { Text("الخط العربي الافتراضي") }, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(config!!.latinFontFamily.orEmpty(), { config = config!!.copy(latinFontFamily = it.take(80).ifBlank { null }) }, label = { Text("الخط الإنجليزي الافتراضي") }, modifier = Modifier.fillMaxWidth())
+                        Text("خطوط الويدجت", color = text, fontWeight = FontWeight.Bold)
+                        Text("اختيارات فعلية من خطوط النظام؛ تُطبّق تلقائيًا حسب لغة النص داخل الويدجت.", color = muted, fontSize = 11.sp)
+                        WidgetFontSelector("الخط العربي", config!!.arabicFontFamily ?: WidgetFontPreset.ARABIC_KUFI, arabicWidgetFontOptions, true) { config = config!!.copy(arabicFontFamily = it) }
+                        WidgetFontSelector("الخط الإنجليزي", config!!.latinFontFamily ?: WidgetFontPreset.LATIN_SANS, latinWidgetFontOptions, false) { config = config!!.copy(latinFontFamily = it) }
                     }
                 }
                 item {

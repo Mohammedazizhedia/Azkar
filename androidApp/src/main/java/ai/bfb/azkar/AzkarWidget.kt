@@ -71,12 +71,29 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
 import androidx.glance.layout.height
 import androidx.glance.layout.width
-import androidx.glance.text.Text
+import androidx.glance.text.Text as GlanceText
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+private data class WidgetFontSelection(val arabic: String?, val latin: String?)
+private val LocalWidgetFontSelection = compositionLocalOf { WidgetFontSelection(null, null) }
+
+@Composable
+private fun Text(text: String, modifier: GlanceModifier = GlanceModifier, style: TextStyle = TextStyle()) {
+    val selection = LocalWidgetFontSelection.current
+    val isArabic = text.any { char ->
+        char.code in 0x0600..0x06FF || char.code in 0x0750..0x077F ||
+            char.code in 0x08A0..0x08FF || char.code in 0xFB50..0xFDFF || char.code in 0xFE70..0xFEFF
+    }
+    val family = widgetSystemFontFamily(if (isArabic) selection.arabic else selection.latin, isArabic)
+    GlanceText(text = text, modifier = modifier, style = style.copy(fontFamily = family))
+}
 
 private fun widgetLuminance(color: Color): Double {
     fun linear(channel: Float): Double {
@@ -446,6 +463,7 @@ class AzkarWidget : GlanceAppWidget() {
         } else renderItems.map { listOf(it) }
 
         provideContent {
+            CompositionLocalProvider(LocalWidgetFontSelection provides WidgetFontSelection(config?.arabicFontFamily, config?.latinFontFamily)) {
             val availableWidgetSize = LocalSize.current
             val outerWidgetPadding = if (config?.layout == DashboardWidgetLayout.COMPACT) 9.dp else 13.dp
             val innerWidgetWidth = (availableWidgetSize.width - outerWidgetPadding * 2).coerceAtLeast(1.dp)
@@ -489,6 +507,7 @@ class AzkarWidget : GlanceAppWidget() {
                     val elementFontSize = canvasElement?.fontSizeSp?.coerceIn(8, 64) ?: fontSize
                     val elementBackground = canvasElement?.backgroundColorArgb?.let { Color(it).copy(alpha = elementOpacity) }
                         ?: palette.foreground.copy(alpha = 0.045f * elementOpacity)
+                    CompositionLocalProvider(LocalWidgetFontSelection provides WidgetFontSelection(canvasElement?.arabicFontFamily ?: config?.arabicFontFamily, canvasElement?.latinFontFamily ?: config?.latinFontFamily)) {
                     Column(
                         modifier = GlanceModifier.width(itemWidth)
                             .background(ColorProvider(elementBackground))
@@ -800,6 +819,7 @@ class AzkarWidget : GlanceAppWidget() {
                         }
                     }
                     }
+                    }
                     if (canvasElement != null) previousCanvasRight = maxOf(previousCanvasRight, canvasElement.x + effectiveWidth)
                     }
                     if (hasCanvasComposition && previousCanvasRight < 100) {
@@ -811,6 +831,7 @@ class AzkarWidget : GlanceAppWidget() {
                 if (config == null) {
                     Text("افتح استوديو الويدجت لتخصيص هذه اللوحة", style = TextStyle(color = ColorProvider(palette.muted), fontSize = 9.sp))
                 }
+            }
             }
         }
     }
