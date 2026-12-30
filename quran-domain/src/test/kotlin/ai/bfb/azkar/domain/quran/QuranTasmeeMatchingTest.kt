@@ -122,7 +122,7 @@ class QuranTasmeeMatchingTest {
         assertEquals(0.90, result?.similarity ?: 0.0, 0.0001)
         assertEquals(0.10, result?.margin ?: 0.0, 0.0001)
         assertEquals(2, result?.wordEndIndex)
-        assertEquals(13, result?.passageWordEndIndex)
+        assertEquals(14, result?.passageWordEndIndex)
     }
 
     @Test
