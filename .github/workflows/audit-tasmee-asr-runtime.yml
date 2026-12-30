@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: tasmee-asr-runtime-audit-${{ github.ref }}
@@ -143,3 +143,39 @@ jobs:
             ${{ runner.temp }}/tasmee-asr-package-report.json
           if-no-files-found: error
           retention-days: 90
+
+  publish-optional-package:
+    name: Publish optional ASR package release
+    needs: build-android-runtime
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified optional package artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tasmee-asr-optional-package-v1.0.0
+          path: ${{ runner.temp }}/tasmee-asr-package
+
+      - name: Publish versioned prerelease for explicit in-app downloads
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tasmee-asr-package-v1.0.0
+          name: Tasmee ASR optional offline package v1.0.0
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          draft: false
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: |
+            ${{ runner.temp }}/tasmee-asr-package/tasmee-asr-package.zip
+            ${{ runner.temp }}/tasmee-asr-package/tasmee-asr-package-report.json
+          body: |
+            Optional on-device Quran recitation recognition package for ARM64 devices.
+
+            - Model: Tilawi FastConformer Quran, pinned revision e9448a0e84f3adb64c28b7a8db501dd8e0e59a84 (CC BY 4.0).
+            - Quran text/CTC reference data: Tanzil Project (CC BY 3.0); original notice included.
+            - Runtime: reduced-operator ONNX Runtime v1.28.0, ARM64 only.
+            - This package is not included in the base APK. It is intended for explicit user-initiated installation from the existing Downloads center.
+            - No audio or transcript is uploaded by the app.
