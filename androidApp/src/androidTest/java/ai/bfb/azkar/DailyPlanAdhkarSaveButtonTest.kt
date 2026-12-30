@@ -14,6 +14,8 @@ import ai.bfb.azkar.domain.content.DhikrPlacement
 import ai.bfb.azkar.domain.content.ProvenanceKind
 import ai.bfb.azkar.domain.content.RepetitionDefinition
 import ai.bfb.azkar.domain.content.CountSelectionPolicy
+import ai.bfb.azkar.domain.dailyplan.PlanPlacement
+import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Rule
