@@ -765,3 +765,9 @@
 - [ ] Android instrumentation execution and launcher visual acceptance remain device-gated; do not run without explicit user approval.
 - [ ] Retire the compatibility renderer only after installed legacy instances have been migrated and phone/tablet acceptance is confirmed.
 - No APK or emulator is part of this verification gate.
+
+## Widget Factory convergence update — 2026-12-30
+- Legacy saved widget configurations now migrate automatically to the Widget Factory canvas on first repository access. Migration keeps the original AppWidget ID, selected content, linked dhikr placement, layout, theme, digits, Hijri adjustment, seconds, and background settings.
+- Migration is persisted immediately and is covered by Android instrumentation assertions. New saves are normalized to canvas compositions, and a widget with no stored configuration receives a canvas-based default.
+- The legacy renderer remains as a defensive compatibility fallback until the user confirms launcher appearance on the target phone and Huawei MatePad/HarmonyOS environment. It is not a second registered widget or provider.
+- Exact-main verification is required for this migration change. Instrumentation execution and physical launcher acceptance remain open; no APK or emulator was produced.

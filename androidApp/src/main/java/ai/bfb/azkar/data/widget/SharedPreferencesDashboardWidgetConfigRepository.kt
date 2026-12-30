@@ -11,6 +11,7 @@ import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
 import ai.bfb.azkar.domain.widget.WidgetCanvasLayoutMode
 import ai.bfb.azkar.domain.widget.WidgetCanvasElement
 import ai.bfb.azkar.domain.widget.WidgetCanvasElementKind
+import ai.bfb.azkar.domain.widget.toCanvasComposition
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -30,8 +31,9 @@ class SharedPreferencesDashboardWidgetConfigRepository(
 
     @Synchronized
     override fun save(config: DashboardWidgetConfig) {
+        val normalized = if (config.canvasCompositionEnabled) config else config.toCanvasComposition()
         val all = readAll().associateBy { it.appWidgetId }.toMutableMap()
-        all[config.appWidgetId] = config
+        all[normalized.appWidgetId] = normalized
         writeAll(all.values)
     }
 
@@ -100,6 +102,13 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                 }
             }
         }.getOrElse { error("Dashboard widget configuration is unreadable; refusing to overwrite it: ${it.message}") }
+        // Upgrade saved legacy instances in-place on first access. This preserves the
+        // same AppWidget ID and user settings while making the canvas renderer canonical.
+        val migrated = decoded.map { config ->
+            if (config.canvasCompositionEnabled) config else config.toCanvasComposition()
+        }
+        if (migrated != decoded) writeAll(migrated)
+        return migrated
     }
 
     private fun writeAll(configs: Collection<DashboardWidgetConfig>) {

@@ -93,17 +93,59 @@ class SharedPreferencesDashboardWidgetConfigRepositoryTest {
         assertEquals(null, repository.load(101))
         assertEquals(202, repository.load(202)?.appWidgetId)
     }
-    @Test fun oldSavedConfigurationWithoutCanvasFlagRemainsOnCompatibilityRenderer() {
+    @Test fun legacySavedConfigurationMigratesToCanvasOnFirstReadAndKeepsSettings() {
         val preferences = context.getSharedPreferences(
             SharedPreferencesDashboardWidgetConfigRepository.PREFERENCES_NAME,
             Context.MODE_PRIVATE
         )
         preferences.edit().putString(
             "dashboard_widget_configs_v1",
-            """[{"appWidgetId":505,"layout":"STANDARD","theme":"FOLLOW_APP","elements":["CLOCK"],"selectedContentIds":[]}]"""
+            """[{"appWidgetId":505,"layout":"EXPANDED","theme":"MOONLIT_INDIGO","elements":["CLOCK","PRAYER_TIMES","QURAN_WIRD_PROGRESS","LINKED_COUNTER"],"selectedContentIds":["saved-dhikr"],"useArabicDigits":false,"hijriAdjustmentDays":1,"showSeconds":true,"linkedDhikrPlacementId":"morning-main","backgroundStyle":"GLASS","backgroundOpacityPercent":64}]"""
         ).commit()
 
-        assertEquals(false, repository.load(505)?.canvasCompositionEnabled)
+        val migrated = requireNotNull(repository.load(505))
+
+        assertEquals(true, migrated.canvasCompositionEnabled)
+        assertEquals(
+            listOf(
+                WidgetCanvasElementKind.CLOCK,
+                WidgetCanvasElementKind.PRAYER_TIMES,
+                WidgetCanvasElementKind.QURAN_PROGRESS,
+                WidgetCanvasElementKind.DHIKR_COUNTER
+            ),
+            migrated.canvasElements.map { it.kind }
+        )
+        assertEquals(listOf("saved-dhikr"), migrated.selectedContentIds)
+        assertEquals("morning-main", migrated.linkedDhikrPlacementId)
+        assertEquals(DashboardWidgetLayout.EXPANDED, migrated.layout)
+        assertEquals(DashboardWidgetTheme.MOONLIT_INDIGO, migrated.theme)
+        assertEquals(DashboardWidgetBackground.GLASS, migrated.backgroundStyle)
+        assertEquals(64, migrated.backgroundOpacityPercent)
+        assertEquals(false, migrated.useArabicDigits)
+        assertEquals(1, migrated.hijriAdjustmentDays)
+        assertEquals(true, migrated.showSeconds)
+
+        val persisted = org.json.JSONArray(
+            requireNotNull(preferences.getString("dashboard_widget_configs_v1", null))
+        ).getJSONObject(0)
+        assertEquals(true, persisted.getBoolean("canvasCompositionEnabled"))
+        assertEquals(4, persisted.getJSONArray("canvasElements").length())
+    }
+
+    @Test fun savingLegacyConfigurationAlwaysWritesCanvasComposition() {
+        repository.save(
+            DashboardWidgetConfig(
+                appWidgetId = 707,
+                elements = listOf(DashboardWidgetElement.CLOCK, DashboardWidgetElement.PRAYER_TIMES)
+            )
+        )
+
+        val saved = requireNotNull(repository.load(707))
+        assertEquals(true, saved.canvasCompositionEnabled)
+        assertEquals(
+            listOf(WidgetCanvasElementKind.CLOCK, WidgetCanvasElementKind.PRAYER_TIMES),
+            saved.canvasElements.map { it.kind }
+        )
     }
 
     @Test fun explicitlyEmptyCanvasPersistsAsFactoryComposition() {

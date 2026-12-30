@@ -23,6 +23,7 @@ import ai.bfb.azkar.domain.settings.ThemeId
 import ai.bfb.azkar.domain.widget.ArabicDashboardDate
 import ai.bfb.azkar.domain.calendar.IslamicCalendarEngine
 import ai.bfb.azkar.domain.widget.DashboardWidgetConfig
+import ai.bfb.azkar.domain.widget.toCanvasComposition
 import ai.bfb.azkar.domain.widget.DashboardWidgetBackground
 import ai.bfb.azkar.domain.widget.DashboardWidgetElement
 import ai.bfb.azkar.domain.widget.DashboardWidgetLayout
@@ -371,7 +372,7 @@ class AzkarWidget : GlanceAppWidget() {
         val appWidgetId = runCatching { GlanceAppWidgetManager(context).getAppWidgetId(id) }.getOrNull()
         val config = appWidgetId?.let {
             runCatching { SharedPreferencesDashboardWidgetConfigRepository(context).load(it) }.getOrNull()
-        } ?: appWidgetId?.let { DashboardWidgetConfig(appWidgetId = it) }
+        } ?: appWidgetId?.let { DashboardWidgetConfig(appWidgetId = it).toCanvasComposition() }
         val contentItems = runCatching { SharedPreferencesWidgetContentLibrary(context).loadAll() }
             .getOrDefault(emptyList())
         val prayerSettings = runCatching { SharedPreferencesPrayerDashboardRepository(context).load() }.getOrNull()

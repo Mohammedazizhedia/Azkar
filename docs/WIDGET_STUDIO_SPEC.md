@@ -1,6 +1,6 @@
 # Widget Studio — Product and Engineering Specification
 
-Status: partial implementation — UI and Glance rendering added; calculation accuracy, refresh cadence, and device validation pending
+Status: Widget Factory canvas implementation is integrated; current merge gate is exact-main verification plus launcher acceptance on target devices.
 Version: 0.2
 Date: 2026-12-04
 
@@ -301,3 +301,17 @@ Widget designs are persisted in a dedicated design-library preference store, sep
 - The periodic-content toggle controls `DHIKR_ROTATING`: enabled content advances in configured slots; disabled content remains on the first sorted library item.
 - Refresh is best-effort and subject to Android WorkManager/launcher scheduling, with a 15-minute minimum; it is not an exact timer or animated transition.
 - Custom font-family fields are persisted but not yet rendered by the current Glance renderer. They are not considered implemented until supported typeface mapping is verified and tested.
+
+
+## Current Widget Factory status — 2026-12-30
+
+The following implementation has superseded earlier partial-status notes:
+- One registered Android AppWidget receiver and one Jetpack Glance widget runtime.
+- Widget Studio supports smart-grid and freeform composition, element palette, per-element normalized geometry, visibility, z-order, text/background color, opacity, font size, Arabic/Latin font choices, and design-library save/apply/duplicate/update/delete.
+- Canvas rendering uses normalized x/y/width/height and layer order. The editor preview uses the same layout contract; launcher pixel layout remains subject to launcher/device validation.
+- Live element adapters include clock, weekday, Gregorian/Hijri date, full Hijri month grid, prayer schedule/next/countdown, prayer accountability, Quran daily-wird progress, Quran verse from the optional offline Hafs package, Qibla, MET Norway weather, static/rotating adhkar, saved text, divider, and spacer.
+- Widget theme inheritance, independent per-widget appearance, bundled/system font rendering, and cached bitmap text fallback are implemented. Rotating content follows Android's 15-minute minimum periodic-work interval; refresh is best effort, not an exact animation or timer.
+- Legacy saved widget records now migrate to canvas on first repository access, preserving their AppWidget IDs and stored settings. Repository writes normalize legacy input to canvas. New instances and catalog templates also use canvas.
+- The compatibility renderer remains temporarily as a defensive fallback. It may be retired only after migration and phone/tablet launcher acceptance are confirmed; Glance behavior can vary by launcher, especially freeform overlap, clipping, text baselines, resizing, and transparent backgrounds.
+- Remaining acceptance: execute Android instrumentation tests on a supported device/emulator only with user approval, and have the user verify the actual Huawei MatePad/HarmonyOS launcher plus a phone launcher. Do not claim device acceptance from compilation or unit tests.
+- No per-widget APK/export package is required: the current export target is the native Android widget runtime.
