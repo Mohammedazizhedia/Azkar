@@ -229,8 +229,8 @@ internal fun WidgetStudioScreen(
     var quranPackage by remember(context) { mutableStateOf<QuranOfflinePackage?>(null) }
     var quranPackageLoading by remember(context) { mutableStateOf(true) }
     var quranPackageError by remember(context) { mutableStateOf<String?>(null) }
-    var quranSurah by remember(selectedCanvasElementId) { mutableIntStateOf(1) }
-    var quranAyah by remember(selectedCanvasElementId) { mutableIntStateOf(1) }
+    var quranSurah by remember(selectedCanvasElementId) { mutableStateOf(1) }
+    var quranAyah by remember(selectedCanvasElementId) { mutableStateOf(1) }
     var showQuranSurahMenu by remember { mutableStateOf(false) }
     var showQuranAyahMenu by remember { mutableStateOf(false) }
     LaunchedEffect(context) {
@@ -868,6 +868,14 @@ internal fun WidgetStudioScreen(
                                     minLines = 2
                                 )
                             }
+                            LaunchedEffect(selected.id, selected.contentId) {
+                                val reference = selected.contentId?.takeIf { it.startsWith("quran:") }
+                                val parts = reference?.removePrefix("quran:")?.split(":")
+                                if (parts?.size == 2) {
+                                    parts[0].toIntOrNull()?.takeIf { it in 1..114 }?.let { quranSurah = it }
+                                    parts[1].toIntOrNull()?.takeIf { it > 0 }?.let { quranAyah = it }
+                                }
+                            }
                             if (selected.kind == WidgetCanvasElementKind.DHIKR_STATIC) {
                                 val choices = contentItems.filter { it.kind == WidgetContentKind.DHIKR }
                                 Box {
@@ -1316,7 +1324,7 @@ internal fun WidgetStudioScreen(
             },
             confirmButton = {
                 TextButton(
-                    enabled = editorBody.isNotBlank(),
+                    enabled = editorBody.isNotBlank() && editorKind != WidgetContentKind.QURAN_VERSE,
                     onClick = {
                         val old = editingItem
                         val now = System.currentTimeMillis()
