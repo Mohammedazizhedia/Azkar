@@ -167,3 +167,9 @@
 - Added an exact local Tasmee attempt-count repository method, implemented directly against the complete stored history.
 - Statistics now show «محاولات التسميع» and the full saved count instead of presenting the latest 500 attempts as a total.
 - Exact-head verification pending; no APK or emulator.
+
+
+## 2026-12-31 — Tanzil source validation made deterministic
+- Fixed the CI failure caused by an expired certificate on the live Tanzil endpoint. Verification now consumes the reviewed package pinned in the workflow's read-only source checkout and validates its exact content hashes and structural coverage before publishing it.
+- The optional live-source rebuild path remains available for deliberate source refreshes; routine CI no longer depends on external TLS availability.
+- Exact-head Kotlin/tests/lint verification is pending. No APK or emulator.
