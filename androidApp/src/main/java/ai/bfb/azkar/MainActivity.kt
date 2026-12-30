@@ -2806,7 +2806,11 @@ private fun AzkarApp(
                             fontWeight = FontWeight.Medium
                         )
                     }
-                    if (adhkarBrowseLevel == 2 && dailyPlanSessionDhikrIds == null && selectedCollection != "favorites") {
+                    if (adhkarBrowseLevel == 2 &&
+                        dailyPlanSessionDhikrIds == null &&
+                        prayerSessionDhikrIds == null &&
+                        selectedCollection != "favorites"
+                    ) {
                         AdhkarGroupHeaderActions(
                             hiddenCount = hiddenInCurrentCollection.size,
                             accentColor = palette.accent,
@@ -2892,42 +2896,6 @@ private fun AzkarApp(
                 // In a daily-plan reading session, keep only the adhkar reader visible.
                 // A tap on the reading surface restores these controls; normal browsing is unchanged.
                 if (adhkarChromeVisible || dailyPlanSessionDhikrIds == null) {
-                if (adhkarBrowseLevel == 2 && dailyPlanSessionDhikrIds != null) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 3.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        if (hiddenInCurrentCollection.isNotEmpty()) {
-                            TextButton(
-                                onClick = {
-                                    if (dailyPlanSessionDhikrIds != null) {
-                                        planSessionHiddenIds = planSessionHiddenIds - hiddenInCurrentCollection
-                                        planSessionDismissedIds = planSessionDismissedIds - hiddenInCurrentCollection
-                                    } else {
-                                        restoreHiddenForCollection(selectedCollection, selectedSubgroupId)
-                                    }
-                                },
-                                enabled = dailyPlanSessionDhikrIds != null || (visibilityHistoryLoaded && visibilityHistoryError == null),
-                                contentPadding = PaddingValues(horizontal = 9.dp, vertical = 5.dp)
-                            ) {
-                                Icon(Icons.Default.Visibility, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text("استرجاع المخفي (${hiddenInCurrentCollection.size})", fontSize = 10.sp)
-                            }
-                        }
-                        Spacer(Modifier.weight(1f))
-                        TextButton(
-                            onClick = { pendingGroupCounterReset = selectedCollection to selectedSubgroupId; showCollectionCounterResetDialog = true },
-                            enabled = dailyPlanSessionDhikrIds == null && prayerSessionDhikrIds == null && currentCollectionPlacementIds.isNotEmpty(),
-                            contentPadding = PaddingValues(horizontal = 9.dp, vertical = 5.dp)
-                        ) {
-                            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("تصفير العدادات", fontSize = 10.sp)
-                        }
-                    }
-                }
                 if (visibilityHistoryError != null) {
                     Text(
                         "تعذر تحديث سجل الإخفاء: " + visibilityHistoryError.orEmpty(),
