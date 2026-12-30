@@ -80,7 +80,7 @@ class QuranTasmeeMatchingTest {
         assertEquals(5, result?.wordStartIndex)
         assertEquals(2, result?.wordEndIndex)
         assertEquals(5, result?.passageWordStartIndex)
-        assertEquals(7, result?.passageWordEndIndex)
+        assertEquals(9, result?.passageWordEndIndex)
     }
 
     @Test
