@@ -151,11 +151,11 @@ class QuranTasmeeAsrAssetLoader {
             "data/quran_ctc_tokens.json",
             "data/quran.json",
             "data/TANZIL-NOTICE.txt",
-            "runtime/classes.jar",
-            "runtime/jni/arm64-v8a/libonnxruntime.so",
-            "runtime/jni/arm64-v8a/libonnxruntime4j_jni.so"
         )
         require(required.all { files.has(it) }) { "بيان الحزمة لا يسجل جميع الملفات الأساسية." }
+        require(files.keys().asSequence().none { it.startsWith("runtime/") || it.endsWith(".so") || it.endsWith(".jar") }) {
+            "حزمة بيانات التسميع لا يجوز أن تحتوي على كود تنفيذي أو ملفات تشغيل."
+        }
         val keys = files.keys()
         while (keys.hasNext()) {
             val relative = keys.next()
