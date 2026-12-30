@@ -489,3 +489,13 @@
 - [ ] Exact-head Kotlin tests/compilation/lint.
 - [ ] Add CTC reference-table-assisted retrieval and run upstream golden/held-out recitation comparisons.
 - No APK, emulator or main merge.
+
+
+## Pass 89 — optional ASR runtime integration
+- [x] Build a minimal ARM64 ONNX Runtime v1.28.0 AAR with the model-derived reduced operator set.
+- [x] Inspect AAR contents, ABI exclusivity, and native library sizes.
+- [x] Add a dynamically loaded runner so the base APK does not package ONNX native libraries.
+- [ ] Add a signed, user-initiated ASR package to the existing Downloads center (model, tokenizer vocabulary, CTC reference data, Java API jar, and ARM64 native libraries).
+- [ ] Connect inference, CTC decoding, multi-ayah matching, and word judging to the saved recording review flow.
+- [ ] Verify model inference with held-out recitations and later device acceptance on supported ARM64 devices.
+- No APK/emulator until explicitly requested.
