@@ -77,6 +77,14 @@ jobs:
         run: |
           grep '^com.microsoft;1;' "$RUNNER_TEMP/tasmee-asr-audit/required_operators.config" | grep -q 'MatMulNBits'
 
+      - name: Use Python 3.10-compatible pinned build container
+        run: |
+          # ORT v1.28.0 uses PEP 585 built-in generic annotations (e.g. set[str]).
+          # Ubuntu 20.04 ships Python 3.8, which fails before the build starts.
+          sed -i 's/^FROM ubuntu:20\\.04$/FROM ubuntu:22.04/' \
+            onnxruntime/tools/android_custom_build/Dockerfile
+          grep -Fx 'FROM ubuntu:22.04' onnxruntime/tools/android_custom_build/Dockerfile
+
       - name: Build custom Android AAR (ARM64, MinSizeRel, no app/APK)
         run: |
           python3 onnxruntime/tools/android_custom_build/build_custom_android_package.py \
