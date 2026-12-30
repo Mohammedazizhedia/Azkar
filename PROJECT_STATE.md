@@ -1,3 +1,9 @@
+## Daily Plan saved-group linking correction — 2026-12-30
+- Fixed the V2 dashboard's cached user-group snapshot: successful Daily Plan mutations now invalidate the snapshot, so a newly created/linked group is reloaded from the single canonical group repository before rendering.
+- A missing group snapshot is now represented as null rather than an empty membership list. This prevents persisted plan members from being hidden while the group cache is stale or unavailable.
+- Added a Compose instrumentation regression test that opens the Daily Plan adhkar editor, chooses an existing saved group, taps the actual link action, and verifies the callback receives the saved group ID and canonical member IDs.
+- Exact-main CI must compile the new instrumentation test and run unit tests, Kotlin compilation, and lint. Per user preference, no emulator run.
+
 ## Widget Factory — MET Norway weather provider — 2026-12-30
 - Replaced the weather placeholder with the global MET Norway Locationforecast/2.0 provider; no API key, Google Play Services, or added SDK is required.
 - Reuses the explicitly saved prayer-dashboard coordinates and location label. The weather feature does not request location permission or start GPS.
