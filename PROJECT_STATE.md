@@ -657,3 +657,10 @@
 - أُضيف اختبار يثبت تقاعد مفاتيح HEX القديمة عند حفظ الإعدادات الموحدة مع الحفاظ على الإعدادات الأخرى مثل الهدف العام.
 - تظل ألوان المصحف/التجويد والتنبيهات الوظيفية وتخصيصات مظهر الفقاعات إعدادات دلالية أو محلية منفصلة، وليست مصدرًا بديلًا لألوان واجهات التطبيق.
 - تحقق Android CI مطلوب لهذا التغيير؛ لا APK ولا تشغيل محاكي ضمن هذه المرحلة.
+
+
+## Home dashboard review — 2026-12-30
+- Reviewed the existing HomeDashboardScreen against the latest Deep Obsidian Matte decision and Home Studio source specification; retained the existing route and data sources.
+- Removed duplicate «ورد اليوم» and «آخر موضع قراءة» remain the active decision; Home has one live Daily Plan card and one Quran resume card.
+- Current source order and components are recorded in `docs/HOME_STUDIO_SPEC.md`. Dedicated Home visual/device acceptance remains open; no APK/emulator.
+- Exact-main verification run `52725313960` succeeded for unit tests, Android test compilation, Kotlin compilation, and lint.
