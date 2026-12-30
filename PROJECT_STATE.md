@@ -174,3 +174,10 @@
 - The latest exact-head Android verification passed on `6b2d286bcca64aa20caace152a91e4df19a20ab3`, run `52807073587`. Kotlin, tests, and lint passed; emulator instrumentation and APK jobs were skipped.
 - Recitation download is still a rights gate, not a technical omission: no new audio package is offered for download until redistribution rights are documented. Existing local playback/streaming paths remain separate.
 - Remaining acceptance is physical-device layout and ASR resource/performance testing. No APK, emulator, or merge to `main`.
+
+
+## Standalone Quran — implementation closure checkpoint (2026-12-30)
+- Closed the current source-level implementation and integration pass on `standalone-quran-app`; the 16-center routing audit and the reader/content/Tasmee integrations recorded above are the delivered scope of this checkpoint.
+- The latest code verification remains run `52807073587` on `6b2d286bcca64aa20caace152a91e4df19a20ab3` (Kotlin, tests, and lint passed). The current documentation-only head is `690e4033ddfe5fd288fa69f12b71eb15fba3f5b0`; its push workflow `52834817712` skipped all jobs because no verification was triggered for documentation-only changes. Do not represent that run as a pass.
+- Remaining items are explicitly external acceptance/rights gates, not silently marked complete: physical phone/tablet checks (portrait/landscape and reader layout), on-device Tasmee inference/resource profiling, and documented redistribution rights before enabling recitation downloads.
+- No APK was built, no emulator was run, and nothing was merged to `main`. Reopen implementation only for a concrete defect or after the stated acceptance gates produce evidence.
