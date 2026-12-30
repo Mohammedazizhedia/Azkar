@@ -292,3 +292,12 @@
 - Added pure Kotlin Arabic normalization and greedy SentencePiece/CTC decoding with unit tests; inference and automatic word-level grading are not yet connected.
 - Selected the safer Android delivery architecture: reduced native runtime built into the app only after size/ABI validation; model and text assets remain optional downloads. No arbitrary downloaded native code.
 - Exact-head app CI pending. No APK or emulator.
+
+
+## 2026-12-30 — Passes 82–86: Tasmee recognition foundations
+- Added conservative canonical ayah-fragment location, word alignment and separate reached-passage/full-passage scores; uncertain substitutions suppress scoring.
+- Added silence gating, bounded 20s audio windows with 2s overlap, conservative transcript stitching, and backward-compatible local transcript/per-word feedback fields.
+- Added the pinned ONNX tensor contract and fixed CTC blank token ID at 1024.
+- Added band-limited 16 kHz mono PCM conversion, local AAC/M4A MediaCodec decoding, and mono 16 kHz recording preference with 44.1 kHz fallback.
+- Added focused regression tests. Exact-head no-APK CI is pending; the custom ARM64 ORT AAR build is also pending after an initial Python 3.8 container compatibility failure and Ubuntu 22.04/Python 3.10 correction.
+- No ASR inference is connected to the UI yet. No APK or emulator.
