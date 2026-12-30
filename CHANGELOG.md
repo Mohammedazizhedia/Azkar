@@ -1,4 +1,5 @@
 ## 2026-12-30 — MET Norway weather provider for Widget Factory
+- Verification gate requested on exact main; no APK or emulator.
 - Replaced the weather placeholder with MET Norway Locationforecast 2.0 using HTTPS and an identifying application User-Agent; no API key or Google services.
 - Reused the explicitly configured prayer-dashboard location and kept weather independent from GPS permissions.
 - Added bounded forecast parsing, Arabic condition labels, current-estimate/hourly/daily summaries, and visible provider attribution.
