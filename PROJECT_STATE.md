@@ -677,3 +677,9 @@
 ## Home dashboard regression coverage — 2026-12-30
 - Added Compose semantics anchor `home.dashboard.root` and instrumentation assertions for the existing Home dashboard's primary sections. No new route or duplicated screen.
 - CI/device execution pending; visual acceptance remains open.
+
+## Group recovery controls — 2026-12-30
+- Kept restore-hidden and reset-counter actions in the opened group header for primary groups, subgroups, and user-created groups; they remain absent from the main adhkar collection list.
+- Removed the duplicate recovery/reset action strip from Daily Plan reading sessions and excluded both Daily Plan and Prayer sessions from group-management controls.
+- Reset remains confirmation-gated and affects counters only; restore remains scoped to the currently opened group/subgroup. Added Compose coverage for both header actions.
+- Verification requested by `[verify]` commits; no APK or emulator has been created.
