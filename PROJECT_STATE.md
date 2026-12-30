@@ -732,3 +732,13 @@
 - Closed the remaining outer AzkarWidget class scope after the positioned canvas renderer refactor.
 - Updated the Freeform editor note to describe actual overlap/layer rendering rather than the retired sequential-row limitation.
 - Verify-only CI is required on this exact main revision. No emulator or APK.
+
+
+## Widget Factory final quality gate — 2026-12-30
+- [x] Smart-grid and freeform layout engine: deterministic grouping, transitive overlap grouping, hidden-item filtering, and back-to-front layer order covered by domain tests.
+- [x] Canvas renderer: positioned Glance layers use normalized x/y/width/height and z-order; the legacy non-canvas renderer remains unchanged.
+- [x] Editor: canvas preview uses the same normalized placement, dimensions, visibility, and z-order contract; layer forward/back controls are implemented.
+- [x] Independent persistence: per-AppWidget configurations and reusable design-library save/update/delete isolation have dedicated Android instrumentation tests.
+- [ ] Exact-main quality gate: unit tests, debug/release Kotlin compilation, Android test compilation, and lint must pass on this revision.
+- [ ] Android instrumentation execution and launcher visual acceptance on phone/tablet remain device-gated; not run without explicit approval.
+- [ ] No APK is part of this verification-only gate.
