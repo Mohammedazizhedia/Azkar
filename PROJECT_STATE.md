@@ -11,7 +11,7 @@
 - Free-form Quran entry is no longer offered for new widget content. Existing historical content records remain untouched.
 - Package loading runs on IO and uses a process cache invalidated by installed package file metadata. Missing packages/references produce an explicit prompt.
 - Per-AppWidget-ID settings are independently persisted and canvas elements are consumed by the launcher renderer. Removed the stale development warning that contradicted this behavior.
-- Weather remains unavailable until a real provider, consent model, and cache policy are selected; no demo conditions or temperatures are shown.
+- Weather is now provided by MET Norway using the saved prayer-dashboard location, with an offline cache and no new location permission. CI verification is being repeated after correcting the deterministic weather fixture and Compose instrumentation assertions.
 - This implementation is committed pending exact-main CI verification. No APK or emulator.
 
 ## Optional per-widget app-theme inheritance — 2026-12-30
