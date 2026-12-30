@@ -7,6 +7,7 @@ on:
     paths:
       - .github/workflows/audit-tasmee-asr-runtime.yml
       - scripts/inspect_tilawi_asr_model.py
+      - scripts/onnxruntime-tasmee-build-settings.json
   workflow_dispatch:
 
 permissions:
@@ -18,7 +19,7 @@ concurrency:
 
 jobs:
   inspect-model:
-    name: Verify model and generate reduced-operator config (no APK)
+    name: Verify model and generate reduced-operator config
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -45,5 +46,76 @@ jobs:
           path: |
             ${{ runner.temp }}/tasmee-asr-audit/model-audit.json
             ${{ runner.temp }}/tasmee-asr-audit/required_operators.config
+          if-no-files-found: error
+          retention-days: 14
+
+  build-android-runtime:
+    name: Build minimal ARM64 Android runtime AAR
+    needs: inspect-model
+    runs-on: ubuntu-24.04
+    timeout-minutes: 210
+    steps:
+      - name: Checkout application scripts
+        uses: actions/checkout@v4
+        with:
+          path: app
+
+      - name: Checkout pinned ONNX Runtime source
+        uses: actions/checkout@v4
+        with:
+          repository: microsoft/onnxruntime
+          ref: v1.28.0
+          path: onnxruntime
+
+      - name: Download verified model audit artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tasmee-asr-runtime-audit
+          path: ${{ runner.temp }}/tasmee-asr-audit
+
+      - name: Verify required custom operator is in the reduced build config
+        run: |
+          grep -E '^com\\.microsoft;1;.*(^|,)MatMulNBits(,|$)' \
+            "$RUNNER_TEMP/tasmee-asr-audit/required_operators.config"
+
+      - name: Build custom Android AAR (ARM64, MinSizeRel, no app/APK)
+        run: |
+          python3 onnxruntime/tools/android_custom_build/build_custom_android_package.py \
+            --onnxruntime_branch_or_tag v1.28.0 \
+            --include_ops_by_config "$RUNNER_TEMP/tasmee-asr-audit/required_operators.config" \
+            --build_settings app/scripts/onnxruntime-tasmee-build-settings.json \
+            --config MinSizeRel \
+            "$RUNNER_TEMP/tasmee-ort-build"
+
+      - name: Validate AAR ABI contents and record exact size
+        run: |
+          set -euo pipefail
+          AAR="$(find "$RUNNER_TEMP/tasmee-ort-build/output/aar_out/MinSizeRel" \
+            -type f -name 'onnxruntime-android-*.aar' -print -quit)"
+          test -n "$AAR"
+          unzip -Z1 "$AAR" > "$RUNNER_TEMP/tasmee-aar-contents.txt"
+          grep -Fx 'jni/arm64-v8a/libonnxruntime.so' "$RUNNER_TEMP/tasmee-aar-contents.txt"
+          grep -Fx 'classes.jar' "$RUNNER_TEMP/tasmee-aar-contents.txt"
+          if grep -E '^jni/(armeabi-v7a|x86|x86_64)/' "$RUNNER_TEMP/tasmee-aar-contents.txt"; then
+            echo "Unexpected non-ARM64 native ABI found in custom AAR" >&2
+            exit 1
+          fi
+          cp "$AAR" "$RUNNER_TEMP/tasmee-onnxruntime-android-arm64.aar"
+          {
+            echo "ORT version: v1.28.0"
+            echo "ABI: arm64-v8a"
+            echo "AAR bytes: $(stat -c '%s' "$AAR")"
+            echo "AAR SHA-256: $(sha256sum "$AAR" | cut -d' ' -f1)"
+            echo "Model operator config SHA-256: $(sha256sum "$RUNNER_TEMP/tasmee-asr-audit/required_operators.config" | cut -d' ' -f1)"
+          } | tee "$RUNNER_TEMP/tasmee-ort-build-report.txt"
+
+      - name: Upload custom runtime AAR and build report
+        uses: actions/upload-artifact@v4
+        with:
+          name: tasmee-onnxruntime-android-arm64-v1.28.0
+          path: |
+            ${{ runner.temp }}/tasmee-onnxruntime-android-arm64.aar
+            ${{ runner.temp }}/tasmee-ort-build-report.txt
+            ${{ runner.temp }}/tasmee-aar-contents.txt
           if-no-files-found: error
           retention-days: 14
