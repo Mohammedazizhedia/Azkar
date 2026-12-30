@@ -800,3 +800,11 @@
 - [ ] Android instrumentation execution and launcher visual acceptance on Huawei MatePad/HarmonyOS plus a phone remain device-gated; they were not run in this verification run.
 - [ ] Keep the compatibility renderer until installed-widget behavior is accepted on real launchers. Do not delete this fallback based only on compilation/unit-test success.
 - No APK or emulator was produced for this verification gate.
+
+
+## Current merge review — Widget Factory cleanup and paused APK — 2026-12-30
+- Removed the obsolete legacy element-list/preset/reorder panel from the existing Widget Studio. The panel mutated `DashboardWidgetConfig.elements` while the active editor/renderer used `canvasElements`; retaining it would expose controls that did not affect the current canvas.
+- Kept the legacy JSON fields and decoder, `toCanvasComposition()` conversion, and defensive renderer fallback. They preserve existing installed AppWidget IDs and settings during upgrade; do not delete them until the migration has been accepted on real launchers.
+- Rechecked the stopped Build 48 scope against current `main`: Daily Plan V13 create/link, canonical alias/member validation, rollback on failed rule save, refresh-token group snapshot reload, saved-group link instrumentation coverage, MET Norway provider and deterministic forecast tests, group-header restore/reset controls, unified app/widget palette, and Home Serenity layout are integrated.
+- The exact-main verification run before this cleanup (run `52788942234`) passed unit tests, Android test compilation, Kotlin debug/release compilation, and lint. It did not execute instrumentation tests on a device/emulator.
+- The legacy editor cleanup now requires a fresh `[verify]` run. Build 48/APK remains frozen; do not invoke `[build]` or emulator workflows without the user's later approval.
