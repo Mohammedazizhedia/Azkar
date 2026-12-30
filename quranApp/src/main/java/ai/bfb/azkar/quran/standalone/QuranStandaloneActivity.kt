@@ -245,7 +245,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                         val pinned = downloadRepository.pinnedContentPackages()
                         val installed = withContext(Dispatchers.IO) {
                             items.associate { it.packageId to downloadRepository.isInstalled(it) } +
-                                pinned.associate { it.packageId to downloadRepository.isPinnedContentInstalled(it.packageId) }
+                                pinned.associate { it.packageId to downloadRepository.isPinnedContentInstalled(it.packageId) } +
+                                (QuranTasmeeAsrPackageContract.PACKAGE_ID to downloadRepository.isTasmeeAsrInstalled())
                         }
                         downloadCatalog = items
                         installedPackages = installed
@@ -262,9 +263,11 @@ class QuranStandaloneActivity : ComponentActivity() {
                     val pinned = downloadRepository.pinnedContentPackages()
                     val snapshot = withContext(Dispatchers.IO) {
                         val work = items.associate { it.packageId to downloadRepository.workInfo(it) } +
-                            pinned.associate { it.packageId to downloadRepository.pinnedContentWorkInfo(it.packageId) }
+                            pinned.associate { it.packageId to downloadRepository.pinnedContentWorkInfo(it.packageId) } +
+                            (QuranTasmeeAsrPackageContract.PACKAGE_ID to downloadRepository.tasmeeAsrWorkInfo())
                         val installed = items.associate { it.packageId to downloadRepository.isInstalled(it) } +
-                            pinned.associate { it.packageId to downloadRepository.isPinnedContentInstalled(it.packageId) }
+                            pinned.associate { it.packageId to downloadRepository.isPinnedContentInstalled(it.packageId) } +
+                            (QuranTasmeeAsrPackageContract.PACKAGE_ID to downloadRepository.isTasmeeAsrInstalled())
                         work to installed
                     }
                     downloadWorkInfos = snapshot.first
