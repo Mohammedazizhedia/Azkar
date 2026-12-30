@@ -8,6 +8,7 @@ import ai.bfb.azkar.data.widget.SharedPreferencesDashboardWidgetConfigRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesWidgetContentLibrary
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.data.weather.MetNoWeatherRepository
 import ai.bfb.azkar.domain.quran.QuranOfflinePackage
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
 import ai.bfb.azkar.data.counter.SharedPreferencesCounterProgressRepository
@@ -373,6 +374,9 @@ class AzkarWidget : GlanceAppWidget() {
         val contentItems = runCatching { SharedPreferencesWidgetContentLibrary(context).loadAll() }
             .getOrDefault(emptyList())
         val prayerSettings = runCatching { SharedPreferencesPrayerDashboardRepository(context).load() }.getOrNull()
+        val weatherSnapshot = if (prayerSettings?.latitude != null && prayerSettings.longitude != null) {
+            runCatching { MetNoWeatherRepository.load(context, prayerSettings.latitude, prayerSettings.longitude) }.getOrNull()
+        } else null
         val zone = runCatching { ZoneId.of(prayerSettings?.timeZoneId ?: ZoneId.systemDefault().id) }
             .getOrDefault(ZoneId.systemDefault())
         val now = ZonedDateTime.now(zone)
@@ -827,10 +831,54 @@ class AzkarWidget : GlanceAppWidget() {
                                         }
                                     }
                                 }
-                                WidgetCanvasElementKind.WEATHER -> Text(
-                                    "الطقس: اربط مزود الطقس عند إتاحة مصدر بيانات موثوق",
-                                    style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp)
-                                )
+                                WidgetCanvasElementKind.WEATHER -> {
+                                    val weather = weatherSnapshot
+                                    if (weather == null) {
+                                        Text(
+                                            "الطقس: حدّد موقع مواقيت الصلاة أولًا، ثم انتظر تحديث البيانات",
+                                            style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp)
+                                        )
+                                    } else {
+                                        Column {
+                                            Text(
+                                                weather.locationLabel,
+                                                style = TextStyle(color = ColorProvider(elementAccent), fontSize = (elementFontSize - 1).coerceAtLeast(8).sp)
+                                            )
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Text(
+                                                    MetNoWeatherRepository.temperatureLabel(weather.current.temperatureC),
+                                                    style = TextStyle(color = ColorProvider(elementForeground), fontSize = (elementFontSize + 9).sp)
+                                                )
+                                                Text(
+                                                    MetNoWeatherRepository.conditionArabic(weather.current.symbolCode),
+                                                    style = TextStyle(color = ColorProvider(elementForeground), fontSize = elementFontSize.sp)
+                                                )
+                                            }
+                                            Text(
+                                                "الرطوبة ${weather.current.humidityPercent?.toInt()?.toString() ?: "—"}٪  •  الرياح ${MetNoWeatherRepository.windKmhLabel(weather.current.windSpeedMps)}",
+                                                style = TextStyle(color = ColorProvider(elementMuted), fontSize = (elementFontSize - 2).coerceAtLeast(8).sp)
+                                            )
+                                            val hours = weather.nextHours.take(3).joinToString("  •  ") {
+                                                "${java.time.Instant.ofEpochMilli(it.epochMillis).atZone(zone).format(DateTimeFormatter.ofPattern("HH:mm"))} ${MetNoWeatherRepository.temperatureLabel(it.temperatureC)}"
+                                            }
+                                            if (hours.isNotBlank()) Text(
+                                                "الساعات القادمة: $hours",
+                                                style = TextStyle(color = ColorProvider(elementForeground), fontSize = (elementFontSize - 2).coerceAtLeast(8).sp)
+                                            )
+                                            val days = weather.nextDays.take(3).joinToString("  •  ") {
+                                                "${it.date.substringAfterLast('-')}  ${it.minimumC.toInt()}°/${it.maximumC.toInt()}°"
+                                            }
+                                            if (days.isNotBlank()) Text(
+                                                "الأيام: $days",
+                                                style = TextStyle(color = ColorProvider(elementForeground), fontSize = (elementFontSize - 2).coerceAtLeast(8).sp)
+                                            )
+                                            Text(
+                                                "MET Norway (api.met.no) • CC BY 4.0 • آخر تحديث ${MetNoWeatherRepository.updatedLabel(weather.fetchedAtEpochMillis)}",
+                                                style = TextStyle(color = ColorProvider(elementMuted), fontSize = (elementFontSize - 3).coerceAtLeast(7).sp)
+                                            )
+                                        }
+                                    }
+                                }
                                 WidgetCanvasElementKind.FREE_TEXT,
                                 WidgetCanvasElementKind.DHIKR_STATIC,
                                 WidgetCanvasElementKind.DHIKR_ROTATING,

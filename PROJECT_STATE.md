@@ -1,3 +1,11 @@
+## Widget Factory — MET Norway weather provider — 2026-12-30
+- Replaced the weather placeholder with the global MET Norway Locationforecast/2.0 provider; no API key, Google Play Services, or added SDK is required.
+- Reuses the explicitly saved prayer-dashboard coordinates and location label. The weather feature does not request location permission or start GPS.
+- Caches provider responses per rounded coordinate pair, retains the last successful forecast offline, limits global refreshes to six-hour intervals, and backs off failed requests.
+- Displays the nearest forecast point as an estimate, plus upcoming hourly values, daily min/max, humidity, wind, source attribution, and last-update time. It does not claim to be a station observation.
+- WorkManager refreshes only when a visible weather canvas element exists. The current implementation is widget-scoped; it does not add a separate weather screen.
+- Provider terms require an identifying User-Agent and attribution; requests identify the public project URL. No APK or emulator.
+
 ## Widget Factory — canonical Quran verse references — 2026-12-30
 - Widget Studio selects surah and ayah from the user's installed offline Hafs package; configuration stores only `quran:<surah>:<ayah>`, and the launcher resolves the exact text from that package at render time.
 - Free-form Quran entry is no longer offered for new widget content. Existing historical content records remain untouched.

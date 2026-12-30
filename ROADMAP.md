@@ -1,3 +1,13 @@
+## Widget Factory — MET Norway weather integration — 2026-12-30
+- [x] Select a global weather provider whose data may be used commercially under CC BY 4.0; use MET Norway Locationforecast 2.0.
+- [x] Reuse the already configured prayer-dashboard location; do not request GPS/location permission or poll device location.
+- [x] Implement HTTPS client, bounded JSON response parsing, identifying User-Agent, Arabic weather-code descriptions, temperature/humidity/wind/precipitation fields.
+- [x] Cache by rounded coordinates, retain last successful response offline, apply six-hour refresh interval for Egypt/global forecasts, and back off failed requests.
+- [x] Refresh only while a visible weather canvas element is configured; display attribution and data freshness.
+- [x] Render current-estimate, next-hour, and multi-day forecast summaries in the widget canvas.
+- [ ] [verify] Exact-main unit tests, Android test compilation, Kotlin compilation, and lint; no APK or emulator.
+- [ ] Confirm weather location flow and widget sizing on phone/tablet in the next user APK review; do not build until explicitly requested.
+
 ## Widget Factory — canonical offline Quran verse binding — 2026-12-30
 - [x] Select surah and ayah from the installed Hafs package metadata and ayah records.
 - [x] Persist only `quran:<surah>:<ayah>` in each widget element; resolve verse text at render time from the installed package.
