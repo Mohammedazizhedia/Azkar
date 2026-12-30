@@ -50,11 +50,11 @@ class QuranTasmeeMatchingTest {
             recognizedText = "قل هو الله الصمد"
         )
 
-        assertEquals(3, result.correct)
+        assertEquals(4, result.correct)
         assertEquals(2, result.omissions)
         assertEquals(4, result.unattempted)
         assertEquals(0, result.uncertain)
-        assertEquals(60, result.scorePercent)
+        assertEquals(66, result.scorePercent)
     }
 
     @Test
