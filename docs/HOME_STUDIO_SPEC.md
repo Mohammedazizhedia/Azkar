@@ -161,3 +161,12 @@ Provide a dedicated Home Studio inside Appearance Studio so the user can control
 - Preserved the existing Home route, actions, data, Home Studio overrides, image background support, and all non-Home routes. No new screen, route, source path, JSON edit, or V1 data deletion.
 - Historical V1 data and verified-migration safeguards remain isolated in their existing migration layer; they are not rendered as a fallback Home dashboard.
 - Verification/device acceptance pending on the exact commit. No APK or emulator.
+
+
+## 2026-12-30 — Home dashboard source audit
+- Confirmed the current Home route is the existing `HomeDashboardScreen` in `MainActivity.kt`; no parallel Home screen or route was created.
+- Current rendered order is header/date, next-prayer hero with live countdown and five prayer-time previews, one Quran resume card, morning/evening progress cards, seven-day activity/streak, live Daily Plan preview, then library/tool shortcuts.
+- The Home route consumes the already-resolved app palette. Home Studio source includes background image handling, protective overlay, typography/icon families, global and per-card appearance controls, and draft Apply/Cancel behavior.
+- Preserved the 2026-12-27 Deep Obsidian Matte decision: removed duplicate «ورد اليوم» and duplicate «آخر موضع قراءة» cards; the single live Daily Plan card and single Quran resume card remain. The older Penpot board remains a visual source, but its duplicate daily-wird hero is superseded by this later decision.
+- Exact-main CI run `52725313960` passed Kotlin compilation, unit tests, Android test compilation, and lint. This workflow skipped emulator instrumentation and APK generation.
+- Remaining acceptance: add focused Home rendering/interaction regression coverage where practical, then visually inspect the actual rendered Home on a compact phone and Huawei MatePad/tablet in portrait/landscape, RTL, light/dark, and large-font modes. Source/CI success is not device visual acceptance. No APK or emulator was created.
