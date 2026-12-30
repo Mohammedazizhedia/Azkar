@@ -12,7 +12,6 @@
     "--build_shared_lib",
     "--minimal_build",
     "extended",
-    "--disable_exceptions",
     "--skip_tests"
   ]
 }
