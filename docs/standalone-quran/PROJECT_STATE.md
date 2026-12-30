@@ -485,3 +485,11 @@
 - Matching text derived from CTC token references is used only for recognition; the Quran reader's canonical display text remains unchanged.
 - Package installer/atomic promotion is still pending; no automatic or first-launch downloads. Runner/loader not yet connected to the recording UI. No inference or device validation claimed.
 - Exact-head no-APK CI required; no APK/emulator, no main merge.
+
+
+### Pass 91 — optional ASR package lifecycle (2026-12-30)
+- Added safe ZIP extraction with path traversal/duplicate/size guards, manifest file-set equality, per-file SHA-256 validation, staging directory, atomic promotion, rollback, and removal.
+- Added a resumable WorkManager downloader using the existing pinned HTTPS downloader and trusted GitHub release hosts. The expected package size/SHA remain intentionally unset until the first complete package build succeeds.
+- Added the optional ARM64 ASR entry to the existing Downloads center, including download/cancel/remove state and storage checks. No new download center or background/first-launch download.
+- Extended the pinned model audit to verify all five Hugging Face assets, 6,236 verse references, 114-surah ordering, vocabulary IDs and CTC table coverage; added a package assembler and release workflow. The package build/release has not completed yet.
+- No recording/review inference integration, APK, emulator or device validation yet.
