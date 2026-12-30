@@ -14,7 +14,6 @@ import android.text.TextPaint
 import android.graphics.Typeface
 import androidx.compose.ui.graphics.toArgb
 import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
-import ai.bfb.azkar.domain.settings.ThemeId
 import kotlin.math.max
 
 /**
@@ -41,7 +40,7 @@ internal object WidgetTemplateCanvasRenderer {
         widthPx: Int,
         heightPx: Int,
         opacity: Float = 1f,
-        palette: Palette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDark)
+        palette: Palette
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(widthPx.coerceAtLeast(1), heightPx.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
@@ -78,7 +77,7 @@ internal object WidgetTemplateCanvasRenderer {
         isDark: Boolean,
         widthPx: Int = 720,
         heightPx: Int = 360,
-        palette: Palette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDark)
+        palette: Palette
     ): Bitmap {
         val bitmap = renderBackground(theme, isDark, widthPx, heightPx, palette = palette)
         val canvas = Canvas(bitmap)

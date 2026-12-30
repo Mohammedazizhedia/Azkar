@@ -643,3 +643,5 @@
 - [x] Pass the resolved palette into widget background rendering and template previews.
 - [x] Pass the root-resolved app palette into Widget Studio preview; retain explicit per-widget custom color overrides.
 - [ ] Verify exact-main Kotlin compilation, unit tests, and lint; no APK or emulator.
+
+- [x] Make widget Canvas rendering require an explicit palette so future call sites cannot silently introduce a second fixed theme source.

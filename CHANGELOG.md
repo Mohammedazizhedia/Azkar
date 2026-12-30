@@ -460,3 +460,5 @@
 - Launcher widgets now inherit the selected app theme and saved light/dark color overrides instead of always rendering Obsidian Halo.
 - Widget Canvas backgrounds and template previews now receive the same palette as the app; Widget Studio previews use the root-resolved palette.
 - Explicit per-widget custom color overrides remain supported and are not overwritten by global theme changes.
+
+- Removed the renderer's implicit Obsidian fallback; widget Canvas rendering now requires the caller to provide the selected resolved palette explicitly.

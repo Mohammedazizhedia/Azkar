@@ -593,3 +593,5 @@
 - Launcher widgets now resolve the selected app ThemeId and its saved light/dark palette customization instead of hardcoding Obsidian Halo.
 - Widget Canvas background and template previews receive the same resolved palette as the live widget; the studio preview uses the root-resolved palette supplied by MainActivity.
 - Per-widget user-selected text/background colors remain intentional local overrides. Quran paper, tajweed, editorial status, and error/success roles remain semantic or content-specific colors, not alternate global theme sources.
+
+- Follow-up hardening: widget Canvas renderer APIs now require an explicit resolved `Palette`; they cannot silently fall back to a fixed Obsidian theme when a caller omits the app palette.
