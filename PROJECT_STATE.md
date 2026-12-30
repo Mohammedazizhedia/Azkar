@@ -689,3 +689,9 @@
 - Added unit coverage for mapping complete V13 groups, subgroups, and standalone selections into canonical group memberships without duplicate direct members.
 - Added an Android Compose test that taps the adhkar editor's Save button, sends the selected dhikr and schedule through the authoring callback, writes a real V2 rule using `DailyPlanRuleAuthoringRepository`, and reads it back from `DailyPlanRuleStore` to verify the persisted content, group context, time, and recurrence.
 - Exact-main CI verification is pending. The Android instrumentation test must execute on the emulator job (not merely compile) before this save path is accepted. No APK is considered ready until the complete workflow passes.
+
+
+## Verification follow-up — deterministic weather forecast test — 2026-12-30
+- Corrected MET Norway current-point selection to use an explicit forecast reference time. Live refresh uses the current fetch time; cached snapshots use the actual current time, and tests can supply a deterministic reference time.
+- Updated the weather parser regression test to pass its fixed clock, eliminating a wall-clock boundary race that previously selected the next hour (20.5°C) instead of the intended current point (20.0°C).
+- Re-run verification on the latest main revision is still required; no APK has been produced.
