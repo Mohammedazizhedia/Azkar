@@ -477,3 +477,11 @@
 - The runner validates ARM64 availability, model input/output names, tensor dimensions, PCM values, and finite output values; it uses a conservative 2-thread CPU session and serializes inference calls.
 - The runner is not yet connected to the recording/review flow because the user-initiated ASR package installer and verified model/vocabulary bundle are still pending. No inference/device result is claimed.
 - Exact-head no-APK CI required. No APK/emulator; no main merge.
+
+
+### Pass 90 — verified ASR asset loader (2026-12-30)
+- Added a package-side loader for the pinned Tilawi assets: model, SentencePiece vocabulary, CTC verse-token table, canonical verse reference, and Tanzil notice.
+- Loader verifies the exact model byte size and SHA-256, 6,236 unique ordered ayahs across 114 surahs, per-ayah CTC token presence/ranges, vocabulary bounds, and sampled token-to-text round trips.
+- Matching text derived from CTC token references is used only for recognition; the Quran reader's canonical display text remains unchanged.
+- Package installer/atomic promotion is still pending; no automatic or first-launch downloads. Runner/loader not yet connected to the recording UI. No inference or device validation claimed.
+- Exact-head no-APK CI required; no APK/emulator, no main merge.
