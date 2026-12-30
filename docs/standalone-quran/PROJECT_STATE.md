@@ -469,3 +469,11 @@
 - The multi-ayah result now exposes both ayah-local offsets and passage-relative start/end word offsets, so a mid-ayah start can be aligned against the full concatenated canonical passage without offset ambiguity.
 - Added a regression test for a fragment beginning inside ayah 2 and continuing into ayah 3.
 - Latest exact-head no-APK verification requested after these changes; no success claimed until CI completes. No APK/emulator.
+
+
+### Pass 89 — optional dynamic ONNX runner (2026-12-30)
+- Built and inspected the reduced ONNX Runtime v1.28.0 AAR. The archive is 2,014,268 bytes and contains ARM64 only; the native core library is 4,628,064 bytes and JNI bridge is 107,568 bytes. The reduced operator config includes `com.microsoft::MatMulNBits`.
+- Added `QuranTasmeeOnnxRunner`, which loads the Java API jar and native libraries from the installed optional package through `DexClassLoader`. No ONNX classes or native libraries are bundled in the base APK by this implementation.
+- The runner validates ARM64 availability, model input/output names, tensor dimensions, PCM values, and finite output values; it uses a conservative 2-thread CPU session and serializes inference calls.
+- The runner is not yet connected to the recording/review flow because the user-initiated ASR package installer and verified model/vocabulary bundle are still pending. No inference/device result is claimed.
+- Exact-head no-APK CI required. No APK/emulator; no main merge.
