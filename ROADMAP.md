@@ -757,3 +757,10 @@
 - [ ] Verify the new instrumentation test executes successfully on the emulator, not just Android test compilation.
 - [ ] Verify create-new-group + link and existing-group link transactions, including rollback when rule persistence fails.
 - [ ] Build and deliver the requested APK only after the full verification workflow succeeds.
+
+
+## CI follow-up — weather time-selection race — 2026-12-30
+- [x] Make current forecast-point selection deterministic using an explicit reference timestamp.
+- [x] Keep cached forecast display aligned to current wall-clock time while allowing deterministic parser tests.
+- [ ] Re-run unit tests, Android test compilation, Kotlin compilation, lint, and the new daily-plan save instrumentation test on the latest main SHA.
+- [ ] Build and publish the APK only after the full verification workflow succeeds.
