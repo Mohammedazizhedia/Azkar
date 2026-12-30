@@ -331,3 +331,4 @@
 - Added runtime-side validation for pinned Tilawi vocabulary, CTC token reference table, Quran text and source notice. Model file is checked against its pinned SHA-256 and exact size.
 - Added full ordered 6,236-ayah / 114-surah coverage checks and per-ayah token ID validation. Derived ASR text is isolated from the Quran reader display source.
 - Package install, inference connection and golden/device validation remain pending. No APK/emulator.
+- Exact-head no-APK verification requested for the runner and ASR asset loader.
