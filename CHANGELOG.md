@@ -1,3 +1,8 @@
+## Unreleased — Daily Plan group linking
+- Fixed saved-group links appearing empty when the Daily Plan dashboard held a stale group snapshot.
+- Refresh the canonical group snapshot after plan mutations and distinguish an unavailable group from a genuinely empty membership.
+- Added a UI regression test for choosing and linking an existing saved group from the Daily Plan dialog.
+
 ## 2026-12-30 — MET Norway weather provider for Widget Factory
 - Verification gate requested on exact main; no APK or emulator.
 - Replaced the weather placeholder with MET Norway Locationforecast 2.0 using HTTPS and an identifying application User-Agent; no API key or Google services.
