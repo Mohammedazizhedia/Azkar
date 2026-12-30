@@ -158,3 +158,12 @@
 - Added explicit imports for URL, MessageDigest, Files, and StandardCopyOption and switched the build task to those imported types. Fix commit: `9d0afd0ecf0852dea8050f596e7b5e54dac03b82`.
 - Exact-head verification must be rerun on this fix. Do not mark Tasmee runtime integration complete until unit tests, Android-test compilation, Kotlin Debug/Release compilation, and lint pass.
 - No APK, emulator, physical-device inference, or merge to `main`.
+
+
+## Standalone Quran — verified difficult words, Tajweed, and Tasmee CI (2026-12-30)
+- Exact-head run `52785314719` passed on commit `3fd621c97f5e0fdc3fdbf95f2640b8a1a8755c52`: Kotlin/unit tests, Android test compilation, Debug/Release Kotlin compilation, and lint. APK and emulator jobs were skipped.
+- Difficult-word highlights are built from the verified offline package on page load/navigation. Rendering receives exact QVP word keys and exact Arabic word strings; no fuzzy text matching is used.
+- Word tap/long-press resolves meanings from the same verified package; absent package prompts a manual download.
+- Tajweed uses the verified QTD1 Dar al-Ma'arifa/Hafs scheme, exact edition fingerprint, and QVP word-character selectors. The optional scheme is manually installed and controlled by reader appearance settings.
+- Tasmee runtime now uses direct ONNX Runtime API with app-packaged native runtime and a separately downloadable data-only model package. CI success does not prove device inference or battery/thermal suitability.
+- Next: audit remaining Quran centers and close only actual integration gaps. No APK, emulator, or merge to `main` unless explicitly requested.
