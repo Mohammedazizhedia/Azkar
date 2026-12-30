@@ -124,3 +124,5 @@
 - Removed downloaded executable runtime loading; the app now references ONNX Runtime directly, with the AAR downloaded and checksum-verified only during Gradle build.
 - Published [Tasmee v1.1.0](https://github.com/Mohammedazizhedia/Azkar/releases/tag/tasmee-asr-package-v1.1.0), a model/text-only optional package (89,586,951 bytes; SHA-256 `bd414c1bf8b5be077d0852b10fa6da855fbe10b435a6af7cd480a12efd9964d8`). The archive was inspected and contains no JAR or native runtime files.
 - Audit workflow `52780376884` passed using the existing AAR artifact. Exact-head Kotlin/tests/lint verification is the next gate. No APK or emulator.
+
+- [verify] Exact-head Kotlin, tests, Android-test compilation and lint requested for the Tasmee runtime integration. No APK or emulator.
