@@ -461,3 +461,11 @@
 - [x] Pin output name and shape: log_probs FLOAT32 [1,T,1025].
 - [x] Pin 16 kHz mono input and CTC blank ID 1024.
 - [ ] Add ONNX Runtime Java session adapter and validate the custom AAR with a known model fixture.
+
+
+## Pass 86 — local audio decode
+- [x] Add band-limited downmix/resampling to 16 kHz mono PCM.
+- [x] Add Android MediaExtractor/MediaCodec decoder for private AAC/M4A recordings.
+- [x] Configure new recordings for mono 16 kHz AAC at 64 kbps; retain local resampling for legacy 44.1 kHz recordings.
+- [ ] Connect decoder to the Tasmee attempt save/review flow with safe failure handling.
+- [ ] Connect ONNX Runtime Java session and CTC inference to bounded audio windows.
