@@ -645,3 +645,6 @@
 - [ ] Verify exact-main Kotlin compilation, unit tests, and lint; no APK or emulator.
 
 - [x] Make widget Canvas rendering require an explicit palette so future call sites cannot silently introduce a second fixed theme source.
+
+
+<!-- [verify] Verify selected-theme palette propagation to launcher widgets and widget previews; no APK or emulator -->
