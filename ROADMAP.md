@@ -776,3 +776,9 @@
 - Replaced the generic placeholder preview with a second canvas-layout preview using the same normalized positions, dimensions, visibility, and z-order representation as the editor. Preview copy explicitly distinguishes layout preview from launcher rendering.
 - Existing per-AppWidget configuration persistence and design-library save/apply/duplicate/update/delete flows were reviewed; instrumentation coverage already asserts independent instance round-trips and deletion isolation.
 - Added domain tests for layer ordering, boundary behavior, and unknown IDs. Full CI and launcher/device visual acceptance remain required; no APK or emulator.
+
+
+## Daily Plan verification correction — 2026-12-30
+- [x] Fix the missing domain import in the canonical source-membership unit test, found by the latest CI compiler.
+- [ ] Re-run unit tests, Android test compilation, Kotlin compilation, and lint on the corrected main commit.
+- [ ] Execute Daily Plan save persistence instrumentation and then produce the signed APK.
