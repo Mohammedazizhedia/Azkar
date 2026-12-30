@@ -540,3 +540,11 @@
 - [x] Preserve manual mistake entry alongside automated assistive feedback.
 - [ ] Complete no-APK CI and resolve any compile/test issues.
 - [ ] Complete and pin the optional package release; verify install/remove/re-download.
+
+
+## Pass 94 — ASR span completeness
+- [x] Support single-ayah spans in the shared matcher API.
+- [x] Stitch overlapping audio-window matches into one same-surah contiguous passage; reject gaps and cross-surah matches.
+- [x] Account for the model's Basmala prefix in surah-opening CTC references without altering canonical Quran display text.
+- [ ] Complete exact-head no-APK CI and package release; then pin the final package checksum.
+- [ ] Validate actual ONNX inference and held-out recitations before device acceptance.
