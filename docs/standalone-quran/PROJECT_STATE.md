@@ -430,3 +430,10 @@
 - CTC blank token is explicitly pinned to ID 1024 rather than inferred from vocabulary contents.
 - Added unit tests for tensor shape and PCM validation. No ONNX session is connected yet.
 - Exact-head CI requested for Pass 85: domain tests, Kotlin compilation, Android test compilation and lint only. No APK or emulator.
+
+
+## Pass 86 — local audio decoding and resampling
+- Added band-limited mono 16 kHz PCM resampling with anti-alias filtering and unit tests.
+- Added Android MediaExtractor/MediaCodec decoder for private M4A/AAC recordings, with 3-minute and 64 MiB bounds, local downmix/resampling and silence rejection.
+- New recordings are configured for mono 16 kHz AAC/64 kbps; older 44.1 kHz recordings are supported by the resampler.
+- Audio decoder is not yet connected to attempt save/review; ONNX runner and device acceptance remain pending. No APK/emulator.
