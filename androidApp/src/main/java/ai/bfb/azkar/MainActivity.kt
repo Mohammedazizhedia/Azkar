@@ -1587,7 +1587,9 @@ private fun AzkarApp(
         text = ensureContrast(requestedPalette.text, listOf(requestedPalette.background, effectiveGlassSurface)),
         accent = ensureContrast(requestedPalette.accent, listOf(requestedPalette.background, effectiveGlassSurface)),
         muted = ensureContrast(requestedPalette.muted, listOf(requestedPalette.background, effectiveGlassSurface)),
-        adhkarText = ensureContrast(requestedPalette.adhkarText, listOf(requestedPalette.background, effectiveGlassSurface))
+        adhkarText = ensureContrast(requestedPalette.adhkarText, listOf(requestedPalette.background, effectiveGlassSurface)),
+        secondary = ensureContrast(requestedPalette.secondary, listOf(requestedPalette.background, effectiveGlassSurface), minimum = 3.0),
+        tertiary = ensureContrast(requestedPalette.tertiary, listOf(requestedPalette.background, effectiveGlassSurface), minimum = 3.0)
     )
     val scope = rememberCoroutineScope()
     // Serialize plan reconciliation jobs so rapid settings changes cannot apply stale completion snapshots out of order.

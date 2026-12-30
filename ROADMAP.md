@@ -628,3 +628,11 @@
 
 
 <!-- [verify] Legacy/V1 isolation and root palette cleanup; no APK or emulator -->
+
+
+## Canonical palette — continuation (2026-12-30)
+- [x] Route Material 3 secondary/tertiary roles through the selected theme palette and its saved overrides.
+- [x] Reuse the root-resolved palette on Home; do not resolve a second theme palette inside the dashboard route.
+- [x] Apply root contrast resolution to secondary/tertiary roles and cover preset/custom role resolution in unit tests.
+- [ ] Audit remaining component-level hardcoded colors, separating decorative theme colors from semantic status, Quran paper, tajweed, and image-protection colors before migration.
+- [ ] Verify exact-main CI; no APK or emulator.

@@ -580,3 +580,10 @@
 - Historical migration readers, payload codecs, journal/staging stores and read-only adapters remain isolated compatibility infrastructure. They must not become V2 authoring paths or write back into V1 stores; retain them until verified migration and historical-data parity requirements are closed.
 - V13 remains the only active adhkar encyclopedia. V1 labels/identifiers in migration documentation or storage keys are historical compatibility markers, not active content versions.
 - Do not delete historical user data or migration code as part of UI cleanup. Any future removal requires proving no remaining user data depends on it and preserving a recoverable archive.
+
+
+## Canonical palette continuation — 2026-12-30
+- Material 3 `secondary` and `tertiary` now map to the selected theme's canonical palette roles (including per-theme customizations), rather than aliasing muted/accent colors.
+- The Home dashboard reuses the root-resolved palette instead of independently resolving the same theme a second time.
+- Root contrast resolution now evaluates both secondary roles against the active background and glass-composited surface. Semantic Quran paper, tajweed, editorial status, and error colors remain intentionally separate.
+- The remaining app-wide pass is to inspect component-level literals and remove only decorative theme forks; semantic/status colors and user-controlled Quran paper colors are not to be merged into the theme palette.
