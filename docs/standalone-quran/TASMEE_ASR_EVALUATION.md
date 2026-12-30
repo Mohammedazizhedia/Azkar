@@ -71,3 +71,12 @@ Date: 2026-12-29
 - First ARM64 AAR attempt reached the official ONNX Runtime build script but failed before CMake/native compilation: the upstream v1.28.0 custom-build Dockerfile uses Ubuntu 20.04 / Python 3.8, while its Python helper uses PEP 585 annotations such as `set[str]`, unsupported by Python 3.8.
 - Corrected the CI-only build environment to Ubuntu 22.04 (Python 3.10) before invoking the pinned upstream builder. This is a build-environment compatibility fix; it does not modify the ONNX Runtime source or operator config.
 - Retry workflow run: `52690499231`; pending at the time of this record.
+
+
+## Audio gating, bounded windows and persisted feedback — Pass 84 (2026-12-30)
+- Added a speech-presence gate based on the upstream Tilawi thresholds (16 kHz mono, 30 ms frames, RMS 0.003, at least 300 ms voiced audio) to reject silence before inference.
+- Added a 20-second inference-window planner with 2-second overlap so long recordings can be processed in bounded-memory chunks.
+- Added a conservative transcript stitcher that removes overlap only when at least 80% of aligned boundary words agree; otherwise it preserves both chunks rather than risk deleting recited words.
+- Extended the persisted Tasmee attempt schema with backward-compatible defaulted fields for local transcript, confidence, passage/overall scores and per-word feedback. The DataStore already ignores unknown keys and defaults new fields, preserving existing attempt records.
+- Added tests for silence gating, chunk coverage/overlap, stitching, legacy record decoding and feedback validation. Exact-head CI still required.
+- Existing recordings are AAC/M4A at 44.1 kHz. The model requires 16 kHz mono float32 PCM; Android MediaExtractor/MediaCodec decode and resampling remain the next integration task.
