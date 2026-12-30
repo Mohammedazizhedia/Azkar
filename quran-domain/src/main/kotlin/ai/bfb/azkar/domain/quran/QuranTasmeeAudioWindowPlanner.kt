@@ -22,7 +22,7 @@ object QuranTasmeeAudioWindowPlanner {
         val windows = ArrayList<Window>()
         var start = 0
         while (start < totalSamples) {
-            val end = minOf(totalSamples, start + windowSamples)
+            val end = minOf(totalSamples.toLong(), start.toLong() + windowSamples).toInt()
             windows += Window(start, end)
             if (end == totalSamples) break
             start = end - overlapSamples
