@@ -9081,7 +9081,7 @@ private fun HomeDashboardScreen(
                         context.applicationContext,
                         latitude,
                         longitude,
-                        prayerSettings.locationLabel
+                        prayerSettings?.locationLabel.orEmpty()
                     )
                 }
                 weatherSnapshot = withContext(Dispatchers.IO) {
@@ -9441,7 +9441,7 @@ private fun HomeDashboardScreen(
                                 )
                             }
                         }
-                        weatherSnapshot.nextDays.firstOrNull()?.let { day ->
+                        weatherSnapshot?.nextDays?.firstOrNull()?.let { day ->
                             Text(
                                 "اليوم: ${day.minimumC.toInt()}° / ${day.maximumC.toInt()}°  •  توقعات وليست قراءة محطة مباشرة",
                                 color = tokens.muted,
@@ -9451,7 +9451,7 @@ private fun HomeDashboardScreen(
                     } else {
                         Text(
                             when {
-                                prayerSettings?.latitude == null || prayerSettings.longitude == null ->
+                                prayerSettings?.latitude == null || prayerSettings?.longitude == null ->
                                     "اضبط موقع مواقيت الصلاة بإحداثياته لعرض حالة الطقس."
                                 weatherLoading -> "جار تحميل حالة الطقس من المصدر المشترك…"
                                 else -> "الطقس غير متاح حاليًا؛ سيُعاد التحديث عند فتح التطبيق مع توفر الاتصال."
