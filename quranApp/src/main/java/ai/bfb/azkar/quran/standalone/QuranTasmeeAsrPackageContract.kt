@@ -9,6 +9,6 @@ object QuranTasmeeAsrPackageContract {
     const val SHA256 = "bd414c1bf8b5be077d0852b10fa6da855fbe10b435a6af7cd480a12efd9964d8"
     const val MAX_PACKAGE_BYTES = 160L * 1024L * 1024L
     const val STORAGE_RESERVE_BYTES = 32L * 1024L * 1024L
-    const val UNIQUE_WORK_NAME = "quran-standalone-tasmee-asr-package-v1"
+    const val UNIQUE_WORK_NAME = "quran-standalone-tasmee-asr-package-v1.1.0"
     const val TAG = "quran-standalone-tasmee-asr-package"
 }
