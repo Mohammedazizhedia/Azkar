@@ -769,7 +769,7 @@ class AzkarWidget : GlanceAppWidget() {
                                     style = TextStyle(color = ColorProvider(elementAccent), fontSize = 9.sp)
                                 )
                                 WidgetCanvasElementKind.SPACER -> Spacer(
-                                    GlanceModifier.height((canvasElement.height.coerceIn(2, 30)).dp)
+                                    GlanceModifier.height(innerWidgetHeight * (canvasElement.height.coerceIn(1, 100) / 100f))
                                 )
                                 WidgetCanvasElementKind.CALENDAR_MONTH -> {
                                     val hijriMonthKey = runCatching {
