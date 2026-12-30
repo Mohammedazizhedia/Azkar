@@ -521,3 +521,9 @@
 - بوابة التحقق لهذه الدفعة موسومة `[verify]` لتشغيل اختبارات Kotlin وAndroid compilation وlint دون بناء APK أو تشغيل محاكي.
 
 - إصلاح خطأ ترجمة اختبار تقاعد مفاتيح الألوان القديمة: استخدام `org.junit.Assert.assertFalse` المؤهل صراحةً. لا تغيير في سلوك التطبيق.
+
+
+## 2026-12-30 — Home dashboard review
+- Audited the existing HomeDashboardScreen against the latest Deep Obsidian Matte decision.
+- Preserved one live Daily Plan card and one Quran resume card; duplicate daily-wird and last-read cards remain removed.
+- Confirmed shared palette and Home Studio integration. Exact-main CI passed (run 52725313960); device visual acceptance remains open. No APK/emulator.
