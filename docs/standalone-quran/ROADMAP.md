@@ -563,3 +563,12 @@
 - [x] Reuse one process-wide ONNX classloader/environment while opening and closing per-session inference sessions.
 - [ ] Complete ARM64 AAR build, package assembly/release, and pin exact archive size/SHA-256.
 - [ ] Complete latest no-APK CI; later verify runtime inference on held-out recitations and supported devices.
+
+
+## Pass 97 — ASR build gate and safe delivery boundary (2026-12-30)
+- [x] Build the reduced ONNX Runtime v1.28.0 ARM64 AAR and verify the assembled runtime contains its Java API, native core and JNI bridge.
+- [x] Assemble and publish the first combined optional ASR package as a GitHub prerelease for engineering verification.
+- [ ] Do not enable the combined package download: it contains executable native/Java runtime code loaded through DexClassLoader from downloaded files.
+- [ ] Move the reduced runtime into the signed application installation/build dependency; split the model and text-side assets into a separate optional user-initiated package.
+- [ ] Migrate the runner to the packaged ONNX Runtime API, verify package lifecycle and exact-head no-APK CI, then validate inference against held-out recitations and supported devices.
+- No APK, emulator or main merge.
