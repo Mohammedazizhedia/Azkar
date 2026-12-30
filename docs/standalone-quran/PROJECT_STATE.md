@@ -523,3 +523,10 @@
 - Corrected the model/reference alignment for the four-word Basmala prefix included by the Tilawi CTC reference on surah openings (except Al-Fatiha and At-Tawbah). Scoring strips only the model-side prefix when it is present; displayed Quran text remains unchanged.
 - Added tests for single-ayah matching, contiguous long-window stitching, and gap rejection.
 - Package build/release and exact-head no-APK CI remain pending. No APK/emulator/device validation.
+
+
+### Pass 95 — package verification and memory bounds
+- Changed CTC reference loading to a streaming JSON reader; only the 6,236 single-ayah references are retained instead of materializing all 35,717 span entries in memory.
+- Package integrity is checked once in staging, including the pinned model digest from the manifest; atomic rename is then verified without hashing the 88 MB model a second time.
+- Added the alternate GitHub release-asset redirect host to the downloader allowlist.
+- Exact-head no-APK CI pending. Optional ARM64 runtime build/package release still in progress; package size/SHA remain unset. No APK/emulator/device test.
