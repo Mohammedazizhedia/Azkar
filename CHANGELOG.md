@@ -126,3 +126,4 @@
 - Audit workflow `52780376884` passed using the existing AAR artifact. Exact-head Kotlin/tests/lint verification is the next gate. No APK or emulator.
 
 - [verify] Exact-head Kotlin, tests, Android-test compilation and lint requested for the Tasmee runtime integration. No APK or emulator.
+- Added the ONNX Runtime v1.28.0 MIT license notice to app assets. Hardened the Gradle dependency task so checksum validation cannot be skipped as up-to-date and the verified AAR is promoted atomically.
