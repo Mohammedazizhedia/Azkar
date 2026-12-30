@@ -31,3 +31,10 @@ Date: 2026-12-29
 4. Add user-controlled local recording, transparent privacy notice, deletion and retention controls.
 5. Profile CPU, memory, storage, thermal and battery use on supported devices.
 6. Enable only after exact-head CI and device acceptance.
+
+
+## Android runtime footprint gate — 2026-12-30
+- The standard Microsoft `onnxruntime-android` AAR is not acceptable as a default/base-app dependency. Public Maven metadata reports the 1.28.0 AAR at approximately 43.5 MB before APK packaging; this is a material binary-footprint risk and is not an APK-size measurement.
+- Do not add the full runtime to `:quranApp` or `:androidApp` while the base app must remain lean and the ASR model remains user-optional.
+- Next technical investigation: determine the exact ONNX operator set used by the pinned FastConformer graph, then evaluate an ONNX Runtime Mobile/custom reduced-operator Android build (or an independently delivered optional runtime) against ABI coverage, licensing, reproducible build availability and actual packaged size.
+- No dependency, Gradle module, APK, model download, or runtime integration was added in this pass. The current manual local recorder and private attempt storage remain unchanged.
