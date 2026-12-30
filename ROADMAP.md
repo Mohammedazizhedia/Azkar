@@ -132,3 +132,13 @@
 - Stage 4: Tajweed package is present; automatic difficult-word highlighting is not yet wired into page load/navigation.
 - Stage 5: remaining gates are recording-specific offline audio rights, private/offline Tasmee recognition, and accessibility/device acceptance.
 - No APK/emulator and no merge to main.
+
+## Tasmee ASR — secure runtime delivery and package split (2026-12-30)
+- [x] Reuse the previously built ARM64 ORT AAR from run `52726323967`; verify its report SHA-256 and all three required AAR entries.
+- [x] Remove `DexClassLoader` and reflection-based runtime loading; use the ONNX Runtime Java API packaged in the signed app.
+- [x] Add a build-time, SHA-256-pinned Gradle dependency download for the reduced ARM64 AAR.
+- [x] Make the optional model package data-only; reject executable runtime files during extraction and manifest validation.
+- [ ] Publish and verify the v1.1.0 model/data-only package, then pin its exact archive size and SHA-256 before enabling download.
+- [ ] Pass exact-head `[verify]` CI: Kotlin tests, Android test compilation, Kotlin compilation, and lint.
+- [ ] Profile inference and memory/thermal/battery behavior on supported physical devices before acceptance.
+- No APK, emulator, device acceptance, or merge to `main` without explicit request.
