@@ -59,7 +59,7 @@ object QuranTasmeeAttemptReviewMapper {
                     val displayWords = displayWordsByVerse.flatten()
                     val insertionReference = attempt.references[startIndex]
                     feedback = judged.words.mapNotNull { word ->
-                        val reference = word.expectedIndex?.let(wordReferences::getOrNull)
+                        val reference = word.expectedIndex?.let { wordReferences.getOrNull(it) }
                             ?: insertionReference
                         val passageIndex = word.expectedIndex
                             ?: (expectedWords.size + (word.recognizedIndex ?: 0))
@@ -74,7 +74,7 @@ object QuranTasmeeAttemptReviewMapper {
                         else QuranTasmeeWordFeedback(
                             passageWordIndex = passageIndex,
                             reference = reference,
-                            expectedWord = word.expectedIndex?.let(displayWords::getOrNull) ?: word.expectedWord,
+                            expectedWord = word.expectedIndex?.let { displayWords.getOrNull(it) } ?: word.expectedWord,
                             recognizedWord = word.recognizedWord,
                             status = status
                         )
