@@ -6,6 +6,8 @@ import ai.bfb.azkar.domain.quran.QuranTasmeeModelContract
 import ai.bfb.azkar.domain.quran.QuranTasmeeVerseMatcher
 import java.io.File
 import java.io.FileInputStream
+import java.io.InputStreamReader
+import android.util.JsonReader
 import java.security.MessageDigest
 import org.json.JSONArray
 import org.json.JSONObject
@@ -33,9 +35,6 @@ class QuranTasmeeAsrAssetLoader {
         require(model.isFile && model.length() == MODEL_SIZE_BYTES) {
             "ملف نموذج التسميع لا يطابق الحجم المثبت في الإصدار المعتمد."
         }
-        require(sha256(model) == MODEL_SHA256) {
-            "فشل التحقق من سلامة نموذج التسميع (SHA-256)."
-        }
         require(vocabFile.isFile && ctcFile.isFile && quranFile.isFile && noticeFile.isFile) {
             "ملفات بيانات التسميع غير مكتملة."
         }
@@ -57,19 +56,26 @@ class QuranTasmeeAsrAssetLoader {
         }
         val decoder = QuranTasmeeCtcDecoder(vocabulary, blankId = QuranTasmeeModelContract.VOCABULARY_SIZE - 1)
 
-        val tokenTableJson = JSONObject(ctcFile.readText(Charsets.UTF_8))
-        val tokenTable = HashMap<String, List<Int>>(tokenTableJson.length())
-        val tokenKeys = tokenTableJson.keys()
-        while (tokenKeys.hasNext()) {
-            val key = tokenKeys.next()
-            val parts = key.split(":")
-            if (parts.size != 3 || parts[1] != parts[2]) continue
-            val array = tokenTableJson.getJSONArray(key)
-            val ids = List(array.length()) { index -> array.getInt(index) }
-            require(ids.isNotEmpty() && ids.all { it in 0 until QuranTasmeeModelContract.VOCABULARY_SIZE }) {
-                "جدول CTC يحتوي على تسلسل رموز غير صالح: $key"
+        val tokenTable = HashMap<String, List<Int>>(EXPECTED_AYAH_COUNT)
+        JsonReader(InputStreamReader(FileInputStream(ctcFile), Charsets.UTF_8)).use { reader ->
+            reader.beginObject()
+            while (reader.hasNext()) {
+                val key = reader.nextName()
+                val parts = key.split(":")
+                if (parts.size != 3 || parts[1] != parts[2]) {
+                    reader.skipValue()
+                    continue
+                }
+                val ids = ArrayList<Int>()
+                reader.beginArray()
+                while (reader.hasNext()) ids += reader.nextInt()
+                reader.endArray()
+                require(ids.isNotEmpty() && ids.all { it in 0 until QuranTasmeeModelContract.VOCABULARY_SIZE }) {
+                    "جدول CTC يحتوي على تسلسل رموز غير صالح: $key"
+                }
+                tokenTable[key] = ids
             }
-            tokenTable[key] = ids
+            reader.endObject()
         }
         require(tokenTable.size == EXPECTED_AYAH_COUNT) {
             "جدول CTC لا يغطي جميع الآيات الـ 6,236."
@@ -139,6 +145,10 @@ class QuranTasmeeAsrAssetLoader {
 
         val root = packageDirectory.canonicalFile
         val files = manifest.getJSONObject("files")
+        val modelRecord = files.getJSONObject(MODEL_RELATIVE_PATH)
+        require(modelRecord.optLong("size_bytes") == MODEL_SIZE_BYTES &&
+            modelRecord.optString("sha256").equals(MODEL_SHA256, ignoreCase = true)
+        ) { "بصمة نموذج التسميع في بيان الحزمة غير مطابقة للإصدار المثبت." }
         val required = setOf(
             "model/fastconformer_full_mixed.onnx",
             "data/vocab.json",
