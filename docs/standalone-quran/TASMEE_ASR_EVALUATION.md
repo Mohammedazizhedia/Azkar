@@ -87,3 +87,11 @@ Date: 2026-12-29
 - Fixed the CTC blank ID to the model's documented value **1024**; it is no longer inferred from the largest vocabulary key.
 - Added validation/tests for audio samples, batch dimension, time dimension and the 1,025-token output width.
 - Exact-head CI verification is pending; this remains a contract layer only, not an inference runner.
+
+
+## On-device audio preparation — Pass 86 (2026-12-30)
+- Added a band-limited PCM converter: downmixes decoded interleaved audio to mono and resamples to the model's 16 kHz rate with a windowed-sinc low-pass filter to reduce aliasing.
+- Added tests for pass-through, stereo downmix, 44.1 kHz → 16 kHz duration/tone preservation, out-of-band attenuation and malformed PCM.
+- Added Android `MediaExtractor`/`MediaCodec` decoding for the existing private M4A/AAC files. It keeps audio on-device, enforces a three-minute/64 MiB safety bound, downmixes without a duplicate PCM byte copy, resamples, and rejects silence before inference.
+- New recordings now request mono 16 kHz AAC at 64 kbps, matching the model input rate and reducing storage. Older 44.1 kHz recordings are decoded and resampled locally.
+- The decoder is not yet called by the recording-save flow; inference and UI remain pending. No device test or APK.
