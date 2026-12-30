@@ -443,3 +443,14 @@
 - [ ] Finish custom AAR build and verify native ABI contents, exact size and checksum.
 - [ ] Add an Android-side model-load/inference smoke test before integrating the AAR into the app.
 - [ ] Profile on supported Huawei/Android hardware before enabling the runtime.
+
+
+## Pass 84 — audio preparation and persisted feedback
+- [x] Add upstream-aligned silence/speech gate before inference.
+- [x] Add bounded 20-second PCM windows with 2-second overlap.
+- [x] Add conservative overlap stitching that prefers preserving words over uncertain deletion.
+- [x] Add backward-compatible local transcript, score and per-word feedback fields to Tasmee attempt storage.
+- [ ] Exact-head unit tests, Kotlin compilation, Android test compilation and lint.
+- [ ] Decode existing AAC/M4A recordings (44.1 kHz) to 16 kHz mono float32 PCM using Android MediaCodec/MediaExtractor.
+- [ ] Build ONNX Java runner and verify tensor input/output names, shape, memory and custom op.
+- [ ] Download and validate the optional model/tokenizer/Quran assets in the existing download center.
