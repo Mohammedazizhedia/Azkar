@@ -181,3 +181,9 @@
 - The latest code verification remains run `52807073587` on `6b2d286bcca64aa20caace152a91e4df19a20ab3` (Kotlin, tests, and lint passed). The current documentation-only head is `690e4033ddfe5fd288fa69f12b71eb15fba3f5b0`; its push workflow `52834817712` skipped all jobs because no verification was triggered for documentation-only changes. Do not represent that run as a pass.
 - Remaining items are explicitly external acceptance/rights gates, not silently marked complete: physical phone/tablet checks (portrait/landscape and reader layout), on-device Tasmee inference/resource profiling, and documented redistribution rights before enabling recitation downloads.
 - No APK was built, no emulator was run, and nothing was merged to `main`. Reopen implementation only for a concrete defect or after the stated acceptance gates produce evidence.
+
+
+## Statistics history count correction (2026-12-30)
+- Fixed the Tasmee statistics total: it now reads the exact count of all locally saved attempts, rather than treating the most recent 500-row display/query window as the complete history.
+- Added a repository count contract with an exact DataStore implementation; recent-attempt retrieval remains bounded for review screens.
+- Exact-head CI is required before marking this correction verified. No APK, emulator, or merge to `main`.
