@@ -88,7 +88,7 @@ import ai.bfb.azkar.quran.ui.QuranPlanEditorDialog
 import ai.bfb.azkar.quran.ui.QuranReviewCardState
 import ai.bfb.azkar.quran.ui.QuranTasmeeCardState
 import ai.bfb.azkar.quran.ui.QuranTasmeeRecordDialog
-import ai.bfb.azkar.quran.ui.QuranTasmeeMistakeDialog
+import ai.bfb.azkar.quran.ui.QuranTasmeeAttemptReviewDialog
 import ai.bfb.azkar.quran.ui.QuranTasmeeCenterScreen
 import ai.bfb.azkar.quran.ui.QuranTopicsCenterScreen
 import ai.bfb.azkar.quran.ui.QuranTopicEditorDialog
@@ -1069,10 +1069,11 @@ class QuranStandaloneActivity : ComponentActivity() {
                 }
 
                 selectedTasmeeAttempt?.let { attempt ->
-                    QuranTasmeeMistakeDialog(
+                    QuranTasmeeAttemptReviewDialog(
+                        attempt = attempt,
                         surahAyahCount = QuranWsHafsTextSource::surahAyahCount,
                         onDismiss = { selectedTasmeeAttempt = null },
-                        onSave = { mistake ->
+                        onSaveMistake = { mistake ->
                             scope.launch {
                                 host.studyRepository.saveTasmeeAttempt(
                                     attempt.copy(mistakes = attempt.mistakes + mistake)
