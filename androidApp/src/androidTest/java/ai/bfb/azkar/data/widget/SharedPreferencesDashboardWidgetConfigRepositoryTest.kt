@@ -78,6 +78,13 @@ class SharedPreferencesDashboardWidgetConfigRepositoryTest {
         assertEquals(config, repository.load(303))
     }
 
+    @Test fun appThemeInheritanceCanBeDisabledPerWidgetAndDefaultsToEnabled() {
+        repository.save(DashboardWidgetConfig(appWidgetId = 404))
+        repository.save(DashboardWidgetConfig(appWidgetId = 405, followAppTheme = false))
+        assertEquals(true, repository.load(404)?.followAppTheme)
+        assertEquals(false, repository.load(405)?.followAppTheme)
+    }
+
     @Test fun deletingOneInstanceDoesNotDeleteAnother() {
         repository.save(DashboardWidgetConfig(appWidgetId = 101))
         repository.save(DashboardWidgetConfig(appWidgetId = 202))

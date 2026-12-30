@@ -1,3 +1,11 @@
+## Optional widget theme inheritance — 2026-12-30
+- [x] Follow the selected app theme by default, including the saved light/dark palette customization.
+- [x] Add a per-widget setting to disable app-theme inheritance.
+- [x] Preserve widget-level element colors and all other customizations when inheritance is disabled.
+- [x] Keep older saved widget configurations compatible (default enabled).
+- [x] Add configuration persistence regression coverage.
+- [ ] [verify] Run exact-main unit tests, Android test compilation, Kotlin compilation, and lint; no APK or emulator.
+
 
 ## Theme override regression-test correction — 2026-12-30
 - [x] Corrected the palette isolation test: an unrelated preset is resolved without passing the Emerald Sanctuary override; production callers select overrides by the active `ThemeId` from the single settings map.

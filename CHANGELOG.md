@@ -1,3 +1,9 @@
+## 2026-12-30 — Optional widget theme inheritance
+- App-theme inheritance is enabled by default for each widget instance and can be disabled independently in Widget Studio.
+- When disabled, the widget uses its own neutral palette; per-element color, background, typography, and layout customizations remain intact.
+- Persisted the opt-out per widget with a backward-compatible default of enabled for existing configurations.
+- Exact-main verification pending; no APK or emulator.
+
 ## 2026-12-30 — Widget typography presets
 - Added six Arabic and six English/Latin font-family presets to Widget Studio, with in-place sample previews.
 - Applied the selected system font to native Glance widget text based on Arabic/Latin script detection; each widget instance retains its own selections.

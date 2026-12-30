@@ -89,7 +89,8 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                             } }.orEmpty(),
                             arabicFontFamily = json.optString("arabicFontFamily").takeIf { it.isNotBlank() && it != "null" },
                             latinFontFamily = json.optString("latinFontFamily").takeIf { it.isNotBlank() && it != "null" },
-                            motionEnabled = json.optBoolean("motionEnabled", true)
+                            motionEnabled = json.optBoolean("motionEnabled", true),
+                            followAppTheme = json.optBoolean("followAppTheme", true)
                         )
                     )
                 }
@@ -135,6 +136,7 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                     .put("arabicFontFamily", config.arabicFontFamily ?: JSONObject.NULL)
                     .put("latinFontFamily", config.latinFontFamily ?: JSONObject.NULL)
                     .put("motionEnabled", config.motionEnabled)
+                    .put("followAppTheme", config.followAppTheme)
             )
         }
         check(preferences.edit().putString(KEY_CONFIGS, array.toString()).commit()) {

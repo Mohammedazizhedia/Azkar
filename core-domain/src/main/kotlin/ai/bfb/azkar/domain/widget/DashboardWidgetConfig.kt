@@ -123,7 +123,9 @@ data class DashboardWidgetConfig(
     val canvasElements: List<WidgetCanvasElement> = emptyList(),
     val arabicFontFamily: String? = null,
     val latinFontFamily: String? = null,
-    val motionEnabled: Boolean = true
+    val motionEnabled: Boolean = true,
+    /** Inherit the app's selected theme unless the user opts out for this widget instance. */
+    val followAppTheme: Boolean = true
 ) {
     init {
         require(appWidgetId >= 0) { "appWidgetId must not be negative" }

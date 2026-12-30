@@ -21,6 +21,7 @@ import ai.bfb.azkar.domain.widget.DashboardWidgetBackground
 import ai.bfb.azkar.domain.widget.DashboardWidgetElement
 import ai.bfb.azkar.domain.widget.DashboardWidgetLayout
 import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
+import ai.bfb.azkar.domain.settings.ThemeId
 import ai.bfb.azkar.domain.widget.WidgetCanvasLayoutMode
 import ai.bfb.azkar.domain.widget.WidgetCanvasElement
 import ai.bfb.azkar.domain.widget.WidgetCanvasElementKind
@@ -112,6 +113,8 @@ internal fun WidgetStudioScreen(
     var selectedTemplateCategory by remember { mutableStateOf("all") }
     var selectedTemplateId by remember { mutableStateOf<String?>("today-board") }
     val widgetThemeVariant = DashboardWidgetTheme.FOLLOW_APP
+    val independentWidgetPalette = remember(isDarkAppearance) { AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDarkAppearance) }
+    val previewWidgetPalette = if (config?.followAppTheme != false) themePalette else independentWidgetPalette
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     val initialPrayerSettingsLoad = remember(prayerRepository) { runCatching { prayerRepository.load() } }
     val savedPrayerSettings = initialPrayerSettingsLoad.getOrNull()
@@ -336,9 +339,9 @@ internal fun WidgetStudioScreen(
                             )
                         }
                     }
-                    Text("ألوان القالب متوافقة مع ثيم التطبيق المحدد.", color = muted, fontSize = 10.sp)
+                    Text(if (config?.followAppTheme != false) "ألوان القالب تتبع ثيم التطبيق." else "ألوان القالب مستقلة عن ثيم التطبيق.", color = muted, fontSize = 10.sp)
                     widgetTemplates.firstOrNull { it.id == selectedTemplateId }?.let { preview ->
-                        WidgetTemplatePreview(preview, widgetThemeVariant, isDarkAppearance, themePalette, Modifier.fillMaxWidth())
+                        WidgetTemplatePreview(preview, widgetThemeVariant, isDarkAppearance, previewWidgetPalette, Modifier.fillMaxWidth())
                     }
                     val filteredTemplates = widgetTemplates.filter { selectedTemplateCategory == "all" || it.category == selectedTemplateCategory }
                     filteredTemplates.chunked(2).forEach { pair ->
@@ -695,6 +698,13 @@ internal fun WidgetStudioScreen(
                             }
                         }
                         Spacer(Modifier.height(10.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = config!!.followAppTheme, onCheckedChange = { config = config!!.copy(followAppTheme = it) })
+                            Column(Modifier.weight(1f)) {
+                                Text("استخدام ثيم التطبيق للويدجت", color = text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                Text(if (config!!.followAppTheme) "مفعّل افتراضيًا: تتبع الويدجت الثيم وألوانه المخصصة." else "متوقف: تستخدم الويدجت ألوانها المستقلة مع بقاء تخصيصات عناصرها محفوظة.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
+                            }
+                        }
                         Text("شفافية وخلفية الويدجت", color = muted, fontSize = 11.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             DashboardWidgetBackground.values().forEach { style ->

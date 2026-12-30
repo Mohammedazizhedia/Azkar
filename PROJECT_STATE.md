@@ -1,3 +1,9 @@
+## Optional per-widget app-theme inheritance — 2026-12-30
+- Each widget instance follows the app's selected theme and its saved palette customization by default.
+- Added a per-instance «استخدام ثيم التطبيق للويدجت» setting. Turning it off switches that widget to its independent neutral palette without clearing its element-level colors or other design settings.
+- The preference is stored in the existing widget configuration record; older records safely default to enabled.
+- Added persistence regression coverage. Exact-main verification pending; no APK or emulator.
+
 ## Theme editor persistence and translucent-surface contrast — 2026-12-29
 - The one persisted theme-customization map now stores seven semantic colors per preset and per appearance: background, card surface, accent, primary text, secondary text, deep emerald, and mid emerald. HEX values are validated before save and malformed stored variants are ignored safely.
 - Appearance Studio edits only the currently selected preset and active light/dark variant; saving updates the shared palette resolver, while reset restores the selected preset's original colors. Global appearance reset clears custom palette overrides.

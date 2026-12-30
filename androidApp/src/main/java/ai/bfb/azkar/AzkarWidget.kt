@@ -356,14 +356,16 @@ class AzkarWidget : GlanceAppWidget() {
             AppearanceMode.DARK -> true
             AppearanceMode.SYSTEM, null -> systemIsDark
         }
-        val followsApp = true
-        // Widget appearance inherits the selected app theme, including its saved light/dark overrides.
+        val followsApp = config?.followAppTheme != false
+        // Follow the app by default; opting out uses the widget's own neutral palette.
         val selectedThemeId = appSettings?.themeId ?: ThemeId.OBSIDIAN_HALO
-        val sharedPalette = AzkarVisualTokens.paletteFor(
+        val appPalette = AzkarVisualTokens.paletteFor(
             selectedThemeId,
             isDarkTheme,
             appSettings?.themePaletteCustomizations?.get(selectedThemeId)
         )
+        val widgetPalette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDarkTheme)
+        val sharedPalette = if (followsApp) appPalette else widgetPalette
         val rawPalette = WidgetPalette(
             background = sharedPalette.background,
             foreground = sharedPalette.text,
