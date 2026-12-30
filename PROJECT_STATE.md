@@ -639,3 +639,5 @@
 - Replaced the shared Emerald Sanctuary canvas's hardcoded light/dark gradient endpoints with the caller-provided background and surface roles. Prayer, Quran reader, and appointments pass their resolved palette values.
 - Widget theme inheritance remains enabled by default with a per-widget opt-out. Quran-specific semantic colors and ornamental colors remain separate by design.
 - Verification: Android Verification and Release Candidate run `52694761691` passed, including unit tests, Android test compilation, Kotlin compilation, and lint. No APK or emulator was run.
+
+- Classified the remaining literal colors during the UI inventory: editorial/review states and warning/error states are semantic status colors; Quran paper, Tajweed, selection/marker, difficult-word, and ornament colors belong to the Quran's independent reading/annotation controls; bubble palettes are explicit user-owned bubble-effect preferences; image scrims are readability overlays; gradient-picker rainbow/black/white values are color-selection controls. These are not competing global theme resolvers.

@@ -697,3 +697,5 @@
 - [x] Verify unit tests, Android test compilation, Kotlin compilation, and lint on main.
 - Quran-specific semantic colors and ornament palettes remain intentionally independent of the app theme.
 - Verification run: `52694761691` — success. No APK or emulator.
+
+- [x] Classify remaining literal colors so only actual global UI palette colors are centralized; preserve semantic statuses, Quran reading/annotation colors, user-selected bubble-effect palettes, image scrims, and color-picker control colors as intentional local roles.

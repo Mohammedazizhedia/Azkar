@@ -499,3 +499,5 @@
 - Removed implicit fixed-theme palette shortcuts and routed shared screen gradients through active palette roles.
 - Widget theme inheritance remains default-on and can be disabled per widget.
 - Audited active app Kotlin sources; no stale references to removed palette helpers remain. Android Verification and Release Candidate run `52694761691` passed (unit tests, Android test compilation, Kotlin compilation, lint). No APK or emulator.
+
+- Completed the remaining color-literal classification: semantic statuses, Quran reading/annotation colors, explicit bubble-effect palettes, image readability scrims, and color-picker control colors remain intentionally local rather than becoming alternate global theme sources.
