@@ -96,6 +96,7 @@ class QuranTasmeeAsrPackageDownloadWorker(
         val TRUSTED_RELEASE_HOSTS = setOf(
             URL(QuranTasmeeAsrPackageContract.DOWNLOAD_URL).host,
             "release-assets.githubusercontent.com",
+            "github-releases.githubusercontent.com",
             "objects.githubusercontent.com"
         )
     }
