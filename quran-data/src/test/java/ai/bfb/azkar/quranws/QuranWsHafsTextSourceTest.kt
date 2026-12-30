@@ -37,6 +37,12 @@ class QuranWsHafsTextSourceTest {
     }
 
     @Test
+    fun nonFatihaSurahOpeningAyahsExcludeTheModelSideBasmalaPrefix() {
+        assertFalse(QuranWsHafsTextSource.ayahText(2, 1).contains("بسم"))
+        assertFalse(QuranWsHafsTextSource.ayahText(9, 1).contains("بسم"))
+    }
+
+    @Test
     fun basmalahAyahIsAvailableFromHafsSource() {
         assertFalse(QuranWsHafsTextSource.ayahText(1, 1).isBlank())
     }
