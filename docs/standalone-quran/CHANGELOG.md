@@ -346,3 +346,4 @@
 - Added the on-device recognition orchestrator: 20-second windows/2-second overlap, optional ONNX inference, CTC decoding, transcript stitching and conservative verse-span matching.
 - Connected recording save to optional local recognition when the package is installed. Persisted transcript and canonical Hafs word feedback without modifying displayed Quran text; ambiguous/out-of-selection matches do not receive a score.
 - The full pinned model/text asset audit passes. Reduced ARM64 runtime build is queued/in progress; package release and download pin are pending. No APK/emulator.
+- Exact-head no-APK verification requested for the ASR package lifecycle, runner and saved-attempt integration.
