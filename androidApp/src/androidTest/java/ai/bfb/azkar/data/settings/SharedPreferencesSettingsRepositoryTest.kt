@@ -190,7 +190,7 @@ class SharedPreferencesSettingsRepositoryTest {
             .putInt("global_target", 77)
             .commit()
 
-        repository.save(AppSettings(themeId = ThemeId.OBSIDIAN_HALO))
+        repository.save(AppSettings(themeId = ThemeId.OBSIDIAN_HALO, globalRepetitionDefault = 77))
 
         listOf(
             "palette", "custom_accent_hex", "custom_background_hex",
