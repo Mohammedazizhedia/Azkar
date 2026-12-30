@@ -127,3 +127,5 @@
 
 - [verify] Exact-head Kotlin, tests, Android-test compilation and lint requested for the Tasmee runtime integration. No APK or emulator.
 - Added the ONNX Runtime v1.28.0 MIT license notice to app assets. Hardened the Gradle dependency task so checksum validation cannot be skipped as up-to-date and the verified AAR is promoted atomically.
+
+- [verify] Run exact-head Kotlin, unit-test, Android-test compilation and lint checks for all Tasmee security changes. No APK/emulator.
