@@ -20,6 +20,7 @@ HF_REPOSITORY = "muhdur/tilawi-fastconformer-quran"
 MODEL_FILE = "fastconformer_full_mixed.onnx"
 CHECKSUMS_FILE = "SHA256SUMS"
 PINNED_REVISION = "e9448a0e84f3adb64c28b7a8db501dd8e0e59a84"
+PINNED_TANZIL_NOTICE_SHA256 = "d6969b1f032628ed72e8d06fd5cc976ae3b88f3348f08ff08458676f072a797d"
 TEXT_ASSETS = ("vocab.json", "quran_ctc_tokens.json", "quran.json", "TANZIL-NOTICE.txt")
 EXPECTED_VOCAB_SIZE = 1025
 EXPECTED_AYAH_COUNT = 6236
@@ -128,9 +129,9 @@ def main() -> None:
             # but its SHA256SUMS intentionally omits the notice file itself.
             # The immutable revision and the notice-content checks below are
             # retained, and the computed digest is recorded in our package manifest.
-            expected = None
+            expected = PINNED_TANZIL_NOTICE_SHA256
             publisher_checksum = False
-        if expected is not None and actual != expected:
+        if actual != expected:
             destination.unlink(missing_ok=True)
             raise RuntimeError(
                 f"{filename} SHA-256 mismatch: expected {expected}, received {actual}"
