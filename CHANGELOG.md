@@ -535,3 +535,8 @@
 - Audited the existing HomeDashboardScreen against the latest Deep Obsidian Matte decision.
 - Preserved one live Daily Plan card and one Quran resume card; duplicate daily-wird and last-read cards remain removed.
 - Confirmed shared palette and Home Studio integration. Exact-main CI passed (run 52725313960); device visual acceptance remains open. No APK/emulator.
+
+
+## 2026-12-30 — Home dashboard regression coverage
+- Added a stable Compose test tag and instrumentation assertions for the Home dashboard root and its main sections.
+- No new screen or route; visual/device acceptance remains pending. No APK/emulator.
