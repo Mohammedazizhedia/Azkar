@@ -200,8 +200,8 @@ object WidgetContentRotation {
 
 /**
  * Converts a legacy element-list widget into the unified canvas renderer.
- * Existing saved widgets are not migrated automatically; the user can preview
- * this conversion in Widget Studio before saving it.
+ * The configuration repository applies this conversion automatically on first
+ * access to a legacy saved instance, then persists the canvas representation.
  */
 fun DashboardWidgetConfig.toCanvasComposition(): DashboardWidgetConfig {
     val kinds = elements.flatMap { element ->

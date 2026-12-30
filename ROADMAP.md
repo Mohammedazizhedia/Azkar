@@ -864,3 +864,13 @@
 - Migration is persisted immediately and is covered by Android instrumentation assertions. New saves are normalized to canvas compositions, and a widget with no stored configuration receives a canvas-based default.
 - The legacy renderer remains as a defensive compatibility fallback until the user confirms launcher appearance on the target phone and Huawei MatePad/HarmonyOS environment. It is not a second registered widget or provider.
 - Exact-main verification is required for this migration change. Instrumentation execution and physical launcher acceptance remain open; no APK or emulator was produced.
+
+
+## Widget Factory merge gate update — 2026-12-30
+- [x] Existing legacy widget configurations migrate automatically on first access and are persisted as canvas compositions.
+- [x] New repository saves are normalized to canvas; new widget instances and templates start in canvas mode.
+- [x] Migration regression coverage checks preserved AppWidget ID, selected content, linked counter, layout, theme, digits, Hijri adjustment, seconds, and background settings.
+- [x] One registered receiver and one native widget runtime remain; no duplicate provider is introduced.
+- [ ] Exact-main unit tests, Android test compilation, debug/release compilation, and lint for this migration commit.
+- [ ] Run Android instrumentation and verify launcher behavior on the Huawei MatePad/HarmonyOS target and a phone only after user approval.
+- [ ] Remove the now-defensive compatibility renderer only after device acceptance confirms migrated instances render correctly. No APK is required for this gate.

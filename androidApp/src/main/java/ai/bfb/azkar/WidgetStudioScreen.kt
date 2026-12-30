@@ -782,12 +782,6 @@ internal fun WidgetStudioScreen(
                             FilterChip(config!!.canvasLayoutMode == WidgetCanvasLayoutMode.FREEFORM, { config = config!!.copy(canvasLayoutMode = WidgetCanvasLayoutMode.FREEFORM) }, label = { Text("تحريك حر") })
                             TextButton(onClick = { config = config!!.copy(canvasCompositionEnabled = true, canvasElements = emptyList()); selectedCanvasElementId = null }) { Text("فارغة") }
                         }
-                        if (!config!!.canvasCompositionEnabled) {
-                            TextButton(onClick = {
-                                config = config!!.toCanvasComposition()
-                                selectedCanvasElementId = config!!.canvasElements.firstOrNull()?.id
-                            }) { Text("نقل عناصر الويدجت الحالية إلى المصنع") }
-                        }
                         if (config!!.canvasLayoutMode == WidgetCanvasLayoutMode.FREEFORM) {
                             Text(
                                 "التحريك الحر يدعم التداخل والطبقات؛ قد تختلف الأبعاد الظاهرة قليلًا حسب حجم الويدجت ومشغّل الشاشة.",
