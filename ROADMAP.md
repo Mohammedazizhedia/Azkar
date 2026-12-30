@@ -683,3 +683,6 @@
 - [x] Replace fixed hex gradient colors in the shared geometric canvas with the caller-provided background/surface roles.
 - [x] Route Prayer, Quran reader, and appointments canvas backgrounds directly through their supplied palette values.
 - [ ] Verify exact-main Kotlin compilation, unit tests, Android test compilation, and lint.
+
+- [x] Remove implicit Obsidian/Aurora palette shortcuts from the shared visual-token API; callers must supply the active theme identity or resolved palette.
+- [ ] Compile exact main and repair any call sites exposed by the API cleanup.

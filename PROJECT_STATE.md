@@ -629,3 +629,5 @@
 - Exact-main verification is pending. No APK or emulator.
 
 - Follow-up palette cleanup: the shared geometric canvas gradient now interpolates the caller-provided background and surface colors instead of embedding fixed dark/light hex colors. Prayer, Quran reader, and appointments pass their own resolved surface role; the fallback canvas paints the supplied background directly.
+
+- Removed fixed-theme resolver shortcuts from `AzkarVisualTokens`: palette/color helpers now require an explicit `ThemeId` and resolve through `paletteFor`; gradient and background helpers receive the resolved `Palette`. The separate `colorsA`/`paletteA` fixed Aurora path is no longer exposed.

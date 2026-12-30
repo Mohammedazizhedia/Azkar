@@ -249,25 +249,29 @@ internal object AzkarVisualTokens {
         gold = accent
     )
 
-    fun colors(isDark: Boolean): Colors = paletteFor(ThemeId.OBSIDIAN_HALO, isDark).toColors()
-    fun colorsA(isDark: Boolean): Colors = paletteFor(ThemeId.AURORA_A, isDark).toColors()
-    fun paletteA(isDark: Boolean): Palette = paletteFor(ThemeId.AURORA_A, isDark)
-    fun palette(isDark: Boolean): Palette = paletteFor(ThemeId.OBSIDIAN_HALO, isDark)
+    /** Compatibility entry point that still requires the active theme identity. */
+    fun colors(
+        themeId: ThemeId,
+        isDark: Boolean,
+        customization: ThemePaletteCustomization? = null
+    ): Colors = paletteFor(themeId, isDark, customization).toColors()
 
-    fun primaryGradient(isDark: Boolean): Brush {
-        val c = colors(isDark)
-        return Brush.linearGradient(listOf(c.primary, c.secondary))
-    }
+    /** Palette access always resolves through the selected theme and its saved variant overrides. */
+    fun palette(
+        themeId: ThemeId,
+        isDark: Boolean,
+        customization: ThemePaletteCustomization? = null
+    ): Palette = paletteFor(themeId, isDark, customization)
 
-    fun screenGlow(isDark: Boolean): Brush {
-        val c = colors(isDark)
-        return Brush.linearGradient(listOf(c.background, c.surface, c.background))
-    }
+    fun primaryGradient(palette: Palette): Brush =
+        Brush.linearGradient(listOf(palette.accent, palette.secondary))
 
-    fun Modifier.auroraBackground(isDark: Boolean, baseBackground: Color? = null): Modifier {
-        val c = colors(isDark)
+    fun screenGlow(palette: Palette): Brush =
+        Brush.linearGradient(listOf(palette.background, palette.surface, palette.background))
+
+    fun Modifier.auroraBackground(palette: Palette, baseBackground: Color? = null): Modifier {
         // Keep screen backgrounds opaque and stable. Accent colors remain on
         // components and borders rather than being painted as a full-screen haze.
-        return background(baseBackground ?: c.background)
+        return background(baseBackground ?: palette.background)
     }
 }

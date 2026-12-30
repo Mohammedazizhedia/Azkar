@@ -491,3 +491,5 @@
 - Kept the default app-theme inheritance behavior and independent palette option unchanged. Exact-main CI pending; no APK or emulator.
 
 - Replaced hardcoded dark/light gradient colors in the shared geometric canvas with the active caller's background and surface colors; updated Prayer, Quran reader, and appointments call sites.
+
+- Removed fixed Obsidian/Aurora resolver shortcuts from `AzkarVisualTokens`; remaining palette helpers require an explicit theme identity or an already-resolved palette.
