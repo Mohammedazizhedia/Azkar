@@ -429,3 +429,4 @@
 - Added `QuranTasmeeModelContract` with exact input/output tensor names, 16 kHz sample rate and 1,025 CTC classes.
 - CTC blank token is explicitly pinned to ID 1024 rather than inferred from vocabulary contents.
 - Added unit tests for tensor shape and PCM validation. No ONNX session is connected yet.
+- Exact-head CI requested for Pass 85: domain tests, Kotlin compilation, Android test compilation and lint only. No APK or emulator.
