@@ -46,6 +46,8 @@ class QuranTasmeeAsrRecognitionService(context: Context) {
             val windows = QuranTasmeeAudioWindowPlanner.plan(pcm.size)
             require(windows.isNotEmpty()) { "التسجيل لا يحتوي على مقطع صالح للتسميع." }
             val chunkTexts = ArrayList<String>(windows.size)
+            val chunkMatches = ArrayList<QuranTasmeeVerseMatcher.SpanMatch>(windows.size)
+            val matcher = QuranTasmeeVerseMatcher()
             for (window in windows) {
                 val output = onnx.infer(pcm.copyOfRange(window.startInclusive, window.endExclusive))
                 val decoded = ctcDecoder.decode(
@@ -53,11 +55,18 @@ class QuranTasmeeAsrRecognitionService(context: Context) {
                     output.timeSteps,
                     output.vocabularySize
                 )
-                if (decoded.text.isNotBlank()) chunkTexts += decoded.text
+                if (decoded.text.isNotBlank()) {
+                    chunkTexts += decoded.text
+                    matcher.locateConsecutive(decoded.text, loaded.verses)?.let(chunkMatches::add)
+                }
             }
             val transcript = QuranTasmeeTranscriptStitcher.stitch(chunkTexts)
             require(transcript.isNotBlank()) { "تعذر استخراج نص واضح من التلاوة. أعد التسجيل بصوت أوضح." }
-            val match = QuranTasmeeVerseMatcher().locateConsecutive(transcript, loaded.verses)
+            val match = if (chunkMatches.size == chunkTexts.size) {
+                QuranTasmeeSpanMatchStitcher.stitch(chunkMatches, loaded.verses)
+            } else {
+                null
+            }
             RecognitionResult(
                 transcript = transcript,
                 match = match,
