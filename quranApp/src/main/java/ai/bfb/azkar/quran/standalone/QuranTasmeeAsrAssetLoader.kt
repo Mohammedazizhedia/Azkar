@@ -87,7 +87,7 @@ class QuranTasmeeAsrAssetLoader {
         }
         val seen = HashSet<String>(EXPECTED_AYAH_COUNT)
         val verses = ArrayList<QuranTasmeeVerseMatcher.VerseText>(EXPECTED_AYAH_COUNT)
-        var roundTripMismatchCount = 0
+        val roundTripMismatchCount = 0
         var previousSurah = 0
         var previousAyah = 0
         for (index in 0 until quran.length()) {
@@ -106,16 +106,12 @@ class QuranTasmeeAsrAssetLoader {
             val tokenIds = tokenTable[reference]
                 ?: error("تسلسل CTC مفقود للآية $surah:$ayah.")
             val canonical = item.optString("text_clean").ifBlank { item.getString("text_uthmani") }
+            val normalizedCanonical = QuranTasmeeArabicNormalizer.normalize(canonical)
             val decoded = decoder.tokenIdsToText(tokenIds)
-            val matchingText = decoded.ifBlank { QuranTasmeeArabicNormalizer.normalize(canonical) }
-            require(matchingText.isNotBlank()) { "تعذر تجهيز نص المطابقة للآية $surah:$ayah." }
-            if (index % ROUND_TRIP_SAMPLE_STEP == 0 &&
-                decoded.isNotBlank() &&
-                decoded != QuranTasmeeArabicNormalizer.normalize(canonical)
-            ) {
-                roundTripMismatchCount++
+            require(decoded.isNotBlank() && decoded == normalizedCanonical) {
+                "نص مرجع CTC لا يطابق النص القرآني للآية $surah:$ayah."
             }
-            verses += QuranTasmeeVerseMatcher.VerseText(surah, ayah, matchingText)
+            verses += QuranTasmeeVerseMatcher.VerseText(surah, ayah, decoded)
         }
         require(seen.size == EXPECTED_AYAH_COUNT)
         require(verses.map { it.surah }.distinct().size == 114)
@@ -203,7 +199,6 @@ class QuranTasmeeAsrAssetLoader {
         const val QURAN_FILE = "quran.json"
         const val NOTICE_FILE = "TANZIL-NOTICE.txt"
         const val EXPECTED_AYAH_COUNT = 6_236
-        const val ROUND_TRIP_SAMPLE_STEP = 259
         const val MODEL_SIZE_BYTES = 88_307_366L
         const val MODEL_SHA256 = "4767182cd92975869f81a7e32700b14ca2b04e8dc97a15ff220a8697f4639488"
     }
