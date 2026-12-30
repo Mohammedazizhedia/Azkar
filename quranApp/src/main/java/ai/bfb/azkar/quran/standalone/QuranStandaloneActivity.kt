@@ -1386,9 +1386,11 @@ class QuranStandaloneActivity : ComponentActivity() {
             recorder = activeRecorder
             activeRecorder.setAudioSource(MediaRecorder.AudioSource.MIC)
             activeRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            activeRecorder.setAudioChannels(1)
             activeRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-            activeRecorder.setAudioEncodingBitRate(128_000)
-            activeRecorder.setAudioSamplingRate(44_100)
+            activeRecorder.setAudioEncodingBitRate(64_000)
+            // New recordings match the pinned ASR input rate; older 44.1 kHz recordings are resampled locally.
+            activeRecorder.setAudioSamplingRate(16_000)
             activeRecorder.setOutputFile(output.absolutePath)
             activeRecorder.prepare()
             activeRecorder.start()
