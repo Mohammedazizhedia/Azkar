@@ -123,6 +123,7 @@ class DailyPlanAdhkarSaveButtonTest {
             assertEquals(dhikr.id, savedItem.canonicalContentId)
             assertEquals("07:30", savedItem.scheduledAt)
             assertEquals("test-group", savedItem.adhkarGroupId)
+            assertEquals(0, savedItem.completed)
             assertEquals(PlanPlacement.MORNING, savedRule.placement)
             assertEquals(PlanRecurrence.Daily, savedRule.recurrence)
         }
