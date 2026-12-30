@@ -189,3 +189,10 @@
 - No APK, emulator, or merge to `main`.
 
 - [verify] Run exact-head Kotlin tests, Android-test compilation, Kotlin Debug/Release compilation, and lint for the full-history Tasmee statistics correction. No APK or emulator.
+
+
+## Closed follow-up — deterministic Tanzil package validation
+- [x] CI now validates the exact commit-pinned Tanzil v1.1 package instead of downloading from the upstream TLS endpoint on every run.
+- [x] Validation checks payload hashes, metadata, all 6,236 ayahs, 114 surahs, 604 pages, 30 juz, 240 hizb quarters, and attribution before artifact publication.
+- [ ] Exact-head verification must pass before closing the statistics correction.
+- No APK, emulator, or merge to main.
