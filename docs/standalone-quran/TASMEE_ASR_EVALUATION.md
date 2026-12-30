@@ -65,3 +65,9 @@ Date: 2026-12-29
 - The job explicitly checks that `com.microsoft::MatMulNBits` is present in the config, then validates the resulting AAR contains only the ARM64 native library and Java classes. It records exact AAR bytes and SHA-256 as a CI artifact.
 - Runtime build job for run `52690063480` is currently in progress. No AAR size or successful build is claimed until the job completes and the artifact is verified.
 - No runtime dependency has been added to the app; no APK or emulator is built/run by this ASR audit workflow.
+
+
+### Pass 83 build attempt 1 — environment failure and correction
+- First ARM64 AAR attempt reached the official ONNX Runtime build script but failed before CMake/native compilation: the upstream v1.28.0 custom-build Dockerfile uses Ubuntu 20.04 / Python 3.8, while its Python helper uses PEP 585 annotations such as `set[str]`, unsupported by Python 3.8.
+- Corrected the CI-only build environment to Ubuntu 22.04 (Python 3.10) before invoking the pinned upstream builder. This is a build-environment compatibility fix; it does not modify the ONNX Runtime source or operator config.
+- Retry workflow run: `52690499231`; pending at the time of this record.
