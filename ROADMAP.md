@@ -686,3 +686,14 @@
 
 - [x] Remove implicit Obsidian/Aurora palette shortcuts from the shared visual-token API; callers must supply the active theme identity or resolved palette.
 - [ ] Compile exact main and repair any call sites exposed by the API cleanup.
+
+
+## Unified theme palette — closed
+- [x] One selected app theme and one resolved palette feed application surfaces and widgets by default.
+- [x] Remove implicit fixed Obsidian/Aurora palette resolver shortcuts; helpers require an explicit theme or resolved palette.
+- [x] Replace fixed shared canvas gradient colors with palette background/surface roles.
+- [x] Keep widget theme inheritance on by default, with a per-widget opt-out that preserves widget-local customizations.
+- [x] Audit active app Kotlin sources for removed helper references; verify compilation across source sets.
+- [x] Verify unit tests, Android test compilation, Kotlin compilation, and lint on main.
+- Quran-specific semantic colors and ornament palettes remain intentionally independent of the app theme.
+- Verification run: `52694761691` — success. No APK or emulator.

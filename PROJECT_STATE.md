@@ -631,3 +631,11 @@
 - Follow-up palette cleanup: the shared geometric canvas gradient now interpolates the caller-provided background and surface colors instead of embedding fixed dark/light hex colors. Prayer, Quran reader, and appointments pass their own resolved surface role; the fallback canvas paints the supplied background directly.
 
 - Removed fixed-theme resolver shortcuts from `AzkarVisualTokens`: palette/color helpers now require an explicit `ThemeId` and resolve through `paletteFor`; gradient and background helpers receive the resolved `Palette`. The separate `colorsA`/`paletteA` fixed Aurora path is no longer exposed.
+
+
+## Unified theme palette audit — verified (2026-12-30)
+- Removed implicit fixed Obsidian/Aurora resolver shortcuts from `AzkarVisualTokens`; color/palette access now requires the selected `ThemeId` and optional saved customization, while gradient/background helpers receive a resolved `Palette`.
+- Scanned the app's main Kotlin UI/source set for legacy palette helper references. Active screens resolve their palette from the selected app theme; no remaining calls to the removed fixed-theme helpers were found. Kotlin compilation also confirms there are no stale call sites across compiled source sets.
+- Replaced the shared Emerald Sanctuary canvas's hardcoded light/dark gradient endpoints with the caller-provided background and surface roles. Prayer, Quran reader, and appointments pass their resolved palette values.
+- Widget theme inheritance remains enabled by default with a per-widget opt-out. Quran-specific semantic colors and ornamental colors remain separate by design.
+- Verification: Android Verification and Release Candidate run `52694761691` passed, including unit tests, Android test compilation, Kotlin compilation, and lint. No APK or emulator was run.

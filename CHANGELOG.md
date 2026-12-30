@@ -493,3 +493,9 @@
 - Replaced hardcoded dark/light gradient colors in the shared geometric canvas with the active caller's background and surface colors; updated Prayer, Quran reader, and appointments call sites.
 
 - Removed fixed Obsidian/Aurora resolver shortcuts from `AzkarVisualTokens`; remaining palette helpers require an explicit theme identity or an already-resolved palette.
+
+
+## 2026-12-30 — Unified theme palette audit closed
+- Removed implicit fixed-theme palette shortcuts and routed shared screen gradients through active palette roles.
+- Widget theme inheritance remains default-on and can be disabled per widget.
+- Audited active app Kotlin sources; no stale references to removed palette helpers remain. Android Verification and Release Candidate run `52694761691` passed (unit tests, Android test compilation, Kotlin compilation, lint). No APK or emulator.
