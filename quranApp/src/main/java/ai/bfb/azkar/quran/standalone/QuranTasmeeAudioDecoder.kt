@@ -62,14 +62,15 @@ class QuranTasmeeAudioDecoder(
                         inputBuffer.clear()
                         val sampleSize = extractor.readSampleData(inputBuffer, 0)
                         val sampleTimeUs = extractor.sampleTime
-                        if (sampleSize < 0 || sampleTimeUs < 0 ||
-                            sampleTimeUs > maxDurationMillis * 1_000L
-                        ) {
+                        if (sampleSize < 0 || sampleTimeUs < 0) {
                             decoder.queueInputBuffer(
                                 inputIndex, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM
                             )
                             inputEnded = true
                         } else {
+                            require(sampleTimeUs <= maxDurationMillis * 1_000L) {
+                                "التسجيل أطول من الحد الآمن للتسميع. قسّم التلاوة إلى مقاطع أقصر."
+                            }
                             decoder.queueInputBuffer(inputIndex, 0, sampleSize, sampleTimeUs, 0)
                             extractor.advance()
                         }
