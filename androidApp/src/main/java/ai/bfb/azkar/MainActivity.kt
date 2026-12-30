@@ -59,6 +59,8 @@ import ai.bfb.azkar.domain.visibility.DhikrVisibilityOperation
 import ai.bfb.azkar.domain.visibility.DhikrVisibilityOperationKind
 import ai.bfb.azkar.domain.trash.TrashEntry
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
+import ai.bfb.azkar.data.weather.MetNoWeatherRepository
+import ai.bfb.azkar.data.weather.MetNoWeatherSnapshot
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.data.quranws.QuranWsPageStore
@@ -9056,6 +9058,40 @@ private fun HomeDashboardScreen(
 
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     val prayerSettings = remember(prayerRepository) { runCatching { prayerRepository.load() }.getOrNull() }
+    var weatherSnapshot by remember(prayerSettings?.latitude, prayerSettings?.longitude) {
+        mutableStateOf<MetNoWeatherSnapshot?>(null)
+    }
+    var weatherLoading by remember(prayerSettings?.latitude, prayerSettings?.longitude) {
+        mutableStateOf(false)
+    }
+    LaunchedEffect(prayerSettings?.latitude, prayerSettings?.longitude, prayerSettings?.locationLabel) {
+        val latitude = prayerSettings?.latitude
+        val longitude = prayerSettings?.longitude
+        if (latitude == null || longitude == null) {
+            weatherSnapshot = null
+            weatherLoading = false
+        } else {
+            weatherLoading = true
+            try {
+                weatherSnapshot = withContext(Dispatchers.IO) {
+                    MetNoWeatherRepository.load(context.applicationContext, latitude, longitude)
+                }
+                withContext(Dispatchers.IO) {
+                    MetNoWeatherRepository.refreshIfStale(
+                        context.applicationContext,
+                        latitude,
+                        longitude,
+                        prayerSettings.locationLabel
+                    )
+                }
+                weatherSnapshot = withContext(Dispatchers.IO) {
+                    MetNoWeatherRepository.load(context.applicationContext, latitude, longitude)
+                }
+            } finally {
+                weatherLoading = false
+            }
+        }
+    }
     var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
     fun operationalDateAt(instant: Instant): LocalDate? = runCatching {
         val zone = prayerSettings?.let { ZoneId.of(it.timeZoneId) } ?: ZoneId.systemDefault()
@@ -9337,6 +9373,94 @@ private fun HomeDashboardScreen(
                             }
                         }
                     }
+                }
+            }
+
+            // Shared MET Norway source: the app and native widgets read the same cached forecast.
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = tokens.surface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, tokens.line),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("الطقس", color = tokens.text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                weatherSnapshot?.locationLabel ?: prayerSettings?.locationLabel ?: "موقع غير محدد",
+                                color = tokens.muted,
+                                fontSize = 10.sp
+                            )
+                        }
+                        Text(
+                            weatherSnapshot?.let { "تحديث \${MetNoWeatherRepository.updatedLabel(it.fetchedAtEpochMillis)}" }
+                                ?: if (weatherLoading) "جار التحديث" else "MET Norway",
+                            color = tokens.muted,
+                            fontSize = 9.sp
+                        )
+                    }
+                    val currentWeather = weatherSnapshot?.current
+                    if (currentWeather != null) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("🌤️", fontSize = 30.sp)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    MetNoWeatherRepository.temperatureLabel(currentWeather.temperatureC),
+                                    color = tokens.text,
+                                    fontSize = 27.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                                Text(
+                                    MetNoWeatherRepository.conditionArabic(currentWeather.symbolCode),
+                                    color = tokens.muted,
+                                    fontSize = 11.sp
+                                )
+                            }
+                            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    "الرطوبة \${currentWeather.humidityPercent?.toInt()?.let { "$it%" } ?: "—"}",
+                                    color = tokens.muted,
+                                    fontSize = 10.sp
+                                )
+                                Text(
+                                    "الرياح \${MetNoWeatherRepository.windKmhLabel(currentWeather.windSpeedMps)}",
+                                    color = tokens.muted,
+                                    fontSize = 10.sp
+                                )
+                            }
+                        }
+                        weatherSnapshot.nextDays.firstOrNull()?.let { day ->
+                            Text(
+                                "اليوم: \${day.minimumC.toInt()}° / \${day.maximumC.toInt()}°  •  توقعات وليست قراءة محطة مباشرة",
+                                color = tokens.muted,
+                                fontSize = 9.sp
+                            )
+                        }
+                    } else {
+                        Text(
+                            when {
+                                prayerSettings?.latitude == null || prayerSettings.longitude == null ->
+                                    "اضبط موقع مواقيت الصلاة بإحداثياته لعرض حالة الطقس."
+                                weatherLoading -> "جار تحميل حالة الطقس من المصدر المشترك…"
+                                else -> "الطقس غير متاح حاليًا؛ سيُعاد التحديث عند فتح التطبيق مع توفر الاتصال."
+                            },
+                            color = tokens.muted,
+                            fontSize = 10.sp
+                        )
+                    }
+                    Text("المصدر: MET Norway • تُحفظ آخر نشرة ناجحة للاستخدام دون اتصال", color = tokens.muted, fontSize = 8.sp)
                 }
             }
 
