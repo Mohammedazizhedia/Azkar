@@ -95,3 +95,4 @@ Date: 2026-12-29
 - Added Android `MediaExtractor`/`MediaCodec` decoding for the existing private M4A/AAC files. It keeps audio on-device, enforces a three-minute/64 MiB safety bound, downmixes without a duplicate PCM byte copy, resamples, and rejects silence before inference.
 - New recordings now request mono 16 kHz AAC at 64 kbps, matching the model input rate and reducing storage. Older 44.1 kHz recordings are decoded and resampled locally.
 - The decoder is not yet called by the recording-save flow; inference and UI remain pending. No device test or APK.
+- Recording now prefers mono 16 kHz AAC/64 kbps and falls back to mono 44.1 kHz AAC/96 kbps if the device encoder rejects 16 kHz; the decoder detects the actual stream rate and resamples locally.
