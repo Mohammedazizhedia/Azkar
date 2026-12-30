@@ -499,3 +499,11 @@
 - [ ] Connect inference, CTC decoding, multi-ayah matching, and word judging to the saved recording review flow.
 - [ ] Verify model inference with held-out recitations and later device acceptance on supported ARM64 devices.
 - No APK/emulator until explicitly requested.
+
+
+## Pass 90 — ASR data bundle verification
+- [x] Add runtime asset loader for pinned vocabulary, CTC token table and canonical verse data.
+- [x] Verify model SHA-256/size, 6,236 ordered ayahs, 114 surahs, CTC sequence coverage and token ID ranges before use.
+- [ ] Extend the build workflow to produce a signed, reproducible optional package containing model, data assets and the reduced ARM64 runtime.
+- [ ] Add resumable user-initiated install, atomic promote, update and remove to the existing Downloads center.
+- [ ] Connect the loader/runner to recording review and validate against upstream golden recitations.
