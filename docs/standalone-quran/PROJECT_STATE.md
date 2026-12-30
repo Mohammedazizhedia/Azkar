@@ -407,3 +407,9 @@
 - Workflow run `52690063480`: model audit passed; custom Android AAR build is still in progress. No output size or success claimed yet.
 - Runtime remains separate from the app dependency graph until the AAR is verified. No APK/emulator/device test.
 - Exact-head validation requested for Pass 82: unit tests, Kotlin compilation, Android test compilation and lint only; no APK or emulator.
+
+
+### Pass 83 — first build attempt diagnosis
+- First custom AAR build failed before native compilation due to upstream ORT v1.28.0 Android Dockerfile selecting Ubuntu 20.04/Python 3.8; ORT helper code uses `set[str]` syntax requiring Python 3.9+.
+- CI now patches only the ephemeral build container base to Ubuntu 22.04/Python 3.10; pinned ORT source, model, and reduced operator config remain unchanged.
+- Retry run `52690499231` is pending. No runtime AAR produced yet.
