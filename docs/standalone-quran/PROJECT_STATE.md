@@ -391,3 +391,10 @@
 - Exact-head Android no-APK CI for the new Kotlin decoder tests is pending. Next: custom Android ORT build using the generated operator config, with special verification of `com.microsoft::MatMulNBits`; then wire local inference and word-level judge.
 - No APK, emulator, user-device model download or main merge.
 - Verification request: run exact-head Kotlin compilation, unit tests, Android test compilation and lint for Pass 81; no APK or emulator.
+
+
+## Pass 82 — Quran location and word-level feedback foundations (2026-12-30)
+- Added `QuranTasmeeVerseMatcher` to locate transcript fragments against supplied canonical ayah text with similarity and ambiguity-margin gates. Short/ambiguous inputs produce no match.
+- Added `QuranTasmeeAttemptJudge` for word alignment: exact matches, uncertain substitutions, internal omissions, insertions and unattempted tail. It withholds score when substitutions remain uncertain.
+- Added regression tests for matching and feedback edge cases. These classes are not wired to audio inference or UI yet.
+- Exact-head no-APK CI is required before treating this pass as verified. No APK/emulator/device tests.
