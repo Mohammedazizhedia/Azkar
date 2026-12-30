@@ -97,8 +97,11 @@ class QuranStandaloneDownloadRepository(context: Context) {
 
     fun enqueueTasmeeAsr() {
         val packageSize = QuranTasmeeAsrPackageContract.EXPECTED_SIZE_BYTES
-        require(packageSize in 1..QuranTasmeeAsrPackageContract.MAX_PACKAGE_BYTES) {
-            "حزمة التسميع لم تُنشر أو لم يُعتمد حجمها بعد."
+        require(
+            packageSize in 1..QuranTasmeeAsrPackageContract.MAX_PACKAGE_BYTES &&
+                QuranTasmeeAsrPackageContract.SHA256.matches(Regex("^[a-fA-F0-9]{64}$"))
+        ) {
+            "حزمة التسميع لم تُنشر أو لم يُعتمد حجمها وبصمتها بعد."
         }
         require(!isTasmeeAsrInstalled()) { "حزمة التسميع مثبتة بالفعل." }
         val available = StatFs(appContext.filesDir.absolutePath).availableBytes
