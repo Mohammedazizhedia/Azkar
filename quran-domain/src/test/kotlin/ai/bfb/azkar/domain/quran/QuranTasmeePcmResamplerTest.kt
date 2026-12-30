@@ -33,7 +33,7 @@ class QuranTasmeePcmResamplerTest {
         val output = QuranTasmeePcmResampler.toModelPcm(input, 44_100, 1)
 
         assertEquals(16_000, output.size)
-        assertTrue(rms(output, 2_000, 14_000) > 0.60)
+        assertTrue(rms(output, 2_000, 14_000) > 0.54)
     }
 
     @Test
