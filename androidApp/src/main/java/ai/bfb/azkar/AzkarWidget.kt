@@ -68,6 +68,7 @@ import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.background
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
@@ -562,7 +563,7 @@ class AzkarWidget : GlanceAppWidget() {
                         .background(ColorProvider(palette.background.copy(alpha = backgroundAlpha)))
                         .padding(outerWidgetPadding)
                 },
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = if (hasCanvasComposition) Alignment.Top else Alignment.CenterVertically,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 var previousCanvasRowBottom = 0
@@ -573,17 +574,33 @@ class AzkarWidget : GlanceAppWidget() {
                         if (verticalGap > 0) Spacer(GlanceModifier.height(innerWidgetHeight * (verticalGap / 100f)))
                         previousCanvasRowBottom = maxOf(previousCanvasRowBottom, layoutRow.top + layoutRow.height)
                     }
-                    Row(modifier = GlanceModifier.fillMaxWidth()) {
-                    var previousCanvasRight = 0
-                    rowItems.forEach { (element, canvasElement) ->
-                    val leftGap = if (canvasElement != null) (canvasElement.x - previousCanvasRight).coerceAtLeast(0) else 0
-                    if (canvasElement != null && leftGap > 0) {
-                        Spacer(GlanceModifier.width(innerWidgetWidth * (leftGap / 100f)))
-                    }
-                    val effectiveWidth = if (canvasElement != null) {
-                        canvasElement.width.coerceAtMost((100 - maxOf(previousCanvasRight, canvasElement.x)).coerceAtLeast(1))
-                    } else 100
-                    val itemWidth = if (canvasElement != null) innerWidgetWidth * (effectiveWidth / 100f) else innerWidgetWidth
+                    Box(
+                        modifier = if (hasCanvasComposition) {
+                            GlanceModifier.fillMaxWidth().height(
+                                innerWidgetHeight * ((layoutRow?.height ?: 100).coerceIn(1, 100) / 100f)
+                            )
+                        } else GlanceModifier.fillMaxWidth(),
+                        contentAlignment = Alignment.TopStart
+                    ) {
+                    val orderedRowItems = if (hasCanvasComposition) {
+                        rowItems.sortedWith(
+                            compareBy<Pair<DashboardWidgetElement, WidgetCanvasElement?>> { it.second?.zIndex ?: 0 }
+                                .thenBy { it.second?.id.orEmpty() }
+                        )
+                    } else rowItems
+                    orderedRowItems.forEach { (element, canvasElement) ->
+                    val itemWidth = if (canvasElement != null) {
+                        innerWidgetWidth * (canvasElement.width.coerceIn(1, 100) / 100f)
+                    } else innerWidgetWidth
+                    val itemModifier = if (canvasElement != null && layoutRow != null) {
+                        GlanceModifier
+                            .padding(
+                                start = innerWidgetWidth * (canvasElement.x / 100f),
+                                top = innerWidgetHeight * ((canvasElement.y - layoutRow.top).coerceAtLeast(0) / 100f)
+                            )
+                            .width(itemWidth)
+                            .height(innerWidgetHeight * (canvasElement.height.coerceIn(1, 100) / 100f))
+                    } else GlanceModifier.width(itemWidth)
                     val elementOpacity = (canvasElement?.opacityPercent ?: 100).coerceIn(0, 100) / 100f
                     val elementForeground = (canvasElement?.textColorArgb?.let { Color(it) } ?: palette.foreground).copy(alpha = elementOpacity)
                     val elementAccent = (canvasElement?.textColorArgb?.let { Color(it) } ?: palette.accent).copy(alpha = elementOpacity)
@@ -596,7 +613,7 @@ class AzkarWidget : GlanceAppWidget() {
                         LocalWidgetTextWidth provides itemWidth
                     ) {
                     Column(
-                        modifier = GlanceModifier.width(itemWidth)
+                        modifier = itemModifier
                             .background(ColorProvider(elementBackground))
                             .padding(
                                 horizontal = if (config?.layout == DashboardWidgetLayout.COMPACT) 7.dp else 10.dp,
@@ -957,13 +974,11 @@ class AzkarWidget : GlanceAppWidget() {
                     }
                     }
                     }
-                    if (canvasElement != null) previousCanvasRight = maxOf(previousCanvasRight, canvasElement.x + effectiveWidth)
                     }
-                    if (hasCanvasComposition && previousCanvasRight < 100) {
-                        Spacer(GlanceModifier.width(innerWidgetWidth * ((100 - previousCanvasRight) / 100f)))
-                    }
-                    }
-                    Spacer(GlanceModifier.height(if (config?.layout == DashboardWidgetLayout.COMPACT) 3.dp else 6.dp))
+                    Spacer(GlanceModifier.height(if (hasCanvasComposition) 0.dp else if (config?.layout == DashboardWidgetLayout.COMPACT) 3.dp else 6.dp))
+                }
+                if (hasCanvasComposition && previousCanvasRowBottom < 100) {
+                    Spacer(GlanceModifier.height(innerWidgetHeight * ((100 - previousCanvasRowBottom) / 100f)))
                 }
                 if (config == null) {
                     Text("افتح استوديو الويدجت لتخصيص هذه اللوحة", style = TextStyle(color = ColorProvider(palette.muted), fontSize = 9.sp))
