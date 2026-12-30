@@ -266,8 +266,10 @@ data class QuranTasmeeAttempt(
         require(scorePercent == null || scorePercent in 0..100)
         require(overallPercent == null || overallPercent in 0..100)
         require(wordFeedback.all { it.reference in references })
+        require(wordFeedback.map { it.passageWordIndex }.distinct().size == wordFeedback.size)
         require(
-            recognizedTranscript == null && wordFeedback.isEmpty() ||
+            recognizedTranscript == null && wordFeedback.isEmpty() &&
+                scorePercent == null && overallPercent == null ||
                 textComparisonStatus == TextComparisonStatus.ASSISTIVE_ONLY
         )
     }
