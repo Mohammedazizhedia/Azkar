@@ -742,3 +742,12 @@
 - [ ] Exact-main quality gate: unit tests, debug/release Kotlin compilation, Android test compilation, and lint must pass on this revision.
 - [ ] Android instrumentation execution and launcher visual acceptance on phone/tablet remain device-gated; not run without explicit approval.
 - [ ] No APK is part of this verification-only gate.
+
+
+## Widget Factory legacy-to-canvas convergence — 2026-12-30
+- New widget instances are initialized on the Widget Factory canvas renderer with a useful conversion of the established default elements.
+- Existing saved legacy widget configurations remain on the compatibility renderer until the user explicitly previews and saves the conversion in Widget Studio.
+- Added an explicit persisted canvas-mode flag so an intentionally empty canvas stays empty instead of silently falling back to the legacy element list.
+- Added a deterministic conversion for every legacy dashboard element, including prayer accountability, selected content, linked dhikr counter, Qibla, and Quran progress.
+- Old configuration records without the new flag remain readable and retain their previous rendering behavior.
+- Verification required on the exact resulting main revision; Android launcher visual acceptance remains device-gated. No APK or emulator in this change.

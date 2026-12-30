@@ -18,6 +18,7 @@ import ai.bfb.azkar.data.widget.SharedPreferencesWidgetContentLibrary
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.domain.quran.QuranOfflinePackage
 import ai.bfb.azkar.domain.widget.DashboardWidgetConfig
+import ai.bfb.azkar.domain.widget.toCanvasComposition
 import ai.bfb.azkar.domain.widget.WidgetDesign
 import ai.bfb.azkar.domain.widget.DashboardWidgetBackground
 import ai.bfb.azkar.domain.widget.DashboardWidgetElement
@@ -204,7 +205,7 @@ internal fun WidgetStudioScreen(
     var config by remember(selectedWidgetId) {
         mutableStateOf(
             if (initialConfigResult?.isFailure == true) null
-            else selectedWidgetId?.let { initialConfigResult?.getOrNull() ?: DashboardWidgetConfig(appWidgetId = it) }
+            else selectedWidgetId?.let { initialConfigResult?.getOrNull() ?: DashboardWidgetConfig(appWidgetId = it).toCanvasComposition() }
         )
     }
     val previewWidgetPalette = if (config?.followAppTheme != false) themePalette else independentWidgetPalette
@@ -678,7 +679,7 @@ internal fun WidgetStudioScreen(
                                             val loaded = runCatching { configs.load(id) }
                                             configError = loaded.exceptionOrNull()?.message
                                             config = if (loaded.isSuccess) {
-                                                loaded.getOrNull() ?: DashboardWidgetConfig(appWidgetId = id)
+                                                loaded.getOrNull() ?: DashboardWidgetConfig(appWidgetId = id).toCanvasComposition()
                                             } else null
                                             showWidgetMenu = false
                                         }
@@ -779,7 +780,13 @@ internal fun WidgetStudioScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             FilterChip(config!!.canvasLayoutMode == WidgetCanvasLayoutMode.SMART_GRID, { config = config!!.copy(canvasLayoutMode = WidgetCanvasLayoutMode.SMART_GRID) }, label = { Text("شبكة ذكية") })
                             FilterChip(config!!.canvasLayoutMode == WidgetCanvasLayoutMode.FREEFORM, { config = config!!.copy(canvasLayoutMode = WidgetCanvasLayoutMode.FREEFORM) }, label = { Text("تحريك حر") })
-                            TextButton(onClick = { config = config!!.copy(canvasElements = emptyList()); selectedCanvasElementId = null }) { Text("فارغة") }
+                            TextButton(onClick = { config = config!!.copy(canvasCompositionEnabled = true, canvasElements = emptyList()); selectedCanvasElementId = null }) { Text("فارغة") }
+                        }
+                        if (!config!!.canvasCompositionEnabled) {
+                            TextButton(onClick = {
+                                config = config!!.toCanvasComposition()
+                                selectedCanvasElementId = config!!.canvasElements.firstOrNull()?.id
+                            }) { Text("نقل عناصر الويدجت الحالية إلى المصنع") }
                         }
                         if (config!!.canvasLayoutMode == WidgetCanvasLayoutMode.FREEFORM) {
                             Text(
@@ -800,7 +807,7 @@ internal fun WidgetStudioScreen(
                                     OutlinedButton(onClick = {
                                         val i = config!!.canvasElements.size
                                         val added = WidgetCanvasElement(UUID.randomUUID().toString(), kind, (i % 2) * 50, ((i / 2) * 20).coerceAtMost(82), 50, 18, zIndex = i)
-                                        config = config!!.copy(canvasElements = config!!.canvasElements + added)
+                                        config = config!!.copy(canvasCompositionEnabled = true, canvasElements = config!!.canvasElements + added)
                                         selectedCanvasElementId = added.id
                                     }, modifier = Modifier.weight(1f)) { Text(canvasElementLabel(kind), fontSize = 10.sp) }
                                 }
@@ -1450,6 +1457,8 @@ private fun canvasElementLabel(kind: WidgetCanvasElementKind): String = when (ki
     WidgetCanvasElementKind.QURAN_VERSE -> "آية قرآنية"
     WidgetCanvasElementKind.QURAN_PROGRESS -> "تقدم الورد"
     WidgetCanvasElementKind.QIBLA -> "القبلة"
+    WidgetCanvasElementKind.PRAYER_ACCOUNTABILITY -> "محاسبة الصلاة"
+    WidgetCanvasElementKind.SELECTED_CONTENT -> "النصوص المختارة"
     WidgetCanvasElementKind.WEATHER -> "الطقس"
     WidgetCanvasElementKind.FREE_TEXT -> "نص حر"
     WidgetCanvasElementKind.DIVIDER -> "فاصل"

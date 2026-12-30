@@ -482,7 +482,7 @@ class AzkarWidget : GlanceAppWidget() {
         val useArabicDigits = config?.useArabicDigits ?: true
         val selectedTexts = config?.selectedContentIds.orEmpty()
             .mapNotNull { selectedId -> contentItems.firstOrNull { it.id == selectedId } }
-        val hasCanvasComposition = config?.canvasElements?.isNotEmpty() == true
+        val hasCanvasComposition = config?.canvasCompositionEnabled == true
         val canvasElements = config?.canvasElements.orEmpty().filter { it.visible }
         val quranPackage = if (canvasElements.any { it.kind == WidgetCanvasElementKind.QURAN_VERSE }) {
             withContext(Dispatchers.IO) { WidgetQuranPackageCache.load(context) }
@@ -511,6 +511,8 @@ class AzkarWidget : GlanceAppWidget() {
                     WidgetCanvasElementKind.DHIKR_COUNTER -> DashboardWidgetElement.LINKED_COUNTER
                     WidgetCanvasElementKind.QURAN_PROGRESS -> DashboardWidgetElement.QURAN_WIRD_PROGRESS
                     WidgetCanvasElementKind.QIBLA -> DashboardWidgetElement.QIBLA_BEARING
+                    WidgetCanvasElementKind.PRAYER_ACCOUNTABILITY -> DashboardWidgetElement.PRAYER_ACCOUNTABILITY
+                    WidgetCanvasElementKind.SELECTED_CONTENT -> DashboardWidgetElement.SELECTED_TEXT
                     else -> DashboardWidgetElement.SELECTED_TEXT
                 }
                 legacy to canvas

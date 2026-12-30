@@ -123,6 +123,48 @@ class DashboardWidgetConfigTest {
         assertEquals(0, WidgetContentRotation.index(4, 900L, 60, true))
     }
 
+    @Test fun legacyWidgetElementsConvertToOneUnifiedCanvasComposition() {
+        val legacy = DashboardWidgetConfig(
+            appWidgetId = 77,
+            elements = DashboardWidgetElement.entries.toList(),
+            selectedContentIds = listOf("saved-dhikr", "saved-ayah")
+        )
+
+        val migrated = legacy.toCanvasComposition()
+
+        assertEquals(true, migrated.canvasCompositionEnabled)
+        assertEquals(
+            listOf(
+                WidgetCanvasElementKind.WEEKDAY,
+                WidgetCanvasElementKind.CLOCK,
+                WidgetCanvasElementKind.GREGORIAN_DATE,
+                WidgetCanvasElementKind.HIJRI_DATE,
+                WidgetCanvasElementKind.PRAYER_TIMES,
+                WidgetCanvasElementKind.NEXT_PRAYER,
+                WidgetCanvasElementKind.COUNTDOWN,
+                WidgetCanvasElementKind.PRAYER_ACCOUNTABILITY,
+                WidgetCanvasElementKind.SELECTED_CONTENT,
+                WidgetCanvasElementKind.DHIKR_COUNTER,
+                WidgetCanvasElementKind.QIBLA,
+                WidgetCanvasElementKind.QURAN_PROGRESS
+            ),
+            migrated.canvasElements.map { it.kind }
+        )
+        assertEquals(listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11), migrated.canvasElements.map { it.zIndex })
+        assertEquals(100, migrated.canvasElements.sumOf { it.height })
+        assertEquals(100, migrated.canvasElements.first().width)
+        assertEquals(100, migrated.canvasElements.last().x + migrated.canvasElements.last().width)
+    }
+
+    @Test fun enabledCanvasCanIntentionallyContainNoElements() {
+        val empty = DashboardWidgetConfig(appWidgetId = 78).copy(
+            canvasCompositionEnabled = true,
+            canvasElements = emptyList()
+        )
+        assertEquals(true, empty.canvasCompositionEnabled)
+        assertEquals(true, empty.canvasElements.isEmpty())
+    }
+
 }
 
 

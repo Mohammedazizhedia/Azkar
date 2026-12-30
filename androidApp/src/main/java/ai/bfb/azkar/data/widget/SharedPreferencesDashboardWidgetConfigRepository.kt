@@ -67,6 +67,7 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                             backgroundOpacityPercent = json.optInt("backgroundOpacityPercent", 78).coerceIn(20, 100),
                             templateId = json.optString("templateId").takeIf { it.isNotBlank() && it != "null" },
                             canvasLayoutMode = runCatching { WidgetCanvasLayoutMode.valueOf(json.optString("canvasLayoutMode", WidgetCanvasLayoutMode.SMART_GRID.name)) }.getOrDefault(WidgetCanvasLayoutMode.SMART_GRID),
+                            canvasCompositionEnabled = json.optBoolean("canvasCompositionEnabled", false),
                             canvasElements = json.optJSONArray("canvasElements")?.let { array -> (0 until array.length()).map { index ->
                                 val item = array.getJSONObject(index)
                                 WidgetCanvasElement(
@@ -118,6 +119,7 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                     .put("backgroundOpacityPercent", config.backgroundOpacityPercent)
                     .put("templateId", config.templateId ?: JSONObject.NULL)
                     .put("canvasLayoutMode", config.canvasLayoutMode.name)
+                    .put("canvasCompositionEnabled", config.canvasCompositionEnabled)
                     .put("canvasElements", JSONArray().also { values -> config.canvasElements.forEach { element ->
                         values.put(JSONObject()
                             .put("id", element.id).put("kind", element.kind.name)

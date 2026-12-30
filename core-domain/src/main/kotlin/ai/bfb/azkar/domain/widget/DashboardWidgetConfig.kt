@@ -14,7 +14,7 @@ enum class WidgetCanvasElementKind {
     CLOCK, WEEKDAY, GREGORIAN_DATE, HIJRI_DATE, CALENDAR_MONTH,
     PRAYER_TIMES, NEXT_PRAYER, COUNTDOWN,
     DHIKR_STATIC, DHIKR_ROTATING, DHIKR_COUNTER,
-    QURAN_VERSE, QURAN_PROGRESS, QIBLA, WEATHER,
+    QURAN_VERSE, QURAN_PROGRESS, QIBLA, WEATHER, PRAYER_ACCOUNTABILITY, SELECTED_CONTENT,
     FREE_TEXT, DIVIDER, SPACER
 }
 
@@ -121,6 +121,8 @@ data class DashboardWidgetConfig(
     val templateId: String? = null,
     val canvasLayoutMode: WidgetCanvasLayoutMode = WidgetCanvasLayoutMode.SMART_GRID,
     val canvasElements: List<WidgetCanvasElement> = emptyList(),
+    /** True when this instance is rendered by the Widget Factory, including an intentionally empty canvas. */
+    val canvasCompositionEnabled: Boolean = false,
     val arabicFontFamily: String? = null,
     val latinFontFamily: String? = null,
     val motionEnabled: Boolean = true,
@@ -193,4 +195,43 @@ object WidgetContentRotation {
         val interval = intervalSeconds.coerceIn(900, 86_400)
         return Math.floorDiv(epochSeconds, interval.toLong()).mod(itemCount.toLong()).toInt()
     }
+}
+
+
+/**
+ * Converts a legacy element-list widget into the unified canvas renderer.
+ * Existing saved widgets are not migrated automatically; the user can preview
+ * this conversion in Widget Studio before saving it.
+ */
+fun DashboardWidgetConfig.toCanvasComposition(): DashboardWidgetConfig {
+    val kinds = elements.flatMap { element ->
+        when (element) {
+            DashboardWidgetElement.ARABIC_WEEKDAY -> listOf(WidgetCanvasElementKind.WEEKDAY)
+            DashboardWidgetElement.CLOCK -> listOf(WidgetCanvasElementKind.CLOCK)
+            DashboardWidgetElement.GREGORIAN_DATE -> listOf(WidgetCanvasElementKind.GREGORIAN_DATE)
+            DashboardWidgetElement.HIJRI_DATE -> listOf(WidgetCanvasElementKind.HIJRI_DATE)
+            DashboardWidgetElement.PRAYER_TIMES -> listOf(WidgetCanvasElementKind.PRAYER_TIMES)
+            DashboardWidgetElement.NEXT_PRAYER -> listOf(WidgetCanvasElementKind.NEXT_PRAYER)
+            DashboardWidgetElement.COUNTDOWN -> listOf(WidgetCanvasElementKind.COUNTDOWN)
+            DashboardWidgetElement.PRAYER_ACCOUNTABILITY -> listOf(WidgetCanvasElementKind.PRAYER_ACCOUNTABILITY)
+            DashboardWidgetElement.SELECTED_TEXT -> listOf(WidgetCanvasElementKind.SELECTED_CONTENT)
+            DashboardWidgetElement.LINKED_COUNTER -> listOf(WidgetCanvasElementKind.DHIKR_COUNTER)
+            DashboardWidgetElement.QIBLA_BEARING -> listOf(WidgetCanvasElementKind.QIBLA)
+            DashboardWidgetElement.QURAN_WIRD_PROGRESS -> listOf(WidgetCanvasElementKind.QURAN_PROGRESS)
+        }
+    }
+    val count = kinds.size.coerceAtLeast(1)
+    val height = (100 / count).coerceAtLeast(1)
+    val converted = kinds.mapIndexed { index, kind ->
+        WidgetCanvasElement(
+            id = "legacy-${index}-${kind.name.lowercase()}",
+            kind = kind,
+            x = 0,
+            y = index * height,
+            width = 100,
+            height = if (index == count - 1) (100 - index * height).coerceAtLeast(1) else height,
+            zIndex = index
+        )
+    }
+    return copy(canvasElements = converted, canvasCompositionEnabled = true)
 }

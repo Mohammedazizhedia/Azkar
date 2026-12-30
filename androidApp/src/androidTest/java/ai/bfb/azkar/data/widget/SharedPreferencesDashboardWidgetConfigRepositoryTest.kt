@@ -56,6 +56,7 @@ class SharedPreferencesDashboardWidgetConfigRepositoryTest {
         val config = DashboardWidgetConfig(
             appWidgetId = 303,
             canvasLayoutMode = WidgetCanvasLayoutMode.FREEFORM,
+            canvasCompositionEnabled = true,
             canvasElements = listOf(
                 WidgetCanvasElement(
                     id = "prayer-panel",
@@ -92,4 +93,27 @@ class SharedPreferencesDashboardWidgetConfigRepositoryTest {
         assertEquals(null, repository.load(101))
         assertEquals(202, repository.load(202)?.appWidgetId)
     }
+    @Test fun oldSavedConfigurationWithoutCanvasFlagRemainsOnCompatibilityRenderer() {
+        val preferences = context.getSharedPreferences(
+            SharedPreferencesDashboardWidgetConfigRepository.PREFERENCES_NAME,
+            Context.MODE_PRIVATE
+        )
+        preferences.edit().putString(
+            "dashboard_widget_configs_v1",
+            """[{"appWidgetId":505,"layout":"STANDARD","theme":"FOLLOW_APP","elements":["CLOCK"],"selectedContentIds":[]}]"""
+        ).commit()
+
+        assertEquals(false, repository.load(505)?.canvasCompositionEnabled)
+    }
+
+    @Test fun explicitlyEmptyCanvasPersistsAsFactoryComposition() {
+        val config = DashboardWidgetConfig(
+            appWidgetId = 606,
+            canvasCompositionEnabled = true,
+            canvasElements = emptyList()
+        )
+        repository.save(config)
+        assertEquals(config, repository.load(606))
+    }
+
 }
