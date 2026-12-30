@@ -625,3 +625,6 @@
 - [x] Record the V1 source-set boundary and distinguish archived UI from retained lossless migration infrastructure.
 - [ ] Audit all remaining compatibility references and prove they are migration/read-only only; do not remove historical-data readers prematurely.
 - [ ] Verify exact-main unit tests, Android test compilation, Kotlin compilation and lint. No APK or emulator unless explicitly requested.
+
+
+<!-- [verify] Legacy/V1 isolation and root palette cleanup; no APK or emulator -->
