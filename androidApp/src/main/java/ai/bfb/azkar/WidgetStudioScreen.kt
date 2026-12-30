@@ -816,18 +816,23 @@ internal fun WidgetStudioScreen(
                                     config = config!!.copy(canvasElements = config!!.canvasElements + copy)
                                     selectedCanvasElementId = copy.id
                                 }) { Text("نسخ") }
-                                TextButton(
-                                    onClick = { config = config!!.copy(canvasElements = WidgetCanvasLayoutEngine.moveLayer(config!!.canvasElements, selected.id, 1)) },
-                                    enabled = config!!.canvasElements.any { it.zIndex > selected.zIndex }
-                                ) { Text("للأمام") }
-                                TextButton(
-                                    onClick = { config = config!!.copy(canvasElements = WidgetCanvasLayoutEngine.moveLayer(config!!.canvasElements, selected.id, -1)) },
-                                    enabled = config!!.canvasElements.any { it.zIndex < selected.zIndex }
-                                ) { Text("للخلف") }
                                 TextButton(onClick = {
                                     config = config!!.copy(canvasElements = config!!.canvasElements.filterNot { it.id == selected.id })
                                     selectedCanvasElementId = null
                                 }) { Text("حذف") }
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                TextButton(
+                                    onClick = { config = config!!.copy(canvasElements = WidgetCanvasLayoutEngine.moveLayer(config!!.canvasElements, selected.id, 1)) },
+                                    enabled = config!!.canvasElements.any { it.zIndex > selected.zIndex }
+                                ) { Text("إحضار للأمام") }
+                                TextButton(
+                                    onClick = { config = config!!.copy(canvasElements = WidgetCanvasLayoutEngine.moveLayer(config!!.canvasElements, selected.id, -1)) },
+                                    enabled = config!!.canvasElements.any { it.zIndex < selected.zIndex }
+                                ) { Text("إرسال للخلف") }
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(selected.visible, { visible -> config = config!!.copy(canvasElements = config!!.canvasElements.map { if (it.id == selected.id) it.copy(visible = visible) else it }) })
