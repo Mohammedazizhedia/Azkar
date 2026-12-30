@@ -390,3 +390,4 @@
 - Delivery architecture corrected for Android security: no arbitrary network-downloaded native libraries. Build a pinned, reduced-operator runtime into the app only after footprint/ABI proof; keep the 88 MB model and tokenizer/Quran assets optional, checksum-verified user downloads.
 - Exact-head Android no-APK CI for the new Kotlin decoder tests is pending. Next: custom Android ORT build using the generated operator config, with special verification of `com.microsoft::MatMulNBits`; then wire local inference and word-level judge.
 - No APK, emulator, user-device model download or main merge.
+- Verification request: run exact-head Kotlin compilation, unit tests, Android test compilation and lint for Pass 81; no APK or emulator.
