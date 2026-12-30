@@ -318,3 +318,9 @@
 - Corrected the expected passage-relative end offset for the five-word mid-ayah fragment (start 5, end 9 inclusive).
 - The reduced ONNX Runtime v1.28.0 AAR build succeeded: ARM64-only archive, 2,014,268 bytes, with `libonnxruntime.so` (4,628,064 bytes) and `libonnxruntime4j_jni.so` (107,568 bytes). This is build/package validation only, not model inference or device validation.
 - Exact-head no-APK CI requested after test corrections; no APK/emulator.
+
+
+## 2026-12-30 — Pass 89: optional ONNX runner foundation
+- Added an optional dynamically loaded ONNX runner using the pinned v1.28.0 API and ARM64 native runtime package. The runner checks the exact input/output contract and keeps the native runtime outside the base APK.
+- Confirmed the custom AAR build and inspected its ARM64-only contents and exact sizes.
+- Pending optional package installer, model/vocabulary asset validation, runtime inference, and recording-review integration. No device test or APK.
