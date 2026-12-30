@@ -48,8 +48,8 @@ class QuranTasmeeMatchingTest {
     @Test
     fun returnsTheWordOffsetForAFragmentThatStartsMidAyah() {
         val result = QuranTasmeeVerseMatcher().locate(
-            "أعطيناك الكوثر",
-            listOf(QuranTasmeeVerseMatcher.VerseText(108, 1, "إنا أعطيناك الكوثر"))
+            "أعطيناك الكوثر فصل",
+            listOf(QuranTasmeeVerseMatcher.VerseText(108, 1, "إنا أعطيناك الكوثر فصل لربك"))
         )
 
         assertNotNull(result)
