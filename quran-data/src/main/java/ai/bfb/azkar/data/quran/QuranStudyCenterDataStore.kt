@@ -165,6 +165,8 @@ class QuranStudyCenterDataStore(
             .take(limit)
     }
 
+    override suspend fun tasmeeAttemptCount(): Int = readList<QuranTasmeeAttempt>(TASMEE_ATTEMPTS).size
+
     override suspend fun saveTasmeeAttempt(attempt: QuranTasmeeAttempt) {
         updateList<QuranTasmeeAttempt>(TASMEE_ATTEMPTS) { old ->
             old.filterNot { it.id == attempt.id } + attempt
