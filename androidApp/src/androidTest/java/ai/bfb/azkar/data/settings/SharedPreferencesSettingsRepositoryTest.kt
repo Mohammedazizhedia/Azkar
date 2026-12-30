@@ -179,6 +179,28 @@ class SharedPreferencesSettingsRepositoryTest {
     }
 
     @Test
+    fun savingUnifiedThemeRetiresLegacyColorKeysWithoutTouchingOtherPreferences() {
+        preferences.edit()
+            .putInt("palette", 2)
+            .putString("custom_accent_hex", "#112233")
+            .putString("custom_background_hex", "#223344")
+            .putString("custom_text_hex_v1", "#334455")
+            .putString("custom_muted_text_hex_v1", "#445566")
+            .putString("custom_adhkar_text_hex_v1", "#556677")
+            .putInt("global_target", 77)
+            .commit()
+
+        repository.save(AppSettings(themeId = ThemeId.OBSIDIAN_HALO))
+
+        listOf(
+            "palette", "custom_accent_hex", "custom_background_hex",
+            "custom_text_hex_v1", "custom_muted_text_hex_v1", "custom_adhkar_text_hex_v1"
+        ).forEach { assertFalse("Legacy key should be retired: $it", preferences.contains(it)) }
+        assertEquals(ThemeId.OBSIDIAN_HALO, repository.load().themeId)
+        assertEquals(77, repository.load().globalRepetitionDefault)
+    }
+
+    @Test
     fun cardDesignPreferenceRoundTripsAndDefaultsToNewDesign() {
         assertEquals(AdhkarCardDesign.NEW, repository.load().accessibility.adhkarCardDesign)
         repository.save(AppSettings(accessibility = AccessibilitySettings(adhkarCardDesign = AdhkarCardDesign.CLASSIC)))

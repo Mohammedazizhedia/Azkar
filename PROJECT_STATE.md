@@ -641,3 +641,11 @@
 - Verification: Android Verification and Release Candidate run `52694761691` passed, including unit tests, Android test compilation, Kotlin compilation, and lint. No APK or emulator was run.
 
 - Classified the remaining literal colors during the UI inventory: editorial/review states and warning/error states are semantic status colors; Quran paper, Tajweed, selection/marker, difficult-word, and ornament colors belong to the Quran's independent reading/annotation controls; bubble palettes are explicit user-owned bubble-effect preferences; image scrims are readability overlays; gradient-picker rainbow/black/white values are color-selection controls. These are not competing global theme resolvers.
+
+
+## 2026-12-30 — إغلاق تدقيق استوديو المظهر والثيمات
+- معاينة محرر الألوان أصبحت تستخدم نفس `AzkarVisualTokens.paletteFor` مع قيم المسودة الحالية؛ المعاينة تتحدث قبل الحفظ ولا تنشئ مصدر ألوان موازيًا.
+- زر استعادة الألوان يعيد الوضع الحالي (فاتح أو داكن) فقط، ويحافظ على تخصيص الوضع الآخر للثيم نفسه.
+- أُضيف اختبار يثبت تقاعد مفاتيح HEX القديمة عند حفظ الإعدادات الموحدة مع الحفاظ على الإعدادات الأخرى مثل الهدف العام.
+- تظل ألوان المصحف/التجويد والتنبيهات الوظيفية وتخصيصات مظهر الفقاعات إعدادات دلالية أو محلية منفصلة، وليست مصدرًا بديلًا لألوان واجهات التطبيق.
+- تحقق Android CI مطلوب لهذا التغيير؛ لا APK ولا تشغيل محاكي ضمن هذه المرحلة.

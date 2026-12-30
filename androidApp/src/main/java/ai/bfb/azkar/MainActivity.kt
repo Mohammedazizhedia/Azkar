@@ -5537,6 +5537,16 @@ private fun AppearanceSheet(
                     OutlinedTextField(value = draftMuted, onValueChange = { draftMuted = it.uppercase(Locale.US).take(7) }, label = { Text("النص الثانوي") }, singleLine = true, isError = draftMuted.isNotEmpty() && !draftMuted.matches(Regex("^#[0-9A-Fa-f]{6}$")), modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(value = draftSecondary, onValueChange = { draftSecondary = it.uppercase(Locale.US).take(7) }, label = { Text("الزمردي العميق") }, singleLine = true, isError = draftSecondary.isNotEmpty() && !draftSecondary.matches(Regex("^#[0-9A-Fa-f]{6}$")), modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(value = draftTertiary, onValueChange = { draftTertiary = it.uppercase(Locale.US).take(7) }, label = { Text("الزمردي المتوسط") }, singleLine = true, isError = draftTertiary.isNotEmpty() && !draftTertiary.matches(Regex("^#[0-9A-Fa-f]{6}$")), modifier = Modifier.fillMaxWidth())
+                    val draftPalette = if (draftColorsValid) {
+                        val edited = ThemePaletteColors(draftBackground, draftSurface, draftAccent, draftText, draftMuted, draftSecondary, draftTertiary)
+                        val existing = themePaletteCustomizations[themeId]
+                        val draftCustomization = if (isDarkAppearance) {
+                            (existing ?: ThemePaletteCustomization(dark = edited)).copy(dark = edited)
+                        } else {
+                            (existing ?: ThemePaletteCustomization(light = edited)).copy(light = edited)
+                        }
+                        AzkarVisualTokens.paletteFor(themeId, isDarkAppearance, draftCustomization)
+                    } else themeBase
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Button(onClick = {
                             val edited = ThemePaletteColors(draftBackground, draftSurface, draftAccent, draftText, draftMuted, draftSecondary, draftTertiary)
@@ -5548,16 +5558,22 @@ private fun AppearanceSheet(
                             }
                             onThemePaletteCustomization(themeId, next)
                         }, enabled = draftColorsValid, modifier = Modifier.weight(1f)) { Text("حفظ ألوان الثيم") }
-                        OutlinedButton(onClick = { onThemePaletteCustomization(themeId, null) }, enabled = themeId in themePaletteCustomizations, modifier = Modifier.weight(1f)) { Text("استعادة الأصلي") }
+                        OutlinedButton(onClick = {
+                            val existing = themePaletteCustomizations[themeId]
+                            val remaining = existing?.let {
+                                if (isDarkAppearance) it.copy(dark = null) else it.copy(light = null)
+                            }?.takeIf { it.light != null || it.dark != null }
+                            onThemePaletteCustomization(themeId, remaining)
+                        }, enabled = activeThemeColors != null, modifier = Modifier.weight(1f)) { Text("استعادة ألوان الوضع الحالي") }
                     }
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(themeBase.background).padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(draftPalette.background).padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Column(Modifier.weight(1f)) {
-                            Text("عنوان البطاقة", color = themeBase.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text("نص ثانوي • عداد ٣٣ / ١٠٠", color = themeBase.muted, fontSize = 10.sp)
+                            Text("عنوان البطاقة", color = draftPalette.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("نص ثانوي • عداد ٣٣ / ١٠٠", color = draftPalette.muted, fontSize = 10.sp)
                         }
-                        Box(Modifier.size(13.dp).clip(CircleShape).background(themeBase.accent))
-                        Surface(color = themeBase.accent, shape = RoundedCornerShape(8.dp)) {
-                            Text("زر", color = bestOnColor(themeBase.accent), fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                        Box(Modifier.size(13.dp).clip(CircleShape).background(draftPalette.accent))
+                        Surface(color = draftPalette.accent, shape = RoundedCornerShape(8.dp)) {
+                            Text("زر", color = bestOnColor(draftPalette.accent), fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
                         }
                     }
                     Text("يُطبّق الاختيار على شاشات التطبيق مع الاحتفاظ بوضع الفاتح والداكن.", color = palette.muted, fontSize = 10.sp)

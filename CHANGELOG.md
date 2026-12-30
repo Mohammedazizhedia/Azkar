@@ -501,3 +501,11 @@
 - Audited active app Kotlin sources; no stale references to removed palette helpers remain. Android Verification and Release Candidate run `52694761691` passed (unit tests, Android test compilation, Kotlin compilation, lint). No APK or emulator.
 
 - Completed the remaining color-literal classification: semantic statuses, Quran reading/annotation colors, explicit bubble-effect palettes, image readability scrims, and color-picker control colors remain intentionally local rather than becoming alternate global theme sources.
+
+
+## 2026-12-30 — إغلاق تدقيق استوديو المظهر والثيمات
+- معاينة محرر الألوان أصبحت تستخدم نفس `AzkarVisualTokens.paletteFor` مع قيم المسودة الحالية؛ المعاينة تتحدث قبل الحفظ ولا تنشئ مصدر ألوان موازيًا.
+- زر استعادة الألوان يعيد الوضع الحالي (فاتح أو داكن) فقط، ويحافظ على تخصيص الوضع الآخر للثيم نفسه.
+- أُضيف اختبار يثبت تقاعد مفاتيح HEX القديمة عند حفظ الإعدادات الموحدة مع الحفاظ على الإعدادات الأخرى مثل الهدف العام.
+- تظل ألوان المصحف/التجويد والتنبيهات الوظيفية وتخصيصات مظهر الفقاعات إعدادات دلالية أو محلية منفصلة، وليست مصدرًا بديلًا لألوان واجهات التطبيق.
+- تحقق Android CI مطلوب لهذا التغيير؛ لا APK ولا تشغيل محاكي ضمن هذه المرحلة.
