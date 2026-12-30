@@ -82,11 +82,11 @@ class QuranTasmeeAttemptJudge {
                 }
                 Operation.OMIT -> if (relativeExpectedIndex!! <= lastAttempted) {
                     omissions++
-                    WordFeedback(expectedIndex, null, expected[expectedIndex], null,
+                    WordFeedback(expectedIndex, null, expected[expectedIndex!!], null,
                         Operation.OMIT, Status.APPARENT_OMISSION)
                 } else {
                     unattempted++
-                    WordFeedback(expectedIndex, null, expected[expectedIndex], null,
+                    WordFeedback(expectedIndex, null, expected[expectedIndex!!], null,
                         Operation.NOT_ATTEMPTED, Status.UNATTEMPTED)
                 }
                 Operation.INSERT -> {
