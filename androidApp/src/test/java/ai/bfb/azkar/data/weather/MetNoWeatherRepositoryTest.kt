@@ -10,7 +10,7 @@ import java.time.temporal.ChronoUnit
 class MetNoWeatherRepositoryTest {
     @Test
     fun parsesCurrentHourlyAndDailyForecasts() {
-        val now = Instant.now().truncatedTo(ChronoUnit.HOURS)
+        val now = Instant.parse("2026-12-30T10:00:00Z")
         val rows = (0..30).joinToString(",") { hour ->
             val time = now.plus(hour.toLong(), ChronoUnit.HOURS).toString()
             """{"time":"$time","data":{"instant":{"details":{"air_temperature":${20 + hour / 2.0},"relative_humidity":55,"wind_speed":3.0}},"next_1_hours":{"summary":{"symbol_code":"partlycloudy_day"},"details":{"precipitation_amount":0.1}}}}"""
