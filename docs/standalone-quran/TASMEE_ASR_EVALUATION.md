@@ -103,3 +103,11 @@ Date: 2026-12-29
 - Repeated phrase matches with multiple equally plausible start offsets are rejected rather than assigned an arbitrary word position.
 - Word-level judging accepts the detected start offset: words before the actual start are marked unattempted, not omissions. This avoids falsely penalizing a reciter who begins midway through an ayah.
 - Added regression tests for mid-ayah location, repeated-phrase ambiguity and pre-start word handling.
+
+
+## Pass 97 — reduced ARM64 runtime and first package build (2026-12-30)
+- The pinned ONNX Runtime v1.28.0 custom ARM64 AAR build completed successfully in workflow run 52730534234. AAR size: 2,014,268 bytes; SHA-256: e99887c9a1ce88eb5fbf78093044b3cc40075e60fa5b2ee1912fbeebd5999adc. The package assembler additionally verified that the AAR contains classes.jar, libonnxruntime.so and libonnxruntime4j_jni.so, and rejects non-ARM64 native entries.
+- The verified optional package was assembled: 94,445,500 bytes; SHA-256: a0f609aa25ede9fad1636b723cd54468c505c5d71fbca4bfcd92c54952443c54. GitHub prerelease tag: tasmee-asr-package-v1.0.0. This is a build artifact, not yet an app-enabled download.
+- Security boundary: do not pin/enable this package in the app while it contains executable native libraries and a Java runtime jar loaded from app-private downloaded files through DexClassLoader. Keep the current package contract disabled (size 0 / empty SHA) and do not claim install/inference acceptance.
+- Preferred delivery decision: ship the reduced runtime through the signed application installation/build dependency; keep only the acoustic model and text-side assets as explicitly user-initiated optional downloads. Next work must migrate the runner to the packaged ONNX API, split runtime from model/data package, and verify no runtime code is extracted or dynamically loaded from downloaded content.
+- No APK, emulator or device inference test. No merge to main.
