@@ -422,3 +422,4 @@
 - Added unit tests for audio gating, chunk planning/stitching, model compatibility and score semantics. Exact-head verification pending.
 - The current recorder stores AAC/M4A at 44.1 kHz; model input is raw mono 16 kHz float32 PCM. MediaCodec decoding/downsampling and ONNX session adapter are not implemented yet.
 - Exact-head verification requested for Pass 84: quran-domain tests, Kotlin compilation, Android test compilation and lint only. No APK or emulator.
+- Pass 84 exact-head CI run `52690973842` is queued for quran-domain tests, Kotlin compilation, Android test compilation and lint; APK and emulator jobs are not requested.
