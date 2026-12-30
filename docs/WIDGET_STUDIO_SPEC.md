@@ -317,3 +317,13 @@ The following implementation has superseded earlier partial-status notes:
 - The compatibility renderer remains temporarily as a defensive fallback. It may be retired only after migration and phone/tablet launcher acceptance are confirmed; Glance behavior can vary by launcher, especially freeform overlap, clipping, text baselines, resizing, and transparent backgrounds.
 - Remaining acceptance: execute Android instrumentation tests on a supported device/emulator only with user approval, and have the user verify the actual Huawei MatePad/HarmonyOS launcher plus a phone launcher. Do not claim device acceptance from compilation or unit tests.
 - No per-widget APK/export package is required: the current export target is the native Android widget runtime.
+
+
+## Widget Factory exact-main verification and merge gate — 2026-12-30
+- [x] Widget Factory source integration is already on `main` at `b31f11ba502a9c0db0063a25ab04dd8f020aa039`; no separate Widget Factory pull request remains to merge.
+- [x] Exact-main verification run `52788942234` succeeded: unit tests, Android test compilation, Kotlin debug/release compilation, and lint.
+- [x] One registered AppWidget receiver and one Jetpack Glance runtime remain; template geometry and battery component are included.
+- [x] Legacy saved configurations are automatically migrated and persisted as canvas compositions while preserving AppWidget IDs and saved settings.
+- [ ] Android instrumentation execution and launcher visual acceptance on Huawei MatePad/HarmonyOS plus a phone remain device-gated; they were not run in this verification run.
+- [ ] Keep the compatibility renderer until installed-widget behavior is accepted on real launchers. Do not delete this fallback based only on compilation/unit-test success.
+- No APK or emulator was produced for this verification gate.

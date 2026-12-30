@@ -790,3 +790,13 @@
 - Dedicated battery element is live through Android BatteryManager without adding a permission. Quran templates bind to the offline Quran verse selector; adhkar templates bind to the saved dhikr selector; custom text templates open the free-text property.
 - Instrumentation coverage checks template geometry, theme/background settings, battery/Quran/dhikr semantics, and that every catalog template produces valid canvas elements.
 - Exact-main verification is pending. No APK or emulator.
+
+
+## Widget Factory exact-main verification and merge gate — 2026-12-30
+- [x] Widget Factory source integration is already on `main` at `b31f11ba502a9c0db0063a25ab04dd8f020aa039`; no separate Widget Factory pull request remains to merge.
+- [x] Exact-main verification run `52788942234` succeeded: unit tests, Android test compilation, Kotlin debug/release compilation, and lint.
+- [x] One registered AppWidget receiver and one Jetpack Glance runtime remain; template geometry and battery component are included.
+- [x] Legacy saved configurations are automatically migrated and persisted as canvas compositions while preserving AppWidget IDs and saved settings.
+- [ ] Android instrumentation execution and launcher visual acceptance on Huawei MatePad/HarmonyOS plus a phone remain device-gated; they were not run in this verification run.
+- [ ] Keep the compatibility renderer until installed-widget behavior is accepted on real launchers. Do not delete this fallback based only on compilation/unit-test success.
+- No APK or emulator was produced for this verification gate.
