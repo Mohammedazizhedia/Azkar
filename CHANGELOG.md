@@ -660,3 +660,10 @@
 - [ ] Android instrumentation execution and launcher visual acceptance on Huawei MatePad/HarmonyOS plus a phone remain device-gated; they were not run in this verification run.
 - [ ] Keep the compatibility renderer until installed-widget behavior is accepted on real launchers. Do not delete this fallback based only on compilation/unit-test success.
 - No APK or emulator was produced for this verification gate.
+
+
+## 2026-12-30 — Widget Factory legacy editor cleanup and paused Build 48
+- Removed the obsolete legacy element-list/preset/reorder editor from Widget Studio. It edited the deprecated `elements` list while the active canvas renderer reads `canvasElements`, so it was a misleading parallel control surface.
+- Kept the legacy configuration fields, JSON reader, deterministic `toCanvasComposition()` migration, and defensive renderer fallback. These are still required to read and preserve installed users' old widget settings; they are not a second registered widget provider.
+- Reviewed the other fixes queued behind the cancelled Build 48: V13 Daily Plan group creation/linking and canonical membership validation, group-snapshot refresh after mutations, MET Norway weather/cache, group-header restore/reset controls, canonical theme propagation, and the approved Home dashboard are already present on `main`.
+- Build 48 remains paused by user instruction. No APK, signing, or emulator job is authorized until Widget Factory acceptance is complete.
