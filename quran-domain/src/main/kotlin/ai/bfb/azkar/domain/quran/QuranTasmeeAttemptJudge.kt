@@ -33,10 +33,15 @@ class QuranTasmeeAttemptJudge {
         val overallPercent: Int?
     )
 
-    fun judge(expectedText: String, recognizedText: String): Result {
+    fun judge(
+        expectedText: String,
+        recognizedText: String,
+        startExpectedWordIndex: Int = 0
+    ): Result {
         val expected = words(expectedText)
+        require(startExpectedWordIndex in 0..expected.size)
         val heard = words(recognizedText)
-        if (expected.isEmpty()) return Result(emptyList(), 0, 0, 0, 0, 0, null)
+        if (expected.isEmpty()) return Result(emptyList(), 0, 0, 0, 0, 0, null, null)
         if (heard.isEmpty()) {
             val untouched = expected.mapIndexed { index, word ->
                 WordFeedback(index, null, word, null, Operation.NOT_ATTEMPTED, Status.UNATTEMPTED)
@@ -44,7 +49,8 @@ class QuranTasmeeAttemptJudge {
             return Result(untouched, 0, 0, 0, 0, expected.size, null, null)
         }
 
-        val alignment = align(expected, heard)
+        val expectedSuffix = expected.drop(startExpectedWordIndex)
+        val alignment = align(expectedSuffix, heard)
         val lastAttempted = alignment.asSequence()
             .filter { it.operation == Operation.MATCH || it.operation == Operation.SUBSTITUTE }
             .mapNotNull(Alignment::expectedIndex)
@@ -55,8 +61,13 @@ class QuranTasmeeAttemptJudge {
         var insertions = 0
         var uncertain = 0
         var unattempted = 0
-        val feedback = alignment.map { item ->
-            val expectedIndex = item.expectedIndex
+        val prefixFeedback = expected.take(startExpectedWordIndex).mapIndexed { index, word ->
+            unattempted++
+            WordFeedback(index, null, word, null, Operation.NOT_ATTEMPTED, Status.UNATTEMPTED)
+        }
+        val alignedFeedback = alignment.map { item ->
+            val expectedIndex = item.expectedIndex?.plus(startExpectedWordIndex)
+            val relativeExpectedIndex = item.expectedIndex
             val heardIndex = item.recognizedIndex
             when (item.operation) {
                 Operation.MATCH -> {
@@ -69,7 +80,7 @@ class QuranTasmeeAttemptJudge {
                     WordFeedback(expectedIndex, heardIndex, expected[expectedIndex!!], heard[heardIndex!!],
                         Operation.SUBSTITUTE, Status.UNCERTAIN)
                 }
-                Operation.OMIT -> if (expectedIndex!! <= lastAttempted) {
+                Operation.OMIT -> if (relativeExpectedIndex!! <= lastAttempted) {
                     omissions++
                     WordFeedback(expectedIndex, null, expected[expectedIndex], null,
                         Operation.OMIT, Status.APPARENT_OMISSION)
@@ -94,7 +105,7 @@ class QuranTasmeeAttemptJudge {
         val overall = if (uncertain == 0 && overallDenominator > 0) {
             (100.0 * correct / overallDenominator).toInt()
         } else null
-        return Result(feedback, correct, omissions, insertions, uncertain, unattempted, score, overall)
+        return Result(prefixFeedback + alignedFeedback, correct, omissions, insertions, uncertain, unattempted, score, overall)
     }
 
     private fun words(text: String): List<String> =
