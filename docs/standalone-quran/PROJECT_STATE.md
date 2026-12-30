@@ -493,3 +493,11 @@
 - Added the optional ARM64 ASR entry to the existing Downloads center, including download/cancel/remove state and storage checks. No new download center or background/first-launch download.
 - Extended the pinned model audit to verify all five Hugging Face assets, 6,236 verse references, 114-surah ordering, vocabulary IDs and CTC table coverage; added a package assembler and release workflow. The package build/release has not completed yet.
 - No recording/review inference integration, APK, emulator or device validation yet.
+
+
+### Pass 92 — recording-to-review ASR pipeline (2026-12-30)
+- Added a service that decodes the private AAC/M4A recording to 16 kHz mono PCM, processes bounded 20-second windows with 2-second overlap, runs the optional ONNX model, CTC-decodes each window, stitches overlap text, then performs conservative consecutive-ayah matching.
+- Connected the saved recording flow: when the optional ASR package is installed, recognition runs locally after save. No audio/transcript is sent to a server. Without the package, the attempt remains NOT_RUN.
+- Added a mapper that scores only when the recognized span is fully inside the selected contiguous ayahs. Word feedback is mapped against the reader's canonical Hafs text; substitutions remain uncertain, and the original Quran display text is not modified.
+- The pinned model/text asset audit now passes. The custom ARM64 runtime AAR build is queued/in progress; package release and the app's pinned download size/SHA remain pending.
+- Exact-head no-APK CI required. No APK/emulator/device test; no main merge.
