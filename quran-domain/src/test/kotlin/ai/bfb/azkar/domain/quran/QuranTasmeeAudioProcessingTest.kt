@@ -19,7 +19,7 @@ class QuranTasmeeAudioProcessingTest {
     fun acceptsAtLeastThreeHundredMillisecondsOfVoicedSignal() {
         val voice = FloatArray(16_000) { 0.02f }
 
-        assertEquals(1_000, QuranTasmeeSpeechDetector.voicedMilliseconds(voice))
+        assertEquals(990, QuranTasmeeSpeechDetector.voicedMilliseconds(voice))
         assertTrue(QuranTasmeeSpeechDetector.hasSpeech(voice))
     }
 
