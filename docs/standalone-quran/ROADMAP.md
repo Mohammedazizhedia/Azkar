@@ -477,4 +477,15 @@
 - [x] Treat words before the detected start as unattempted rather than omissions.
 - [x] Add partial-start regression tests.
 - [ ] Exact-head tests/compilation/lint.
-- [ ] Extend locator to consecutive multi-ayah spans using the pinned Quran CTC reference table.
+- [x] Add bounded canonical-text matching across up to six consecutive ayahs, returning exact start/end ayah and word offsets with ambiguity rejection.
+- [ ] Add CTC reference-table-assisted candidate retrieval after optional ASR assets are installed; compare both paths against upstream goldens.
+
+
+
+## Pass 88 — consecutive-ayah transcript matching
+- [x] Add a bounded character n-gram shortlist and word-fragment matcher for consecutive ayahs within one surah (up to six ayahs).
+- [x] Return the actual start/end ayah and word offsets for partial starts and cross-ayah recitation.
+- [x] Reject ambiguous repeated starts and equal-scoring matches at different locations; do not infer cross-surah spans.
+- [ ] Exact-head Kotlin tests/compilation/lint.
+- [ ] Add CTC reference-table-assisted retrieval and run upstream golden/held-out recitation comparisons.
+- No APK, emulator or main merge.
