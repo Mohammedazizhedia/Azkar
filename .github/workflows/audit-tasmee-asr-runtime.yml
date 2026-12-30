@@ -117,6 +117,7 @@ jobs:
 
       - name: Assemble optional offline Tasmee ASR package
         run: |
+          set -euo pipefail
           python3 app/scripts/build_tasmee_asr_package.py \
             --assets-dir "$RUNNER_TEMP/tasmee-asr-audit" \
             --runtime-aar "$RUNNER_TEMP/tasmee-onnxruntime-android-arm64.aar" \
