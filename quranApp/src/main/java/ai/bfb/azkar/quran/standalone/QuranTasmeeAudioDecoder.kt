@@ -28,7 +28,7 @@ class QuranTasmeeAudioDecoder(
         require(recording.isFile && recording.length() > 0L) { "ملف التسجيل غير موجود أو فارغ." }
         val extractor = MediaExtractor()
         var decoder: MediaCodec? = null
-        val compressedPcm = ByteArrayOutputStream()
+        val compressedPcm = PcmAccumulator()
         var decoderStarted = false
         try {
             extractor.setDataSource(recording.absolutePath)
@@ -107,8 +107,8 @@ class QuranTasmeeAudioDecoder(
                 }
             }
 
-            val decoded = pcmBytesToFloat(compressedPcm.toByteArray(), pcmEncoding)
-            val modelPcm = QuranTasmeePcmResampler.toModelPcm(decoded, sampleRate, channelCount)
+            val decodedMono = compressedPcm.toMonoFloatArray(pcmEncoding, channelCount)
+            val modelPcm = QuranTasmeePcmResampler.toModelPcm(decodedMono, sampleRate, 1)
             require(QuranTasmeeSpeechDetector.hasSpeech(modelPcm)) {
                 "لم يتم رصد تلاوة واضحة في التسجيل. تأكد من مستوى الصوت ثم أعد المحاولة."
             }
@@ -121,23 +121,38 @@ class QuranTasmeeAudioDecoder(
         }
     }
 
-    private fun pcmBytesToFloat(bytes: ByteArray, encoding: Int): FloatArray {
-        val byteBuffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
-        return when (encoding) {
-            AudioFormat.ENCODING_PCM_16BIT -> {
-                require(bytes.size % 2 == 0) { "PCM16 buffer has an incomplete sample." }
-                val shortBuffer = byteBuffer.asShortBuffer()
-                FloatArray(shortBuffer.remaining()) { shortBuffer.get() / 32768f }
+    /** Converts directly from the accumulator's backing buffer to mono, avoiding a second PCM byte copy. */
+    private class PcmAccumulator : ByteArrayOutputStream() {
+        fun toMonoFloatArray(encoding: Int, channels: Int): FloatArray {
+            require(channels in 1..8)
+            val bytesPerSample = when (encoding) {
+                AudioFormat.ENCODING_PCM_16BIT -> 2
+                AudioFormat.ENCODING_PCM_FLOAT -> 4
+                AudioFormat.ENCODING_PCM_8BIT -> 1
+                else -> error("صيغة PCM الناتجة من مفكك الصوت غير مدعومة: $encoding")
             }
-            AudioFormat.ENCODING_PCM_FLOAT -> {
-                require(bytes.size % 4 == 0) { "Float PCM buffer has an incomplete sample." }
-                val floatBuffer = byteBuffer.asFloatBuffer()
-                FloatArray(floatBuffer.remaining()) { floatBuffer.get().coerceIn(-1f, 1f) }
+            val frameBytes = bytesPerSample * channels
+            require(count > 0 && count % frameBytes == 0) {
+                "Decoded PCM buffer does not contain complete audio frames."
             }
-            AudioFormat.ENCODING_PCM_8BIT -> FloatArray(bytes.size) { index ->
-                ((bytes[index].toInt() and 0xff) - 128) / 128f
+            val frames = count / frameBytes
+            val input = ByteBuffer.wrap(buf, 0, count).order(ByteOrder.LITTLE_ENDIAN)
+            val mono = FloatArray(frames) {
+                var sum = 0.0
+                repeat(channels) {
+                    val sample = when (encoding) {
+                        AudioFormat.ENCODING_PCM_16BIT -> input.short / 32768f
+                        AudioFormat.ENCODING_PCM_FLOAT -> input.float.coerceIn(-1f, 1f)
+                        AudioFormat.ENCODING_PCM_8BIT -> ((input.get().toInt() and 0xff) - 128) / 128f
+                        else -> error("Unsupported PCM encoding.")
+                    }
+                    sum += sample.toDouble()
+                }
+                (sum / channels).toFloat().coerceIn(-1f, 1f)
             }
-            else -> error("صيغة PCM الناتجة من مفكك الصوت غير مدعومة: $encoding")
+            buf = ByteArray(0)
+            count = 0
+            return mono
         }
     }
 
