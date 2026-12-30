@@ -44,8 +44,9 @@ internal fun widgetSystemFontFamily(preset: String?, arabic: Boolean): FontFamil
         FontFamily(Typeface.create("sans-serif-condensed", Typeface.NORMAL))
     WidgetFontPreset.ARABIC_MONO, WidgetFontPreset.LATIN_MONO -> FontFamily.Monospace
     WidgetFontPreset.ARABIC_CURSIVE, WidgetFontPreset.LATIN_CURSIVE -> FontFamily.Cursive
-    WidgetFontPreset.ARABIC_SYSTEM, WidgetFontPreset.LATIN_SYSTEM, null -> FontFamily.Default
-    else -> if (arabic) FontFamily.SansSerif else FontFamily.SansSerif
+    WidgetFontPreset.ARABIC_SYSTEM, WidgetFontPreset.LATIN_SYSTEM -> FontFamily.Default
+    null -> FontFamily.SansSerif
+    else -> FontFamily.SansSerif
 }
 
 @Composable
