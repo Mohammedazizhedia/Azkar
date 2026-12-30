@@ -171,3 +171,12 @@
 - [x] Exact-head verification passed on `6b2d286bcca64aa20caace152a91e4df19a20ab3`, run `52807073587` (Kotlin/tests/lint; APK and emulator jobs skipped).
 - [ ] Recitation downloads remain intentionally disabled until redistribution rights are documented per source/edition; streaming and locally held files remain separate.
 - [ ] Physical-device acceptance remains pending for phone/tablet, portrait/landscape, and Tasmee inference performance. No APK/emulator or merge to `main`.
+
+
+## Standalone Quran — implementation closure (2026-12-30)
+- [x] Close the source-level implementation pass and 16-center routing audit on `standalone-quran-app`; no duplicate legacy route was added.
+- [x] Record the latest successful code verification: run `52807073587` on `6b2d286bcca64aa20caace152a91e4df19a20ab3` (Kotlin/tests/lint passed; APK and emulator jobs skipped).
+- [ ] External acceptance only: user/device validation on phone and tablet in portrait/landscape, including reader viewport and touch mapping.
+- [ ] External acceptance only: profile Tasmee inference, memory, thermal, and battery behavior on supported physical devices.
+- [ ] Rights gate: enable recitation downloads only after redistribution rights are documented for each source/edition.
+- No APK, emulator, or merge to `main` is included in this closure.
