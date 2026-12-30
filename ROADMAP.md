@@ -180,3 +180,10 @@
 - [ ] External acceptance only: profile Tasmee inference, memory, thermal, and battery behavior on supported physical devices.
 - [ ] Rights gate: enable recitation downloads only after redistribution rights are documented for each source/edition.
 - No APK, emulator, or merge to `main` is included in this closure.
+
+
+## Statistics accuracy follow-up (2026-12-30)
+- [x] Separate complete Tasmee attempt count from the bounded recent-attempt query used by review UI.
+- [x] Update statistics wording to «محاولات التسميع» and show the full local-history total.
+- [ ] Pass exact-head Kotlin/tests/lint verification.
+- No APK, emulator, or merge to `main`.
