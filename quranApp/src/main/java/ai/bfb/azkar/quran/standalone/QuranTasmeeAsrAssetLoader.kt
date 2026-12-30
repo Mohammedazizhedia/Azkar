@@ -61,12 +61,17 @@ class QuranTasmeeAsrAssetLoader {
         val tokenKeys = tokenTableJson.keys()
         while (tokenKeys.hasNext()) {
             val key = tokenKeys.next()
+            val parts = key.split(":")
+            if (parts.size != 3 || parts[1] != parts[2]) continue
             val array = tokenTableJson.getJSONArray(key)
             val ids = List(array.length()) { index -> array.getInt(index) }
             require(ids.isNotEmpty() && ids.all { it in 0 until QuranTasmeeModelContract.VOCABULARY_SIZE }) {
                 "جدول CTC يحتوي على تسلسل رموز غير صالح: $key"
             }
             tokenTable[key] = ids
+        }
+        require(tokenTable.size == EXPECTED_AYAH_COUNT) {
+            "جدول CTC لا يغطي جميع الآيات الـ 6,236."
         }
 
         val quran = JSONArray(quranFile.readText(Charsets.UTF_8))
