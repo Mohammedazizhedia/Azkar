@@ -195,7 +195,7 @@ class SharedPreferencesSettingsRepositoryTest {
         listOf(
             "palette", "custom_accent_hex", "custom_background_hex",
             "custom_text_hex_v1", "custom_muted_text_hex_v1", "custom_adhkar_text_hex_v1"
-        ).forEach { assertFalse("Legacy key should be retired: $it", preferences.contains(it)) }
+        ).forEach { org.junit.Assert.assertFalse("Legacy key should be retired: $it", preferences.contains(it)) }
         assertEquals(ThemeId.OBSIDIAN_HALO, repository.load().themeId)
         assertEquals(77, repository.load().globalRepetitionDefault)
     }
