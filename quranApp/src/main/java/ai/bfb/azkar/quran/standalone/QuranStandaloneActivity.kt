@@ -827,9 +827,9 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         QuranTasmeeAsrPackageContract.SHA256.matches(Regex("^[a-fA-F0-9]{64}$"))
                                     add(QuranStandaloneDownloadEntry(
                                         id = id,
-                                        title = "محرك التسميع دون اتصال",
-                                        source = "Tilawi FastConformer • ONNX Runtime 1.28 • ARM64",
-                                        coverage = "تعرف محلي على التلاوة ومطابقة الآيات وتقييم الكلمات. لا يُرفع الصوت أو النص.",
+                                        title = "بيانات نموذج التسميع دون اتصال",
+                                        source = "Tilawi FastConformer • النموذج الصوتي — ARM64",
+                                        coverage = "حزمة بيانات اختيارية للنموذج فقط؛ محرك ONNX Runtime مضمّن داخل التطبيق. المعالجة محلية ولا يُرفع الصوت أو النص.",
                                         sizeLabel = if (packageReady) "%.1f MB".format(expectedBytes / (1024.0 * 1024.0)) else "قيد تجهيز الحزمة",
                                         status = when {
                                             installed -> "مثبتة • ${QuranTasmeeAsrPackageContract.VERSION}"
