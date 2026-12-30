@@ -846,3 +846,15 @@
 - Verification required on the exact resulting main revision; Android launcher visual acceptance remains device-gated. No APK or emulator in this change.
 - Compatibility refinement: saved canvas configurations created before the explicit mode flag are recognized from their non-empty `canvasElements` array; old legacy-only records remain on the compatibility renderer.
 - Legacy conversion allocates weighted vertical space so prayer times, accountability, Quran progress, selected content, and linked counters receive more room than compact date labels.
+
+## Widget Factory merge-readiness gate — 2026-12-30
+- [x] One registered AppWidget receiver and one native Glance runtime remain the installed-widget entry point.
+- [x] New widget instances and applied catalog templates use the Widget Factory canvas renderer.
+- [x] Legacy dashboard configurations have an explicit, previewable conversion covering every legacy element type.
+- [x] Existing saved canvas configurations without the new mode flag retain canvas rendering; legacy-only records retain compatibility rendering.
+- [x] An intentionally empty canvas is represented distinctly and does not fall back to legacy content.
+- [x] Domain and Android instrumentation coverage added for conversion, empty-canvas persistence, legacy compatibility, and template application.
+- [ ] Exact-main verification: unit tests, debug/release Kotlin compilation, Android test compilation, and lint.
+- [ ] Android instrumentation execution and launcher visual acceptance remain device-gated; do not run without explicit user approval.
+- [ ] Retire the compatibility renderer only after installed legacy instances have been migrated and phone/tablet acceptance is confirmed.
+- No APK or emulator is part of this verification gate.
