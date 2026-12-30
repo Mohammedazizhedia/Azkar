@@ -736,3 +736,10 @@
 - [x] Exact-main CI: unit tests, Android test compilation, Kotlin compilation, and lint passed (run 52725313960).
 - [ ] Add focused Home rendering/interaction regression coverage where practical.
 - [ ] Visual acceptance on phone and tablet: portrait/landscape, RTL, light/dark, large font, card density and touch targets. No APK until explicitly requested.
+
+
+## Home dashboard regression tests — 2026-12-30
+- [x] Add stable semantics tag to the existing Home dashboard root.
+- [x] Add Compose instrumentation assertions for the primary Home sections.
+- [ ] Compile and run instrumentation test on a device/emulator only after explicit approval; no APK/device run requested yet.
+- [ ] Complete phone/tablet visual acceptance for RTL, portrait/landscape, light/dark, and large font.
