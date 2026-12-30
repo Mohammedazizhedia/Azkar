@@ -158,6 +158,23 @@ jobs:
           name: tasmee-asr-optional-package-v1.0.0
           path: ${{ runner.temp }}/tasmee-asr-package
 
+      - name: Download separately pinned Android runtime artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tasmee-onnxruntime-android-arm64-v1.28.0
+          path: ${{ runner.temp }}/tasmee-android-runtime
+
+      - name: Validate separately delivered runtime artifact
+        run: |
+          set -euo pipefail
+          AAR="${{ runner.temp }}/tasmee-android-runtime/tasmee-onnxruntime-android-arm64.aar"
+          test -s "$AAR"
+          test "$(stat -c '%s' "$AAR")" = "2014268"
+          echo "e99887c9a1ce88eb5fbf78093044b3cc40075e60fa5b2ee1912fbeebd5999adc  $AAR" | sha256sum --check
+          unzip -Z1 "$AAR" | grep -Fx 'jni/arm64-v8a/libonnxruntime.so'
+          unzip -Z1 "$AAR" | grep -Fx 'jni/arm64-v8a/libonnxruntime4j_jni.so'
+          unzip -Z1 "$AAR" | grep -Fx 'classes.jar'
+
       - name: Publish versioned prerelease for explicit in-app downloads
         uses: softprops/action-gh-release@v2
         with:
@@ -172,8 +189,16 @@ jobs:
           files: |
             ${{ runner.temp }}/tasmee-asr-package/tasmee-asr-package.zip
             ${{ runner.temp }}/tasmee-asr-package/tasmee-asr-package-report.json
+            ${{ runner.temp }}/tasmee-android-runtime/tasmee-onnxruntime-android-arm64.aar
+            ${{ runner.temp }}/tasmee-android-runtime/tasmee-ort-build-report.txt
+            ${{ runner.temp }}/tasmee-android-runtime/tasmee-aar-contents.txt
           body: |
-            Optional on-device Quran recitation recognition package for ARM64 devices.
+            Optional on-device Quran recitation recognition assets for ARM64 devices.
+
+            - The reduced ONNX Runtime AAR is published as a separate, SHA-256-pinned build dependency; it must be included in the signed app build, never downloaded or dynamically loaded by the installed app.
+            - The large model and text-side assets remain optional and must require an explicit user action.
+            - The existing combined package is retained only as a CI/reproducibility artifact and is not enabled for in-app installation until the runtime is removed from that package.
+            - No audio or transcript is uploaded by the app.
 
             - Model: Tilawi FastConformer Quran, pinned revision e9448a0e84f3adb64c28b7a8db501dd8e0e59a84 (CC BY 4.0).
             - Quran text/CTC reference data: Tanzil Project (CC BY 3.0); original notice included.
