@@ -115,6 +115,10 @@ class QuranStandaloneActivity : ComponentActivity() {
                 val readerSettingsStore = remember { QuranStandaloneReaderSettingsStore(applicationContext) }
                 val readerLibraryStore = remember { QuranReaderLibraryStore(applicationContext, "quran_standalone_reader_library_v1") }
                 val scope = rememberCoroutineScope()
+                val asrRecognitionService = remember { QuranTasmeeAsrRecognitionService(applicationContext) }
+                DisposableEffect(asrRecognitionService) {
+                    onDispose { scope.launch { asrRecognitionService.close() } }
+                }
                 var plans by remember { mutableStateOf<List<QuranStudyPlan>>(emptyList()) }
                 var mastery by remember { mutableStateOf<List<QuranHifzMastery>>(emptyList()) }
                 var attempts by remember { mutableStateOf<List<ai.bfb.azkar.domain.quran.QuranTasmeeAttempt>>(emptyList()) }
@@ -1110,19 +1114,43 @@ class QuranStandaloneActivity : ComponentActivity() {
                                             it.status == QuranPlanStatus.ACTIVE
                                     }?.id
                                     scope.launch {
-                                        host.studyRepository.saveTasmeeAttempt(
-                                            QuranTasmeeAttempt(
-                                                planId = planId,
-                                                references = references,
-                                                privateRecordingLocation = file.absolutePath,
-                                                durationMillis = duration,
-                                                mistakes = emptyList(),
-                                                textComparisonStatus = TextComparisonStatus.UNAVAILABLE,
-                                                createdAtEpochMillis = System.currentTimeMillis()
-                                            )
+                                        val attempt = QuranTasmeeAttempt(
+                                            id = UUID.randomUUID().toString(),
+                                            planId = planId,
+                                            references = references,
+                                            privateRecordingLocation = file.absolutePath,
+                                            durationMillis = duration,
+                                            mistakes = emptyList(),
+                                            textComparisonStatus = TextComparisonStatus.NOT_RUN,
+                                            createdAtEpochMillis = System.currentTimeMillis()
                                         )
+                                        host.studyRepository.saveTasmeeAttempt(attempt)
                                         pendingTasmeeReferences = emptyList()
                                         refreshCenterData()
+
+                                        val asrInstalled = withContext(Dispatchers.IO) {
+                                            downloadRepository.isTasmeeAsrInstalled()
+                                        }
+                                        if (asrInstalled) {
+                                            runCatching {
+                                                asrRecognitionService.recognize(file)
+                                            }.onSuccess { recognition ->
+                                                runCatching {
+                                                    host.studyRepository.saveTasmeeAttempt(
+                                                        QuranTasmeeAttemptReviewMapper.apply(attempt, recognition)
+                                                    )
+                                                }.onFailure {
+                                                    host.studyRepository.saveTasmeeAttempt(
+                                                        attempt.copy(textComparisonStatus = TextComparisonStatus.UNAVAILABLE)
+                                                    )
+                                                }
+                                            }.onFailure {
+                                                host.studyRepository.saveTasmeeAttempt(
+                                                    attempt.copy(textComparisonStatus = TextComparisonStatus.UNAVAILABLE)
+                                                )
+                                            }
+                                            refreshCenterData()
+                                        }
                                     }
                                 }
                             }) { Text("إيقاف وحفظ") }
