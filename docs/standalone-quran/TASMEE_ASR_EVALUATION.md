@@ -80,3 +80,10 @@ Date: 2026-12-29
 - Extended the persisted Tasmee attempt schema with backward-compatible defaulted fields for local transcript, confidence, passage/overall scores and per-word feedback. The DataStore already ignores unknown keys and defaults new fields, preserving existing attempt records.
 - Added tests for silence gating, chunk coverage/overlap, stitching, legacy record decoding and feedback validation. Exact-head CI still required.
 - Existing recordings are AAC/M4A at 44.1 kHz. The model requires 16 kHz mono float32 PCM; Android MediaExtractor/MediaCodec decode and resampling remain the next integration task.
+
+
+## Pinned inference tensor contract — Pass 85 (2026-12-30)
+- Added a single source of truth for the ONNX tensor contract: `audio_signal` FLOAT32 `[1,N]`, `length` INT64 `[1]`, `log_probs` FLOAT32 `[1,T,1025]`, 16 kHz mono PCM.
+- Fixed the CTC blank ID to the model's documented value **1024**; it is no longer inferred from the largest vocabulary key.
+- Added validation/tests for audio samples, batch dimension, time dimension and the 1,025-token output width.
+- Exact-head CI verification is pending; this remains a contract layer only, not an inference runner.
