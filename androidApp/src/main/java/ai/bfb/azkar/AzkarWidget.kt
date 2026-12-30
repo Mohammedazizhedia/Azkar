@@ -27,6 +27,7 @@ import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
 import ai.bfb.azkar.domain.widget.WidgetCanvasElement
 import ai.bfb.azkar.domain.widget.WidgetCanvasElementKind
 import ai.bfb.azkar.domain.widget.WidgetCanvasLayoutEngine
+import ai.bfb.azkar.domain.widget.WidgetContentRotation
 import ai.bfb.azkar.domain.widget.WidgetContentKind
 import ai.bfb.azkar.domain.widget.PrayerCountdownCalculator
 import ai.bfb.azkar.domain.widget.PrayerDashboardPreferences
@@ -736,8 +737,13 @@ class AzkarWidget : GlanceAppWidget() {
                                         WidgetCanvasElementKind.DHIKR_ROTATING -> {
                                             val rotating = contentItems.filter { it.kind == WidgetContentKind.DHIKR }.sortedBy { it.sortOrder }
                                             if (rotating.isEmpty()) null else {
-                                                val interval = canvasElement.rotationIntervalSeconds.coerceAtLeast(900)
-                                                rotating[((Instant.now().epochSecond / interval) % rotating.size).toInt()]
+                                                val index = WidgetContentRotation.index(
+                                                    itemCount = rotating.size,
+                                                    epochSeconds = Instant.now().epochSecond,
+                                                    intervalSeconds = canvasElement.rotationIntervalSeconds,
+                                                    enabled = config?.motionEnabled != false
+                                                )
+                                                rotating[index]
                                             }
                                         }
                                         WidgetCanvasElementKind.DHIKR_STATIC -> canvasElement.contentId?.let { id ->

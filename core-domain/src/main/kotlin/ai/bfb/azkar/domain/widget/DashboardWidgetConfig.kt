@@ -144,3 +144,23 @@ interface WidgetDesignRepository {
     fun save(design: WidgetDesign)
     fun delete(id: String)
 }
+
+
+/** Deterministic slot selection for periodic widget content rotation. */
+object WidgetContentRotation {
+    /**
+     * Returns -1 when there is no content. Disabled rotation always selects the
+     * first item; enabled rotation advances in bounded 15-minute to 24-hour slots.
+     */
+    fun index(
+        itemCount: Int,
+        epochSeconds: Long,
+        intervalSeconds: Int,
+        enabled: Boolean
+    ): Int {
+        if (itemCount <= 0) return -1
+        if (!enabled) return 0
+        val interval = intervalSeconds.coerceIn(900, 86_400)
+        return Math.floorDiv(epochSeconds, interval.toLong()).mod(itemCount.toLong()).toInt()
+    }
+}

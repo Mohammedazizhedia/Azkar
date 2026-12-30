@@ -102,6 +102,16 @@ class DashboardWidgetConfigTest {
             DashboardWidgetConfig(appWidgetId = 1, hijriAdjustmentDays = 3)
         }
     }
+    @Test fun rotatingDhikrCanBeFrozenOrAdvancedByConfiguredInterval() {
+        assertEquals(-1, WidgetContentRotation.index(0, 0L, 900, true))
+        assertEquals(0, WidgetContentRotation.index(4, 0L, 900, false))
+        assertEquals(0, WidgetContentRotation.index(4, 899L, 900, true))
+        assertEquals(1, WidgetContentRotation.index(4, 900L, 900, true))
+        assertEquals(2, WidgetContentRotation.index(4, 1_800L, 900, true))
+        assertEquals(1, WidgetContentRotation.index(4, 86_400L, 86_400, true))
+        assertEquals(0, WidgetContentRotation.index(4, 900L, 60, true))
+    }
+
 }
 
 

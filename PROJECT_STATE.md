@@ -566,3 +566,9 @@
 - Added separate header shortcuts for notifications and general settings. The notification shortcut opens the existing Prayer settings section, where prayer and reminder controls already live. The bottom navigation and existing settings entry points remain unchanged.
 - Home dashboard receives the selected theme's `secondary` and `tertiary` palette roles; existing prayer, Quran, adhkar, activity, and Daily Plan data sources remain unchanged.
 - Exact-main verification is required after this change; no APK or emulator.
+
+
+## Widget Factory — rotation control activation (2026-12-30)
+- Connected the Studio's periodic-content toggle to the live rotating-adhkar renderer: enabled mode advances by the selected interval; disabled mode consistently pins the first item.
+- Centralized slot selection in a pure domain policy and added boundary/interval regression tests. Android's existing 15-minute WorkManager refresh remains best-effort; exact minute scheduling is not promised.
+- Font-family fields remain persisted for compatibility but are not yet applied by Glance; custom font rendering is explicitly still open and must not be represented as working.

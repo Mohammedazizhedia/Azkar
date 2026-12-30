@@ -437,3 +437,8 @@
 - Added contrast resolution for prayer hero text, progress, and accent details over the active gradient.
 - Added separate header shortcuts for notifications (linked to the existing Prayer settings section) and general settings; no duplicate notification settings screen was created.
 - Preserved existing live data sources and the five-destination bottom navigation. Verification pending; no APK or emulator.
+
+
+## 2026-12-30 — Widget rotation control
+- Activated the periodic-content toggle: rotating adhkar now advances by its configured interval only when enabled; disabling it pins the first item.
+- Added deterministic unit coverage for empty, frozen, interval-boundary, and maximum-interval cases.

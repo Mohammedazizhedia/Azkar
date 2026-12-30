@@ -900,7 +900,12 @@ internal fun WidgetStudioScreen(
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(config!!.motionEnabled, { config = config!!.copy(motionEnabled = it) })
-                            Text("الحركة والتأثيرات", color = text)
+                            Text("التبديل الدوري للمحتوى", color = text)
+                            Text(
+                                if (config!!.motionEnabled) "تتغير الأذكار تلقائيًا حسب المدة المحددة (كل 15 دقيقة كحد أدنى)." else "التبديل متوقف؛ سيبقى أول ذكر في القائمة ظاهرًا.",
+                                color = muted,
+                                fontSize = 10.sp
+                            )
                         }
                         OutlinedTextField(config!!.arabicFontFamily.orEmpty(), { config = config!!.copy(arabicFontFamily = it.take(80).ifBlank { null }) }, label = { Text("الخط العربي الافتراضي") }, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(config!!.latinFontFamily.orEmpty(), { config = config!!.copy(latinFontFamily = it.take(80).ifBlank { null }) }, label = { Text("الخط الإنجليزي الافتراضي") }, modifier = Modifier.fillMaxWidth())

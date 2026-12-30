@@ -610,3 +610,11 @@
 
 
 <!-- [verify] Home dashboard unified palette + header actions; no APK or emulator -->
+
+
+## Widget Factory continuation — 2026-12-30
+- [x] Wire the periodic-content toggle to rotating adhkar and add deterministic domain tests.
+- [ ] Implement only font families confirmed supported by the pinned Glance version; remove or relabel any editor that cannot affect the native widget.
+- [ ] Replace the weather placeholder with a real provider/cache and honest unavailable state.
+- [ ] Connect Quran verse widgets to canonical offline Quran data, not free-form content entries.
+- [ ] Validate full Hijri calendar sizing and design-library persistence on actual launcher sizes after user-approved APK.

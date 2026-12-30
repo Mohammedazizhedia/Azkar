@@ -295,3 +295,9 @@ Widget designs are persisted in a dedicated design-library preference store, sep
 - `CALENDAR_MONTH` renders the complete Hijri month rather than a Gregorian month/year placeholder.
 - Month selection, Hijri dates, weekday alignment, and Islamic event markers come exclusively from `IslamicCalendarEngine`.
 - The grid is Saturday-first, uses the widget's existing Hijri adjustment and digit preference, and highlights today's date. Launcher-size legibility still requires device validation.
+
+
+### Periodic content behavior
+- The periodic-content toggle controls `DHIKR_ROTATING`: enabled content advances in configured slots; disabled content remains on the first sorted library item.
+- Refresh is best-effort and subject to Android WorkManager/launcher scheduling, with a 15-minute minimum; it is not an exact timer or animated transition.
+- Custom font-family fields are persisted but not yet rendered by the current Glance renderer. They are not considered implemented until supported typeface mapping is verified and tested.
