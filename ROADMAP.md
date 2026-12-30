@@ -764,3 +764,8 @@
 - [x] Keep cached forecast display aligned to current wall-clock time while allowing deterministic parser tests.
 - [ ] Re-run unit tests, Android test compilation, Kotlin compilation, lint, and the new daily-plan save instrumentation test on the latest main SHA.
 - [ ] Build and publish the APK only after the full verification workflow succeeds.
+
+
+## Release gate execution — 2026-12-30
+- [ ] Run the exact-main quality gate and Android emulator instrumentation gate for the Daily Plan save/persistence regression test.
+- [ ] Confirm the emulator test result before building the update-compatible Debug APK with the pinned signing certificate.
