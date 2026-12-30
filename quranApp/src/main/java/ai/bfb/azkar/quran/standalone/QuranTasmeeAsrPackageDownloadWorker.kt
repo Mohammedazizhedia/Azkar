@@ -69,6 +69,7 @@ class QuranTasmeeAsrPackageDownloadWorker(
         } catch (_: IOException) {
             Result.retry()
         } catch (error: Exception) {
+            target.delete()
             Result.failure(workDataOf(KEY_ERROR to (error.message ?: "تعذر تثبيت حزمة التسميع.")))
         }
     }
