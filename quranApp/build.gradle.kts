@@ -26,7 +26,39 @@ android {
 
 kotlin { jvmToolchain(17) }
 
+val tasmeeOrtAar = layout.buildDirectory.file("tasmee-ort/onnxruntime-android-arm64.aar")
+val downloadTasmeeOrtAar = tasks.register("downloadPinnedTasmeeOrtAar") {
+    outputs.file(tasmeeOrtAar)
+    doLast {
+        val destination = tasmeeOrtAar.get().asFile
+        destination.parentFile.mkdirs()
+        val temporary = File(destination.parentFile, destination.name + ".part")
+        temporary.delete()
+        val connection = java.net.URL(
+            "https://github.com/Mohammedazizhedia/Azkar/releases/download/tasmee-asr-package-v1.0.0/tasmee-onnxruntime-android-arm64.aar"
+        ).openConnection().apply {
+            connectTimeout = 30_000
+            readTimeout = 120_000
+        }
+        connection.getInputStream().use { input ->
+            temporary.outputStream().buffered().use { output -> input.copyTo(output) }
+        }
+        val expectedSize = 2_014_268L
+        val expectedSha256 = "633b2d79bb7f55d06487bb46083057e23156078bd61d3d0bbe174bd7cb79ea99"
+        check(temporary.isFile && temporary.length() == expectedSize) {
+            "Pinned ONNX Runtime AAR size mismatch."
+        }
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(temporary.readBytes())
+            .joinToString("") { "%02x".format(it) }
+        check(digest == expectedSha256) { "Pinned ONNX Runtime AAR SHA-256 mismatch." }
+        if (destination.exists()) check(destination.delete()) { "Cannot replace previous ONNX Runtime AAR." }
+        check(temporary.renameTo(destination)) { "Cannot atomically install pinned ONNX Runtime AAR." }
+    }
+}
+
 dependencies {
+    implementation(files(tasmeeOrtAar).builtBy(downloadTasmeeOrtAar))
     implementation(project(":quran-domain"))
     implementation(project(":quran-data"))
     implementation(project(":quran-reader-ui"))
