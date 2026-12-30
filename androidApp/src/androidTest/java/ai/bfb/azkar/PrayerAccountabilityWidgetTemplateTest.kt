@@ -34,6 +34,41 @@ class PrayerAccountabilityWidgetTemplateTest {
             ),
             applied.canvasElements.map { it.kind }
         )
+        assertEquals(ai.bfb.azkar.domain.widget.WidgetCanvasLayoutMode.FREEFORM, applied.canvasLayoutMode)
+        assertEquals(4, applied.canvasElements.first().x)
+        assertEquals(4, applied.canvasElements.first().y)
+        assertEquals(92, applied.canvasElements.first().width)
+        assertEquals(34, applied.canvasElements.first().height)
+        assertEquals(14, applied.canvasElements.first().fontSizeSp)
+        assertEquals(ai.bfb.azkar.domain.widget.DashboardWidgetBackground.GLASS, applied.backgroundStyle)
+        assertEquals(92, applied.backgroundOpacityPercent)
+    }
+
+
+    @Test fun templateCatalogMapsBatteryQuranAndDhikrToDedicatedCanvasKinds() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val templates = WidgetTemplateCatalog.load(context)
+        val battery = templates.first { it.id == "battery-clock" }.canvasElements
+        val ayah = templates.first { it.id == "ayah-day" }.canvasElements
+        val dhikr = templates.first { it.id == "dhikr-prayer" }.canvasElements
+
+        assertEquals(true, battery.any { it.kind == ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.BATTERY })
+        assertEquals(ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.QURAN_VERSE, ayah.single().kind)
+        assertEquals(true, dhikr.any { it.kind == ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.DHIKR_STATIC })
+    }
+
+    @Test fun everyCatalogTemplateHasAValidCanvasComposition() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val templates = WidgetTemplateCatalog.load(context)
+
+        assertEquals(true, templates.size >= 24)
+        templates.forEach { template ->
+            assertEquals(true, template.canvasElements.isNotEmpty())
+            template.canvasElements.forEach { element ->
+                assertEquals(true, element.x + element.width <= 100)
+                assertEquals(true, element.y + element.height <= 100)
+            }
+        }
     }
 
 }

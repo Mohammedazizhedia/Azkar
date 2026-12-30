@@ -1454,6 +1454,7 @@ private fun canvasElementLabel(kind: WidgetCanvasElementKind): String = when (ki
     WidgetCanvasElementKind.PRAYER_ACCOUNTABILITY -> "محاسبة الصلاة"
     WidgetCanvasElementKind.SELECTED_CONTENT -> "النصوص المختارة"
     WidgetCanvasElementKind.WEATHER -> "الطقس"
+    WidgetCanvasElementKind.BATTERY -> "البطارية"
     WidgetCanvasElementKind.FREE_TEXT -> "نص حر"
     WidgetCanvasElementKind.DIVIDER -> "فاصل"
     WidgetCanvasElementKind.SPACER -> "مسافة"

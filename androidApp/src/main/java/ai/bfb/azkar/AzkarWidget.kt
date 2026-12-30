@@ -1,6 +1,7 @@
 package ai.bfb.azkar
 
 import android.content.Context
+import android.os.BatteryManager
 import android.content.res.Configuration
 import ai.bfb.azkar.data.prayer.SharedPreferencesPrayerAccountabilityRepository
 import ai.bfb.azkar.domain.prayer.PrayerAccountabilityEngine
@@ -514,6 +515,7 @@ class AzkarWidget : GlanceAppWidget() {
                     WidgetCanvasElementKind.QIBLA -> DashboardWidgetElement.QIBLA_BEARING
                     WidgetCanvasElementKind.PRAYER_ACCOUNTABILITY -> DashboardWidgetElement.PRAYER_ACCOUNTABILITY
                     WidgetCanvasElementKind.SELECTED_CONTENT -> DashboardWidgetElement.SELECTED_TEXT
+                    WidgetCanvasElementKind.BATTERY -> DashboardWidgetElement.SELECTED_TEXT
                     else -> DashboardWidgetElement.SELECTED_TEXT
                 }
                 legacy to canvas
@@ -858,6 +860,19 @@ class AzkarWidget : GlanceAppWidget() {
                                             )
                                         }
                                     }
+                                }
+                                WidgetCanvasElementKind.BATTERY -> {
+                                    val manager = context.getSystemService(BatteryManager::class.java)
+                                    val level = manager?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
+                                    val status = when {
+                                        manager == null || level !in 0..100 -> "حالة البطارية غير متاحة"
+                                        manager.isCharging -> "البطارية ${level}٪ • قيد الشحن"
+                                        else -> "البطارية ${level}٪ • غير متصلة بالشاحن"
+                                    }
+                                    Text(
+                                        status.withArabicDigits(useArabicDigits),
+                                        style = TextStyle(color = ColorProvider(elementForeground), fontSize = elementFontSize.sp)
+                                    )
                                 }
                                 WidgetCanvasElementKind.WEATHER -> {
                                     val weather = weatherSnapshot

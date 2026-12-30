@@ -84,71 +84,52 @@ internal object WidgetTemplateCanvasRenderer {
         val colors = palette.toCanvasColors()
         val horizontalPadding = widthPx * 0.07f
         val contentWidth = widthPx - horizontalPadding * 2
-        val types = template.elementTypes
-        val slotHeight = (heightPx * 0.78f / max(1, types.size)).coerceAtLeast(30f)
-        types.forEachIndexed { index, type ->
-            val centerY = heightPx * 0.12f + slotHeight * (index + 0.5f)
-            when (type) {
-                "ring", "counter", "progress_bar" -> {
-                    val radius = minOf(slotHeight * 0.42f, widthPx * 0.12f)
-                    val center = android.graphics.PointF(widthPx / 2f, centerY)
-                    val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        style = Paint.Style.STROKE
-                        strokeWidth = max(5f, radius * 0.16f)
-                        color = colors.primary.copy(alpha = .20f).toArgb()
-                    }
-                    val progress = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        style = Paint.Style.STROKE
-                        strokeCap = Paint.Cap.ROUND
-                        strokeWidth = track.strokeWidth
-                        color = colors.primary.toArgb()
-                    }
-                    canvas.drawCircle(center.x, center.y, radius, track)
-                    canvas.drawArc(center.x - radius, center.y - radius, center.x + radius, center.y + radius, -90f, 245f, false, progress)
-                    drawCenteredText(canvas, "٣٣ / ١٠٠", centerY, contentWidth, max(20f, slotHeight * .26f), colors.text.toArgb(), AzkarFonts.readexTypeface(context), 600)
-                }
-                "streak_dots" -> {
-                    val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.primary.copy(alpha = .78f).toArgb() }
-                    val gap = widthPx * .045f
-                    val side = minOf(slotHeight * .32f, widthPx * .06f)
-                    val total = 7 * side + 6 * gap
-                    val start = (widthPx - total) / 2f
-                    repeat(7) { day ->
-                        val x = start + day * (side + gap)
-                        canvas.drawRoundRect(x, centerY - side / 2, x + side, centerY + side / 2, side * .22f, side * .22f, dotPaint)
-                    }
-                }
-                else -> {
-                    val text = when (type) {
-                        "time" -> "١٢:٤٥"
-                        "date" -> "السبت • ٥ ديسمبر"
-                        "hijri" -> "١٤٤٨ هـ"
-                        "prayer_next" -> "الصلاة القادمة • العصر"
-                        "prayer_row", "prayer_list" -> "الفجر     الظهر     العصر     المغرب     العشاء"
-                        "prayer_accountability" -> "المحاسبة • جماعة ٣/٥ • في الوقت ٤/٥"
-                        "dhikr_text" -> "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ"
-                        "ayah" -> "وَاذْكُر رَّبَّكَ كَثِيرًا"
-                        "qibla" -> "اتجاه القبلة"
-                        "battery" -> "حالة البطارية"
-                        "weather" -> "حالة الطقس"
-                        "custom_text" -> "ذكر أو عبارة من اختيارك"
-                        "countdown" -> "باقٍ على الصلاة"
-                        else -> "أذكار • الصلاة • التقدّم"
-                    }
-                    val isAyah = type == "ayah"
-                    val size = when (type) {
-                        "time" -> slotHeight * .58f
-                        "prayer_next" -> slotHeight * .42f
-                        "ayah", "dhikr_text" -> slotHeight * .40f
-                        else -> slotHeight * .32f
-                    }
-                    drawCenteredText(
-                        canvas, text, centerY, contentWidth, size,
-                        if (type == "time" || type == "prayer_next") colors.primary.toArgb() else colors.text.toArgb(),
-                        if (isAyah) AzkarFonts.amiriQuranTypeface(context) else AzkarFonts.readexTypeface(context),
-                        if (type == "time" || type == "prayer_next") 700 else 500
-                    )
-                }
+        template.canvasElements.forEach { element ->
+            val left = widthPx * (element.x / 100f)
+            val top = heightPx * (element.y / 100f)
+            val regionWidth = widthPx * (element.width / 100f)
+            val regionHeight = heightPx * (element.height / 100f)
+            val centerX = left + regionWidth / 2f
+            val centerY = top + regionHeight / 2f
+            val sample = when (element.kind) {
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.CLOCK -> "١٢:٤٥"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.WEEKDAY -> "السبت"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.GREGORIAN_DATE -> "٥ ديسمبر"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.HIJRI_DATE -> "١٤٤٨ هـ"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.PRAYER_TIMES -> "الفجر • الظهر • العصر"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.NEXT_PRAYER -> "الصلاة القادمة • العصر"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.COUNTDOWN -> "باقٍ ٠٢:٣٠"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.DHIKR_STATIC -> "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.DHIKR_COUNTER -> "٣٣ / ١٠٠"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.QURAN_VERSE -> "وَاذْكُر رَّبَّكَ كَثِيرًا"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.QURAN_PROGRESS -> "ورد القرآن • ٣ / ٥"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.PRAYER_ACCOUNTABILITY -> "محاسبة الصلاة • ٣ / ٥"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.QIBLA -> "اتجاه القبلة"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.WEATHER -> "الطقس • ٢٤°"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.BATTERY -> "البطارية • ٨٥٪"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.FREE_TEXT -> element.text ?: "اكتب نصك"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.CALENDAR_MONTH -> "التقويم الهجري"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.DIVIDER -> "━━━━━━━━━━━━"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.SPACER -> ""
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.SELECTED_CONTENT -> "نص محفوظ"
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.DHIKR_ROTATING -> "ذكر متغير"
+            }
+            if (sample.isNotBlank()) {
+                val isAyah = element.kind == ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.QURAN_VERSE
+                val color = element.textColorArgb ?: if (element.kind == ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.CLOCK) {
+                    colors.primary.toArgb()
+                } else colors.text.toArgb()
+                drawCenteredText(
+                    canvas,
+                    sample,
+                    centerY,
+                    regionWidth,
+                    max(12f, element.fontSizeSp * 1.35f),
+                    color,
+                    if (isAyah) AzkarFonts.amiriQuranTypeface(context) else AzkarFonts.readexTypeface(context),
+                    if (element.kind == ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.CLOCK) 700 else 500,
+                    centerX
+                )
             }
         }
         return bitmap
@@ -162,7 +143,8 @@ internal object WidgetTemplateCanvasRenderer {
         size: Float,
         color: Int,
         typeface: Typeface,
-        weight: Int
+        weight: Int,
+        centerX: Float = canvas.width / 2f
     ) {
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = size.coerceAtLeast(12f)
@@ -177,7 +159,7 @@ internal object WidgetTemplateCanvasRenderer {
             .setMaxLines(2)
             .build()
         canvas.save()
-        canvas.translate((canvas.width - layout.width) / 2f, centerY - layout.height / 2f)
+        canvas.translate(centerX - layout.width / 2f, centerY - layout.height / 2f)
         layout.draw(canvas)
         canvas.restore()
     }
