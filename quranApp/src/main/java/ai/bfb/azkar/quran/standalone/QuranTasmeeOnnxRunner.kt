@@ -4,6 +4,7 @@ import ai.bfb.azkar.domain.quran.QuranTasmeeModelContract
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
+import ai.onnxruntime.TensorInfo
 import java.io.File
 import java.nio.FloatBuffer
 import java.nio.LongBuffer
@@ -96,7 +97,7 @@ class QuranTasmeeOnnxRunner(
                 val output = result.get(QuranTasmeeModelContract.OUTPUT_NAME).orElseThrow {
                     IllegalStateException("نموذج التسميع لم يُرجع مصفوفة log_probs.")
                 } as? OnnxTensor ?: error("نوع خرج نموذج التسميع غير متوقع.")
-                val shape = output.info.shape
+                val shape = (output.info as TensorInfo).shape
                 val validated = QuranTasmeeModelContract.validateOutputShape(shape)
                 val buffer = output.floatBuffer
                 val expectedSize = validated.timeSteps.toLong() * validated.vocabularySize
