@@ -378,3 +378,10 @@
 - Added full 6,236-ayah CTC token-to-text round-trip validation and streaming table loading.
 - Reused the process-wide ONNX runtime classloader/environment across sessions to avoid native library reload failures after activity recreation.
 - ARM64 runtime AAR build is still running; package release/hash and no-APK CI remain pending. No APK/emulator.
+
+
+## 2026-12-30 — Pass 97: reduced ASR runtime built; delivery gate retained
+- Successfully built the custom ONNX Runtime v1.28.0 ARM64 AAR (2,014,268 bytes; SHA-256 e99887c9a1ce88eb5fbf78093044b3cc40075e60fa5b2ee1912fbeebd5999adc).
+- Successfully assembled and published the combined Tasmee ASR v1.0.0 prerelease (94,445,500 bytes; SHA-256 a0f609aa25ede9fad1636b723cd54468c505c5d71fbca4bfcd92c54952443c54).
+- Kept in-app download disabled: the current archive includes executable runtime code that is dynamically loaded from downloaded files. Next migration is to bundle the reduced runtime with the signed app and keep model/text assets as the optional download.
+- No APK, emulator or device inference test; no main merge.
