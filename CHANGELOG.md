@@ -161,3 +161,9 @@
 - Recorded the latest successful code verification: run `52807073587` on `6b2d286bcca64aa20caace152a91e4df19a20ab3` (Kotlin/tests/lint passed; APK and emulator jobs skipped).
 - The subsequent documentation-only head `690e4033ddfe5fd288fa69f12b71eb15fba3f5b0` had push run `52834817712`, where all jobs were skipped; this is not counted as a verification pass.
 - Device acceptance and recitation redistribution rights remain explicit external gates. No APK, emulator, or merge to `main`.
+
+
+## 2026-12-30 — Quran statistics accuracy
+- Added an exact local Tasmee attempt-count repository method, implemented directly against the complete stored history.
+- Statistics now show «محاولات التسميع» and the full saved count instead of presenting the latest 500 attempts as a total.
+- Exact-head verification pending; no APK or emulator.
