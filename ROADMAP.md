@@ -781,7 +781,7 @@
 ## Daily Plan verification correction — 2026-12-30
 - [x] Fix the missing domain import in the canonical source-membership unit test, found by the latest CI compiler.
 - [ ] Re-run unit tests, Android test compilation, Kotlin compilation, and lint on the corrected main commit.
-- [ ] Execute Daily Plan save persistence instrumentation and then produce the signed APK.
+- [ ] Execute Daily Plan save persistence instrumentation; create an APK only after explicit user request.
 
 
 ## Widget Factory renderer parity — 2026-12-30
@@ -798,5 +798,5 @@
 
 ## Daily Plan release gate — 2026-12-30
 - [x] Exact-main unit tests, Android test compilation, Kotlin debug/release compilation, and lint passed in run 52748118503.
-- [ ] Re-run Android instrumentation on emulator; first trigger was skipped because the workflow requires both [verify] and [emulator] markers.
+- [ ] Re-run Android instrumentation on emulator; previous emulator step was cancelled before test execution completed.
 - [ ] Build and deliver the update-compatible signed APK only after emulator success.
