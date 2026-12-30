@@ -21,7 +21,6 @@ import ai.bfb.azkar.domain.widget.DashboardWidgetConfig
 import ai.bfb.azkar.domain.widget.toCanvasComposition
 import ai.bfb.azkar.domain.widget.WidgetDesign
 import ai.bfb.azkar.domain.widget.DashboardWidgetBackground
-import ai.bfb.azkar.domain.widget.DashboardWidgetElement
 import ai.bfb.azkar.domain.widget.DashboardWidgetLayout
 import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
 import ai.bfb.azkar.domain.settings.ThemeId
@@ -1086,118 +1085,6 @@ internal fun WidgetStudioScreen(
                 }
                 item {
                     StudioCard(surface, accent) {
-                        Text("عناصر اللوحة وترتيبها", color = text, fontWeight = FontWeight.Bold)
-                        Text("ابدأ بتركيبة جاهزة ثم عدّل العناصر والترتيب كما تحب.", color = muted, fontSize = 11.sp)
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                FilterChip(
-                                    selected = false,
-                                    onClick = { config = config!!.copy(elements = listOf(DashboardWidgetElement.ARABIC_WEEKDAY, DashboardWidgetElement.CLOCK, DashboardWidgetElement.GREGORIAN_DATE, DashboardWidgetElement.HIJRI_DATE)) },
-                                    label = { Text("الوقت والتاريخ", fontSize = 10.sp) }
-                                )
-                                FilterChip(
-                                    selected = false,
-                                    onClick = { config = config!!.copy(elements = listOf(DashboardWidgetElement.PRAYER_TIMES, DashboardWidgetElement.NEXT_PRAYER, DashboardWidgetElement.COUNTDOWN)) },
-                                    label = { Text("لوحة الصلاة", fontSize = 10.sp) }
-                                )
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                FilterChip(
-                                    selected = false,
-                                    onClick = { config = config!!.copy(elements = listOf(DashboardWidgetElement.ARABIC_WEEKDAY, DashboardWidgetElement.CLOCK, DashboardWidgetElement.GREGORIAN_DATE, DashboardWidgetElement.HIJRI_DATE, DashboardWidgetElement.PRAYER_TIMES, DashboardWidgetElement.NEXT_PRAYER, DashboardWidgetElement.COUNTDOWN, DashboardWidgetElement.SELECTED_TEXT)) },
-                                    label = { Text("لوحة اليوم الشاملة", fontSize = 10.sp) }
-                                )
-                                FilterChip(
-                                    selected = false,
-                                    onClick = { config = config!!.copy(elements = listOf(DashboardWidgetElement.SELECTED_TEXT, DashboardWidgetElement.ARABIC_WEEKDAY, DashboardWidgetElement.GREGORIAN_DATE)) },
-                                    label = { Text("النصوص والأذكار", fontSize = 10.sp) }
-                                )
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                FilterChip(
-                                    selected = false,
-                                    onClick = { config = config!!.copy(elements = listOf(DashboardWidgetElement.LINKED_COUNTER, DashboardWidgetElement.ARABIC_WEEKDAY)) },
-                                    label = { Text("عداد ذكر", fontSize = 10.sp) }
-                                )
-                                FilterChip(
-                                    selected = false,
-                                    onClick = { config = config!!.copy(elements = listOf(DashboardWidgetElement.QIBLA_BEARING, DashboardWidgetElement.PRAYER_TIMES, DashboardWidgetElement.NEXT_PRAYER)) },
-                                    label = { Text("الصلاة والقبلة", fontSize = 10.sp) }
-                                )
-                                FilterChip(
-                                    selected = false,
-                                    onClick = { config = config!!.copy(elements = listOf(DashboardWidgetElement.PRAYER_ACCOUNTABILITY, DashboardWidgetElement.NEXT_PRAYER)) },
-                                    label = { Text("المحاسبة", fontSize = 10.sp) }
-                                )
-                            }
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        DashboardWidgetElement.values().forEach { element ->
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Checkbox(
-                                    checked = element in config!!.elements,
-                                    onCheckedChange = { checked ->
-                                        val updated = if (checked) config!!.elements + element
-                                            else config!!.elements - element
-                                        if (updated.isNotEmpty()) config = config!!.copy(elements = updated)
-                                    }
-                                )
-                                Text(elementLabel(element), color = text, fontSize = 12.sp)
-                            }
-                        }
-                        if (DashboardWidgetElement.LINKED_COUNTER in config!!.elements) {
-                            Spacer(Modifier.height(8.dp))
-                            Box {
-                                OutlinedButton(onClick = { showDhikrMenu = true }, modifier = Modifier.fillMaxWidth()) {
-                                    val selected = adhkarOptions.firstOrNull { it.id == config!!.linkedDhikrPlacementId }
-                                    Text("الذكر المرتبط: ${selected?.title ?: "اختر ذكرًا"}", color = text)
-                                }
-                                DropdownMenu(expanded = showDhikrMenu, onDismissRequest = { showDhikrMenu = false }) {
-                                    adhkarOptions.forEach { item ->
-                                        DropdownMenuItem(
-                                            text = { Text(item.title) },
-                                            onClick = {
-                                                config = config!!.copy(linkedDhikrPlacementId = item.id)
-                                                showDhikrMenu = false
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                            if (adhkarOptions.isEmpty()) {
-                                Text("لا توجد أذكار متاحة للربط.", color = muted, fontSize = 10.sp)
-                            }
-                        }
-                        Text("الترتيب الحالي", color = accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        config!!.elements.forEachIndexed { index, element ->
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(elementLabel(element), color = text, modifier = Modifier.weight(1f), fontSize = 12.sp)
-                                IconButton(onClick = {
-                                    if (index > 0) {
-                                        val list = config!!.elements.toMutableList()
-                                        val value = list.removeAt(index)
-                                        list.add(index - 1, value)
-                                        config = config!!.copy(elements = list)
-                                    }
-                                }, enabled = index > 0) {
-                                    Icon(Icons.Default.ArrowUpward, contentDescription = "تحريك لأعلى", tint = accent)
-                                }
-                                IconButton(onClick = {
-                                    if (index < config!!.elements.lastIndex) {
-                                        val list = config!!.elements.toMutableList()
-                                        val value = list.removeAt(index)
-                                        list.add(index + 1, value)
-                                        config = config!!.copy(elements = list)
-                                    }
-                                }, enabled = index < config!!.elements.lastIndex) {
-                                    Icon(Icons.Default.ArrowDownward, contentDescription = "تحريك لأسفل", tint = accent)
-                                }
-                            }
-                        }
-                    }
-                }
-                item {
-                    StudioCard(surface, accent) {
                         Text("النصوص المختارة", color = text, fontWeight = FontWeight.Bold)
                         if (contentItems.isEmpty()) {
                             Text("أضف آية أو ذكرًا أو نص تذكير مستقلًا من القسم التالي.", color = muted, fontSize = 11.sp)
@@ -1497,21 +1384,6 @@ private fun StudioCard(surface: Color, accent: Color, content: @Composable Colum
             content = content
         )
     }
-}
-
-private fun elementLabel(element: DashboardWidgetElement): String = when (element) {
-    DashboardWidgetElement.ARABIC_WEEKDAY -> "اليوم باللغة العربية"
-    DashboardWidgetElement.CLOCK -> "الساعة"
-    DashboardWidgetElement.GREGORIAN_DATE -> "التاريخ الميلادي"
-    DashboardWidgetElement.HIJRI_DATE -> "التاريخ الهجري"
-    DashboardWidgetElement.PRAYER_TIMES -> "أوقات الصلاة"
-    DashboardWidgetElement.NEXT_PRAYER -> "الصلاة القادمة"
-    DashboardWidgetElement.COUNTDOWN -> "الوقت المتبقي للصلاة"
-    DashboardWidgetElement.SELECTED_TEXT -> "النصوص المختارة"
-    DashboardWidgetElement.LINKED_COUNTER -> "عداد ذكر مرتبط بالتطبيق"
-    DashboardWidgetElement.QIBLA_BEARING -> "اتجاه القبلة"
-    DashboardWidgetElement.PRAYER_ACCOUNTABILITY -> "ملخص محاسبة الصلاة"
-    DashboardWidgetElement.QURAN_WIRD_PROGRESS -> "تقدم ورد القرآن اليوم"
 }
 
 private fun kindLabel(kind: WidgetContentKind): String = when (kind) {
