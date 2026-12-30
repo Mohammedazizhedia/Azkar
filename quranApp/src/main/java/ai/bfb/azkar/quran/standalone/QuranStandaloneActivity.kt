@@ -884,7 +884,10 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     scope.launch(Dispatchers.IO) {
                                         runCatching {
                                             when {
-                                                entry.id == QuranTasmeeAsrPackageContract.PACKAGE_ID -> downloadRepository.removeTasmeeAsr()
+                                                entry.id == QuranTasmeeAsrPackageContract.PACKAGE_ID -> {
+                                                    asrRecognitionService.close()
+                                                    downloadRepository.removeTasmeeAsr()
+                                                }
                                                 entry.pinned -> downloadRepository.removePinnedTafsir(entry.id)
                                                 else -> downloadCatalog.firstOrNull { it.packageId == entry.id }?.let { downloadRepository.remove(it) }
                                             }
