@@ -72,7 +72,8 @@ def main() -> None:
             shutil.copy2(assets_dir / filename, root / "data" / filename)
 
         with zipfile.ZipFile(aar) as archive:
-            names = set(archive.namelist())
+            # Ignore ZIP directory records such as the harmless "jni/" entry.
+            names = {info.filename for info in archive.infolist() if not info.is_dir()}
             required = {
                 "classes.jar",
                 "jni/arm64-v8a/libonnxruntime.so",
