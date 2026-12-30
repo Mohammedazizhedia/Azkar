@@ -454,3 +454,10 @@
 - [ ] Decode existing AAC/M4A recordings (44.1 kHz) to 16 kHz mono float32 PCM using Android MediaCodec/MediaExtractor.
 - [ ] Build ONNX Java runner and verify tensor input/output names, shape, memory and custom op.
 - [ ] Download and validate the optional model/tokenizer/Quran assets in the existing download center.
+
+
+## Pass 85 — ONNX tensor contract
+- [x] Pin input names and shapes: audio FLOAT32 [1,N], length INT64 [1].
+- [x] Pin output name and shape: log_probs FLOAT32 [1,T,1025].
+- [x] Pin 16 kHz mono input and CTC blank ID 1024.
+- [ ] Add ONNX Runtime Java session adapter and validate the custom AAR with a known model fixture.
