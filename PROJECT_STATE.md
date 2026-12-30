@@ -709,3 +709,8 @@
 - Kept the legacy non-canvas widget path as a normal row layout. Canvas mode anchors to the top of the widget and fills the remaining canvas height so normalized vertical coordinates stay meaningful.
 - Added a domain regression test that verifies overlapping freeform elements are ordered back-to-front by layer.
 - The earlier verification failure was an unrelated Daily Plan test import and was corrected on main. This run is verify-only; no emulator or APK. CI result and launcher visual acceptance remain pending.
+
+
+## Widget design library persistence coverage — 2026-12-30
+- Added Android instrumentation coverage for saving and reloading multiple reusable widget designs with independent configurations, updating one design without overwriting another, and deleting one without affecting the rest.
+- These tests complement the existing per-AppWidget instance round-trip and deletion-isolation tests. Execution remains part of the verification/device gate; no APK.
