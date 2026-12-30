@@ -142,3 +142,10 @@
 - Split the optional user package: v1.1.0 contains only the model and text-side data. The installer and manifest validator reject JARs, native libraries, and runtime directories. The old v1.0.0 archive is not enabled for new installation.
 - Workflow run `52780376884` is validating the model and assembling/publishing the new package using the previously verified AAR artifact; it does not rebuild ONNX Runtime.
 - Exact-head Kotlin/tests/Android-test compilation/lint are still pending. The package download remains disabled until its final v1.1.0 size and SHA-256 are pinned. No APK, emulator, device inference, or merge to `main`.
+
+## Standalone Quran — Tasmee secure runtime and optional package v1.1.0 (2026-12-30)
+- Previously built ORT v1.28.0 ARM64 AAR was reused, not rebuilt: source workflow run `52726323967`, artifact `18232202361`. Verified AAR size `2,014,268`, SHA-256 `633b2d79bb7f55d06487bb46083057e23156078bd61d3d0bbe174bd7cb79ea99`; verified `classes.jar`, `libonnxruntime.so`, and `libonnxruntime4j_jni.so`.
+- Runtime is now a SHA/size-pinned build-time Gradle dependency in `:quranApp`; inference uses direct `ai.onnxruntime` API. The downloaded optional package contains only model/text data; extraction and manifest validation reject JAR/native/runtime files.
+- Published prerelease [Tasmee v1.1.0](https://github.com/Mohammedazizhedia/Azkar/releases/tag/tasmee-asr-package-v1.1.0). Package size `89,586,951` bytes, SHA-256 `bd414c1bf8b5be077d0852b10fa6da855fbe10b435a6af7cd480a12efd9964d8`; contents independently inspected and confirmed free of runtime/JAR/native files. Contract now pins these exact values.
+- Workflow run `52780376884` completed successfully: model audit, package assembly, and release publication. It reused the prior AAR artifact and did not rebuild ONNX Runtime.
+- Remaining gate: exact-head Kotlin/unit tests/Android-test compilation/lint. No APK, emulator, physical-device inference, or merge to `main`.
