@@ -55,6 +55,7 @@ class QuranTasmeeMatchingTest {
         assertEquals(4, result.unattempted)
         assertEquals(0, result.uncertain)
         assertEquals(66, result.scorePercent)
+        assertEquals(40, result.overallPercent)
     }
 
     @Test
@@ -67,6 +68,7 @@ class QuranTasmeeMatchingTest {
         assertEquals(3, result.correct)
         assertEquals(1, result.uncertain)
         assertNull(result.scorePercent)
+        assertNull(result.overallPercent)
     }
 
     @Test
