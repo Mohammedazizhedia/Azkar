@@ -1,0 +1,50 @@
+name: Audit optional Quran ASR runtime
+
+on:
+  push:
+    branches:
+      - standalone-quran-app
+    paths:
+      - .github/workflows/audit-tasmee-asr-runtime.yml
+      - scripts/inspect_tilawi_asr_model.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tasmee-asr-runtime-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  inspect-model:
+    name: Verify model and generate reduced-operator config (no APK)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout active Quran branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install ONNX parser
+        run: python -m pip install --disable-pip-version-check onnx==1.19.1
+
+      - name: Download and verify official model; inspect graph
+        run: |
+          python scripts/inspect_tilawi_asr_model.py \
+            --output-dir "$RUNNER_TEMP/tasmee-asr-audit"
+
+      - name: Upload model audit and reduced-op config
+        uses: actions/upload-artifact@v4
+        with:
+          name: tasmee-asr-runtime-audit
+          path: |
+            ${{ runner.temp }}/tasmee-asr-audit/model-audit.json
+            ${{ runner.temp }}/tasmee-asr-audit/required_operators.config
+          if-no-files-found: error
+          retention-days: 14
