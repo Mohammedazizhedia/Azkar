@@ -120,6 +120,7 @@ jobs:
           python3 app/scripts/build_tasmee_asr_package.py \
             --assets-dir "$RUNNER_TEMP/tasmee-asr-audit" \
             --runtime-aar "$RUNNER_TEMP/tasmee-onnxruntime-android-arm64.aar" \
+            --ort-license "onnxruntime/LICENSE" \
             --output "$RUNNER_TEMP/tasmee-asr-package.zip" | tee "$RUNNER_TEMP/tasmee-asr-package-report.json"
 
       - name: Upload custom runtime AAR and build report
