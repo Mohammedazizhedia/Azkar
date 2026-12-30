@@ -4,7 +4,7 @@ package ai.bfb.azkar.domain.quran
 object QuranTasmeeTranscriptStitcher {
     private const val WORD_SIMILARITY_THRESHOLD = 0.8
     private const val MAX_OVERLAP_WORDS = 30
-    private const val MIN_OVERLAP_AGREEMENT = 0.6
+    private const val MIN_OVERLAP_AGREEMENT = 0.8
 
     fun stitch(chunks: List<String>): String {
         val nonEmpty = chunks.map(String::trim).filter(String::isNotEmpty)
