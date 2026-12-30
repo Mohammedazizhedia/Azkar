@@ -17,7 +17,9 @@ class QuranTasmeeVerseMatcher(
         val ayah: Int,
         val canonicalText: String,
         val similarity: Double,
-        val margin: Double
+        val margin: Double,
+        /** Zero-based word offset within the canonical ayah where this fragment begins. */
+        val wordStartIndex: Int
     )
 
     init {
@@ -35,28 +37,31 @@ class QuranTasmeeVerseMatcher(
             val expected = QuranTasmeeArabicNormalizer.normalize(verse.canonicalText)
                 .split(WHITESPACE).filter(String::isNotBlank)
             if (expected.isEmpty()) return@mapNotNull null
-            val similarity = bestFragmentSimilarity(heard, expected)
-            Candidate(verse, similarity)
+            val fragment = bestFragmentSimilarity(heard, expected)
+            Candidate(verse, fragment.similarity, fragment.wordStartIndex, fragment.ambiguousStart)
         }.sortedByDescending(Candidate::similarity)
 
         val best = candidates.firstOrNull() ?: return null
         val second = candidates.getOrNull(1)?.similarity ?: 0.0
         val margin = best.similarity - second
-        if (best.similarity < minimumSimilarity || margin < minimumMargin) return null
+        if (best.similarity < minimumSimilarity || margin < minimumMargin || best.ambiguousStart) return null
         return Match(
             surah = best.verse.surah,
             ayah = best.verse.ayah,
             canonicalText = best.verse.canonicalText,
             similarity = best.similarity,
-            margin = margin
+            margin = margin,
+            wordStartIndex = best.wordStartIndex
         )
     }
 
-    private fun bestFragmentSimilarity(heard: List<String>, expected: List<String>): Double {
+    private fun bestFragmentSimilarity(heard: List<String>, expected: List<String>): FragmentResult {
         val minWindow = (heard.size - 2).coerceAtLeast(1)
         val maxWindow = (heard.size + 2).coerceAtMost(expected.size)
-        if (minWindow > maxWindow) return 0.0
+        if (minWindow > maxWindow) return FragmentResult(0.0, 0, false)
         var best = 0.0
+        var bestStart = 0
+        var ambiguousStart = false
         for (windowSize in minWindow..maxWindow) {
             if (windowSize > expected.size) continue
             for (start in 0..(expected.size - windowSize)) {
@@ -64,11 +69,19 @@ class QuranTasmeeVerseMatcher(
                 val distance = levenshtein(heard, window)
                 val denominator = maxOf(heard.size, window.size)
                 val score = if (denominator == 0) 0.0 else 1.0 - distance.toDouble() / denominator
-                if (score > best) best = score
-                if (best >= 1.0) return 1.0
+                when {
+                    score > best + SCORE_EPSILON -> {
+                        best = score
+                        bestStart = start
+                        ambiguousStart = false
+                    }
+                    kotlin.math.abs(score - best) <= SCORE_EPSILON && score > 0.0 && start != bestStart -> {
+                        ambiguousStart = true
+                    }
+                }
             }
         }
-        return best
+        return FragmentResult(best, bestStart, ambiguousStart)
     }
 
     private fun levenshtein(left: List<String>, right: List<String>): Int {
@@ -89,9 +102,20 @@ class QuranTasmeeVerseMatcher(
         return previous[right.size]
     }
 
-    private data class Candidate(val verse: VerseText, val similarity: Double)
+    private data class Candidate(
+        val verse: VerseText,
+        val similarity: Double,
+        val wordStartIndex: Int,
+        val ambiguousStart: Boolean
+    )
+    private data class FragmentResult(
+        val similarity: Double,
+        val wordStartIndex: Int,
+        val ambiguousStart: Boolean
+    )
 
     private companion object {
+        const val SCORE_EPSILON = 1e-9
         val WHITESPACE = Regex("\\s+")
     }
 }
