@@ -129,3 +129,9 @@
 - Added the ONNX Runtime v1.28.0 MIT license notice to app assets. Hardened the Gradle dependency task so checksum validation cannot be skipped as up-to-date and the verified AAR is promoted atomically.
 
 - [verify] Run exact-head Kotlin, unit-test, Android-test compilation and lint checks for all Tasmee security changes. No APK/emulator.
+
+
+## 2026-12-30 — [verify] Tasmee Gradle build-script imports
+- Exact-head run `52781370321` failed while compiling `quranApp/build.gradle.kts`: unresolved Java package/type references in the pinned AAR downloader task. Model audit and Quran source/package validations passed.
+- Added explicit imports for `URL`, `MessageDigest`, `Files`, and `StandardCopyOption` in fix commit `9d0afd0ecf0852dea8050f596e7b5e54dac03b82`.
+- This checkpoint requests exact-head Kotlin/tests/Android-test compilation/lint only; no APK or emulator.
