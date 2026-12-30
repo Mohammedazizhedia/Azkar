@@ -135,3 +135,11 @@
 - Exact-head run `52781370321` failed while compiling `quranApp/build.gradle.kts`: unresolved Java package/type references in the pinned AAR downloader task. Model audit and Quran source/package validations passed.
 - Added explicit imports for `URL`, `MessageDigest`, `Files`, and `StandardCopyOption` in fix commit `9d0afd0ecf0852dea8050f596e7b5e54dac03b82`.
 - This checkpoint requests exact-head Kotlin/tests/Android-test compilation/lint only; no APK or emulator.
+
+
+## 2026-12-30 — [verify] Quran integrations and secure Tasmee runtime
+- Exact-head run `52785314719` passed on `3fd621c97f5e0fdc3fdbf95f2640b8a1a8755c52`: Kotlin/unit tests, Android test compilation, Debug/Release Kotlin compilation, and lint. APK/emulator jobs were skipped.
+- Confirmed difficult-word highlighting is connected to verified offline package data and exact QVP word keys; tap/long-press meaning lookup is connected to the same package.
+- Confirmed optional QTD1 Tajweed data is parsed against the pinned Hafs edition and passed into QVP rendering; user must manually install/enable it.
+- Confirmed secure Tasmee runtime integration compiles with the app-packaged ORT runtime; model data remains a manual optional download. Device inference is not yet accepted.
+- Next closed stage: audit remaining Quran centers for missing integration only; no duplicate/legacy paths.
