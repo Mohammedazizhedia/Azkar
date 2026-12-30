@@ -324,3 +324,4 @@
 - Added an optional dynamically loaded ONNX runner using the pinned v1.28.0 API and ARM64 native runtime package. The runner checks the exact input/output contract and keeps the native runtime outside the base APK.
 - Confirmed the custom AAR build and inspected its ARM64-only contents and exact sizes.
 - Pending optional package installer, model/vocabulary asset validation, runtime inference, and recording-review integration. No device test or APK.
+- Exact-head validation requested for Pass 89 runner and Pass 88 test corrections.
