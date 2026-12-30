@@ -41,12 +41,12 @@ class QuranTasmeeAsrPackageStore(context: Context) {
                 if (hadPrevious) backup.renameTo(root)
                 error("تعذر تفعيل حزمة التسميع الجديدة.")
             }
-            runCatching { QuranTasmeeAsrAssetLoader().load(root) }.onFailure { error ->
+            if (!isInstalled()) {
                 deleteDirectory(root)
                 if (hadPrevious) check(backup.renameTo(root)) {
-                    "فشل التحقق من الحزمة الجديدة وتعذر استرجاع النسخة السابقة."
+                    "فشل تفعيل الحزمة الجديدة وتعذر استرجاع النسخة السابقة."
                 }
-                throw error
+                error("تعذر التحقق من تفعيل حزمة التسميع بعد نقلها.")
             }
             if (backup.exists()) check(deleteDirectory(backup)) {
                 "الحزمة الجديدة مثبتة لكن تعذر حذف النسخة الاحتياطية القديمة."
