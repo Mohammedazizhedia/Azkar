@@ -425,3 +425,13 @@
 - [ ] Profile RAM, CPU, thermal and battery use on target MatePad and phone before enabling.
 - **Delivery rule:** do not dynamically load a network-downloaded native runtime. Only optional model/data assets may be downloaded; a reduced runtime may be bundled after measured size and compatibility acceptance.
 - No APK, emulator, or merge to `main`.
+
+
+## Pass 82 — Conservative transcript matching and feedback
+- [x] Add canonical ayah-fragment locator with minimum-length, similarity and distinct-candidate margin gates.
+- [x] Add word alignment and honest statuses for correct, uncertain, omitted, inserted and unattempted words.
+- [x] Add focused regression tests for ambiguity, partial recitation and uncertain substitutions.
+- [ ] Exact-head Kotlin tests/compilation/lint for Pass 82.
+- [ ] Compare locator and judge against the upstream Tilawi golden suite; add regression corpus without modifying canonical Quran text.
+- [ ] Connect verified model preprocessing and ONNX inference to the CTC decoder.
+- [ ] Integrate results into existing private Tasmee attempt UI/storage with explicit uncertainty states.
