@@ -33,4 +33,24 @@ class MetNoWeatherRepositoryTest {
         assertEquals("أمطار", MetNoWeatherRepository.conditionArabic("lightrain"))
         assertEquals("عواصف رعدية", MetNoWeatherRepository.conditionArabic("thunderstorm"))
     }
+    @Test
+    fun cachedForecastSelectsCurrentPointUsingDisplayTimeNotFetchTime() {
+        val fetchedAt = Instant.parse("2026-12-29T10:00:00Z")
+        val displayTime = Instant.parse("2026-12-30T10:40:00Z")
+        val rows = listOf(
+            """{"time":"2026-12-30T10:00:00Z","data":{"instant":{"details":{"air_temperature":20.0}}}}""",
+            """{"time":"2026-12-30T11:00:00Z","data":{"instant":{"details":{"air_temperature":20.5}}}}"""
+        ).joinToString(",")
+        val payload = JSONObject("""{"properties":{"timeseries":[$rows]}}""")
+
+        val result = MetNoWeatherRepository.parseForecast(
+            payload,
+            "الزقازيق",
+            fetchedAt.toEpochMilli(),
+            displayTime.toEpochMilli()
+        )
+
+        assertEquals(20.5, result.current.temperatureC, 0.01)
+    }
+
 }
