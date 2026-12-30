@@ -35,7 +35,7 @@ val downloadTasmeeOrtAar = tasks.register("downloadPinnedTasmeeOrtAar") {
         val temporary = File(destination.parentFile, destination.name + ".part")
         temporary.delete()
         val connection = java.net.URL(
-            "https://github.com/Mohammedazizhedia/Azkar/releases/download/tasmee-asr-package-v1.0.0/tasmee-onnxruntime-android-arm64.aar"
+            "https://github.com/Mohammedazizhedia/Azkar/releases/download/tasmee-asr-package-v1.1.0/tasmee-onnxruntime-android-arm64.aar"
         ).openConnection().apply {
             connectTimeout = 30_000
             readTimeout = 120_000
