@@ -152,3 +152,14 @@
 - [ ] Pass exact-head unit tests, Android-test compilation, Kotlin Debug/Release compilation, and lint after the Gradle fix.
 - [ ] After CI passes, continue the next outstanding Quran reader/content center gate; device acceptance remains user-owned.
 - No APK, emulator, or merge to `main` without explicit request.
+
+
+## Standalone Quran — verified reader integrations and Tasmee CI gate (2026-12-30)
+- [x] Exact-head Android verification passed on commit `3fd621c97f5e0fdc3fdbf95f2640b8a1a8755c52`, run `52785314719`: Kotlin/unit tests, Android test compilation, Debug/Release Kotlin compilation, and lint.
+- [x] Difficult-word overlays are wired into every page load/navigation from the verified offline Quran package, keyed by exact QVP word identity and unchanged source-word text.
+- [x] Word tap and long-press meaning lookup are wired to the verified package; missing package remains an explicit download prompt.
+- [x] Tajweed scheme is wired into page rendering through the verified QTD1/Hafs scheme and native QVP word-character selectors; manual install and appearance toggle remain opt-in.
+- [x] Secure Tasmee runtime split and pinned build-time ORT dependency pass exact-head CI. This is compile/test validation only, not a physical-device inference acceptance.
+- [ ] Continue the closed roadmap with the remaining Quran centers audit and integration gaps; do not create duplicate screens or parallel legacy paths.
+- [ ] Device acceptance (including inference performance, memory/thermal/battery, phone/tablet layout) remains pending user APK testing.
+- No APK, emulator, or merge to `main` without explicit request.
