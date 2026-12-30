@@ -185,6 +185,15 @@ class DailyPlanAdhkarSaveButtonTest {
             sourceSelections = emptyList(),
             nowEpochMillis = 1L
         )
+        val rulePreferences = context.getSharedPreferences("daily_plan_saved_group_link_test_rules", Context.MODE_PRIVATE)
+        val closurePreferences = context.getSharedPreferences("daily_plan_saved_group_link_test_closures", Context.MODE_PRIVATE)
+        rulePreferences.edit().clear().commit()
+        closurePreferences.edit().clear().commit()
+        val ruleStore = DailyPlanRuleStore(context, rulePreferences)
+        val authoringRepository = DailyPlanRuleAuthoringRepository(
+            ruleStore,
+            DailyPlanClosureStore(context, closurePreferences)
+        )
 
         var linkedGroupId: String? = null
         var linkedCanonicalIds: List<String> = emptyList()
@@ -197,9 +206,31 @@ class DailyPlanAdhkarSaveButtonTest {
                     initialScheduledAt = "07:30",
                     selectionSession = 41,
                     onDismiss = {},
-                    onSave = { selections, _, _, _, _, _, _, _, selectedGroupId ->
+                    onSave = { selections, _, _, _, planPlacement, scheduledAt, recurrence, activeUntil, selectedGroupId ->
                         linkedGroupId = selectedGroupId
                         linkedCanonicalIds = selections.map { it.content.id }
+                        val savedGroup = groupController.load().groups.single { it.id == selectedGroupId }
+                        val drafts = selections.mapIndexed { index, selection ->
+                            val item = AdhkarPlanItemFactory.fromCanonical(
+                                content = selection.content,
+                                placement = selection.placement,
+                                planItemId = "saved-group-link-item-$index",
+                                targetCountOverride = 3,
+                                adhkarGroupId = selectedGroupId,
+                                adhkarProgressContextId = selectedGroupId
+                            ).copy(
+                                scheduledAt = scheduledAt,
+                                adhkarGroupName = savedGroup.name
+                            )
+                            DailyPlanRuleDraft(
+                                ruleId = "saved-group-link-rule-$index",
+                                placement = planPlacement,
+                                item = item,
+                                recurrence = recurrence,
+                                activeUntil = activeUntil
+                            )
+                        }
+                        authoringRepository.addRules(LocalDate.of(2026, 12, 30), drafts)
                         null
                     }
                 )
@@ -213,7 +244,17 @@ class DailyPlanAdhkarSaveButtonTest {
         composeRule.runOnIdle {
             assertEquals("daily-plan-link-test-group", linkedGroupId)
             assertEquals(listOf(dhikr.id), linkedCanonicalIds)
+            val savedRule = ruleStore.load().routines.single()
+            val savedItem = savedRule.items.single()
+            assertEquals("daily-plan-link-test-group", savedItem.adhkarGroupId)
+            assertEquals("مجموعة محفوظة للاختبار", savedItem.adhkarGroupName)
+            assertEquals(dhikr.id, savedItem.canonicalContentId)
+            assertEquals("07:30", savedItem.scheduledAt)
+            assertEquals(PlanPlacement.MORNING, savedRule.placement)
+            assertEquals(PlanRecurrence.Daily, savedRule.recurrence)
         }
+        rulePreferences.edit().clear().commit()
+        closurePreferences.edit().clear().commit()
         groupPreferences.edit().clear().commit()
     }
 
