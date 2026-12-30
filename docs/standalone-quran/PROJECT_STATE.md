@@ -537,3 +537,12 @@
 - The process-wide ONNX classloader/environment is reused across recording sessions; closing a session no longer attempts to reload the same native libraries through a new classloader.
 - The model-only Basmala prefix is removed from scoring only when present, and canonical Hafs word display tokens remain aligned after pause/ornament mark filtering.
 - ARM64 runtime AAR build remains in progress after model audit/config verification passed. Combined package/release and exact package download pin remain pending. Exact-head no-APK CI pending; no APK/emulator/device test.
+
+
+## Pass 97 — ASR runtime build and delivery gate (2026-12-30)
+- Successful workflow run: 52730534234. Jobs for model/operator audit, reduced ARM64 AAR build, package assembly, artifact upload and prerelease publishing all completed successfully.
+- Reduced ONNX Runtime v1.28.0 AAR: 2,014,268 bytes; SHA-256 e99887c9a1ce88eb5fbf78093044b3cc40075e60fa5b2ee1912fbeebd5999adc. Required JNI bridge presence is verified by the package assembler.
+- Optional combined package v1.0.0: 94,445,500 bytes; SHA-256 a0f609aa25ede9fad1636b723cd54468c505c5d71fbca4bfcd92c54952443c54; prerelease published at tasmee-asr-package-v1.0.0.
+- Important: release is not enabled in the app. Package contract remains deliberately unpinned (0 bytes / empty SHA) because it contains executable runtime files loaded dynamically from downloaded app-private storage. This delivery method is not accepted.
+- Next: bundle the reduced runtime as part of the signed app installation/build dependency, keep only model/text assets optional, migrate runner to the packaged ONNX API, then run exact-head no-APK verification. Device inference and held-out recitation acceptance remain open.
+- No APK, emulator or device test; no merge to main.
