@@ -449,3 +449,4 @@
 - Extended word judge to treat words before the detected start as unattempted, while preserving omission detection only after the reciter begins.
 - Added regression tests for the detected offset, ambiguous repeated phrases and partial-start scoring.
 - Exact-head no-APK CI pending.
+- Exact-head Pass 87 verification requested: domain tests, Kotlin compilation, Android test compilation and lint only; no APK/emulator.
