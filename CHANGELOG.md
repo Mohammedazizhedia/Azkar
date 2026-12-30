@@ -540,3 +540,8 @@
 ## 2026-12-30 — Home dashboard regression coverage
 - Added a stable Compose test tag and instrumentation assertions for the Home dashboard root and its main sections.
 - No new screen or route; visual/device acceptance remains pending. No APK/emulator.
+
+## 2026-12-30 — Group recovery controls consistency
+- Kept restore-hidden and reset-counter actions in the opened group header for primary, subgroup, and user-created groups; no actions are shown on the main collection list.
+- Removed the duplicate action strip from Daily Plan sessions and excluded Daily Plan/Prayer sessions from group-management actions.
+- Added a Compose regression test for the group header controls. Verification pending; no APK/emulator.
