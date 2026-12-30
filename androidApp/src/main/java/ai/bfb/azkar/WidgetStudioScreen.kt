@@ -114,7 +114,6 @@ internal fun WidgetStudioScreen(
     var selectedTemplateId by remember { mutableStateOf<String?>("today-board") }
     val widgetThemeVariant = DashboardWidgetTheme.FOLLOW_APP
     val independentWidgetPalette = remember(isDarkAppearance) { AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDarkAppearance) }
-    val previewWidgetPalette = if (config?.followAppTheme != false) themePalette else independentWidgetPalette
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     val initialPrayerSettingsLoad = remember(prayerRepository) { runCatching { prayerRepository.load() } }
     val savedPrayerSettings = initialPrayerSettingsLoad.getOrNull()
@@ -203,6 +202,7 @@ internal fun WidgetStudioScreen(
             else selectedWidgetId?.let { initialConfigResult?.getOrNull() ?: DashboardWidgetConfig(appWidgetId = it) }
         )
     }
+    val previewWidgetPalette = if (config?.followAppTheme != false) themePalette else independentWidgetPalette
     var selectedCanvasElementId by remember(selectedWidgetId) { mutableStateOf<String?>(null) }
     var canvasTextColorDraft by remember(selectedCanvasElementId) { mutableStateOf("") }
     var canvasBackgroundColorDraft by remember(selectedCanvasElementId) { mutableStateOf("") }
