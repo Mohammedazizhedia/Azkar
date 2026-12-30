@@ -743,3 +743,9 @@
 - [x] Add Compose instrumentation assertions for the primary Home sections.
 - [ ] Compile and run instrumentation test on a device/emulator only after explicit approval; no APK/device run requested yet.
 - [ ] Complete phone/tablet visual acceptance for RTL, portrait/landscape, light/dark, and large font.
+
+## Group recovery controls — 2026-12-30
+- [x] Keep restore-hidden and reset-counter controls in the opened group header across primary, subgroup, and user-created group views.
+- [x] Keep these controls out of the main collection list and Daily Plan/Prayer reading sessions; remove the duplicate session action strip.
+- [x] Add Compose coverage for the restore and reset header actions.
+- [ ] Close exact-main CI verification before the next APK release.
