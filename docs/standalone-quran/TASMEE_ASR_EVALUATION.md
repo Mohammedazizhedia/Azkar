@@ -96,3 +96,10 @@ Date: 2026-12-29
 - New recordings now request mono 16 kHz AAC at 64 kbps, matching the model input rate and reducing storage. Older 44.1 kHz recordings are decoded and resampled locally.
 - The decoder is not yet called by the recording-save flow; inference and UI remain pending. No device test or APK.
 - Recording now prefers mono 16 kHz AAC/64 kbps and falls back to mono 44.1 kHz AAC/96 kbps if the device encoder rejects 16 kHz; the decoder detects the actual stream rate and resamples locally.
+
+
+## Mid-ayah start alignment — Pass 87 (2026-12-30)
+- Verse location now returns the matched word offset inside the canonical ayah, not only the surah/ayah reference.
+- Repeated phrase matches with multiple equally plausible start offsets are rejected rather than assigned an arbitrary word position.
+- Word-level judging accepts the detected start offset: words before the actual start are marked unattempted, not omissions. This avoids falsely penalizing a reciter who begins midway through an ayah.
+- Added regression tests for mid-ayah location, repeated-phrase ambiguity and pre-start word handling.
