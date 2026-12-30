@@ -24,6 +24,26 @@ class WidgetCanvasLayoutEngineTest {
         zIndex = z
     )
 
+    @Test fun layerOrderMovesSelectedElementForwardAndBackwardWithoutChangingOtherProperties() {
+        val elements = listOf(
+            element("back", 0, 0, z = 0),
+            element("middle", 0, 20, z = 1),
+            element("front", 0, 40, z = 2)
+        )
+        val forward = WidgetCanvasLayoutEngine.moveLayer(elements, "middle", 1)
+        assertEquals(listOf("back", "front", "middle"), forward.sortedBy { it.zIndex }.map { it.id })
+        assertEquals(20, forward.first { it.id == "middle" }.y)
+        val backward = WidgetCanvasLayoutEngine.moveLayer(forward, "middle", -1)
+        assertEquals(listOf("back", "middle", "front"), backward.sortedBy { it.zIndex }.map { it.id })
+    }
+
+    @Test fun layerOrderKeepsBoundaryElementsAndUnknownIdsUnchanged() {
+        val elements = listOf(element("back", 0, 0, z = 0), element("front", 0, 20, z = 1))
+        assertEquals(elements, WidgetCanvasLayoutEngine.moveLayer(elements, "back", -1))
+        assertEquals(elements, WidgetCanvasLayoutEngine.moveLayer(elements, "front", 1))
+        assertEquals(elements, WidgetCanvasLayoutEngine.moveLayer(elements, "missing", 1))
+    }
+
     @Test fun smartGridBuildsResponsiveRowsAndOrdersCellsFromLeftToRight() {
         val rows = WidgetCanvasLayoutEngine.arrange(
             listOf(element("right", 50, 0), element("lower", 0, 30), element("left", 0, 0)),

@@ -556,3 +556,10 @@
 ## 2026-12-30 — Deterministic weather forecast point selection
 - Fixed a wall-clock race in the MET Norway parser: current forecast selection now receives an explicit reference timestamp. Cached snapshots still resolve against current time, while tests use a stable fixture time.
 - The earlier quality report exposed one weather assertion mismatch (20.0°C expected, 20.5°C selected). This fix addresses the underlying time-source inconsistency; latest-main CI is pending.
+
+
+## Widget Factory closed-plan implementation — 2026-12-30
+- Added deterministic one-step layer ordering for canvas elements; front/back controls now operate on the selected canvas element and preserve its other properties.
+- Replaced the generic placeholder preview with a second canvas-layout preview using the same normalized positions, dimensions, visibility, and z-order representation as the editor. Preview copy explicitly distinguishes layout preview from launcher rendering.
+- Existing per-AppWidget configuration persistence and design-library save/apply/duplicate/update/delete flows were reviewed; instrumentation coverage already asserts independent instance round-trips and deletion isolation.
+- Added domain tests for layer ordering, boundary behavior, and unknown IDs. Full CI and launcher/device visual acceptance remain required; no APK or emulator.

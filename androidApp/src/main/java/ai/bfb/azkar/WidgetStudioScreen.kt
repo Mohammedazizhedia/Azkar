@@ -25,6 +25,7 @@ import ai.bfb.azkar.domain.widget.DashboardWidgetLayout
 import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
 import ai.bfb.azkar.domain.settings.ThemeId
 import ai.bfb.azkar.domain.widget.WidgetCanvasLayoutMode
+import ai.bfb.azkar.domain.widget.WidgetCanvasLayoutEngine
 import ai.bfb.azkar.domain.widget.WidgetCanvasElement
 import ai.bfb.azkar.domain.widget.WidgetCanvasElementKind
 import ai.bfb.azkar.domain.widget.WidgetFontPreset
@@ -811,10 +812,18 @@ internal fun WidgetStudioScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("خصائص العنصر المحدد", color = accent, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
                                 TextButton(onClick = {
-                                    val copy = selected.copy(id = UUID.randomUUID().toString(), x = (selected.x + 5).coerceAtMost(100 - selected.width), zIndex = config!!.canvasElements.size)
+                                    val copy = selected.copy(id = UUID.randomUUID().toString(), x = (selected.x + 5).coerceAtMost(100 - selected.width), zIndex = (config!!.canvasElements.maxOfOrNull { it.zIndex } ?: -1) + 1)
                                     config = config!!.copy(canvasElements = config!!.canvasElements + copy)
                                     selectedCanvasElementId = copy.id
                                 }) { Text("نسخ") }
+                                TextButton(
+                                    onClick = { config = config!!.copy(canvasElements = WidgetCanvasLayoutEngine.moveLayer(config!!.canvasElements, selected.id, 1)) },
+                                    enabled = config!!.canvasElements.any { it.zIndex > selected.zIndex }
+                                ) { Text("للأمام") }
+                                TextButton(
+                                    onClick = { config = config!!.copy(canvasElements = WidgetCanvasLayoutEngine.moveLayer(config!!.canvasElements, selected.id, -1)) },
+                                    enabled = config!!.canvasElements.any { it.zIndex < selected.zIndex }
+                                ) { Text("للخلف") }
                                 TextButton(onClick = {
                                     config = config!!.copy(canvasElements = config!!.canvasElements.filterNot { it.id == selected.id })
                                     selectedCanvasElementId = null
@@ -1207,13 +1216,26 @@ internal fun WidgetStudioScreen(
                 }
                 item {
                     StudioCard(surface, accent) {
-                        Text("معاينة تقريبية", color = text, fontWeight = FontWeight.Bold)
-                        Text("اليوم • ١٢:٣٠", color = accent, fontSize = 12.sp)
-                        Text("التاريخ الميلادي والهجري", color = text, fontSize = 11.sp)
-                        Text("الصلاة القادمة • المتبقي", color = text, fontSize = 11.sp)
-                        config!!.selectedContentIds.mapNotNull { id -> contentItems.firstOrNull { it.id == id } }
-                            .forEach { Text(it.body, color = text, fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
-                        Text("هذه معاينة لعناصر التصميم وليست عرضًا حيًا من مشغّل الهاتف.", color = muted, fontSize = 10.sp)
+                        Text("معاينة توزيع التصميم", color = text, fontWeight = FontWeight.Bold)
+                        Text("نفس إحداثيات العناصر وترتيب الطبقات والإظهار والإخفاء المستخدمة في مساحة التحرير.", color = muted, fontSize = 10.sp)
+                        WidgetFactoryCanvas(
+                            elements = config!!.canvasElements,
+                            selectedElementId = selectedCanvasElementId,
+                            accent = accent,
+                            text = text,
+                            muted = muted,
+                            onSelect = { selectedCanvasElementId = it },
+                            onMove = { id, dx, dy ->
+                                config = config!!.copy(canvasElements = config!!.canvasElements.map { element ->
+                                    if (element.id == id) element.copy(
+                                        x = (element.x + dx).coerceIn(0, 100 - element.width),
+                                        y = (element.y + dy).coerceIn(0, 100 - element.height)
+                                    ) else element
+                                })
+                            },
+                            canvasHeight = 180.dp
+                        )
+                        Text("المعاينة تمثل توزيع اللوحة؛ العرض النهائي يتأثر بمقاس الويدجت ومشغّل الشاشة.", color = muted, fontSize = 10.sp)
                     }
                 }
                 item {
@@ -1364,10 +1386,11 @@ private fun WidgetFactoryCanvas(
     text: Color,
     muted: Color,
     onSelect: (String) -> Unit,
-    onMove: (String, Int, Int) -> Unit
+    onMove: (String, Int, Int) -> Unit,
+    canvasHeight: androidx.compose.ui.unit.Dp = 260.dp
 ) {
     BoxWithConstraints(
-        modifier = Modifier.fillMaxWidth().height(260.dp)
+        modifier = Modifier.fillMaxWidth().height(canvasHeight)
             .clip(RoundedCornerShape(18.dp))
             .background(Color.Black.copy(alpha = .16f))
             .border(1.dp, accent.copy(alpha = .42f), RoundedCornerShape(18.dp))

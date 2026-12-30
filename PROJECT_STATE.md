@@ -695,3 +695,10 @@
 - Corrected MET Norway current-point selection to use an explicit forecast reference time. Live refresh uses the current fetch time; cached snapshots use the actual current time, and tests can supply a deterministic reference time.
 - Updated the weather parser regression test to pass its fixed clock, eliminating a wall-clock boundary race that previously selected the next hour (20.5°C) instead of the intended current point (20.0°C).
 - Re-run verification on the latest main revision is still required; no APK has been produced.
+
+
+## Widget Factory closed-plan implementation — 2026-12-30
+- Added deterministic one-step layer ordering for canvas elements; front/back controls now operate on the selected canvas element and preserve its other properties.
+- Replaced the generic placeholder preview with a second canvas-layout preview using the same normalized positions, dimensions, visibility, and z-order representation as the editor. Preview copy explicitly distinguishes layout preview from launcher rendering.
+- Existing per-AppWidget configuration persistence and design-library save/apply/duplicate/update/delete flows were reviewed; instrumentation coverage already asserts independent instance round-trips and deletion isolation.
+- Added domain tests for layer ordering, boundary behavior, and unknown IDs. Full CI and launcher/device visual acceptance remain required; no APK or emulator.

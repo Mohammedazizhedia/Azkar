@@ -769,3 +769,10 @@
 ## Release gate execution — 2026-12-30
 - [ ] Run the exact-main quality gate and Android emulator instrumentation gate for the Daily Plan save/persistence regression test.
 - [ ] Confirm the emulator test result before building the update-compatible Debug APK with the pinned signing certificate.
+
+
+## Widget Factory closed-plan implementation — 2026-12-30
+- Added deterministic one-step layer ordering for canvas elements; front/back controls now operate on the selected canvas element and preserve its other properties.
+- Replaced the generic placeholder preview with a second canvas-layout preview using the same normalized positions, dimensions, visibility, and z-order representation as the editor. Preview copy explicitly distinguishes layout preview from launcher rendering.
+- Existing per-AppWidget configuration persistence and design-library save/apply/duplicate/update/delete flows were reviewed; instrumentation coverage already asserts independent instance round-trips and deletion isolation.
+- Added domain tests for layer ordering, boundary behavior, and unknown IDs. Full CI and launcher/device visual acceptance remain required; no APK or emulator.

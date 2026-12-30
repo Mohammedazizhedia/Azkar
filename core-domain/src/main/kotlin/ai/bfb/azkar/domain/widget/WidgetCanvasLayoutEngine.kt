@@ -20,6 +20,21 @@ data class WidgetCanvasLayoutRow(
 }
 
 object WidgetCanvasLayoutEngine {
+    /** Move one element one step in the stable z-order; higher indices render in front. */
+    fun moveLayer(elements: List<WidgetCanvasElement>, elementId: String, direction: Int): List<WidgetCanvasElement> {
+        if (direction !in -1..1 || direction == 0) return elements
+        val ordered = elements.withIndex()
+            .sortedWith(compareBy<IndexedValue<WidgetCanvasElement>> { it.value.zIndex }.thenBy { it.index })
+            .map { it.value }
+            .toMutableList()
+        val index = ordered.indexOfFirst { it.id == elementId }
+        val target = index + direction
+        if (index !in ordered.indices || target !in ordered.indices) return elements
+        val moving = ordered.removeAt(index)
+        ordered.add(target, moving)
+        return ordered.mapIndexed { layer, element -> element.copy(zIndex = layer) }
+    }
+
     fun arrange(
         elements: List<WidgetCanvasElement>,
         mode: WidgetCanvasLayoutMode
