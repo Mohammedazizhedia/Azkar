@@ -406,3 +406,4 @@
 - Explicit pre-build gate confirms `com.microsoft::MatMulNBits` is included. Post-build gate checks AAR contents and records size/SHA-256.
 - Workflow run `52690063480`: model audit passed; custom Android AAR build is still in progress. No output size or success claimed yet.
 - Runtime remains separate from the app dependency graph until the AAR is verified. No APK/emulator/device test.
+- Exact-head validation requested for Pass 82: unit tests, Kotlin compilation, Android test compilation and lint only; no APK or emulator.
