@@ -442,3 +442,10 @@
 - Calibrated the resampler passband regression threshold against the 1 kHz reference tone; exact-head no-APK verification requested again.
 - Audio safety: recordings beyond the 3-minute processing limit are rejected with a clear message; the decoder never silently truncates a recitation.
 - Exact-head Pass 86 verification requested after adding explicit duration rejection; tests/compilation/lint only, no APK.
+
+
+## Pass 87 — mid-ayah start alignment
+- Extended the canonical ayah matcher to return a word-start offset and reject repeated phrase ambiguity inside the same ayah.
+- Extended word judge to treat words before the detected start as unattempted, while preserving omission detection only after the reciter begins.
+- Added regression tests for the detected offset, ambiguous repeated phrases and partial-start scoring.
+- Exact-head no-APK CI pending.
