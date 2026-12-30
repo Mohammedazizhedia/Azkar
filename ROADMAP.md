@@ -898,3 +898,16 @@
 - [ ] Android instrumentation execution and launcher visual acceptance on Huawei MatePad/HarmonyOS plus a phone remain device-gated; they were not run in this verification run.
 - [ ] Keep the compatibility renderer until installed-widget behavior is accepted on real launchers. Do not delete this fallback based only on compilation/unit-test success.
 - No APK or emulator was produced for this verification gate.
+
+
+## Widget Factory cleanup and integration audit — 2026-12-30
+- [x] Remove the obsolete legacy element-list/preset/reorder panel from Widget Studio; it edited `elements` while the active canvas uses `canvasElements`.
+- [x] Keep only the canvas editor as the active composition surface.
+- [x] Preserve old configuration decoding, migration, AppWidget IDs, and the defensive renderer fallback so installed users do not lose saved widget settings.
+- [x] Confirm Widget Factory source, templates, weather, Quran verse binding, fonts, shared palette, design library, and migration are already integrated on `main`; no separate Widget Factory branch/PR needs merging.
+- [x] Confirm the Build 48 companion fixes are present on `main`: Daily Plan V13 create/link/save validation and rollback, saved-group snapshot refresh, group-link regression coverage, MET Norway provider/cache/parser tests, group-header restore/reset actions, canonical theme propagation, and Home Serenity dashboard.
+- [x] Prior exact-main gate `52788942234` passed unit tests, Android test compilation, Kotlin debug/release compilation, and lint before this editor cleanup.
+- [ ] [verify] Re-run exact-main unit tests, Android test compilation, Kotlin debug/release compilation, and lint after this cleanup.
+- [ ] Run instrumentation and visually accept migrated/new widgets on Huawei MatePad/HarmonyOS and a phone only with user approval.
+- [ ] Retire migration/fallback code only after device acceptance and proof that no installed legacy configurations remain at risk.
+- [ ] Keep APK builds frozen until the Widget Factory is fully accepted; no `[build]` or emulator job in this gate.
