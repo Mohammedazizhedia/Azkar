@@ -93,6 +93,15 @@ class QuranTasmeeCtcDecoderTest {
         assertEquals("\uFEFFأَإِآٱ ة ىـ", original)
     }
 
+
+    @Test
+    fun defaultsToThePinnedModelBlankIdEvenWhenVocabularyOmitsIt() {
+        val decoder = QuranTasmeeCtcDecoder(mapOf(0 to "▁قل", 1023 to "▁هو"))
+
+        assertEquals(1024, decoder.blankId)
+        assertEquals("قل", decoder.tokenIdsToText(listOf(0, 1024)))
+    }
+
     private fun frames(vararg winners: Int): FloatArray =
         winners.flatMap { winner ->
             List(3) { index -> if (index == winner) 0f else -10f }
