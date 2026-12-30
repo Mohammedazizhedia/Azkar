@@ -29,7 +29,7 @@ object QuranTasmeeSpanMatchStitcher {
         if (spanVerses.size != end.endAyah - first.startAyah + 1) return null
         val wordsBeforeEnd = spanVerses.dropLast(1).sumOf { verse ->
             QuranTasmeeArabicNormalizer.normalize(verse.canonicalText)
-                .split(WHITESPACE).count(String::isNotBlank)
+                .split(WHITESPACE).count { it.isNotBlank() }
         }
         return QuranTasmeeVerseMatcher.SpanMatch(
             startSurah = first.startSurah,
@@ -37,8 +37,8 @@ object QuranTasmeeSpanMatchStitcher {
             endSurah = end.endSurah,
             endAyah = end.endAyah,
             canonicalText = spanVerses.joinToString(" ") { it.canonicalText },
-            similarity = matches.map(QuranTasmeeVerseMatcher.SpanMatch::similarity).average(),
-            margin = matches.minOf(QuranTasmeeVerseMatcher.SpanMatch::margin),
+            similarity = matches.map { it.similarity }.average(),
+            margin = matches.minOf { it.margin },
             wordStartIndex = first.wordStartIndex,
             wordEndIndex = end.wordEndIndex,
             passageWordStartIndex = first.passageWordStartIndex,
