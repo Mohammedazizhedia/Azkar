@@ -1,0 +1,135 @@
+package ai.bfb.azkar.quran.standalone
+
+import ai.bfb.azkar.domain.quran.QuranTasmeeArabicNormalizer
+import ai.bfb.azkar.domain.quran.QuranTasmeeCtcDecoder
+import ai.bfb.azkar.domain.quran.QuranTasmeeVerseMatcher
+import java.io.File
+import java.io.FileInputStream
+import java.security.MessageDigest
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Loads the manually installed, version-pinned Tilawi text-side ASR assets.
+ * Quran display text remains sourced from the reader's canonical Hafs package;
+ * these derived strings are used only for ASR matching.
+ */
+class QuranTasmeeAsrAssetLoader {
+    data class LoadedAssets(
+        val decoder: QuranTasmeeCtcDecoder,
+        val verses: List<QuranTasmeeVerseMatcher.VerseText>,
+        val roundTripMismatchCount: Int
+    )
+
+    fun load(packageDirectory: File): LoadedAssets {
+        val dataDirectory = File(packageDirectory, DATA_DIRECTORY)
+        val model = File(packageDirectory, MODEL_RELATIVE_PATH)
+        val vocabFile = File(dataDirectory, VOCAB_FILE)
+        val ctcFile = File(dataDirectory, CTC_TOKENS_FILE)
+        val quranFile = File(dataDirectory, QURAN_FILE)
+        val noticeFile = File(dataDirectory, NOTICE_FILE)
+        require(model.isFile && model.length() == MODEL_SIZE_BYTES) {
+            "ملف نموذج التسميع لا يطابق الحجم المثبت في الإصدار المعتمد."
+        }
+        require(sha256(model) == MODEL_SHA256) {
+            "فشل التحقق من سلامة نموذج التسميع (SHA-256)."
+        }
+        require(vocabFile.isFile && ctcFile.isFile && quranFile.isFile && noticeFile.isFile) {
+            "ملفات بيانات التسميع غير مكتملة."
+        }
+
+        val vocabJson = JSONObject(vocabFile.readText(Charsets.UTF_8))
+        val vocabulary = buildMap {
+            val keys = vocabJson.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val id = key.toIntOrNull() ?: error("معرّف مفردة غير صالح في قاموس التسميع.")
+                put(id, vocabJson.getString(key))
+            }
+        }
+        require(vocabulary.size in 1024..QuranTasmeeModelContract.VOCABULARY_SIZE) {
+            "حجم قاموس التسميع لا يطابق النموذج المثبت."
+        }
+        require(vocabulary.keys.all { it in 0 until QuranTasmeeModelContract.VOCABULARY_SIZE }) {
+            "قاموس التسميع يحتوي على معرّفات خارج نطاق النموذج."
+        }
+        val decoder = QuranTasmeeCtcDecoder(vocabulary, blankId = QuranTasmeeModelContract.VOCABULARY_SIZE - 1)
+
+        val tokenTableJson = JSONObject(ctcFile.readText(Charsets.UTF_8))
+        val tokenTable = HashMap<String, List<Int>>(tokenTableJson.length())
+        val tokenKeys = tokenTableJson.keys()
+        while (tokenKeys.hasNext()) {
+            val key = tokenKeys.next()
+            val array = tokenTableJson.getJSONArray(key)
+            val ids = List(array.length()) { index -> array.getInt(index) }
+            require(ids.isNotEmpty() && ids.all { it in 0 until QuranTasmeeModelContract.VOCABULARY_SIZE }) {
+                "جدول CTC يحتوي على تسلسل رموز غير صالح: $key"
+            }
+            tokenTable[key] = ids
+        }
+
+        val quran = JSONArray(quranFile.readText(Charsets.UTF_8))
+        require(quran.length() == EXPECTED_AYAH_COUNT) {
+            "ملف مرجع التسميع لا يحتوي على 6,236 آية كاملة."
+        }
+        val seen = HashSet<String>(EXPECTED_AYAH_COUNT)
+        val verses = ArrayList<QuranTasmeeVerseMatcher.VerseText>(EXPECTED_AYAH_COUNT)
+        var roundTripMismatchCount = 0
+        for (index in 0 until quran.length()) {
+            val item = quran.getJSONObject(index)
+            val surah = item.getInt("surah")
+            val ayah = item.getInt("ayah")
+            require(surah in 1..114 && ayah > 0)
+            val reference = "$surah:$ayah:$ayah"
+            require(seen.add(reference)) { "مرجع آية مكرر في حزمة التسميع: $reference" }
+            val tokenIds = tokenTable[reference]
+                ?: error("تسلسل CTC مفقود للآية $surah:$ayah.")
+            val canonical = item.optString("text_clean").ifBlank { item.getString("text_uthmani") }
+            val decoded = decoder.tokenIdsToText(tokenIds)
+            val matchingText = decoded.ifBlank { QuranTasmeeArabicNormalizer.normalize(canonical) }
+            require(matchingText.isNotBlank()) { "تعذر تجهيز نص المطابقة للآية $surah:$ayah." }
+            if (index % ROUND_TRIP_SAMPLE_STEP == 0 &&
+                decoded.isNotBlank() &&
+                decoded != QuranTasmeeArabicNormalizer.normalize(canonical)
+            ) {
+                roundTripMismatchCount++
+            }
+            verses += QuranTasmeeVerseMatcher.VerseText(surah, ayah, matchingText)
+        }
+        require(seen.size == EXPECTED_AYAH_COUNT)
+        require(verses.map { it.surah }.distinct().size == 114)
+        require(verses == verses.sortedWith(compareBy<QuranTasmeeVerseMatcher.VerseText> { it.surah }.thenBy { it.ayah })) {
+            "ترتيب آيات مرجع التسميع غير مطابق لترتيب المصحف."
+        }
+        require(noticeFile.readText(Charsets.UTF_8).contains("Tanzil", ignoreCase = true)) {
+            "إشعار مصدر نص القرآن غير موجود أو غير مطابق."
+        }
+        return LoadedAssets(decoder, verses, roundTripMismatchCount)
+    }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        FileInputStream(file).use { input ->
+            val buffer = ByteArray(1024 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    private companion object {
+        const val DATA_DIRECTORY = "data"
+        const val MODEL_RELATIVE_PATH = "model/fastconformer_full_mixed.onnx"
+        const val VOCAB_FILE = "vocab.json"
+        const val CTC_TOKENS_FILE = "quran_ctc_tokens.json"
+        const val QURAN_FILE = "quran.json"
+        const val NOTICE_FILE = "TANZIL-NOTICE.txt"
+        const val EXPECTED_AYAH_COUNT = 6_236
+        const val ROUND_TRIP_SAMPLE_STEP = 259
+        const val MODEL_SIZE_BYTES = 88_307_366L
+        const val MODEL_SHA256 = "4767182cd92975869f81a7e32700b14ca2b04e8dc97a15ff220a8697f4639488"
+    }
+}
