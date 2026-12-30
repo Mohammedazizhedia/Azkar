@@ -530,3 +530,10 @@
 - Package integrity is checked once in staging, including the pinned model digest from the manifest; atomic rename is then verified without hashing the 88 MB model a second time.
 - Added the alternate GitHub release-asset redirect host to the downloader allowlist.
 - Exact-head no-APK CI pending. Optional ARM64 runtime build/package release still in progress; package size/SHA remain unset. No APK/emulator/device test.
+
+
+### Pass 96 — CTC integrity and process-safe runtime reuse
+- The ASR asset loader now streams the 35,717-entry CTC table and retains only the 6,236 single-ayah references. It validates every reference by decoding its token sequence and requiring an exact normalized round-trip to the pinned Quran text.
+- The process-wide ONNX classloader/environment is reused across recording sessions; closing a session no longer attempts to reload the same native libraries through a new classloader.
+- The model-only Basmala prefix is removed from scoring only when present, and canonical Hafs word display tokens remain aligned after pause/ornament mark filtering.
+- ARM64 runtime AAR build remains in progress after model audit/config verification passed. Combined package/release and exact package download pin remain pending. Exact-head no-APK CI pending; no APK/emulator/device test.
