@@ -76,11 +76,19 @@ class QuranTasmeeAsrAssetLoader {
         val seen = HashSet<String>(EXPECTED_AYAH_COUNT)
         val verses = ArrayList<QuranTasmeeVerseMatcher.VerseText>(EXPECTED_AYAH_COUNT)
         var roundTripMismatchCount = 0
+        var previousSurah = 0
+        var previousAyah = 0
         for (index in 0 until quran.length()) {
             val item = quran.getJSONObject(index)
             val surah = item.getInt("surah")
             val ayah = item.getInt("ayah")
             require(surah in 1..114 && ayah > 0)
+            require(
+                if (surah == previousSurah) ayah == previousAyah + 1
+                else surah == previousSurah + 1 && ayah == 1
+            ) { "تسلسل آيات مرجع التسميع غير مكتمل أو غير مرتب." }
+            previousSurah = surah
+            previousAyah = ayah
             val reference = "$surah:$ayah:$ayah"
             require(seen.add(reference)) { "مرجع آية مكرر في حزمة التسميع: $reference" }
             val tokenIds = tokenTable[reference]
