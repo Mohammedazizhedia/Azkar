@@ -2194,22 +2194,22 @@ private fun AzkarApp(
     MaterialTheme(
         colorScheme = if (isDarkAppearance) darkColorScheme(
             primary = palette.accent,
-            secondary = palette.muted,
-            tertiary = palette.accent,
+            secondary = palette.secondary,
+            tertiary = palette.tertiary,
             background = palette.background,
             surface = palette.surface,
             surfaceVariant = palette.background,
             onPrimary = bestOnColor(palette.accent),
-            onSecondary = bestOnColor(palette.muted),
-            onTertiary = bestOnColor(palette.accent),
+            onSecondary = bestOnColor(palette.secondary),
+            onTertiary = bestOnColor(palette.tertiary),
             onSurface = palette.text,
             onSurfaceVariant = palette.muted,
             onBackground = palette.text,
             outline = palette.muted.copy(alpha = .55f)
         ) else lightColorScheme(
             primary = palette.accent,
-            secondary = palette.muted,
-            tertiary = palette.accent.copy(alpha = .78f),
+            secondary = palette.secondary,
+            tertiary = palette.tertiary,
             background = palette.background,
             surface = palette.surface,
             surfaceVariant = palette.background,
@@ -3718,8 +3718,8 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
             }
             if (showHomeDashboard) {
                 // Home is a presentation of the global theme, not a second theme system.
-                val homeIsDark = isDarkAppearance
-                val homePalette = AzkarVisualTokens.paletteFor(appSettings.themeId, homeIsDark, appSettings.themePaletteCustomizations[appSettings.themeId])
+                // Reuse the already resolved app palette; Home must never resolve a parallel theme source.
+                val homePalette = palette
                 AzkarAppearanceProvider(
                     fontScale = if (appSettings.homeAppearance.followGlobalTypography) appSettings.accessibility.fontScale else appSettings.homeAppearance.fontScale,
                     fontFamilyChoice = if (appSettings.homeAppearance.followGlobalTypography) appSettings.accessibility.fontFamily else appSettings.homeAppearance.fontFamily
