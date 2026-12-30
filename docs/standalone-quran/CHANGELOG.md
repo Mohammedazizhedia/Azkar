@@ -301,3 +301,4 @@
 - Added band-limited 16 kHz mono PCM conversion, local AAC/M4A MediaCodec decoding, and mono 16 kHz recording preference with 44.1 kHz fallback.
 - Added focused regression tests. Exact-head no-APK CI is pending; the custom ARM64 ORT AAR build is also pending after an initial Python 3.8 container compatibility failure and Ubuntu 22.04/Python 3.10 correction.
 - No ASR inference is connected to the UI yet. No APK or emulator.
+- Added mid-ayah word-offset location and safe partial-start feedback; ambiguous repeated starts are rejected rather than guessed.
