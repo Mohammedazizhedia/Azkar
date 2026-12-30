@@ -284,3 +284,11 @@
 - Added explicit confirmation before optional Tajweed/ornament downloads and tests for missing/corrupt local ornament data.
 - Reaffirmed the lightweight base APK policy: no optional large content bundled or auto-downloaded.
 - Exact-head no-APK CI pending. No APK/emulator.
+
+
+## 2026-12-30 — Pass 81: Tasmee ASR model audit and Kotlin CTC foundation
+- Added a no-APK CI workflow that verifies the official Tilawi FastConformer model at an immutable Hugging Face revision, checks its publisher SHA-256 and generates a reduced ONNX operator config.
+- Audit passed: 88,307,366-byte model, 40 operators including `com.microsoft::MatMulNBits`; model I/O signature confirmed for raw audio and 1,025 CTC classes.
+- Added pure Kotlin Arabic normalization and greedy SentencePiece/CTC decoding with unit tests; inference and automatic word-level grading are not yet connected.
+- Selected the safer Android delivery architecture: reduced native runtime built into the app only after size/ABI validation; model and text assets remain optional downloads. No arbitrary downloaded native code.
+- Exact-head app CI pending. No APK or emulator.
