@@ -1,3 +1,11 @@
+## Current verified state — 2026-12-31
+- Canonical source remains `main`; latest verified code commit: `56afdf9186c6233c8860236623aec2a2c768a4bf`.
+- GitHub Actions run `52844514031` passed unit tests, Android test compilation, Kotlin debug/release compilation, and debug/release lint. The APK and emulator jobs were intentionally skipped in that verification run.
+- Widget Factory uses the canvas editor and one active Glance receiver. The obsolete legacy editor panel is removed. Old saved-widget configuration decoding/rendering remains only as a compatibility migration fallback until a real installed-device upgrade is confirmed.
+- Widget capabilities include independent widget-instance configuration, app-theme inheritance by default with opt-out, system font-family presets for Arabic and Latin text, canonical installed-Hafs Quran verse references, and MET Norway weather with saved-location reuse, attribution, offline cache, and refresh policy.
+- The Home weather card now reads the same MET Norway repository/cache as the widget; no duplicate weather provider or GPS permission was introduced.
+- Build 48 (`13.0.0`, versionCode 48) is requested using the pinned debug signing certificate matching the installed Build 10 certificate. Emulator remains skipped. Physical Huawei MatePad/phone acceptance remains after APK delivery.
+
 ## Daily Plan saved-group linking correction — 2026-12-30
 - Fixed the V2 dashboard's cached user-group snapshot: successful Daily Plan mutations now invalidate the snapshot, so a newly created/linked group is reloaded from the single canonical group repository before rendering.
 - A missing group snapshot is now represented as null rather than an empty membership list. This prevents persisted plan members from being hidden while the group cache is stale or unavailable.
@@ -9,8 +17,8 @@
 - Reuses the explicitly saved prayer-dashboard coordinates and location label. The weather feature does not request location permission or start GPS.
 - Caches provider responses per rounded coordinate pair, retains the last successful forecast offline, limits global refreshes to six-hour intervals, and backs off failed requests.
 - Displays the nearest forecast point as an estimate, plus upcoming hourly values, daily min/max, humidity, wind, source attribution, and last-update time. It does not claim to be a station observation.
-- WorkManager refreshes only when a visible weather canvas element exists. The current implementation is widget-scoped; it does not add a separate weather screen.
-- Provider terms require an identifying User-Agent and attribution; requests identify the public project URL. No APK or emulator.
+- WorkManager refreshes only when a visible weather canvas element exists. The Home dashboard weather card also reads the same `MetNoWeatherRepository` and cache; no second provider or separate weather store was added.
+- Provider terms require an identifying User-Agent and attribution; requests identify the public project URL. Exact-main verification passed in run `52844514031`; Build 48 is now requested, with emulator skipped.
 
 ## Widget Factory — canonical Quran verse references — 2026-12-30
 - Widget Studio selects surah and ayah from the user's installed offline Hafs package; configuration stores only `quran:<surah>:<ayah>`, and the launcher resolves the exact text from that package at render time.
