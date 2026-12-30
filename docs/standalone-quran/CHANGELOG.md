@@ -372,3 +372,9 @@
 - Switched CTC reference loading to streaming JSON parsing to limit memory use on tablets and phones.
 - Removed redundant full-model rehashing after atomic package promotion and hardened the trusted release redirect allowlist.
 - CI and the ARM64 package release remain pending. No APK/emulator.
+
+
+## 2026-12-30 — Pass 96: CTC integrity and runtime lifecycle
+- Added full 6,236-ayah CTC token-to-text round-trip validation and streaming table loading.
+- Reused the process-wide ONNX runtime classloader/environment across sessions to avoid native library reload failures after activity recreation.
+- ARM64 runtime AAR build is still running; package release/hash and no-APK CI remain pending. No APK/emulator.
