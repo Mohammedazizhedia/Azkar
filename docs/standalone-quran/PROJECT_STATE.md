@@ -462,3 +462,10 @@
 - Added tests for a phrase spanning ayahs 2:2–2:3 and duplicate candidate rejection across surahs.
 - This is text-level matching only. CTC reference-table-assisted acoustic candidate retrieval and upstream golden-suite parity remain pending.
 - Exact-head no-APK CI required. No APK/emulator/device test; no main merge.
+
+
+### Pass 88 follow-up — CI compile correction and offset precision
+- The prior exact-head CI run 52692230354 exposed two Kotlin nullable-index compile errors in QuranTasmeeAttemptJudge; both were corrected by explicit non-null indexing after the operation-specific guards.
+- The multi-ayah result now exposes both ayah-local offsets and passage-relative start/end word offsets, so a mid-ayah start can be aligned against the full concatenated canonical passage without offset ambiguity.
+- Added a regression test for a fragment beginning inside ayah 2 and continuing into ayah 3.
+- Latest exact-head no-APK verification requested after these changes; no success claimed until CI completes. No APK/emulator.
