@@ -17,7 +17,7 @@ class MetNoWeatherRepositoryTest {
         }
         val payload = JSONObject("""{"properties":{"timeseries":[$rows]}}""")
 
-        val result = MetNoWeatherRepository.parseForecast(payload, "الزقازيق", now.toEpochMilli())
+        val result = MetNoWeatherRepository.parseForecast(payload, "الزقازيق", now.toEpochMilli(), now.toEpochMilli())
 
         assertEquals("الزقازيق", result.locationLabel)
         assertEquals(20.0, result.current.temperatureC, 0.01)
