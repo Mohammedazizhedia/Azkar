@@ -9401,7 +9401,7 @@ private fun HomeDashboardScreen(
                             )
                         }
                         Text(
-                            weatherSnapshot?.let { "تحديث \${MetNoWeatherRepository.updatedLabel(it.fetchedAtEpochMillis)}" }
+                            weatherSnapshot?.let { "تحديث ${MetNoWeatherRepository.updatedLabel(it.fetchedAtEpochMillis)}" }
                                 ?: if (weatherLoading) "جار التحديث" else "MET Norway",
                             color = tokens.muted,
                             fontSize = 9.sp
@@ -9430,12 +9430,12 @@ private fun HomeDashboardScreen(
                             }
                             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
-                                    "الرطوبة \${currentWeather.humidityPercent?.toInt()?.let { "$it%" } ?: "—"}",
+                                    "الرطوبة ${currentWeather.humidityPercent?.toInt()?.let { "$it%" } ?: "—"}",
                                     color = tokens.muted,
                                     fontSize = 10.sp
                                 )
                                 Text(
-                                    "الرياح \${MetNoWeatherRepository.windKmhLabel(currentWeather.windSpeedMps)}",
+                                    "الرياح ${MetNoWeatherRepository.windKmhLabel(currentWeather.windSpeedMps)}",
                                     color = tokens.muted,
                                     fontSize = 10.sp
                                 )
@@ -9443,7 +9443,7 @@ private fun HomeDashboardScreen(
                         }
                         weatherSnapshot.nextDays.firstOrNull()?.let { day ->
                             Text(
-                                "اليوم: \${day.minimumC.toInt()}° / \${day.maximumC.toInt()}°  •  توقعات وليست قراءة محطة مباشرة",
+                                "اليوم: ${day.minimumC.toInt()}° / ${day.maximumC.toInt()}°  •  توقعات وليست قراءة محطة مباشرة",
                                 color = tokens.muted,
                                 fontSize = 9.sp
                             )
