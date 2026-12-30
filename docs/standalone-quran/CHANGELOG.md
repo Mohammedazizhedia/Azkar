@@ -347,3 +347,10 @@
 - Connected recording save to optional local recognition when the package is installed. Persisted transcript and canonical Hafs word feedback without modifying displayed Quran text; ambiguous/out-of-selection matches do not receive a score.
 - The full pinned model/text asset audit passes. Reduced ARM64 runtime build is queued/in progress; package release and download pin are pending. No APK/emulator.
 - Exact-head no-APK verification requested for the ASR package lifecycle, runner and saved-attempt integration.
+
+
+## 2026-12-30 — Pass 92 follow-up
+- Hardened ASR download enablement so no download can start until the release size and SHA-256 are pinned.
+- Close the active ONNX session before removing installed runtime files.
+- Pinned model and text asset audit passed; reduced ARM64 runtime build is still in progress. No package release or download hash claimed yet.
+- Exact-head no-APK verification requested; no APK/emulator.
