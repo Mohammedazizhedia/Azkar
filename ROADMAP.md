@@ -1,9 +1,18 @@
+## Widget Factory closeout and Build 48 — 2026-12-31
+- [x] One active Glance widget provider and the canvas-based Widget Studio are the current implementation; the obsolete legacy editor panel has been removed.
+- [x] Preserve the old configuration decoder/renderer only as a migration fallback for existing saved widgets; do not remove it until an installed-device upgrade confirms migration safety.
+- [x] Complete exact-main verification: unit tests, Android instrumentation test compilation, Kotlin debug/release compilation, and lint passed in run `52844514031` (commit `56afdf9186c6233c8860236623aec2a2c768a4bf`).
+- [x] Integrate the MET Norway forecast source into both the widget and Home weather card using the saved prayer-dashboard location and shared repository/cache; no GPS permission or Google services.
+- [x] Keep Quran widget content bound to installed Hafs package references, with per-widget configuration and app-theme inheritance enabled by default plus opt-out.
+- [ ] Build and verify update-compatible Build 48 using the pinned installed-app signing certificate; emulator intentionally skipped.
+- [ ] User acceptance on Huawei MatePad/phone: widget placement, weather sizing/location, font fallback, theme inheritance/opt-out, and saved-widget migration.
+
 ## Daily Plan group-linking regression — 2026-12-30
 - [x] Refresh the canonical saved-group snapshot after successful Daily Plan mutations.
 - [x] Preserve persisted plan members when a group snapshot is temporarily unavailable; do not treat a missing group as an empty group.
 - [x] Add Compose instrumentation coverage for selecting a saved group and invoking the real Daily Plan link action.
-- [ ] Verify exact-main unit tests, Android instrumentation test compilation, Kotlin debug/release compilation, and lint.
-- [ ] Build update-compatible Build 48 with the pinned signing certificate after verification; emulator intentionally skipped per user request.
+- [x] Verify exact-main unit tests, Android instrumentation test compilation, Kotlin debug/release compilation, and lint — GitHub Actions run `52844514031` passed on `56afdf9186c6233c8860236623aec2a2c768a4bf`.
+- [ ] Build update-compatible Build 48 with the pinned signing certificate; build requested on 2026-12-31. Emulator intentionally skipped per user request.
 
 ## Widget Factory — MET Norway weather integration — 2026-12-30
 - [x] Select a global weather provider whose data may be used commercially under CC BY 4.0; use MET Norway Locationforecast 2.0.
@@ -12,8 +21,8 @@
 - [x] Cache by rounded coordinates, retain last successful response offline, apply six-hour refresh interval for Egypt/global forecasts, and back off failed requests.
 - [x] Refresh only while a visible weather canvas element is configured; display attribution and data freshness.
 - [x] Render current-estimate, next-hour, and multi-day forecast summaries in the widget canvas.
-- [ ] [verify] Exact-main unit tests, Android test compilation, Kotlin compilation, and lint; no APK or emulator.
-- [ ] Confirm weather location flow and widget sizing on phone/tablet in the next user APK review; do not build until explicitly requested.
+- [x] [verify] Exact-main unit tests, Android test compilation, Kotlin compilation, and lint passed in run `52844514031` on commit `56afdf9186c6233c8860236623aec2a2c768a4bf`.
+- [ ] Confirm weather location flow and widget sizing on phone/tablet during Build 48 review.
 
 ## Widget Factory — canonical offline Quran verse binding — 2026-12-30
 - [x] Select surah and ayah from the installed Hafs package metadata and ayah records.
@@ -22,8 +31,8 @@
 - [x] Show a clear install/selection state when package/reference is unavailable; do not use free-form text as canonical Quran.
 - [x] Preserve historical free-form records while disabling new free-form Quran entry.
 - [x] Confirm independent per-AppWidget-ID configuration and canvas rendering; remove obsolete development warning.
-- [ ] [verify] Run exact-main unit tests, Android test compilation, Kotlin compilation, and lint; no APK or emulator.
-- [ ] Choose a real weather provider with explicit permissions/consent and cache policy before implementation.
+- [x] [verify] Exact-main unit tests, Android test compilation, Kotlin compilation, and lint passed in run `52844514031` on commit `56afdf9186c6233c8860236623aec2a2c768a4bf`.
+- [x] Select MET Norway as the shared weather provider with explicit saved-location reuse, attribution, offline cache, and refresh policy.
 
 ## Optional widget theme inheritance — 2026-12-30
 - [x] Follow the selected app theme by default, including the saved light/dark palette customization.
@@ -31,7 +40,7 @@
 - [x] Preserve widget-level element colors and all other customizations when inheritance is disabled.
 - [x] Keep older saved widget configurations compatible (default enabled).
 - [x] Add configuration persistence regression coverage.
-- [ ] [verify] Run exact-main unit tests, Android test compilation, Kotlin compilation, and lint; no APK or emulator.
+- [x] [verify] Exact-main unit tests, Android test compilation, Kotlin compilation, and lint passed in run `52844514031` on commit `56afdf9186c6233c8860236623aec2a2c768a4bf`.
 
 
 ## Theme override regression-test correction — 2026-12-30
