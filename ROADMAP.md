@@ -749,3 +749,11 @@
 - [x] Keep these controls out of the main collection list and Daily Plan/Prayer reading sessions; remove the duplicate session action strip.
 - [x] Add Compose coverage for the restore and reset header actions.
 - [ ] Close exact-main CI verification before the next APK release.
+
+
+## Daily Plan — create/link save verification — 2026-12-30
+- [x] Add unit tests for full-group, subgroup-plus-standalone, and partial-group membership resolution with duplicate canonical IDs.
+- [x] Add a Compose save-button regression test that persists a V2 rule through the production authoring repository and reads it back from storage.
+- [ ] Verify the new instrumentation test executes successfully on the emulator, not just Android test compilation.
+- [ ] Verify create-new-group + link and existing-group link transactions, including rollback when rule persistence fails.
+- [ ] Build and deliver the requested APK only after the full verification workflow succeeds.
