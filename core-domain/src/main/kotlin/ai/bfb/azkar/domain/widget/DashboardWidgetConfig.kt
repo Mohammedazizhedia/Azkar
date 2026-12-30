@@ -122,7 +122,7 @@ data class DashboardWidgetConfig(
     val canvasLayoutMode: WidgetCanvasLayoutMode = WidgetCanvasLayoutMode.SMART_GRID,
     val canvasElements: List<WidgetCanvasElement> = emptyList(),
     /** True when this instance is rendered by the Widget Factory, including an intentionally empty canvas. */
-    val canvasCompositionEnabled: Boolean = false,
+    val canvasCompositionEnabled: Boolean = canvasElements.isNotEmpty(),
     val arabicFontFamily: String? = null,
     val latinFontFamily: String? = null,
     val motionEnabled: Boolean = true,
@@ -220,18 +220,38 @@ fun DashboardWidgetConfig.toCanvasComposition(): DashboardWidgetConfig {
             DashboardWidgetElement.QURAN_WIRD_PROGRESS -> listOf(WidgetCanvasElementKind.QURAN_PROGRESS)
         }
     }
-    val count = kinds.size.coerceAtLeast(1)
-    val height = (100 / count).coerceAtLeast(1)
+    fun weight(kind: WidgetCanvasElementKind): Int = when (kind) {
+        WidgetCanvasElementKind.CLOCK -> 18
+        WidgetCanvasElementKind.PRAYER_TIMES,
+        WidgetCanvasElementKind.PRAYER_ACCOUNTABILITY,
+        WidgetCanvasElementKind.QURAN_PROGRESS,
+        WidgetCanvasElementKind.SELECTED_CONTENT,
+        WidgetCanvasElementKind.DHIKR_COUNTER -> 22
+        WidgetCanvasElementKind.NEXT_PRAYER,
+        WidgetCanvasElementKind.COUNTDOWN -> 14
+        WidgetCanvasElementKind.WEEKDAY,
+        WidgetCanvasElementKind.GREGORIAN_DATE,
+        WidgetCanvasElementKind.HIJRI_DATE,
+        WidgetCanvasElementKind.QIBLA -> 10
+        else -> 12
+    }
+    val totalWeight = kinds.sumOf(::weight).coerceAtLeast(1)
+    var top = 0
     val converted = kinds.mapIndexed { index, kind ->
+        val height = if (index == kinds.lastIndex) {
+            (100 - top).coerceAtLeast(1)
+        } else {
+            (weight(kind) * 100 / totalWeight).coerceAtLeast(1)
+        }
         WidgetCanvasElement(
             id = "legacy-${index}-${kind.name.lowercase()}",
             kind = kind,
             x = 0,
-            y = index * height,
+            y = top,
             width = 100,
-            height = if (index == count - 1) (100 - index * height).coerceAtLeast(1) else height,
+            height = height,
             zIndex = index
-        )
+        ).also { top += height }
     }
     return copy(canvasElements = converted, canvasCompositionEnabled = true)
 }

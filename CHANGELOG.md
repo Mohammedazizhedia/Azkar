@@ -611,3 +611,5 @@
 - Added a deterministic conversion for every legacy dashboard element, including prayer accountability, selected content, linked dhikr counter, Qibla, and Quran progress.
 - Old configuration records without the new flag remain readable and retain their previous rendering behavior.
 - Verification required on the exact resulting main revision; Android launcher visual acceptance remains device-gated. No APK or emulator in this change.
+- Compatibility refinement: saved canvas configurations created before the explicit mode flag are recognized from their non-empty `canvasElements` array; old legacy-only records remain on the compatibility renderer.
+- Legacy conversion allocates weighted vertical space so prayer times, accountability, Quran progress, selected content, and linked counters receive more room than compact date labels.

@@ -116,4 +116,17 @@ class SharedPreferencesDashboardWidgetConfigRepositoryTest {
         assertEquals(config, repository.load(606))
     }
 
+    @Test fun savedCanvasConfigurationWithoutNewFlagKeepsUsingCanvasRenderer() {
+        val preferences = context.getSharedPreferences(
+            SharedPreferencesDashboardWidgetConfigRepository.PREFERENCES_NAME,
+            Context.MODE_PRIVATE
+        )
+        preferences.edit().putString(
+            "dashboard_widget_configs_v1",
+            """[{"appWidgetId":506,"layout":"STANDARD","theme":"FOLLOW_APP","elements":["CLOCK"],"selectedContentIds":[],"canvasElements":[{"id":"clock","kind":"CLOCK","x":0,"y":0,"width":100,"height":100}]}]"""
+        ).commit()
+
+        assertEquals(true, repository.load(506)?.canvasCompositionEnabled)
+    }
+
 }
