@@ -366,3 +366,9 @@
 - Enabled single-ayah matching and added same-surah stitching across overlapping audio windows for longer passages.
 - Added conservative rejection for verse gaps/cross-surah spans and corrected model-side Basmala prefix handling for surah openings.
 - Added regression tests for single-ayah matching, long-span stitching and gap rejection. No APK/emulator; runtime inference/device validation remains pending.
+
+
+## 2026-12-30 — Pass 95: ASR package efficiency
+- Switched CTC reference loading to streaming JSON parsing to limit memory use on tablets and phones.
+- Removed redundant full-model rehashing after atomic package promotion and hardened the trusted release redirect allowlist.
+- CI and the ARM64 package release remain pending. No APK/emulator.
