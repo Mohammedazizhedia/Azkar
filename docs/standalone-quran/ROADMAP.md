@@ -435,3 +435,11 @@
 - [ ] Compare locator and judge against the upstream Tilawi golden suite; add regression corpus without modifying canonical Quran text.
 - [ ] Connect verified model preprocessing and ONNX inference to the CTC decoder.
 - [ ] Integrate results into existing private Tasmee attempt UI/storage with explicit uncertainty states.
+
+
+## Pass 83 — Reduced Android runtime build
+- [x] Pin ONNX Runtime source to v1.28.0 and add ARM64-only custom AAR build job.
+- [x] Feed the verified model-specific reduced operator config and explicitly gate `com.microsoft::MatMulNBits`.
+- [ ] Finish custom AAR build and verify native ABI contents, exact size and checksum.
+- [ ] Add an Android-side model-load/inference smoke test before integrating the AAR into the app.
+- [ ] Profile on supported Huawei/Android hardware before enabling the runtime.
