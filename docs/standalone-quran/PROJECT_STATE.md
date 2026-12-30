@@ -423,3 +423,9 @@
 - The current recorder stores AAC/M4A at 44.1 kHz; model input is raw mono 16 kHz float32 PCM. MediaCodec decoding/downsampling and ONNX session adapter are not implemented yet.
 - Exact-head verification requested for Pass 84: quran-domain tests, Kotlin compilation, Android test compilation and lint only. No APK or emulator.
 - Pass 84 exact-head CI run `52690973842` is queued for quran-domain tests, Kotlin compilation, Android test compilation and lint; APK and emulator jobs are not requested.
+
+
+## Pass 85 — pinned ONNX input/output contract
+- Added `QuranTasmeeModelContract` with exact input/output tensor names, 16 kHz sample rate and 1,025 CTC classes.
+- CTC blank token is explicitly pinned to ID 1024 rather than inferred from vocabulary contents.
+- Added unit tests for tensor shape and PCM validation. No ONNX session is connected yet.
