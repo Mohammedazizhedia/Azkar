@@ -49,3 +49,11 @@ Date: 2026-12-29
 - Added a pure Kotlin Arabic comparison normalizer and greedy SentencePiece/CTC decoder in `quran-domain`, with unit tests for blank/repeat collapse, token normalization, word boundaries, tensor validation and non-finite frames. This is the text-side decoding foundation only; it does not yet perform ONNX inference or mark attempts as graded.
 - Next gate: build a pinned Android custom ORT AAR from this exact operator config; explicitly verify `com.microsoft::MatMulNBits` kernel availability, ARM64/HarmonyOS compatibility, model loading, peak memory, thermal/battery behavior and actual AAR/APK size delta. Do not add the runtime dependency to the app until those checks pass.
 - No model was added to the repository or user device; no APK or emulator was run.
+
+
+## Conservative verse location and word-feedback core — Pass 82 (2026-12-30)
+- Added `QuranTasmeeVerseMatcher`: searches caller-supplied canonical ayah text for a transcript fragment and returns a location only when the best candidate exceeds a similarity threshold and a distinct-candidate margin. Short or ambiguous fragments return no match; it does not guess a surah/ayah.
+- Added `QuranTasmeeAttemptJudge`: aligns recognized words against a selected canonical passage. Exact normalized matches are correct; substitutions remain uncertain until acoustic confidence calibration; omissions are flagged only inside the portion the reciter demonstrably reached; trailing words remain unattempted. No automatic percentage is shown when uncertain substitutions remain.
+- Added regression tests for unambiguous fragment location, short/ambiguous rejection, internal omissions, unattempted tails and uncertain substitutions.
+- These are deterministic text-side foundations, not an ASR engine: they consume recognized text and are not yet connected to ONNX inference, audio preprocessing, or the existing recording UI. They must be evaluated against the upstream goldens and real recitations before production grading.
+- Exact-head CI requested; no APK or emulator.
