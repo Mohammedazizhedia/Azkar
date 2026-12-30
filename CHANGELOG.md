@@ -581,3 +581,9 @@
 - Closed the widget class scope after the positioned Box refactor and constrained SPACER content to its own normalized element bounds.
 - Added instrumentation coverage for the reusable design library: independent save/load, updating one design without overwriting another, and deletion isolation.
 - Previous exact-main verify identified the missing class brace in the new renderer; this revision triggers verify-only CI. No APK or emulator.
+
+
+## Widget Factory renderer scope and preview wording — 2026-12-30
+- Closed the remaining outer AzkarWidget class scope after the positioned canvas renderer refactor.
+- Updated the Freeform editor note to describe actual overlap/layer rendering rather than the retired sequential-row limitation.
+- Verify-only CI is required on this exact main revision. No emulator or APK.

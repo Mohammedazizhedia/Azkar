@@ -783,7 +783,7 @@ internal fun WidgetStudioScreen(
                         }
                         if (config!!.canvasLayoutMode == WidgetCanvasLayoutMode.FREEFORM) {
                             Text(
-                                "معاينة التحريك الحر تقريبية: أندرويد يعرض العناصر في صفوف وأعمدة متجاوبة، وقد تختلف المسافات عن لوحة التحرير.",
+                                "التحريك الحر يدعم التداخل والطبقات؛ قد تختلف الأبعاد الظاهرة قليلًا حسب حجم الويدجت ومشغّل الشاشة.",
                                 color = muted,
                                 fontSize = 10.sp
                             )
