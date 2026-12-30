@@ -46,6 +46,40 @@ class QuranTasmeeMatchingTest {
 
 
     @Test
+    fun locatesARecitationThatCrossesTwoConsecutiveAyahs() {
+        val result = QuranTasmeeVerseMatcher().locateConsecutive(
+            "ذلك الكتاب لا ريب فيه هدى للمتقين الذين يؤمنون بالغيب",
+            listOf(
+                QuranTasmeeVerseMatcher.VerseText(2, 1, "الم"),
+                QuranTasmeeVerseMatcher.VerseText(2, 2, "ذلك الكتاب لا ريب فيه هدى للمتقين"),
+                QuranTasmeeVerseMatcher.VerseText(2, 3, "الذين يؤمنون بالغيب ويقيمون الصلاة ومما رزقناهم ينفقون"),
+                QuranTasmeeVerseMatcher.VerseText(2, 4, "والذين يؤمنون بما أنزل إليك وما أنزل من قبلك")
+            )
+        )
+
+        assertNotNull(result)
+        assertEquals(2, result?.startSurah)
+        assertEquals(2, result?.startAyah)
+        assertEquals(3, result?.endAyah)
+        assertEquals(0, result?.wordStartIndex)
+    }
+
+    @Test
+    fun rejectsAnAmbiguousConsecutiveAyahMatchAcrossSurahs() {
+        val result = QuranTasmeeVerseMatcher().locateConsecutive(
+            "الحمد لله رب العالمين الرحمن الرحيم",
+            listOf(
+                QuranTasmeeVerseMatcher.VerseText(1, 2, "الحمد لله رب العالمين"),
+                QuranTasmeeVerseMatcher.VerseText(1, 3, "الرحمن الرحيم مالك يوم الدين"),
+                QuranTasmeeVerseMatcher.VerseText(2, 1, "الحمد لله رب العالمين"),
+                QuranTasmeeVerseMatcher.VerseText(2, 2, "الرحمن الرحيم مالك يوم الدين")
+            )
+        )
+
+        assertNull(result)
+    }
+
+    @Test
     fun returnsTheWordOffsetForAFragmentThatStartsMidAyah() {
         val result = QuranTasmeeVerseMatcher().locate(
             "أعطيناك الكوثر فصل",
