@@ -603,3 +603,11 @@
 - Uses Android system font families supported by Glance RemoteViews. Custom bundled fonts (Amiri, IBM Plex Arabic, Noto Naskh/Kufi, Readex Pro) remain available to app Compose screens but are not advertised as available inside launcher widgets.
 - Existing arbitrary saved font strings remain readable; unknown values safely fall back to the system default.
 - Verification pending on this exact main update. No APK or emulator.
+
+
+## Widget Factory — bundled font rendering for launcher widgets (2026-12-30)
+- Extended the shared `AzkarFonts` loader as the single source for bundled font assets and Typeface/Compose-family resolution; Widget Studio preview and launcher rendering now consume the same bundled files.
+- Added five bundled Arabic choices (Amiri Quran, IBM Plex Arabic, Noto Naskh Arabic, Noto Kufi Arabic, Readex Pro) and two bundled Latin choices (Readex Pro, IBM Plex) alongside native system choices.
+- Added a bounded bitmap text renderer for Glance RemoteViews. It uses Android StaticLayout/TextPaint for Arabic shaping, bidi ordering, joining and diacritics, then sends the rendered bitmap to the widget. System-family choices remain native text; short action glyphs remain native for compact click targets.
+- Bitmap output is bounded by width and line count to limit launcher RemoteViews payloads. App font assets remain packaged once and are decoded/cached in app-private storage; no duplicate font files were introduced.
+- Exact-main verification pending. No APK, emulator, or device visual acceptance.

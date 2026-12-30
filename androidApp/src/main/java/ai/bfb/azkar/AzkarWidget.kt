@@ -50,6 +50,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.glance.GlanceId
 import androidx.glance.ImageProvider
+import androidx.glance.Image
+import androidx.glance.LocalContext
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
@@ -83,6 +85,7 @@ import androidx.compose.ui.unit.sp
 
 private data class WidgetFontSelection(val arabic: String?, val latin: String?)
 private val LocalWidgetFontSelection = compositionLocalOf { WidgetFontSelection(null, null) }
+private val LocalWidgetTextWidth = compositionLocalOf { 240.dp }
 
 @Composable
 private fun Text(text: String, modifier: GlanceModifier = GlanceModifier, style: TextStyle = TextStyle()) {
@@ -91,8 +94,32 @@ private fun Text(text: String, modifier: GlanceModifier = GlanceModifier, style:
         char.code in 0x0600..0x06FF || char.code in 0x0750..0x077F ||
             char.code in 0x08A0..0x08FF || char.code in 0xFB50..0xFDFF || char.code in 0xFE70..0xFEFF
     }
-    val family = widgetGlanceFontFamily(if (isArabic) selection.arabic else selection.latin, isArabic)
-    GlanceText(text = text, modifier = modifier, style = style.copy(fontFamily = family))
+    val selectedPreset = if (isArabic) selection.arabic else selection.latin
+    val context = LocalContext.current
+    val customTypeface = if (text.length > 2) AzkarFonts.widgetTypeface(context, selectedPreset) else null
+    if (customTypeface != null) {
+        val density = context.resources.displayMetrics.density
+        val scaledDensity = context.resources.displayMetrics.scaledDensity
+        val widthDp = LocalWidgetTextWidth.current
+        val widthPx = (widthDp.value * density).toInt().coerceIn(48, 1600)
+        val sizePx = ((style.fontSize?.value ?: 14f) * scaledDensity).toInt().coerceIn(10, 192)
+        val color = runCatching { style.color?.getColor(context) }.getOrNull() ?: android.graphics.Color.WHITE
+        val bitmap = runCatching {
+            WidgetBitmapTextRenderer.render(text, widthPx, sizePx, color, customTypeface)
+        }.getOrNull()
+        if (bitmap != null) {
+            Image(
+                provider = ImageProvider(bitmap),
+                contentDescription = null,
+                modifier = modifier.width(widthDp).height((bitmap.height / density).coerceAtLeast(1f).dp),
+                contentScale = ContentScale.Fit
+            )
+        } else {
+            GlanceText(text = text, modifier = modifier, style = style.copy(fontFamily = widgetGlanceFontFamily(selectedPreset, isArabic)))
+        }
+    } else {
+        GlanceText(text = text, modifier = modifier, style = style.copy(fontFamily = widgetGlanceFontFamily(selectedPreset, isArabic)))
+    }
 }
 
 private fun widgetLuminance(color: Color): Double {
@@ -507,7 +534,10 @@ class AzkarWidget : GlanceAppWidget() {
                     val elementFontSize = canvasElement?.fontSizeSp?.coerceIn(8, 64) ?: fontSize
                     val elementBackground = canvasElement?.backgroundColorArgb?.let { Color(it).copy(alpha = elementOpacity) }
                         ?: palette.foreground.copy(alpha = 0.045f * elementOpacity)
-                    CompositionLocalProvider(LocalWidgetFontSelection provides WidgetFontSelection(canvasElement?.arabicFontFamily ?: config?.arabicFontFamily, canvasElement?.latinFontFamily ?: config?.latinFontFamily)) {
+                    CompositionLocalProvider(
+                        LocalWidgetFontSelection provides WidgetFontSelection(canvasElement?.arabicFontFamily ?: config?.arabicFontFamily, canvasElement?.latinFontFamily ?: config?.latinFontFamily),
+                        LocalWidgetTextWidth provides itemWidth
+                    ) {
                     Column(
                         modifier = GlanceModifier.width(itemWidth)
                             .background(ColorProvider(elementBackground))

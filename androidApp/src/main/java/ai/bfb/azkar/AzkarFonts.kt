@@ -7,6 +7,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
+import ai.bfb.azkar.domain.widget.WidgetFontPreset
 import java.io.File
 
 /**
@@ -21,6 +22,10 @@ internal object AzkarFonts {
     @Volatile private var ibmPlexFamily: FontFamily? = null
     @Volatile private var notoNaskhFamily: FontFamily? = null
     @Volatile private var notoKufiFamily: FontFamily? = null
+    @Volatile private var readexTypefaceCache: Typeface? = null
+    @Volatile private var ibmPlexTypefaceCache: Typeface? = null
+    @Volatile private var notoNaskhTypefaceCache: Typeface? = null
+    @Volatile private var notoKufiTypefaceCache: Typeface? = null
 
     fun readexPro(context: Context): FontFamily =
         readexFamily ?: synchronized(this) {
@@ -43,6 +48,48 @@ internal object AzkarFonts {
             amiriTypeface ?: Typeface.createFromFile(load(context, "fonts/amiri-quran.ttf.base64", "amiri-quran.ttf"))
                 .also { amiriTypeface = it }
         }
+
+    fun ibmPlexTypeface(context: Context): Typeface =
+        ibmPlexTypefaceCache ?: synchronized(this) {
+            ibmPlexTypefaceCache ?: Typeface.createFromFile(load(context, "fonts/ibm-plex-arabic-regular.ttf.base64", "ibm-plex-arabic-regular.ttf"))
+                .also { ibmPlexTypefaceCache = it }
+        }
+
+    fun readexTypefaceBundled(context: Context): Typeface =
+        readexTypefaceCache ?: synchronized(this) {
+            readexTypefaceCache ?: Typeface.createFromFile(load(context, "fonts/readex-pro.ttf.base64", "readex-pro.ttf"))
+                .also { readexTypefaceCache = it }
+        }
+
+    fun notoNaskhTypeface(context: Context): Typeface =
+        notoNaskhTypefaceCache ?: synchronized(this) {
+            notoNaskhTypefaceCache ?: Typeface.createFromFile(load(context, "fonts/noto-naskh-arabic.ttf.base64", "noto-naskh-arabic.ttf"))
+                .also { notoNaskhTypefaceCache = it }
+        }
+
+    fun notoKufiTypeface(context: Context): Typeface =
+        notoKufiTypefaceCache ?: synchronized(this) {
+            notoKufiTypefaceCache ?: Typeface.createFromFile(load(context, "fonts/noto-kufi-arabic.ttf.base64", "noto-kufi-arabic.ttf"))
+                .also { notoKufiTypefaceCache = it }
+        }
+
+    fun widgetTypeface(context: Context, preset: String?): Typeface? = when (preset) {
+        WidgetFontPreset.ARABIC_AMIRI_QURAN -> amiriQuranTypeface(context)
+        WidgetFontPreset.ARABIC_IBM_PLEX, WidgetFontPreset.LATIN_IBM_PLEX -> ibmPlexTypeface(context)
+        WidgetFontPreset.ARABIC_NOTO_NASKH -> notoNaskhTypeface(context)
+        WidgetFontPreset.ARABIC_NOTO_KUFI -> notoKufiTypeface(context)
+        WidgetFontPreset.ARABIC_READEX, WidgetFontPreset.LATIN_READEX -> readexTypefaceBundled(context)
+        else -> null
+    }
+
+    fun widgetComposeFamily(context: Context, preset: String?): FontFamily? = when (preset) {
+        WidgetFontPreset.ARABIC_AMIRI_QURAN -> amiriQuran(context)
+        WidgetFontPreset.ARABIC_IBM_PLEX, WidgetFontPreset.LATIN_IBM_PLEX -> ibmPlexSansArabic(context)
+        WidgetFontPreset.ARABIC_NOTO_NASKH -> notoNaskhArabic(context)
+        WidgetFontPreset.ARABIC_NOTO_KUFI -> notoKufiArabic(context)
+        WidgetFontPreset.ARABIC_READEX, WidgetFontPreset.LATIN_READEX -> readexPro(context)
+        else -> null
+    }
 
     fun ibmPlexSansArabic(context: Context): FontFamily =
         ibmPlexFamily ?: synchronized(this) {

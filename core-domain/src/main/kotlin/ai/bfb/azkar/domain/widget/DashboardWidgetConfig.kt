@@ -26,14 +26,24 @@ object WidgetFontPreset {
     const val ARABIC_CONDENSED = "arabic_condensed"
     const val ARABIC_MONO = "arabic_mono"
     const val ARABIC_CURSIVE = "arabic_cursive"
+    const val ARABIC_AMIRI_QURAN = "arabic_amiri_quran"
+    const val ARABIC_IBM_PLEX = "arabic_ibm_plex"
+    const val ARABIC_NOTO_NASKH = "arabic_noto_naskh"
+    const val ARABIC_NOTO_KUFI = "arabic_noto_kufi"
+    const val ARABIC_READEX = "arabic_readex"
     const val LATIN_SYSTEM = "latin_system"
     const val LATIN_SANS = "latin_sans"
     const val LATIN_CONDENSED = "latin_condensed"
     const val LATIN_SERIF = "latin_serif"
     const val LATIN_MONO = "latin_mono"
     const val LATIN_CURSIVE = "latin_cursive"
-    val arabicChoices = listOf(ARABIC_SYSTEM, ARABIC_NASKH, ARABIC_KUFI, ARABIC_CONDENSED, ARABIC_MONO, ARABIC_CURSIVE)
-    val latinChoices = listOf(LATIN_SYSTEM, LATIN_SANS, LATIN_CONDENSED, LATIN_SERIF, LATIN_MONO, LATIN_CURSIVE)
+    const val LATIN_READEX = "latin_readex"
+    const val LATIN_IBM_PLEX = "latin_ibm_plex"
+    val arabicChoices = listOf(ARABIC_SYSTEM, ARABIC_NASKH, ARABIC_KUFI, ARABIC_CONDENSED, ARABIC_MONO, ARABIC_CURSIVE, ARABIC_AMIRI_QURAN, ARABIC_IBM_PLEX, ARABIC_NOTO_NASKH, ARABIC_NOTO_KUFI, ARABIC_READEX)
+    val latinChoices = listOf(LATIN_SYSTEM, LATIN_SANS, LATIN_CONDENSED, LATIN_SERIF, LATIN_MONO, LATIN_CURSIVE, LATIN_READEX, LATIN_IBM_PLEX)
+    val bundledArabicChoices = listOf(ARABIC_AMIRI_QURAN, ARABIC_IBM_PLEX, ARABIC_NOTO_NASKH, ARABIC_NOTO_KUFI, ARABIC_READEX)
+    val bundledLatinChoices = listOf(LATIN_READEX, LATIN_IBM_PLEX)
+    fun isBundled(id: String?): Boolean = id in bundledArabicChoices || id in bundledLatinChoices
 }
 
 data class WidgetCanvasElement(

@@ -656,3 +656,11 @@
 - [x] Apply the selected system family to Glance text according to detected script, preserving per-instance preferences.
 - [ ] Verify Android compilation, unit tests and lint on exact main.
 - [ ] Reassess custom-font support only if a future Glance release officially supports app-bundled typefaces in RemoteViews.
+
+
+## Widget Factory — shared bundled font engine
+- [x] Reuse the existing app-wide offline font asset loader as the single source of bundled typefaces.
+- [x] Add curated bundled Arabic and Latin font choices to Widget Studio, with the same typefaces in preview and widget rendering.
+- [x] Render bundled font text to bounded bitmaps for Glance RemoteViews using Android text shaping; keep system fonts and short interactive glyphs native.
+- [ ] Verify exact-main Kotlin compilation, unit tests and lint; no APK or emulator.
+- [ ] After user-approved APK, visually inspect Arabic diacritics, mixed-direction text, clipping and launcher memory/payload behavior on phone and MatePad.

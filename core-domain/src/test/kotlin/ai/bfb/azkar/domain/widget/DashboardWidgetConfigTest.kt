@@ -103,10 +103,12 @@ class DashboardWidgetConfigTest {
         }
     }
     @Test fun widgetFontPresetsOfferDistinctArabicAndLatinSystemFamilies() {
-        assertEquals(6, WidgetFontPreset.arabicChoices.size)
-        assertEquals(6, WidgetFontPreset.latinChoices.size)
-        assertEquals(6, WidgetFontPreset.arabicChoices.distinct().size)
-        assertEquals(6, WidgetFontPreset.latinChoices.distinct().size)
+        assertEquals(11, WidgetFontPreset.arabicChoices.size)
+        assertEquals(8, WidgetFontPreset.latinChoices.size)
+        assertEquals(11, WidgetFontPreset.arabicChoices.distinct().size)
+        assertEquals(8, WidgetFontPreset.latinChoices.distinct().size)
+        assertEquals(5, WidgetFontPreset.bundledArabicChoices.size)
+        assertEquals(2, WidgetFontPreset.bundledLatinChoices.size)
         assertEquals(WidgetFontPreset.ARABIC_KUFI, WidgetFontPreset.arabicChoices[2])
         assertEquals(WidgetFontPreset.LATIN_SERIF, WidgetFontPreset.latinChoices[3])
     }
