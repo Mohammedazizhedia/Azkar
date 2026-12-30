@@ -360,3 +360,9 @@
 - Added a review dialog for saved attempts showing transcript, score fields and word-level feedback, with conservative Arabic labels for uncertain/omitted/inserted/unattempted words.
 - Kept manual mistake entry available within the review flow.
 - No-APK CI pending; optional package build/release still pending. No APK/emulator.
+
+
+## 2026-12-30 — Pass 94: long recitation and Basmala alignment
+- Enabled single-ayah matching and added same-surah stitching across overlapping audio windows for longer passages.
+- Added conservative rejection for verse gaps/cross-surah spans and corrected model-side Basmala prefix handling for surah openings.
+- Added regression tests for single-ayah matching, long-span stitching and gap rejection. No APK/emulator; runtime inference/device validation remains pending.
