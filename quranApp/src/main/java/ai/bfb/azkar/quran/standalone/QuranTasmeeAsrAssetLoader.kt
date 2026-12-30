@@ -29,6 +29,7 @@ class QuranTasmeeAsrAssetLoader {
         val ctcFile = File(dataDirectory, CTC_TOKENS_FILE)
         val quranFile = File(dataDirectory, QURAN_FILE)
         val noticeFile = File(dataDirectory, NOTICE_FILE)
+        verifyPackageManifest(packageDirectory)
         require(model.isFile && model.length() == MODEL_SIZE_BYTES) {
             "ملف نموذج التسميع لا يطابق الحجم المثبت في الإصدار المعتمد."
         }
@@ -121,6 +122,51 @@ class QuranTasmeeAsrAssetLoader {
         return LoadedAssets(decoder, verses, roundTripMismatchCount)
     }
 
+    private fun verifyPackageManifest(packageDirectory: File) {
+        val manifestFile = File(packageDirectory, MANIFEST_FILE)
+        require(manifestFile.isFile) { "بيان حزمة التسميع غير موجود." }
+        val manifest = JSONObject(manifestFile.readText(Charsets.UTF_8))
+        require(manifest.optString("package_id") == PACKAGE_ID &&
+            manifest.optString("package_version") == PACKAGE_VERSION &&
+            manifest.optString("model_revision") == MODEL_REVISION &&
+            manifest.optString("onnx_runtime_version") == ORT_VERSION &&
+            manifest.optString("abi") == "arm64-v8a" &&
+            manifest.optInt("quran_ayah_count") == EXPECTED_AYAH_COUNT &&
+            manifest.optInt("quran_surah_count") == 114 &&
+            manifest.optInt("vocabulary_size") == QuranTasmeeModelContract.VOCABULARY_SIZE &&
+            manifest.optInt("blank_id") == QuranTasmeeModelContract.VOCABULARY_SIZE - 1
+        ) { "بيان الحزمة لا يطابق إصدار محرك التسميع المعتمد." }
+
+        val root = packageDirectory.canonicalFile
+        val files = manifest.getJSONObject("files")
+        val required = setOf(
+            "model/fastconformer_full_mixed.onnx",
+            "data/vocab.json",
+            "data/quran_ctc_tokens.json",
+            "data/quran.json",
+            "data/TANZIL-NOTICE.txt",
+            "runtime/classes.jar",
+            "runtime/jni/arm64-v8a/libonnxruntime.so",
+            "runtime/jni/arm64-v8a/libonnxruntime4j_jni.so"
+        )
+        require(required.all { files.has(it) }) { "بيان الحزمة لا يسجل جميع الملفات الأساسية." }
+        val keys = files.keys()
+        while (keys.hasNext()) {
+            val relative = keys.next()
+            require(!relative.startsWith("/") && relative.split('/').none { it == ".." || it.isBlank() }) {
+                "مسار ملف غير آمن داخل بيان الحزمة."
+            }
+            val file = File(packageDirectory, relative)
+            require(file.canonicalFile.path.startsWith(root.path + File.separator) && file.isFile) {
+                "ملف مفقود أو خارج مجلد حزمة التسميع: $relative"
+            }
+            val record = files.getJSONObject(relative)
+            require(file.length() == record.getLong("size_bytes") &&
+                sha256(file).equals(record.getString("sha256"), ignoreCase = true)
+            ) { "فشل التحقق من سلامة ملف حزمة التسميع: $relative" }
+        }
+    }
+
     private fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
         FileInputStream(file).use { input ->
@@ -135,6 +181,11 @@ class QuranTasmeeAsrAssetLoader {
     }
 
     private companion object {
+        const val MANIFEST_FILE = "manifest.json"
+        const val PACKAGE_ID = "tilawi-fastconformer-quran-asr-arm64"
+        const val PACKAGE_VERSION = "1.0.0"
+        const val MODEL_REVISION = "e9448a0e84f3adb64c28b7a8db501dd8e0e59a84"
+        const val ORT_VERSION = "1.28.0"
         const val DATA_DIRECTORY = "data"
         const val MODEL_RELATIVE_PATH = "model/fastconformer_full_mixed.onnx"
         const val VOCAB_FILE = "vocab.json"
