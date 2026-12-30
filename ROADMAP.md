@@ -782,3 +782,10 @@
 - [x] Fix the missing domain import in the canonical source-membership unit test, found by the latest CI compiler.
 - [ ] Re-run unit tests, Android test compilation, Kotlin compilation, and lint on the corrected main commit.
 - [ ] Execute Daily Plan save persistence instrumentation and then produce the signed APK.
+
+
+## Widget Factory renderer parity — 2026-12-30
+- Replaced the canvas renderer's sequential horizontal rows with positioned Glance Box layers. Each element now uses its normalized x/y/width/height inside its overlapping row group; draw order is low-to-high zIndex so higher layers appear in front.
+- Kept the legacy non-canvas widget path as a normal row layout. Canvas mode anchors to the top of the widget and fills the remaining canvas height so normalized vertical coordinates stay meaningful.
+- Added a domain regression test that verifies overlapping freeform elements are ordered back-to-front by layer.
+- The earlier verification failure was an unrelated Daily Plan test import and was corrected on main. This run is verify-only; no emulator or APK. CI result and launcher visual acceptance remain pending.

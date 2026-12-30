@@ -95,7 +95,12 @@ object WidgetCanvasLayoutEngine {
             .groupBy(::root)
             .values
             .map { indices ->
-                val rowElements = indices.map(elements::get).sortedWith(elementOrder)
+                // A Glance Box draws later children over earlier ones; keep low layers first.
+                val rowElements = indices.map(elements::get).sortedWith(
+                    compareBy<WidgetCanvasElement> { it.zIndex }
+                        .thenBy { it.x }
+                        .thenBy { it.id }
+                )
                 val top = rowElements.minOf { it.y }
                 val bottom = rowElements.maxOf { it.y + it.height }
                 WidgetCanvasLayoutRow(

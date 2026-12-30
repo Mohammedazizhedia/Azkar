@@ -71,6 +71,17 @@ class WidgetCanvasLayoutEngineTest {
         assertEquals("next", rows[1].elements.single().id)
     }
 
+    @Test fun freeformOverlappingElementsAreOrderedBackToFrontByLayer() {
+        val rows = WidgetCanvasLayoutEngine.arrange(
+            listOf(
+                element("front", 0, 0, z = 5),
+                element("back", 50, 0, z = 1)
+            ),
+            WidgetCanvasLayoutMode.FREEFORM
+        )
+        assertEquals(listOf("back", "front"), rows.single().elements.map { it.id })
+    }
+
     @Test fun freeformMergesEveryRowConnectedByABridgingElement() {
         val rows = WidgetCanvasLayoutEngine.arrange(
             listOf(
