@@ -15,7 +15,7 @@ object QuranTasmeeSpeechDetector {
     ): Int {
         require(sampleRate > 0 && frameMillis > 0)
         require(rmsThreshold >= 0.0 && rmsThreshold.isFinite())
-        require(audio.all(Float::isFinite)) { "Audio contains non-finite PCM samples." }
+        require(audio.all { it.isFinite() }) { "Audio contains non-finite PCM samples." }
         val frameSamples = ((sampleRate.toLong() * frameMillis) / 1_000L)
             .toInt().coerceAtLeast(1)
         val thresholdSquared = rmsThreshold * rmsThreshold
