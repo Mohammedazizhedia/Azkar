@@ -986,5 +986,3 @@ class AzkarWidget : GlanceAppWidget() {
         }
     }
 }
-}
-}
