@@ -2,6 +2,7 @@ package ai.bfb.azkar.quran.standalone
 
 import ai.bfb.azkar.domain.quran.QuranTasmeeArabicNormalizer
 import ai.bfb.azkar.domain.quran.QuranTasmeeCtcDecoder
+import ai.bfb.azkar.domain.quran.QuranTasmeeModelContract
 import ai.bfb.azkar.domain.quran.QuranTasmeeVerseMatcher
 import java.io.File
 import java.io.FileInputStream
