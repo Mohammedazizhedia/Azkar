@@ -340,3 +340,9 @@
 - Extended the pinned asset audit and added a reproducible ARM64 package builder with license notices and versioned prerelease publishing.
 - Package build and release are pending; app-side expected size/SHA remain disabled until verified. Recording inference/review integration remains pending. No APK/emulator.
 - Exact-head no-APK CI requested for the optional package worker, installer and Downloads center wiring.
+
+
+## 2026-12-30 — Pass 92: recording-to-review recognition
+- Added the on-device recognition orchestrator: 20-second windows/2-second overlap, optional ONNX inference, CTC decoding, transcript stitching and conservative verse-span matching.
+- Connected recording save to optional local recognition when the package is installed. Persisted transcript and canonical Hafs word feedback without modifying displayed Quran text; ambiguous/out-of-selection matches do not receive a score.
+- The full pinned model/text asset audit passes. Reduced ARM64 runtime build is queued/in progress; package release and download pin are pending. No APK/emulator.
