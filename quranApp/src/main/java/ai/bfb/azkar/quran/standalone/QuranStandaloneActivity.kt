@@ -809,6 +809,40 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         pinned = false
                                     ))
                                 }
+                                run {
+                                    val id = QuranTasmeeAsrPackageContract.PACKAGE_ID
+                                    val work = downloadWorkInfos[id]
+                                    val state = work?.state
+                                    val installed = installedPackages[id] == true
+                                    val downloading = state == WorkInfo.State.ENQUEUED ||
+                                        state == WorkInfo.State.RUNNING || state == WorkInfo.State.BLOCKED
+                                    val progressValue = work?.progress?.getInt("download_progress", -1)
+                                        ?.takeIf { it >= 0 }
+                                    val expectedBytes = QuranTasmeeAsrPackageContract.EXPECTED_SIZE_BYTES
+                                    val packageReady = expectedBytes in 1..QuranTasmeeAsrPackageContract.MAX_PACKAGE_BYTES &&
+                                        QuranTasmeeAsrPackageContract.SHA256.matches(Regex("^[a-fA-F0-9]{64}$"))
+                                    add(QuranStandaloneDownloadEntry(
+                                        id = id,
+                                        title = "محرك التسميع دون اتصال",
+                                        source = "Tilawi FastConformer • ONNX Runtime 1.28 • ARM64",
+                                        coverage = "تعرف محلي على التلاوة ومطابقة الآيات وتقييم الكلمات. لا يُرفع الصوت أو النص.",
+                                        sizeLabel = if (packageReady) "%.1f MB".format(expectedBytes / (1024.0 * 1024.0)) else "قيد تجهيز الحزمة",
+                                        status = when {
+                                            installed -> "مثبتة • ${QuranTasmeeAsrPackageContract.VERSION}"
+                                            downloading -> "جارٍ التنزيل ${progressValue ?: 0}%"
+                                            state == WorkInfo.State.FAILED -> "فشل التنزيل — يمكن إعادة المحاولة"
+                                            state == WorkInfo.State.CANCELLED -> "أُلغي التنزيل"
+                                            packageReady -> "تنزيل اختياري يدوي • يحتاج اتصال Wi-Fi"
+                                            else -> "لم تُنشر الحزمة بعد"
+                                        },
+                                        progress = progressValue?.div(100f),
+                                        installed = installed,
+                                        downloading = downloading,
+                                        canDownload = packageReady && !installed && !downloading,
+                                        canRemove = installed,
+                                        pinned = true
+                                    ))
+                                }
                             }
                             QuranStandaloneDownloadsScreen(
                                 entries = entries,
@@ -821,8 +855,11 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 onDownload = { entry ->
                                     scope.launch(Dispatchers.IO) {
                                         runCatching {
-                                            if (entry.pinned) downloadRepository.enqueuePinnedContent(entry.id)
-                                            else downloadCatalog.firstOrNull { it.packageId == entry.id }?.let { downloadRepository.enqueue(it) }
+                                            when {
+                                                entry.id == QuranTasmeeAsrPackageContract.PACKAGE_ID -> downloadRepository.enqueueTasmeeAsr()
+                                                entry.pinned -> downloadRepository.enqueuePinnedContent(entry.id)
+                                                else -> downloadCatalog.firstOrNull { it.packageId == entry.id }?.let { downloadRepository.enqueue(it) }
+                                            }
                                                 ?: error("الحزمة لم تعد موجودة في الكتالوج الحالي.")
                                         }.onFailure { downloadCatalogError = it.message ?: "تعذر بدء التنزيل." }
                                         refreshDownloadCatalog()
@@ -831,16 +868,22 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 },
                                 onCancel = { entry ->
                                     scope.launch(Dispatchers.IO) {
-                                        if (entry.pinned) downloadRepository.cancelPinnedContent(entry.id)
-                                        else downloadCatalog.firstOrNull { it.packageId == entry.id }?.let { downloadRepository.cancel(it) }
+                                        when {
+                                            entry.id == QuranTasmeeAsrPackageContract.PACKAGE_ID -> downloadRepository.cancelTasmeeAsr()
+                                            entry.pinned -> downloadRepository.cancelPinnedContent(entry.id)
+                                            else -> downloadCatalog.firstOrNull { it.packageId == entry.id }?.let { downloadRepository.cancel(it) }
+                                        }
                                         refreshDownloadWorkInfo()
                                     }
                                 },
                                 onRemove = { entry ->
                                     scope.launch(Dispatchers.IO) {
                                         runCatching {
-                                            if (entry.pinned) downloadRepository.removePinnedTafsir(entry.id)
-                                            else downloadCatalog.firstOrNull { it.packageId == entry.id }?.let { downloadRepository.remove(it) }
+                                            when {
+                                                entry.id == QuranTasmeeAsrPackageContract.PACKAGE_ID -> downloadRepository.removeTasmeeAsr()
+                                                entry.pinned -> downloadRepository.removePinnedTafsir(entry.id)
+                                                else -> downloadCatalog.firstOrNull { it.packageId == entry.id }?.let { downloadRepository.remove(it) }
+                                            }
                                                 ?: error("الحزمة لم تعد موجودة في الكتالوج الحالي.")
                                         }.onFailure { downloadCatalogError = it.message ?: "تعذرت إزالة الحزمة." }
                                         refreshDownloadCatalog()
