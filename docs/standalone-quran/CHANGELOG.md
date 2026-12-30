@@ -311,3 +311,10 @@
 - Added passage-relative word offsets alongside ayah-local offsets for correct mid-ayah feedback alignment.
 - Corrected nullable expected-word indexing in the judge after CI identified the compile failure.
 - Fixed two nullable expected-word index compile errors found by the prior exact-head CI in the word judge. This does not yet perform ONNX inference or CTC-table-assisted acoustic candidate retrieval. Exact-head no-APK CI requested after the fix; no APK/emulator.
+
+
+## 2026-12-30 — Pass 88 CI test corrections
+- Adjusted the CTC decoder expectation to the documented Arabic comparison normalization (hamza folding), preserving first-index tie behavior.
+- Corrected the expected passage-relative end offset for the five-word mid-ayah fragment (start 5, end 9 inclusive).
+- The reduced ONNX Runtime v1.28.0 AAR build succeeded: ARM64-only archive, 2,014,268 bytes, with `libonnxruntime.so` (4,628,064 bytes) and `libonnxruntime4j_jni.so` (107,568 bytes). This is build/package validation only, not model inference or device validation.
+- Exact-head no-APK CI requested after test corrections; no APK/emulator.
