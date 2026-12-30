@@ -907,7 +907,7 @@
 - [x] Confirm Widget Factory source, templates, weather, Quran verse binding, fonts, shared palette, design library, and migration are already integrated on `main`; no separate Widget Factory branch/PR needs merging.
 - [x] Confirm the Build 48 companion fixes are present on `main`: Daily Plan V13 create/link/save validation and rollback, saved-group snapshot refresh, group-link regression coverage, MET Norway provider/cache/parser tests, group-header restore/reset actions, canonical theme propagation, and Home Serenity dashboard.
 - [x] Prior exact-main gate `52788942234` passed unit tests, Android test compilation, Kotlin debug/release compilation, and lint before this editor cleanup.
-- [ ] [verify] Re-run exact-main unit tests, Android test compilation, Kotlin debug/release compilation, and lint after this cleanup.
+- [x] [verify] Exact-main run `52838477245` passed unit tests, Android test compilation, Kotlin debug/release compilation, and lint after this cleanup.
 - [ ] Run instrumentation and visually accept migrated/new widgets on Huawei MatePad/HarmonyOS and a phone only with user approval.
 - [ ] Retire migration/fallback code only after device acceptance and proof that no installed legacy configurations remain at risk.
 - [ ] Keep APK builds frozen until the Widget Factory is fully accepted; no `[build]` or emulator job in this gate.
@@ -916,4 +916,4 @@
 ## Saved-group link persistence regression — 2026-12-30
 - [x] Strengthen the existing-group Daily Plan UI regression: selecting a saved group now flows into a real `DailyPlanRuleAuthoringRepository` write and is read back from `DailyPlanRuleStore`.
 - [x] Assert persisted group ID/name, canonical dhikr ID, scheduled time, placement, and daily recurrence; clear isolated test preferences after the assertion.
-- [ ] [verify] Compile and run unit/Android test compilation, Kotlin debug/release compilation, and lint on this exact main revision. No APK or emulator.
+- [x] [verify] Exact-main run `52838477245` passed unit tests, Android test compilation, Kotlin debug/release compilation, and lint on this revision. No APK or emulator.
