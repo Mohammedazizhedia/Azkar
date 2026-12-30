@@ -874,3 +874,8 @@
 - [ ] Exact-main unit tests, Android test compilation, debug/release compilation, and lint for this migration commit.
 - [ ] Run Android instrumentation and verify launcher behavior on the Huawei MatePad/HarmonyOS target and a phone only after user approval.
 - [ ] Remove the now-defensive compatibility renderer only after device acceptance confirms migrated instances render correctly. No APK is required for this gate.
+
+
+## Widget Factory auto-migration exact-main verification — 2026-12-30
+- [ ] Run unit tests, debug/release Kotlin compilation, Android test compilation, and lint on the migration implementation.
+- [ ] Android instrumentation execution and launcher acceptance remain device-gated; no APK or emulator without explicit approval.
