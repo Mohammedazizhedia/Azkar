@@ -587,3 +587,9 @@
 - The Home dashboard reuses the root-resolved palette instead of independently resolving the same theme a second time.
 - Root contrast resolution now evaluates both secondary roles against the active background and glass-composited surface. Semantic Quran paper, tajweed, editorial status, and error colors remain intentionally separate.
 - The remaining app-wide pass is to inspect component-level literals and remove only decorative theme forks; semantic/status colors and user-controlled Quran paper colors are not to be merged into the theme palette.
+
+
+## Widget palette alignment — 2026-12-30
+- Launcher widgets now resolve the selected app ThemeId and its saved light/dark palette customization instead of hardcoding Obsidian Halo.
+- Widget Canvas background and template previews receive the same resolved palette as the live widget; the studio preview uses the root-resolved palette supplied by MainActivity.
+- Per-widget user-selected text/background colors remain intentional local overrides. Quran paper, tajweed, editorial status, and error/success roles remain semantic or content-specific colors, not alternate global theme sources.

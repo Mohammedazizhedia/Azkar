@@ -4322,6 +4322,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                         accent = palette.accent,
                         text = palette.text,
                         muted = palette.muted,
+                        themePalette = palette,
                         onBack = { showWidgetStudio = false; when { returnToPrayerAfterWidgetStudio -> { returnToPrayerAfterWidgetStudio = false; showPrayerDashboard = true }; returnToSettingsAfterWidgetStudio -> { returnToSettingsAfterWidgetStudio = false; showSettings = true }; else -> showHomeDashboard = true } },
                         isDarkAppearance = isDarkAppearance
                     )

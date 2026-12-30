@@ -454,3 +454,9 @@
 - Routed Material 3 secondary and tertiary color roles through the selected theme and its saved per-variant overrides; added contrast resolution for both roles.
 - Reused the root-resolved palette on the Home dashboard, eliminating its parallel theme-resolution call.
 - Added regression coverage for the Emerald preset's secondary/tertiary roles and customized role overrides. Semantic Quran and status colors remain intentionally independent.
+
+
+## 2026-12-30 — Align widgets with the selected app theme
+- Launcher widgets now inherit the selected app theme and saved light/dark color overrides instead of always rendering Obsidian Halo.
+- Widget Canvas backgrounds and template previews now receive the same palette as the app; Widget Studio previews use the root-resolved palette.
+- Explicit per-widget custom color overrides remain supported and are not overwritten by global theme changes.

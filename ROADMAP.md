@@ -636,3 +636,10 @@
 - [x] Apply root contrast resolution to secondary/tertiary roles and cover preset/custom role resolution in unit tests.
 - [ ] Audit remaining component-level hardcoded colors, separating decorative theme colors from semantic status, Quran paper, tajweed, and image-protection colors before migration.
 - [ ] Verify exact-main CI; no APK or emulator.
+
+
+## Unified palette — widget alignment (2026-12-30)
+- [x] Remove the hardcoded Obsidian palette from launcher widget resolution; use the selected app theme and saved variant customization.
+- [x] Pass the resolved palette into widget background rendering and template previews.
+- [x] Pass the root-resolved app palette into Widget Studio preview; retain explicit per-widget custom color overrides.
+- [ ] Verify exact-main Kotlin compilation, unit tests, and lint; no APK or emulator.

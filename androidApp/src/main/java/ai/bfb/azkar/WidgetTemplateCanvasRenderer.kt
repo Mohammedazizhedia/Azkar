@@ -14,6 +14,7 @@ import android.text.TextPaint
 import android.graphics.Typeface
 import androidx.compose.ui.graphics.toArgb
 import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
+import ai.bfb.azkar.domain.settings.ThemeId
 import kotlin.math.max
 
 /**
@@ -21,16 +22,30 @@ import kotlin.math.max
  * The same background renderer is used by launcher widgets and the studio preview.
  */
 internal object WidgetTemplateCanvasRenderer {
+    private fun Palette.toCanvasColors(): AzkarVisualTokens.Colors = AzkarVisualTokens.Colors(
+        background = background,
+        surface = surface,
+        surface2 = androidx.compose.ui.graphics.lerp(surface, background, 0.18f),
+        line = muted.copy(alpha = 0.28f),
+        text = text,
+        muted = muted,
+        primary = accent,
+        secondary = secondary,
+        gold = accent
+    )
+
+
     fun renderBackground(
         theme: DashboardWidgetTheme,
         isDark: Boolean,
         widthPx: Int,
         heightPx: Int,
-        opacity: Float = 1f
+        opacity: Float = 1f,
+        palette: Palette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDark)
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(widthPx.coerceAtLeast(1), heightPx.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val colors = AzkarVisualTokens.colors(isDark)
+        val colors = palette.toCanvasColors()
         val bounds = RectF(0f, 0f, widthPx.toFloat(), heightPx.toFloat())
         val radius = minOf(widthPx, heightPx) * 0.12f
         val base = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.surface.copy(alpha = opacity).toArgb() }
@@ -62,11 +77,12 @@ internal object WidgetTemplateCanvasRenderer {
         theme: DashboardWidgetTheme,
         isDark: Boolean,
         widthPx: Int = 720,
-        heightPx: Int = 360
+        heightPx: Int = 360,
+        palette: Palette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDark)
     ): Bitmap {
-        val bitmap = renderBackground(theme, isDark, widthPx, heightPx)
+        val bitmap = renderBackground(theme, isDark, widthPx, heightPx, palette = palette)
         val canvas = Canvas(bitmap)
-        val colors = AzkarVisualTokens.colors(isDark)
+        val colors = palette.toCanvasColors()
         val horizontalPadding = widthPx * 0.07f
         val contentWidth = widthPx - horizontalPadding * 2
         val types = template.elementTypes

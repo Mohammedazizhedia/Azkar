@@ -312,8 +312,13 @@ class AzkarWidget : GlanceAppWidget() {
             AppearanceMode.SYSTEM, null -> systemIsDark
         }
         val followsApp = true
-        // Widget appearance always inherits the exact app-wide matte black + gold palette.
-        val sharedPalette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDarkTheme)
+        // Widget appearance inherits the selected app theme, including its saved light/dark overrides.
+        val selectedThemeId = appSettings?.themeId ?: ThemeId.OBSIDIAN_HALO
+        val sharedPalette = AzkarVisualTokens.paletteFor(
+            selectedThemeId,
+            isDarkTheme,
+            appSettings?.themePaletteCustomizations?.get(selectedThemeId)
+        )
         val rawPalette = WidgetPalette(
             background = sharedPalette.background,
             foreground = sharedPalette.text,
@@ -353,7 +358,8 @@ class AzkarWidget : GlanceAppWidget() {
                     DashboardWidgetTheme.FOLLOW_APP, isDarkTheme,
                     (widgetSizeDp * density).toInt(),
                     (widgetHeightDp * density).toInt(),
-                    backgroundAlpha
+                    backgroundAlpha,
+                    palette = sharedPalette
                 )
             }.getOrNull()
         } else null

@@ -94,6 +94,7 @@ internal fun WidgetStudioScreen(
     accent: Color,
     text: Color,
     muted: Color,
+    themePalette: Palette,
     onBack: () -> Unit,
     isDarkAppearance: Boolean = false
 ) {
@@ -334,9 +335,9 @@ internal fun WidgetStudioScreen(
                             )
                         }
                     }
-                    Text("ألوان القالب موحّدة مع نظام الأسود والذهب المطفي.", color = muted, fontSize = 10.sp)
+                    Text("ألوان القالب متوافقة مع ثيم التطبيق المحدد.", color = muted, fontSize = 10.sp)
                     widgetTemplates.firstOrNull { it.id == selectedTemplateId }?.let { preview ->
-                        WidgetTemplatePreview(preview, widgetThemeVariant, isDarkAppearance, Modifier.fillMaxWidth())
+                        WidgetTemplatePreview(preview, widgetThemeVariant, isDarkAppearance, themePalette, Modifier.fillMaxWidth())
                     }
                     val filteredTemplates = widgetTemplates.filter { selectedTemplateCategory == "all" || it.category == selectedTemplateCategory }
                     filteredTemplates.chunked(2).forEach { pair ->
@@ -1352,11 +1353,12 @@ private fun WidgetTemplatePreview(
     template: WidgetTemplateSummary,
     theme: DashboardWidgetTheme,
     isDark: Boolean,
+    palette: Palette,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val bitmap = remember(template.id, theme, isDark) {
-        WidgetTemplateCanvasRenderer.renderPreview(context, template, theme, isDark).asImageBitmap()
+    val bitmap = remember(template.id, theme, isDark, palette) {
+        WidgetTemplateCanvasRenderer.renderPreview(context, template, theme, isDark, palette = palette).asImageBitmap()
     }
     Image(
         bitmap = bitmap,
