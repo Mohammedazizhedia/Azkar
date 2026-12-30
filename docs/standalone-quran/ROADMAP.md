@@ -548,3 +548,10 @@
 - [x] Account for the model's Basmala prefix in surah-opening CTC references without altering canonical Quran display text.
 - [ ] Complete exact-head no-APK CI and package release; then pin the final package checksum.
 - [ ] Validate actual ONNX inference and held-out recitations before device acceptance.
+
+
+## Pass 95 — memory and installation efficiency
+- [x] Stream the CTC JSON table and retain only per-ayah entries.
+- [x] Avoid duplicate full-model hashing after validated atomic promotion.
+- [x] Allow only the required HTTPS GitHub release asset redirect hosts.
+- [ ] Complete no-APK CI and the first optional package release; then pin exact package size/SHA.
