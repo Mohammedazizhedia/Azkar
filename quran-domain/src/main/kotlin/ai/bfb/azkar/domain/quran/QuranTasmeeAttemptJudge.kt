@@ -27,7 +27,10 @@ class QuranTasmeeAttemptJudge {
         val insertions: Int,
         val uncertain: Int,
         val unattempted: Int,
-        val scorePercent: Int?
+        /** Accuracy over words reached by the reciter; null while any word is uncertain. */
+        val scorePercent: Int?,
+        /** Accuracy over the complete selected passage; unattempted tail is included. */
+        val overallPercent: Int?
     )
 
     fun judge(expectedText: String, recognizedText: String): Result {
@@ -38,7 +41,7 @@ class QuranTasmeeAttemptJudge {
             val untouched = expected.mapIndexed { index, word ->
                 WordFeedback(index, null, word, null, Operation.NOT_ATTEMPTED, Status.UNATTEMPTED)
             }
-            return Result(untouched, 0, 0, 0, 0, expected.size, null)
+            return Result(untouched, 0, 0, 0, 0, expected.size, null, null)
         }
 
         val alignment = align(expected, heard)
@@ -87,7 +90,11 @@ class QuranTasmeeAttemptJudge {
         val score = if (uncertain == 0 && scoreDenominator > 0) {
             (100.0 * correct / scoreDenominator).toInt()
         } else null
-        return Result(feedback, correct, omissions, insertions, uncertain, unattempted, score)
+        val overallDenominator = expected.size + insertions
+        val overall = if (uncertain == 0 && overallDenominator > 0) {
+            (100.0 * correct / overallDenominator).toInt()
+        } else null
+        return Result(feedback, correct, omissions, insertions, uncertain, unattempted, score, overall)
     }
 
     private fun words(text: String): List<String> =
