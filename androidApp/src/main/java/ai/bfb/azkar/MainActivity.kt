@@ -3602,56 +3602,58 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                                     android.widget.Toast.makeText(context, "تعذر حفظ العدد المستهدف", android.widget.Toast.LENGTH_LONG).show()
                                 }
                             },
-                            onCompleteTarget = if (inPlanSession) {
-                                {
-                                    val progressId = dhikr.canonicalDhikrId
-                                    val previousCount = count.coerceAtLeast(0)
-                                    val requestedTarget = target.coerceAtLeast(1)
-                                    val completionEventId = UUID.randomUUID().toString()
-                                    if (requestedTarget > previousCount &&
-                                        saveDailyPlanSessionCount(progressId, requestedTarget, eventId = completionEventId)
-                                    ) {
-                                        recordCounterEvent(
-                                            dhikr.id,
-                                            dhikr.canonicalDhikrId,
-                                            requestedTarget - previousCount,
-                                            requestedTarget,
-                                            target,
-                                            completionEventId
-                                        )
-                                        val completedPlanSession = isDailyPlanDhikrSessionComplete(
-                                            progressId,
-                                            requestedTarget
-                                        ) && completeDailyPlanDhikrSession()
-                                        if (completedPlanSession) {
-                                            scope.launch {
-                                                snackbarHostState.showSnackbar(
-                                                    "اكتملت الجلسة؛ صُفّر عرض العدادات وحُفظ إجمالي التكرارات.",
-                                                    duration = SnackbarDuration.Short
-                                                )
-                                            }
-                                        } else {
-                                            val undoEntry = DhikrCompletionUndo(
-                                                dhikrId = progressId,
-                                                previousCount = previousCount,
-                                                target = requestedTarget,
-                                                eventId = completionEventId
+                            onCompleteTarget = when {
+                                inPlanSession -> {
+                                    {
+                                        val progressId = dhikr.canonicalDhikrId
+                                        val previousCount = count.coerceAtLeast(0)
+                                        val requestedTarget = target.coerceAtLeast(1)
+                                        val completionEventId = UUID.randomUUID().toString()
+                                        if (requestedTarget > previousCount &&
+                                            saveDailyPlanSessionCount(progressId, requestedTarget, eventId = completionEventId)
+                                        ) {
+                                            recordCounterEvent(
+                                                dhikr.id,
+                                                dhikr.canonicalDhikrId,
+                                                requestedTarget - previousCount,
+                                                requestedTarget,
+                                                target,
+                                                completionEventId
                                             )
-                                            planSessionCompletionUndoStack = pushDhikrCompletionUndo(
-                                                planSessionCompletionUndoStack,
-                                                undoEntry
-                                            )
-                                            when (appSettings.completionBehavior) {
-                                                CompletionBehavior.KEEP_VISIBLE,
-                                                CompletionBehavior.HIDE_ON_SWIPE -> Unit
-                                                CompletionBehavior.HIDE_WITH_UNDO -> {
-                                                    planSessionHiddenIds = planSessionHiddenIds + dhikr.id
+                                            val completedPlanSession = isDailyPlanDhikrSessionComplete(
+                                                progressId,
+                                                requestedTarget
+                                            ) && completeDailyPlanDhikrSession()
+                                            if (completedPlanSession) {
+                                                scope.launch {
+                                                    snackbarHostState.showSnackbar(
+                                                        "اكتملت الجلسة؛ صُفّر عرض العدادات وحُفظ إجمالي التكرارات.",
+                                                        duration = SnackbarDuration.Short
+                                                    )
                                                 }
-                                                CompletionBehavior.ADVANCE_WITH_UNDO -> {
-                                                    val currentIndex = visibleAdhkar.indexOfFirst { it.id == dhikr.id }
-                                                    scope.launch {
-                                                        if (currentIndex >= 0 && currentIndex + 1 < visibleAdhkar.size) {
-                                                            listState.animateScrollToItem(currentIndex + 1)
+                                            } else {
+                                                val undoEntry = DhikrCompletionUndo(
+                                                    dhikrId = progressId,
+                                                    previousCount = previousCount,
+                                                    target = requestedTarget,
+                                                    eventId = completionEventId
+                                                )
+                                                planSessionCompletionUndoStack = pushDhikrCompletionUndo(
+                                                    planSessionCompletionUndoStack,
+                                                    undoEntry
+                                                )
+                                                when (appSettings.completionBehavior) {
+                                                    CompletionBehavior.KEEP_VISIBLE,
+                                                    CompletionBehavior.HIDE_ON_SWIPE -> Unit
+                                                    CompletionBehavior.HIDE_WITH_UNDO -> {
+                                                        planSessionHiddenIds = planSessionHiddenIds + dhikr.id
+                                                    }
+                                                    CompletionBehavior.ADVANCE_WITH_UNDO -> {
+                                                        val currentIndex = visibleAdhkar.indexOfFirst { it.id == dhikr.id }
+                                                        scope.launch {
+                                                            if (currentIndex >= 0 && currentIndex + 1 < visibleAdhkar.size) {
+                                                                listState.animateScrollToItem(currentIndex + 1)
+                                                            }
                                                         }
                                                     }
                                                 }
@@ -3659,7 +3661,70 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                                         }
                                     }
                                 }
-                            } else null,
+                                target >= 100 && count < target -> {
+                                    {
+                                        val previousCount = count.coerceAtLeast(0)
+                                        val requestedTarget = target.coerceAtLeast(1)
+                                        val completionEventId = UUID.randomUUID().toString()
+                                        if (requestedTarget > previousCount) {
+                                            val next = saveGlobalPlacementCount(
+                                                dhikr.id,
+                                                requestedTarget,
+                                                completionEventId
+                                            )
+                                            if (next > previousCount) {
+                                                progress = progress + (dhikr.id to next)
+                                                refreshLinkedWidgets()
+                                                recordCounterEvent(
+                                                    dhikr.id,
+                                                    dhikr.canonicalDhikrId,
+                                                    next - previousCount,
+                                                    next,
+                                                    target,
+                                                    completionEventId
+                                                )
+                                                val undoEntry = DhikrCompletionUndo(
+                                                    dhikrId = dhikr.id,
+                                                    previousCount = previousCount,
+                                                    target = requestedTarget,
+                                                    eventId = completionEventId
+                                                )
+                                                completionUndoStack = pushDhikrCompletionUndo(
+                                                    completionUndoStack,
+                                                    undoEntry
+                                                )
+                                                when (appSettings.completionBehavior) {
+                                                    CompletionBehavior.KEEP_VISIBLE,
+                                                    CompletionBehavior.HIDE_ON_SWIPE -> Unit
+                                                    CompletionBehavior.HIDE_WITH_UNDO -> {
+                                                        val visibilityOperationId = persistVisibilityOperation(
+                                                            DhikrVisibilityOperationKind.HIDE,
+                                                            listOf(dhikr.id)
+                                                        )
+                                                        if (visibilityOperationId != null) {
+                                                            completionVisibilityOperationIds =
+                                                                completionVisibilityOperationIds + (dhikr.id to visibilityOperationId)
+                                                        }
+                                                        val hidden = prefs.getStringSet(hiddenPreferenceKey, emptySet())
+                                                            .orEmpty().toMutableSet().apply { add(dhikr.id) }
+                                                        prefs.edit().putStringSet(hiddenPreferenceKey, hidden).apply()
+                                                        hiddenCompletedIds = hidden
+                                                    }
+                                                    CompletionBehavior.ADVANCE_WITH_UNDO -> {
+                                                        val currentIndex = visibleAdhkar.indexOfFirst { it.id == dhikr.id }
+                                                        scope.launch {
+                                                            if (currentIndex >= 0 && currentIndex + 1 < visibleAdhkar.size) {
+                                                                listState.animateScrollToItem(currentIndex + 1)
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                else -> null
+                            },
                             showManagementActions = dailyPlanSessionDhikrIds == null,
                             showReorderHandle = dailyPlanSessionDhikrIds == null || activeAdhkarLaunchRequest?.groupId != null,
                             dailyPlanPresentation = inPlanSession,
