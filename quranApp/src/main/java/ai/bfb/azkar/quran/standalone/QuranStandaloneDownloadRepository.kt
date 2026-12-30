@@ -88,6 +88,44 @@ class QuranStandaloneDownloadRepository(context: Context) {
     fun pinnedContentPackages(): List<QuranPinnedContentPackage> =
         QuranPinnedContentPackages.tafsir + QuranPinnedContentPackages.wordMeanings
 
+    fun isTasmeeAsrInstalled(): Boolean =
+        QuranTasmeeAsrPackageStore(appContext).isInstalled()
+
+    fun tasmeeAsrWorkInfo(): WorkInfo? =
+        workManager.getWorkInfosForUniqueWork(QuranTasmeeAsrPackageContract.UNIQUE_WORK_NAME)
+            .get().firstOrNull()
+
+    fun enqueueTasmeeAsr() {
+        val packageSize = QuranTasmeeAsrPackageContract.EXPECTED_SIZE_BYTES
+        require(packageSize in 1..QuranTasmeeAsrPackageContract.MAX_PACKAGE_BYTES) {
+            "حزمة التسميع لم تُنشر أو لم يُعتمد حجمها بعد."
+        }
+        require(!isTasmeeAsrInstalled()) { "حزمة التسميع مثبتة بالفعل." }
+        val available = StatFs(appContext.filesDir.absolutePath).availableBytes
+        require(available >= packageSize * 2 + QuranTasmeeAsrPackageContract.STORAGE_RESERVE_BYTES) {
+            "المساحة المتاحة لا تكفي لتنزيل الحزمة وفكها بأمان."
+        }
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.UNMETERED)
+            .build()
+        val request = OneTimeWorkRequestBuilder<QuranTasmeeAsrPackageDownloadWorker>()
+            .setConstraints(constraints)
+            .addTag(QuranTasmeeAsrPackageContract.TAG)
+            .addTag(QuranTasmeeAsrPackageContract.UNIQUE_WORK_NAME)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .build()
+        enqueueUnique(QuranTasmeeAsrPackageContract.UNIQUE_WORK_NAME, request)
+    }
+
+    fun cancelTasmeeAsr() {
+        workManager.cancelUniqueWork(QuranTasmeeAsrPackageContract.UNIQUE_WORK_NAME)
+    }
+
+    fun removeTasmeeAsr() {
+        cancelTasmeeAsr()
+        QuranTasmeeAsrPackageStore(appContext).remove()
+    }
+
     fun isPinnedContentInstalled(packageId: String): Boolean = when (packageId) {
         QuranPinnedContentPackages.wordMeanings.packageId ->
             runCatching { QuranOfflinePackageRepository(appContext).load()?.manifest?.includesWordMeanings == true }.getOrDefault(false)
