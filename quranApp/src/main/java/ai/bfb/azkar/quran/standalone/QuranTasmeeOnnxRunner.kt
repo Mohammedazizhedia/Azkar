@@ -30,6 +30,14 @@ class QuranTasmeeOnnxRunner(
         val vocabularySize: Int
     )
 
+    private data class SharedRuntime(
+        val classLoader: DexClassLoader,
+        val environment: Any,
+        val environmentClass: Class<*>,
+        val apiJarPath: String,
+        val nativeDirectoryPath: String
+    )
+
     private data class RuntimeHandle(
         val classLoader: DexClassLoader,
         val environment: Any,
@@ -81,15 +89,8 @@ class QuranTasmeeOnnxRunner(
             "تعذر تجهيز مساحة تشغيل محرك التسميع."
         }
 
-        val loader = DexClassLoader(
-            apiJar.absolutePath,
-            optimizedDirectory.absolutePath,
-            nativeDirectory.absolutePath,
-            javaClass.classLoader
-        )
-        val environmentClass = Class.forName(ORT_ENVIRONMENT, true, loader)
-        val environment = environmentClass.getMethod("getEnvironment").invoke(null)
-        val optionsClass = Class.forName(ORT_SESSION_OPTIONS, true, loader)
+        val shared = getSharedRuntime(apiJar, nativeDirectory, optimizedDirectory)
+        val optionsClass = Class.forName(ORT_SESSION_OPTIONS, true, shared.classLoader)
         val options = optionsClass.getConstructor().newInstance()
         try {
             optionsClass.getMethod("setIntraOpNumThreads", Int::class.javaPrimitiveType!!)
@@ -98,9 +99,9 @@ class QuranTasmeeOnnxRunner(
                 .invoke(options, INTER_OP_THREADS)
             optionsClass.getMethod("setMemoryPatternOptimization", Boolean::class.javaPrimitiveType!!)
                 .invoke(options, false)
-            val session = environmentClass.getMethod(
+            val session = shared.environmentClass.getMethod(
                 "createSession", String::class.java, optionsClass
-            ).invoke(environment, modelFile.absolutePath, options)
+            ).invoke(shared.environment, modelFile.absolutePath, options)
             try {
                 val inputNames = session.javaClass.getMethod("getInputNames").invoke(session) as Set<*>
                 val outputNames = session.javaClass.getMethod("getOutputNames").invoke(session) as Set<*>
@@ -112,11 +113,11 @@ class QuranTasmeeOnnxRunner(
                     "مخرج نموذج التسميع لا يطابق العقد المعتمد."
                 }
                 return RuntimeHandle(
-                    classLoader = loader,
-                    environment = environment,
+                    classLoader = shared.classLoader,
+                    environment = shared.environment,
                     session = session,
-                    tensorClass = Class.forName(ORT_TENSOR, true, loader),
-                    environmentClass = environmentClass
+                    tensorClass = Class.forName(ORT_TENSOR, true, shared.classLoader),
+                    environmentClass = shared.environmentClass
                 )
             } catch (error: Throwable) {
                 closeQuietly(session)
@@ -125,6 +126,37 @@ class QuranTasmeeOnnxRunner(
         } finally {
             closeQuietly(options)
         }
+    }
+
+    private fun getSharedRuntime(
+        apiJar: File,
+        nativeDirectory: File,
+        optimizedDirectory: File
+    ): SharedRuntime = synchronized(SHARED_RUNTIME_LOCK) {
+        sharedRuntime?.let { existing ->
+            require(
+                existing.apiJarPath == apiJar.absolutePath &&
+                    existing.nativeDirectoryPath == nativeDirectory.absolutePath
+            ) {
+                "تم تغيير حزمة محرك التسميع أثناء عمل التطبيق. أعد تشغيل التطبيق لتفعيل الإصدار الجديد."
+            }
+            return@synchronized existing
+        }
+        val loader = DexClassLoader(
+            apiJar.absolutePath,
+            optimizedDirectory.absolutePath,
+            nativeDirectory.absolutePath,
+            javaClass.classLoader
+        )
+        val environmentClass = Class.forName(ORT_ENVIRONMENT, true, loader)
+        val environment = environmentClass.getMethod("getEnvironment").invoke(null)
+        SharedRuntime(
+            classLoader = loader,
+            environment = environment,
+            environmentClass = environmentClass,
+            apiJarPath = apiJar.absolutePath,
+            nativeDirectoryPath = nativeDirectory.absolutePath
+        ).also { sharedRuntime = it }
     }
 
     private fun runInference(handle: RuntimeHandle, audio: FloatArray): InferenceOutput {
@@ -204,5 +236,7 @@ class QuranTasmeeOnnxRunner(
         const val INTER_OP_THREADS = 1
         const val MAX_AUDIO_SAMPLES = 16_000 * 20
         const val MAX_OUTPUT_FLOATS = 12_000_000
+        val SHARED_RUNTIME_LOCK = Any()
+        @Volatile private var sharedRuntime: SharedRuntime? = null
     }
 }
