@@ -43,6 +43,9 @@ class QuranTasmeeOnnxRunner(
 
     suspend fun infer(audio: FloatArray): InferenceOutput = withContext(Dispatchers.Default) {
         QuranTasmeeModelContract.validateAudio(audio)
+        require(audio.size <= MAX_AUDIO_SAMPLES) {
+            "قسّم التسجيل إلى مقاطع لا تتجاوز 20 ثانية قبل تشغيل محرك التسميع."
+        }
         mutex.withLock {
             val handle = runtime ?: loadRuntime().also { runtime = it }
             runInference(handle, audio)
@@ -144,6 +147,9 @@ class QuranTasmeeOnnxRunner(
                 val validated = QuranTasmeeModelContract.validateOutputShape(shape)
                 val buffer = output.javaClass.getMethod("getFloatBuffer").invoke(output) as FloatBuffer
                 val expectedSize = validated.timeSteps.toLong() * validated.vocabularySize
+                require(expectedSize in 1..MAX_OUTPUT_FLOATS.toLong()) {
+                    "خرج نموذج التسميع يتجاوز حد الذاكرة الآمن."
+                }
                 require(buffer.remaining().toLong() == expectedSize) {
                     "حجم خرج نموذج التسميع لا يطابق أبعاده المعلنة."
                 }
@@ -191,5 +197,7 @@ class QuranTasmeeOnnxRunner(
         const val ORT_TENSOR = "ai.onnxruntime.OnnxTensor"
         const val INTRA_OP_THREADS = 2
         const val INTER_OP_THREADS = 1
+        const val MAX_AUDIO_SAMPLES = 16_000 * 20
+        const val MAX_OUTPUT_FLOATS = 12_000_000
     }
 }
