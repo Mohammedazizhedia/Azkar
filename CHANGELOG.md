@@ -112,3 +112,9 @@
 - Added the QuranEnc translation catalog and offline package workflow on standalone-quran-app.
 - Downloads preserve original per-surah JSON and footnotes, validate 114 surahs / 6,236 Hafs ayahs, retain publisher/version metadata, and install atomically after source-version recheck.
 - Exact-head CI and first full runtime download validation remain pending. No APK or emulator.
+
+## 2026-12-30 — Tasmee ASR runtime security and package split
+- Verified the existing reduced ONNX Runtime v1.28.0 ARM64 AAR from workflow run `52726323967` rather than rebuilding it. Confirmed the exact AAR size (2,014,268 bytes), SHA-256 (`633b2d79bb7f55d06487bb46083057e23156078bd61d3d0bbe174bd7cb79ea99`), Java API jar, and both required ARM64 native libraries.
+- Replaced dynamic `DexClassLoader`/reflection loading with direct ONNX Runtime API usage. Added the AAR as a build-time, size- and SHA-pinned dependency so executable runtime code is packaged into the signed app, not downloaded to app-private storage.
+- Changed the optional Tasmee archive to v1.1.0 and removed runtime JAR/native libraries from its builder. The installer and asset validator reject executable code in the optional archive.
+- The v1.1.0 archive is not enabled until CI publishes it and its final size/SHA-256 are pinned. Exact-head Kotlin/tests/lint verification remains pending. No APK or emulator.
