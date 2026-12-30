@@ -47,7 +47,7 @@ class QuranTasmeeCtcDecoder(
     blankId: Int? = null
 ) {
     private val vocabulary = vocabulary.toMap()
-    val blankId: Int = blankId ?: (vocabulary.keys.maxOrNull() ?: 1024)
+    val blankId: Int = blankId ?: 1024
 
     init {
         require(this.vocabulary.isNotEmpty()) { "ASR vocabulary must not be empty." }
