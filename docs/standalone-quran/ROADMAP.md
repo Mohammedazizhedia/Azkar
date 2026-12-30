@@ -555,3 +555,11 @@
 - [x] Avoid duplicate full-model hashing after validated atomic promotion.
 - [x] Allow only the required HTTPS GitHub release asset redirect hosts.
 - [ ] Complete no-APK CI and the first optional package release; then pin exact package size/SHA.
+
+
+## Pass 96 — CTC and runtime integrity
+- [x] Validate all 6,236 CTC reference sequences against normalized pinned Quran text during package installation.
+- [x] Stream CTC JSON and keep the in-memory reference map bounded to one entry per ayah.
+- [x] Reuse one process-wide ONNX classloader/environment while opening and closing per-session inference sessions.
+- [ ] Complete ARM64 AAR build, package assembly/release, and pin exact archive size/SHA-256.
+- [ ] Complete latest no-APK CI; later verify runtime inference on held-out recitations and supported devices.
