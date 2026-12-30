@@ -18,4 +18,22 @@ class PrayerAccountabilityWidgetTemplateTest {
             template.elements
         )
     }
+    @Test fun applyingTemplateWritesTheUnifiedCanvasInsteadOfLegacyOnlyElements() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val template = WidgetTemplateCatalog.load(context).first { it.id == "prayer-accountability" }
+
+        val applied = template.applyTo(
+            ai.bfb.azkar.domain.widget.DashboardWidgetConfig(appWidgetId = 909)
+        )
+
+        assertEquals(true, applied.canvasCompositionEnabled)
+        assertEquals(
+            listOf(
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.PRAYER_ACCOUNTABILITY,
+                ai.bfb.azkar.domain.widget.WidgetCanvasElementKind.NEXT_PRAYER
+            ),
+            applied.canvasElements.map { it.kind }
+        )
+    }
+
 }

@@ -5,6 +5,7 @@ import ai.bfb.azkar.domain.widget.DashboardWidgetConfig
 import ai.bfb.azkar.domain.widget.DashboardWidgetElement
 import ai.bfb.azkar.domain.widget.DashboardWidgetLayout
 import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
+import ai.bfb.azkar.domain.widget.toCanvasComposition
 import org.json.JSONObject
 
 internal data class WidgetTemplateSummary(
@@ -27,7 +28,7 @@ internal data class WidgetTemplateSummary(
             theme = theme,
             elements = elements.ifEmpty { config.elements },
             templateId = id
-        )
+        ).toCanvasComposition()
     }
 }
 
@@ -69,7 +70,8 @@ internal object WidgetTemplateCatalog {
         "time" -> DashboardWidgetElement.CLOCK
         "date" -> DashboardWidgetElement.GREGORIAN_DATE
         "hijri" -> DashboardWidgetElement.HIJRI_DATE
-        "prayer_next", "countdown" -> DashboardWidgetElement.NEXT_PRAYER
+        "prayer_next" -> DashboardWidgetElement.NEXT_PRAYER
+        "countdown" -> DashboardWidgetElement.COUNTDOWN
         "prayer_row", "prayer_list" -> DashboardWidgetElement.PRAYER_TIMES
         "dhikr_text", "ayah", "custom_text" -> DashboardWidgetElement.SELECTED_TEXT
         "counter", "ring", "progress_bar", "streak_dots" -> DashboardWidgetElement.LINKED_COUNTER
