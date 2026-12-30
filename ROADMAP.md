@@ -614,7 +614,7 @@
 
 ## Widget Factory continuation — 2026-12-30
 - [x] Wire the periodic-content toggle to rotating adhkar and add deterministic domain tests.
-- [ ] Implement only font families confirmed supported by the pinned Glance version; remove or relabel any editor that cannot affect the native widget.
+- [x] Keep system families as native Glance text and render bundled app fonts to bounded bitmaps because pinned Glance does not accept app Typeface objects in RemoteViews.
 - [ ] Replace the weather placeholder with a real provider/cache and honest unavailable state.
 - [ ] Connect Quran verse widgets to canonical offline Quran data, not free-form content entries.
 - [ ] Validate full Hijri calendar sizing and design-library persistence on actual launcher sizes after user-approved APK.
@@ -655,7 +655,7 @@
 - [x] Add six Arabic and six English/Latin choices with sample previews.
 - [x] Apply the selected system family to Glance text according to detected script, preserving per-instance preferences.
 - [ ] Verify Android compilation, unit tests and lint on exact main.
-- [ ] Reassess custom-font support only if a future Glance release officially supports app-bundled typefaces in RemoteViews.
+- [x] Use the existing shared app font assets and AzkarFonts loader for both Compose preview and widget bitmap rendering; validate bitmap payload and device appearance after an approved APK.
 
 
 ## Widget Factory — shared bundled font engine

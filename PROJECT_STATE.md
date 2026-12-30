@@ -571,7 +571,7 @@
 ## Widget Factory — rotation control activation (2026-12-30)
 - Connected the Studio's periodic-content toggle to the live rotating-adhkar renderer: enabled mode advances by the selected interval; disabled mode consistently pins the first item.
 - Centralized slot selection in a pure domain policy and added boundary/interval regression tests. Android's existing 15-minute WorkManager refresh remains best-effort; exact minute scheduling is not promised.
-- Font-family fields remain persisted for compatibility but are not yet applied by Glance; custom font rendering is explicitly still open and must not be represented as working.
+- At this point in the implementation, custom bundled font rendering had not yet been connected; the later “bundled font rendering for launcher widgets” section records the completed follow-up.
 
 
 ## Legacy / V1 boundary — 2026-12-30

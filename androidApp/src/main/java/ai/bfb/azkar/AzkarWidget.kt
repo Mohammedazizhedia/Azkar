@@ -97,7 +97,7 @@ private fun Text(text: String, modifier: GlanceModifier = GlanceModifier, style:
     }
     val selectedPreset = if (isArabic) selection.arabic else selection.latin
     val context = LocalContext.current
-    val customTypeface = if (text.length > 2) AzkarFonts.widgetTypeface(context, selectedPreset) else null
+    val customTypeface = if (text.length > 2) runCatching { AzkarFonts.widgetTypeface(context, selectedPreset) }.getOrNull() else null
     if (customTypeface != null) {
         val density = context.resources.displayMetrics.density
         val scaledDensity = context.resources.displayMetrics.scaledDensity
@@ -111,7 +111,7 @@ private fun Text(text: String, modifier: GlanceModifier = GlanceModifier, style:
         if (bitmap != null) {
             Image(
                 provider = ImageProvider(bitmap),
-                contentDescription = null,
+                contentDescription = text,
                 modifier = modifier.width(widthDp).height((bitmap.height / density).coerceAtLeast(1f).dp),
                 contentScale = ContentScale.Fit
             )
