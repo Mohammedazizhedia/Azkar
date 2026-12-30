@@ -22,6 +22,7 @@ class QuranTasmeeMatchingTest {
         assertEquals(108, result?.surah)
         assertEquals(1, result?.ayah)
         assertEquals(1.0, result?.similarity ?: 0.0, 0.0)
+        assertEquals(0, result?.wordStartIndex)
     }
 
     @Test
@@ -43,6 +44,28 @@ class QuranTasmeeMatchingTest {
         assertNull(ambiguous)
     }
 
+
+    @Test
+    fun returnsTheWordOffsetForAFragmentThatStartsMidAyah() {
+        val result = QuranTasmeeVerseMatcher().locate(
+            "أعطيناك الكوثر",
+            listOf(QuranTasmeeVerseMatcher.VerseText(108, 1, "إنا أعطيناك الكوثر"))
+        )
+
+        assertNotNull(result)
+        assertEquals(1, result?.wordStartIndex)
+    }
+
+    @Test
+    fun rejectsRepeatedPhraseWhenItsStartInsideTheAyahIsAmbiguous() {
+        val result = QuranTasmeeVerseMatcher().locate(
+            "الله الله الله",
+            listOf(QuranTasmeeVerseMatcher.VerseText(1, 1, "الله الله الله الله"))
+        )
+
+        assertNull(result)
+    }
+
     @Test
     fun reportsExactWordsAndInternalOmissionsButLeavesUnreachedTailUnattempted() {
         val result = QuranTasmeeAttemptJudge().judge(
@@ -56,6 +79,22 @@ class QuranTasmeeMatchingTest {
         assertEquals(0, result.uncertain)
         assertEquals(66, result.scorePercent)
         assertEquals(40, result.overallPercent)
+    }
+
+
+    @Test
+    fun treatsWordsBeforeDetectedMidAyahStartAsUnattemptedNotOmissions() {
+        val result = QuranTasmeeAttemptJudge().judge(
+            expectedText = "قل هو الله أحد الله الصمد لم يلد",
+            recognizedText = "الله الصمد",
+            startExpectedWordIndex = 4
+        )
+
+        assertEquals(2, result.correct)
+        assertEquals(0, result.omissions)
+        assertEquals(6, result.unattempted)
+        assertEquals(100, result.scorePercent)
+        assertEquals(25, result.overallPercent)
     }
 
     @Test
