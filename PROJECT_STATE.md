@@ -672,3 +672,8 @@
 - Removed duplicate «ورد اليوم» and «آخر موضع قراءة» remain the active decision; Home has one live Daily Plan card and one Quran resume card.
 - Current source order and components are recorded in `docs/HOME_STUDIO_SPEC.md`. Dedicated Home visual/device acceptance remains open; no APK/emulator.
 - Exact-main verification run `52725313960` succeeded for unit tests, Android test compilation, Kotlin compilation, and lint.
+
+
+## Home dashboard regression coverage — 2026-12-30
+- Added Compose semantics anchor `home.dashboard.root` and instrumentation assertions for the existing Home dashboard's primary sections. No new route or duplicated screen.
+- CI/device execution pending; visual acceptance remains open.
