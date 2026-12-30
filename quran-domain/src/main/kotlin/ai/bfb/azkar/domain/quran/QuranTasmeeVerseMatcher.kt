@@ -125,13 +125,13 @@ class QuranTasmeeVerseMatcher(
                 if (chunk.size < 2) continue
 
                 val expected = ArrayList<String>()
-                val owners = ArrayList<Pair<Int, Int>>()
+                val owners = ArrayList<Triple<Int, Int, Int>>()
                 chunk.forEach { item ->
                     val words = QuranTasmeeArabicNormalizer.normalize(item.canonicalText)
                         .split(WHITESPACE).filter(String::isNotBlank)
                     words.forEachIndexed { wordIndex, word ->
                         expected += word
-                        owners += item.surah to wordIndex
+                        owners += Triple(item.surah, item.ayah, wordIndex)
                     }
                 }
                 if (expected.isEmpty()) continue
@@ -141,15 +141,11 @@ class QuranTasmeeVerseMatcher(
                 val lastOwner = owners.getOrNull(fragment.wordStartIndex + fragment.wordCount - 1) ?: continue
                 candidates += SpanCandidate(
                     startSurah = firstOwner.first,
-                    startAyah = chunk.firstOrNull { it.surah == firstOwner.first &&
-                        it.canonicalText.isNotBlank() && it.ayah >= chunk.first().ayah }?.ayah
-                        ?: chunk.first().ayah,
+                    startAyah = firstOwner.second,
                     endSurah = lastOwner.first,
-                    endAyah = chunk.firstOrNull { it.surah == lastOwner.first &&
-                        it.canonicalText.isNotBlank() && it.ayah >= firstOwner.second }?.ayah
-                        ?: chunk.last().ayah,
-                    wordStartIndex = firstOwner.second,
-                    wordEndIndex = lastOwner.second,
+                    endAyah = lastOwner.second,
+                    wordStartIndex = firstOwner.third,
+                    wordEndIndex = lastOwner.third,
                     canonicalText = chunk.joinToString(" ") { it.canonicalText },
                     similarity = fragment.similarity,
                     ambiguousStart = fragment.ambiguousStart
