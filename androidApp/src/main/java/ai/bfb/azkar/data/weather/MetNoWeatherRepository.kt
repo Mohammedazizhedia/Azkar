@@ -64,7 +64,8 @@ object MetNoWeatherRepository {
             parseForecast(
                 envelope.getJSONObject("payload"),
                 envelope.getString("locationLabel"),
-                envelope.getLong("fetchedAt")
+                envelope.getLong("fetchedAt"),
+                System.currentTimeMillis()
             )
         }.getOrNull()
     }
@@ -108,7 +109,7 @@ object MetNoWeatherRepository {
             } else connection.inputStream
             val body = stream.use { readBounded(it, MAX_RESPONSE_BYTES) }
             val payload = JSONObject(body)
-            parseForecast(payload, locationLabel, now)
+            parseForecast(payload, locationLabel, now, now)
             val envelope = JSONObject()
                 .put("payload", payload)
                 .put("locationLabel", locationLabel)
@@ -128,7 +129,8 @@ object MetNoWeatherRepository {
     internal fun parseForecast(
         payload: JSONObject,
         locationLabel: String,
-        fetchedAt: Long
+        fetchedAt: Long,
+        forecastAtEpochMillis: Long = System.currentTimeMillis()
     ): MetNoWeatherSnapshot {
         val series = payload.getJSONObject("properties").getJSONArray("timeseries")
         require(series.length() > 0) { "MET Norway returned an empty forecast" }
@@ -160,8 +162,9 @@ object MetNoWeatherRepository {
             }
         }.sortedBy { it.epochMillis }
         require(points.isNotEmpty()) { "MET Norway forecast has no usable temperature values" }
-        val now = System.currentTimeMillis()
-        val currentIndex = points.indices.minByOrNull { abs(points[it].epochMillis - now) } ?: 0
+        val currentIndex = points.indices.minByOrNull {
+            abs(points[it].epochMillis - forecastAtEpochMillis)
+        } ?: 0
         val current = points[currentIndex]
         val upcoming = points.drop(currentIndex + 1)
         val daily = points.groupBy {
