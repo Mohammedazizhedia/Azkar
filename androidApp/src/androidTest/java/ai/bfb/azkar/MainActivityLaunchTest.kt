@@ -1,6 +1,6 @@
 package ai.bfb.azkar
 
-import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -23,13 +23,13 @@ class MainActivityLaunchTest {
 
     @Test
     fun homeDashboardRendersItsPrimarySections() {
-        composeRule.onNodeWithTag("home.dashboard.root").assertExists()
-        composeRule.onNodeWithText("رفيقك اليومي للذكر والقرآن").assertExists()
-        composeRule.onNodeWithText("الصلاة القادمة").assertExists()
-        composeRule.onNodeWithText("القرآن الكريم").assertExists()
-        composeRule.onNodeWithText("نشاط آخر 7 أيام").assertExists()
-        composeRule.onNodeWithText("الخطة اليومية").assertExists()
-        composeRule.onNodeWithText("مكتبتك وأدواتك").assertExists()
+        composeRule.onNodeWithTag("home.dashboard.root").assertIsDisplayed()
+        composeRule.onNodeWithText("رفيقك اليومي للذكر والقرآن").assertIsDisplayed()
+        composeRule.onNodeWithText("الصلاة القادمة").assertIsDisplayed()
+        composeRule.onNodeWithText("القرآن الكريم").assertIsDisplayed()
+        composeRule.onNodeWithText("نشاط آخر 7 أيام").assertIsDisplayed()
+        composeRule.onNodeWithText("الخطة اليومية").assertIsDisplayed()
+        composeRule.onNodeWithText("مكتبتك وأدواتك").assertIsDisplayed()
     }
     @Test
     fun groupHeaderKeepsRestoreAndResetActionsAvailable() {
@@ -41,8 +41,8 @@ class MainActivityLaunchTest {
                 onReset = {}
             )
         }
-        composeRule.onNodeWithContentDescription("استعادة المخفي (2)").assertExists()
-        composeRule.onNodeWithContentDescription("تصفير العدادات").assertExists()
+        composeRule.onNodeWithContentDescription("استعادة المخفي (2)").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("تصفير العدادات").assertIsDisplayed()
     }
 
 }
