@@ -611,3 +611,5 @@
 - Added a bounded bitmap text renderer for Glance RemoteViews. It uses Android StaticLayout/TextPaint for Arabic shaping, bidi ordering, joining and diacritics, then sends the rendered bitmap to the widget. System-family choices remain native text; short action glyphs remain native for compact click targets.
 - Bitmap output is bounded by width and line count to limit launcher RemoteViews payloads. App font assets remain packaged once and are decoded/cached in app-private storage; no duplicate font files were introduced.
 - Exact-main verification pending. No APK, emulator, or device visual acceptance.
+
+- Follow-up hardening: bitmap text output now has a 1,200 px width / 384 px height cap and a 3 MiB LRU cache to reduce repeat rasterization and RemoteViews bitmap memory pressure. Device-side payload and rendering validation remains pending.

@@ -9,6 +9,7 @@ import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import android.text.TextUtils
+import android.util.LruCache
 
 /**
  * Renders bundled app typefaces into bounded bitmap text for Glance RemoteViews.
@@ -16,7 +17,11 @@ import android.text.TextUtils
  */
 internal object WidgetBitmapTextRenderer {
     private const val MAX_LINES = 4
-    private const val MAX_BITMAP_HEIGHT_PX = 640
+    private const val MAX_BITMAP_HEIGHT_PX = 384
+    private const val MAX_BITMAP_WIDTH_PX = 1200
+    private val bitmapCache = object : LruCache<String, Bitmap>(3 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
+    }
 
     fun render(
         value: String,
@@ -26,9 +31,12 @@ internal object WidgetBitmapTextRenderer {
         typeface: Typeface
     ): Bitmap {
         require(value.isNotBlank())
-        val width = widthPx.coerceIn(48, 1600)
+        val width = widthPx.coerceIn(48, MAX_BITMAP_WIDTH_PX)
+        val size = textSizePx.coerceIn(10, 192)
+        val cacheKey = "${typeface.hashCode()}|${width}|${size}|${color}|${value}"
+        synchronized(bitmapCache) { bitmapCache.get(cacheKey) }?.let { return it }
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
-            this.textSize = textSizePx.coerceIn(10, 192).toFloat()
+            this.textSize = size.toFloat()
             this.color = color
             this.typeface = typeface
             this.textAlign = Paint.Align.LEFT
@@ -46,6 +54,7 @@ internal object WidgetBitmapTextRenderer {
             drawColor(android.graphics.Color.TRANSPARENT, android.graphics.PorterDuff.Mode.CLEAR)
             layout.draw(this)
         }
+        synchronized(bitmapCache) { bitmapCache.put(cacheKey, bitmap) }
         return bitmap
     }
 }
