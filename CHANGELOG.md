@@ -143,3 +143,8 @@
 - Confirmed optional QTD1 Tajweed data is parsed against the pinned Hafs edition and passed into QVP rendering; user must manually install/enable it.
 - Confirmed secure Tasmee runtime integration compiles with the app-packaged ORT runtime; model data remains a manual optional download. Device inference is not yet accepted.
 - Next closed stage: audit remaining Quran centers for missing integration only; no duplicate/legacy paths.
+
+
+## 2026-12-30 — [verify] Tasmee download center wording
+- Clarified that the optional download is model data only; the ONNX Runtime engine is already packaged in the signed app. This avoids implying that the 89.6 MB optional model archive contains or installs executable runtime code.
+- Exact-head verification required; no APK or emulator.
