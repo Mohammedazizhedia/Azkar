@@ -65,6 +65,25 @@ class QuranTasmeeMatchingTest {
     }
 
     @Test
+    fun returnsAyahLocalAndPassageRelativeOffsetsForMidAyahSpan() {
+        val result = QuranTasmeeVerseMatcher().locateConsecutive(
+            "هدى للمتقين الذين يؤمنون بالغيب",
+            listOf(
+                QuranTasmeeVerseMatcher.VerseText(2, 2, "ذلك الكتاب لا ريب فيه هدى للمتقين"),
+                QuranTasmeeVerseMatcher.VerseText(2, 3, "الذين يؤمنون بالغيب ويقيمون الصلاة")
+            )
+        )
+
+        assertNotNull(result)
+        assertEquals(2, result?.startAyah)
+        assertEquals(3, result?.endAyah)
+        assertEquals(5, result?.wordStartIndex)
+        assertEquals(2, result?.wordEndIndex)
+        assertEquals(5, result?.passageWordStartIndex)
+        assertEquals(7, result?.passageWordEndIndex)
+    }
+
+    @Test
     fun rejectsAnAmbiguousConsecutiveAyahMatchAcrossSurahs() {
         val result = QuranTasmeeVerseMatcher().locateConsecutive(
             "الحمد لله رب العالمين الرحمن الرحيم",
