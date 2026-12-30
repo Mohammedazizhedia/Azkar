@@ -1,0 +1,84 @@
+package ai.bfb.azkar.domain.quran
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotNull
+import org.junit.Test
+
+class QuranTasmeeMatchingTest {
+    @Test
+    fun locatesAnUnambiguousAyahFragmentInCanonicalText() {
+        val matcher = QuranTasmeeVerseMatcher()
+        val result = matcher.locate(
+            "إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ",
+            listOf(
+                QuranTasmeeVerseMatcher.VerseText(1, 1, "بسم الله الرحمن الرحيم"),
+                QuranTasmeeVerseMatcher.VerseText(108, 1, "إنا أعطيناك الكوثر"),
+                QuranTasmeeVerseMatcher.VerseText(112, 1, "قل هو الله أحد")
+            )
+        )
+
+        assertNotNull(result)
+        assertEquals(108, result?.surah)
+        assertEquals(1, result?.ayah)
+        assertEquals(1.0, result?.similarity ?: 0.0, 0.0)
+    }
+
+    @Test
+    fun rejectsShortAndAmbiguousFragmentsInsteadOfGuessing() {
+        val matcher = QuranTasmeeVerseMatcher()
+        val short = matcher.locate(
+            "الله",
+            listOf(QuranTasmeeVerseMatcher.VerseText(1, 1, "بسم الله الرحمن الرحيم"))
+        )
+        val ambiguous = matcher.locate(
+            "الحمد لله رب العالمين",
+            listOf(
+                QuranTasmeeVerseMatcher.VerseText(1, 2, "الحمد لله رب العالمين"),
+                QuranTasmeeVerseMatcher.VerseText(2, 1, "الحمد لله رب العالمين")
+            )
+        )
+
+        assertNull(short)
+        assertNull(ambiguous)
+    }
+
+    @Test
+    fun reportsExactWordsAndInternalOmissionsButLeavesUnreachedTailUnattempted() {
+        val result = QuranTasmeeAttemptJudge().judge(
+            expectedText = "قل هو الله أحد الله الصمد لم يلد ولم يولد",
+            recognizedText = "قل هو الله الصمد"
+        )
+
+        assertEquals(3, result.correct)
+        assertEquals(2, result.omissions)
+        assertEquals(4, result.unattempted)
+        assertEquals(0, result.uncertain)
+        assertEquals(60, result.scorePercent)
+    }
+
+    @Test
+    fun doesNotLabelSubstitutionsWrongWithoutCalibratedAcousticConfidence() {
+        val result = QuranTasmeeAttemptJudge().judge(
+            expectedText = "قل هو الله أحد",
+            recognizedText = "قل هو الله صمد"
+        )
+
+        assertEquals(3, result.correct)
+        assertEquals(1, result.uncertain)
+        assertNull(result.scorePercent)
+    }
+
+    @Test
+    fun emptyRecordingDoesNotCreateMistakesOrScore() {
+        val result = QuranTasmeeAttemptJudge().judge(
+            expectedText = "قل هو الله أحد",
+            recognizedText = ""
+        )
+
+        assertEquals(0, result.correct)
+        assertEquals(0, result.omissions)
+        assertEquals(4, result.unattempted)
+        assertNull(result.scorePercent)
+    }
+}
