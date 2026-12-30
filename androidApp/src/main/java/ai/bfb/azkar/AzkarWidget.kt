@@ -7,6 +7,8 @@ import ai.bfb.azkar.domain.prayer.PrayerAccountabilityEngine
 import ai.bfb.azkar.data.widget.SharedPreferencesDashboardWidgetConfigRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesWidgetContentLibrary
+import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.domain.quran.QuranOfflinePackage
 import ai.bfb.azkar.data.settings.SharedPreferencesSettingsRepository
 import ai.bfb.azkar.data.counter.SharedPreferencesCounterProgressRepository
 import ai.bfb.azkar.data.counter.OperationalDayCounterAggregateRepository
@@ -38,6 +40,7 @@ import ai.bfb.azkar.domain.widget.PrayerMinuteAdjustments
 import ai.bfb.azkar.domain.widget.PrayerCoordinates
 import ai.bfb.azkar.domain.widget.QiblaBearingCalculator
 import ai.bfb.azkar.domain.widget.PrayerName
+import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -83,6 +86,40 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+private object WidgetQuranPackageCache {
+    @Volatile private var cachedModified = -1L
+    @Volatile private var cachedLength = -1L
+    @Volatile private var cachedPackage: QuranOfflinePackage? = null
+
+    @Synchronized
+    fun load(context: Context): QuranOfflinePackage? {
+        val file = File(context.filesDir, "quran/offline-hafs-package.zip")
+        if (!file.isFile) {
+            cachedModified = -1L
+            cachedLength = -1L
+            cachedPackage = null
+            return null
+        }
+        val modified = file.lastModified()
+        val length = file.length()
+        if (cachedPackage != null && cachedModified == modified && cachedLength == length) return cachedPackage
+        val loaded = runCatching { QuranOfflinePackageRepository(context.applicationContext).load() }.getOrNull()
+        cachedModified = modified
+        cachedLength = length
+        cachedPackage = loaded
+        return loaded
+    }
+}
+
+private fun resolveWidgetQuranAyah(packageData: QuranOfflinePackage?, reference: String?): ai.bfb.azkar.domain.quran.QuranAyah? {
+    if (packageData == null || reference == null || !reference.startsWith("quran:")) return null
+    val parts = reference.removePrefix("quran:").split(':')
+    if (parts.size != 2) return null
+    val surah = parts[0].toIntOrNull()?.takeIf { it in 1..114 } ?: return null
+    val ayah = parts[1].toIntOrNull()?.takeIf { it > 0 } ?: return null
+    return packageData.ayahs.firstOrNull { it.surahNumber == surah && it.ayahNumber == ayah }
+}
 
 private data class WidgetFontSelection(val arabic: String?, val latin: String?)
 private val LocalWidgetFontSelection = compositionLocalOf { WidgetFontSelection(null, null) }
@@ -432,6 +469,9 @@ class AzkarWidget : GlanceAppWidget() {
             .mapNotNull { selectedId -> contentItems.firstOrNull { it.id == selectedId } }
         val hasCanvasComposition = config?.canvasElements?.isNotEmpty() == true
         val canvasElements = config?.canvasElements.orEmpty().filter { it.visible }
+        val quranPackage = if (canvasElements.any { it.kind == WidgetCanvasElementKind.QURAN_VERSE }) {
+            withContext(Dispatchers.IO) { WidgetQuranPackageCache.load(context) }
+        } else null
         val canvasLayoutRows = if (hasCanvasComposition) {
             WidgetCanvasLayoutEngine.arrange(
                 canvasElements,
@@ -811,14 +851,16 @@ class AzkarWidget : GlanceAppWidget() {
                                         WidgetCanvasElementKind.DHIKR_STATIC -> canvasElement.contentId?.let { id ->
                                             contentItems.firstOrNull { it.id == id && it.kind == WidgetContentKind.DHIKR }
                                         }
-                                        WidgetCanvasElementKind.QURAN_VERSE -> canvasElement.contentId?.let { id ->
-                                            contentItems.firstOrNull { it.id == id && it.kind == WidgetContentKind.QURAN_VERSE }
-                                        }
+                                        WidgetCanvasElementKind.QURAN_VERSE -> null
                                         else -> canvasElement.contentId?.let { id -> contentItems.firstOrNull { it.id == id } }
                                     }
-                                    val body = selectedContent?.body ?: canvasElement.text
+                                    val quranAyah = if (canvasElement.kind == WidgetCanvasElementKind.QURAN_VERSE) resolveWidgetQuranAyah(quranPackage, canvasElement.contentId) else null
+                                    val body = if (canvasElement.kind == WidgetCanvasElementKind.QURAN_VERSE) quranAyah?.text else selectedContent?.body ?: canvasElement.text
                                     if (!body.isNullOrBlank()) {
-                                        selectedContent?.title?.takeIf { it.isNotBlank() }?.let {
+                                        val title = if (canvasElement.kind == WidgetCanvasElementKind.QURAN_VERSE && quranAyah != null) {
+                                            quranPackage?.surahArabicNames?.get(quranAyah.surahNumber)?.let { "$it • آية ${quranAyah.ayahNumber}" }
+                                        } else selectedContent?.title
+                                        title?.takeIf { it.isNotBlank() }?.let {
                                             Text(it, style = TextStyle(color = ColorProvider(elementAccent), fontSize = (elementFontSize - 1).coerceAtLeast(8).sp))
                                         }
                                         Text(body, style = TextStyle(color = ColorProvider(elementForeground), fontSize = elementFontSize.sp))
@@ -829,7 +871,7 @@ class AzkarWidget : GlanceAppWidget() {
                                         val prompt = when (canvasElement.kind) {
                                             WidgetCanvasElementKind.DHIKR_STATIC -> "اختر ذكرًا محفوظًا من مكتبة المحتوى"
                                             WidgetCanvasElementKind.DHIKR_ROTATING -> "أضف أذكارًا إلى مكتبة المحتوى لتدويرها"
-                                            WidgetCanvasElementKind.QURAN_VERSE -> "اختر آية محفوظة من مكتبة المحتوى"
+                                            WidgetCanvasElementKind.QURAN_VERSE -> if (quranPackage == null) "ثبّت حزمة المصحف من مركز التنزيلات" else "اختر السورة والآية من إعدادات الويدجت"
                                             else -> "اكتب النص في خصائص العنصر"
                                         }
                                         Text(prompt, style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp))

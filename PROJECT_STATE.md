@@ -1,3 +1,11 @@
+## Widget Factory — canonical Quran verse references — 2026-12-30
+- Widget Studio selects surah and ayah from the user's installed offline Hafs package; configuration stores only `quran:<surah>:<ayah>`, and the launcher resolves the exact text from that package at render time.
+- Free-form Quran entry is no longer offered for new widget content. Existing historical content records remain untouched.
+- Package loading runs on IO and uses a process cache invalidated by installed package file metadata. Missing packages/references produce an explicit prompt.
+- Per-AppWidget-ID settings are independently persisted and canvas elements are consumed by the launcher renderer. Removed the stale development warning that contradicted this behavior.
+- Weather remains unavailable until a real provider, consent model, and cache policy are selected; no demo conditions or temperatures are shown.
+- This implementation is committed pending exact-main CI verification. No APK or emulator.
+
 ## Optional per-widget app-theme inheritance — 2026-12-30
 - Each widget instance follows the app's selected theme and its saved palette customization by default.
 - Added a per-instance «استخدام ثيم التطبيق للويدجت» setting. Turning it off switches that widget to its independent neutral palette without clearing its element-level colors or other design settings.

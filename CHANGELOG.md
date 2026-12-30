@@ -1,3 +1,11 @@
+## 2026-12-30 — Widget Factory canonical Quran verse references
+- Added surah and ayah selection from the installed offline Hafs package.
+- Widget settings store a stable Quran reference rather than duplicating ayah text; launcher rendering resolves the exact text from the installed package.
+- Package loading runs on IO and caches decoded data until the installed package changes. Missing packages show an explicit install prompt.
+- New free-form Quran text entry is disabled; existing historical records are preserved.
+- Confirmed independent configuration per AppWidget ID and removed the outdated development warning.
+- Verification pending; no APK or emulator.
+
 ## 2026-12-30 — Optional widget theme inheritance
 - App-theme inheritance is enabled by default for each widget instance and can be disabled independently in Widget Studio.
 - When disabled, the widget uses its own neutral palette; per-element color, background, typography, and layout customizations remain intact.

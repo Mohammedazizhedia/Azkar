@@ -15,6 +15,8 @@ import ai.bfb.azkar.data.widget.SharedPreferencesDashboardWidgetConfigRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesWidgetDesignRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesWidgetContentLibrary
+import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.domain.quran.QuranOfflinePackage
 import ai.bfb.azkar.domain.widget.DashboardWidgetConfig
 import ai.bfb.azkar.domain.widget.WidgetDesign
 import ai.bfb.azkar.domain.widget.DashboardWidgetBackground
@@ -72,7 +74,9 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -222,6 +226,22 @@ internal fun WidgetStudioScreen(
     var showWidgetMenu by remember { mutableStateOf(false) }
     var showDhikrMenu by remember { mutableStateOf(false) }
     var showCanvasContentMenu by remember { mutableStateOf(false) }
+    var quranPackage by remember(context) { mutableStateOf<QuranOfflinePackage?>(null) }
+    var quranPackageLoading by remember(context) { mutableStateOf(true) }
+    var quranPackageError by remember(context) { mutableStateOf<String?>(null) }
+    var quranSurah by remember(selectedCanvasElementId) { mutableIntStateOf(1) }
+    var quranAyah by remember(selectedCanvasElementId) { mutableIntStateOf(1) }
+    var showQuranSurahMenu by remember { mutableStateOf(false) }
+    var showQuranAyahMenu by remember { mutableStateOf(false) }
+    LaunchedEffect(context) {
+        quranPackageLoading = true
+        val result = withContext(Dispatchers.IO) {
+            runCatching { QuranOfflinePackageRepository(context.applicationContext).load() }
+        }
+        quranPackage = result.getOrNull()
+        quranPackageError = result.exceptionOrNull()?.message
+        quranPackageLoading = false
+    }
     var message by remember(library) { mutableStateOf(initialContentLoad.exceptionOrNull()?.message) }
 
     fun refreshItems() {
@@ -848,29 +868,69 @@ internal fun WidgetStudioScreen(
                                     minLines = 2
                                 )
                             }
-                            if (selected.kind == WidgetCanvasElementKind.DHIKR_STATIC || selected.kind == WidgetCanvasElementKind.QURAN_VERSE) {
-                                val wantedKind = if (selected.kind == WidgetCanvasElementKind.QURAN_VERSE) WidgetContentKind.QURAN_VERSE else WidgetContentKind.DHIKR
-                                val choices = contentItems.filter { it.kind == wantedKind }
+                            if (selected.kind == WidgetCanvasElementKind.DHIKR_STATIC) {
+                                val choices = contentItems.filter { it.kind == WidgetContentKind.DHIKR }
                                 Box {
                                     OutlinedButton(onClick = { showCanvasContentMenu = true }, modifier = Modifier.fillMaxWidth()) {
                                         val chosen = choices.firstOrNull { it.id == selected.contentId }
-                                        Text(if (chosen == null) "اختيار محتوى محفوظ" else "المحتوى: ${chosen.title}", maxLines = 1)
+                                        Text(if (chosen == null) "اختيار ذكر محفوظ" else "الذكر: ${chosen.title}", maxLines = 1)
                                     }
                                     DropdownMenu(expanded = showCanvasContentMenu, onDismissRequest = { showCanvasContentMenu = false }) {
                                         choices.forEach { item ->
-                                            DropdownMenuItem(
-                                                text = { Text(item.title, maxLines = 1) },
-                                                onClick = {
-                                                    config = config!!.copy(canvasElements = config!!.canvasElements.map {
-                                                        if (it.id == selected.id) it.copy(contentId = item.id, text = null) else it
-                                                    })
-                                                    showCanvasContentMenu = false
-                                                }
-                                            )
+                                            DropdownMenuItem(text = { Text(item.title, maxLines = 1) }, onClick = {
+                                                config = config!!.copy(canvasElements = config!!.canvasElements.map {
+                                                    if (it.id == selected.id) it.copy(contentId = item.id, text = null) else it
+                                                })
+                                                showCanvasContentMenu = false
+                                            })
                                         }
                                     }
                                 }
-                                if (choices.isEmpty()) Text("أضف هذا النوع أولًا إلى مكتبة المحتوى.", color = muted, fontSize = 10.sp)
+                                if (choices.isEmpty()) Text("أضف ذكرًا إلى مكتبة المحتوى أولًا.", color = muted, fontSize = 10.sp)
+                            }
+                            if (selected.kind == WidgetCanvasElementKind.QURAN_VERSE) {
+                                val installed = quranPackage
+                                if (quranPackageLoading) {
+                                    Text("جارٍ فحص حزمة المصحف المثبّتة…", color = muted, fontSize = 11.sp)
+                                } else if (installed == null) {
+                                    Text("لا توجد حزمة مصحف مثبتة. نزّل حزمة حفص وثبّتها من مركز التنزيلات أولًا. لن يُحفظ نص قرآني يدوي.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
+                                    quranPackageError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 9.sp) }
+                                } else {
+                                    val surahName = installed.surahArabicNames[quranSurah] ?: "السورة"
+                                    val ayahCount = installed.ayahs.count { it.surahNumber == quranSurah }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                        Box(Modifier.weight(1f)) {
+                                            OutlinedButton(onClick = { showQuranSurahMenu = true }, modifier = Modifier.fillMaxWidth()) { Text("${quranSurah}. ${surahName}", maxLines = 1) }
+                                            DropdownMenu(expanded = showQuranSurahMenu, onDismissRequest = { showQuranSurahMenu = false }) {
+                                                (1..114).forEach { number ->
+                                                    DropdownMenuItem(text = { Text("${number}. ${installed.surahArabicNames[number].orEmpty()}") }, onClick = {
+                                                        quranSurah = number; quranAyah = 1; showQuranSurahMenu = false
+                                                    })
+                                                }
+                                            }
+                                        }
+                                        Box(Modifier.weight(1f)) {
+                                            OutlinedButton(onClick = { showQuranAyahMenu = true }, modifier = Modifier.fillMaxWidth()) { Text("الآية: ${quranAyah}", maxLines = 1) }
+                                            DropdownMenu(expanded = showQuranAyahMenu, onDismissRequest = { showQuranAyahMenu = false }) {
+                                                (1..ayahCount.coerceAtLeast(1)).forEach { number ->
+                                                    DropdownMenuItem(text = { Text("الآية ${number}") }, onClick = { quranAyah = number; showQuranAyahMenu = false })
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Button(
+                                        onClick = {
+                                            config = config!!.copy(canvasElements = config!!.canvasElements.map {
+                                                if (it.id == selected.id) it.copy(contentId = "quran:${quranSurah}:${quranAyah}", text = null) else it
+                                            })
+                                            message = "تم ربط الويدجت بالآية المختارة من حزمة المصحف."
+                                        },
+                                        enabled = installed.ayahs.any { it.surahNumber == quranSurah && it.ayahNumber == quranAyah },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) { Text("ربط الآية بالويدجت") }
+                                    val linked = selected.contentId?.removePrefix("quran:")?.split(":")?.mapNotNull { it.toIntOrNull() }
+                                    if (linked?.size == 2) Text("المرجع الحالي: ${installed.surahArabicNames[linked[0]].orEmpty()} • آية ${linked[1]}", color = accent, fontSize = 10.sp)
+                                }
                             }
                             if (selected.kind == WidgetCanvasElementKind.DHIKR_COUNTER) {
                                 Box {
@@ -1160,7 +1220,7 @@ internal fun WidgetStudioScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("حفظ إعدادات هذه النسخة") }
                     Text(
-                        "تنبيه تطويري: حفظ الإعدادات مستقل لكل نسخة؛ ربط هذه الإعدادات بالرسم الفعلي للويدجت وتحديث الساعة والعدّ التنازلي ما زال قيد التنفيذ.",
+                        "يُحفظ التصميم لكل ويدجت بشكل مستقل، ثم تُرسل إعداداته إلى الويدجت المثبت على الشاشة الرئيسية.",
                         color = muted, fontSize = 10.sp, lineHeight = 16.sp
                     )
                 }
@@ -1233,7 +1293,7 @@ internal fun WidgetStudioScreen(
             text = {
                 Column(Modifier.heightIn(max = 480.dp).widthIn(max = 520.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        WidgetContentKind.values().forEach { kind ->
+                        WidgetContentKind.values().filter { it != WidgetContentKind.QURAN_VERSE }.forEach { kind ->
                             FilterChip(
                                 selected = editorKind == kind,
                                 onClick = { editorKind = kind },
@@ -1250,7 +1310,7 @@ internal fun WidgetStudioScreen(
                     )
                     OutlinedTextField(editorReference, { editorReference = it.take(500) }, label = { Text("المصدر أو المرجع (اختياري)") }, modifier = Modifier.fillMaxWidth())
                     if (editorKind == WidgetContentKind.QURAN_VERSE) {
-                        Text("النص القرآني يُحفظ كما أدخلته دون تصحيح أو تغيير، ولا يُعدّ موثّقًا تلقائيًا.", color = muted, fontSize = 10.sp)
+                        Text("إضافة آيات حرة متوقفة. اختر السورة والآية من حزمة المصحف المثبّتة داخل إعدادات عنصر القرآن.", color = muted, fontSize = 10.sp)
                     }
                 }
             },

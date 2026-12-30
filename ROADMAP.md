@@ -1,3 +1,13 @@
+## Widget Factory — canonical offline Quran verse binding — 2026-12-30
+- [x] Select surah and ayah from the installed Hafs package metadata and ayah records.
+- [x] Persist only `quran:<surah>:<ayah>` in each widget element; resolve verse text at render time from the installed package.
+- [x] Load the package on IO and cache decoded data by package file modification time and size.
+- [x] Show a clear install/selection state when package/reference is unavailable; do not use free-form text as canonical Quran.
+- [x] Preserve historical free-form records while disabling new free-form Quran entry.
+- [x] Confirm independent per-AppWidget-ID configuration and canvas rendering; remove obsolete development warning.
+- [ ] [verify] Run exact-main unit tests, Android test compilation, Kotlin compilation, and lint; no APK or emulator.
+- [ ] Choose a real weather provider with explicit permissions/consent and cache policy before implementation.
+
 ## Optional widget theme inheritance — 2026-12-30
 - [x] Follow the selected app theme by default, including the saved light/dark palette customization.
 - [x] Add a per-widget setting to disable app-theme inheritance.
