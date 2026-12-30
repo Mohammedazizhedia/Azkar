@@ -3,7 +3,9 @@ package ai.bfb.azkar
 import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.graphics.Color
 import org.junit.Rule
 import org.junit.Test
 
@@ -29,4 +31,18 @@ class MainActivityLaunchTest {
         composeRule.onNodeWithText("الخطة اليومية").assertExists()
         composeRule.onNodeWithText("مكتبتك وأدواتك").assertExists()
     }
+    @Test
+    fun groupHeaderKeepsRestoreAndResetActionsAvailable() {
+        composeRule.setContent {
+            AdhkarGroupHeaderActions(
+                hiddenCount = 2,
+                accentColor = Color.White,
+                onRestore = {},
+                onReset = {}
+            )
+        }
+        composeRule.onNodeWithContentDescription("استعادة المخفي (2)").assertExists()
+        composeRule.onNodeWithContentDescription("تصفير العدادات").assertExists()
+    }
+
 }
