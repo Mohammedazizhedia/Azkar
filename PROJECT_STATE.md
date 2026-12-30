@@ -149,3 +149,4 @@
 - Published prerelease [Tasmee v1.1.0](https://github.com/Mohammedazizhedia/Azkar/releases/tag/tasmee-asr-package-v1.1.0). Package size `89,586,951` bytes, SHA-256 `bd414c1bf8b5be077d0852b10fa6da855fbe10b435a6af7cd480a12efd9964d8`; contents independently inspected and confirmed free of runtime/JAR/native files. Contract now pins these exact values.
 - Workflow run `52780376884` completed successfully: model audit, package assembly, and release publication. It reused the prior AAR artifact and did not rebuild ONNX Runtime.
 - Remaining gate: exact-head Kotlin/unit tests/Android-test compilation/lint. No APK, emulator, physical-device inference, or merge to `main`.
+- Included the upstream ONNX Runtime v1.28.0 MIT license notice in the app assets. The Gradle dependency task rechecks the pinned AAR on each invocation and promotes the verified temporary file with an atomic move.
