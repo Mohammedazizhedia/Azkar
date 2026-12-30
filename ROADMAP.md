@@ -187,3 +187,5 @@
 - [x] Update statistics wording to «محاولات التسميع» and show the full local-history total.
 - [ ] Pass exact-head Kotlin/tests/lint verification.
 - No APK, emulator, or merge to `main`.
+
+- [verify] Run exact-head Kotlin tests, Android-test compilation, Kotlin Debug/Release compilation, and lint for the full-history Tasmee statistics correction. No APK or emulator.
