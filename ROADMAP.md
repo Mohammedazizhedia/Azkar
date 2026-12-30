@@ -672,3 +672,10 @@
 - [x] Render bundled font text to bounded bitmaps for Glance RemoteViews using Android text shaping; keep system fonts and short interactive glyphs native.
 - [ ] Verify exact-main Kotlin compilation, unit tests and lint; no APK or emulator.
 - [ ] After user-approved APK, visually inspect Arabic diacritics, mixed-direction text, clipping and launcher memory/payload behavior on phone and MatePad. Bitmap renderer caps dimensions, caches up to 3 MiB, and uses actual Hijri calendar cell widths.
+
+
+## Widget theme inheritance — final integration fix
+- [x] Ensure Widget Studio derives its preview palette after the selected widget configuration is initialized.
+- [ ] Verify Kotlin compilation, unit tests, Android test compilation, and lint on exact main.
+- [ ] Continue source-wide audit for any remaining legacy fixed-theme wrappers; preserve Quran-specific semantic and ornamental colors as independent roles.
+- No APK or emulator.

@@ -621,3 +621,9 @@
 - Follow-up hardening: bitmap text output now has a 1,200 px width / 384 px height cap and a 3 MiB LRU cache to reduce repeat rasterization and RemoteViews bitmap memory pressure. Device-side payload and rendering validation remains pending.
 
 - Calendar-cell sizing fix: bundled-font bitmap text now receives the actual 1/7 month-grid cell width for weekday labels and day numbers, avoiding full-widget-width image sizing inside compact cells.
+
+
+## Widget theme inheritance — initialization fix (2026-12-30)
+- Moved the Widget Studio preview palette derivation below the selected widget configuration state, so it reads the active widget's `followAppTheme` value only after that state is initialized.
+- The widget inherits the app palette by default; turning inheritance off retains the independent widget palette path. Per-element customizations remain separate.
+- Exact-main verification is pending. No APK or emulator.

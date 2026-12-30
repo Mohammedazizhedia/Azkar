@@ -484,3 +484,8 @@
 - No second font asset collection was added. Verification pending; no APK or emulator.
 
 - Fixed bundled-font sizing for Hijri month-grid weekday/day cells so rasterized labels respect each cell's 1/7 widget width.
+
+
+## 2026-12-30 — Fix widget theme preview initialization order
+- Moved the preview palette calculation below the selected widget config state, preventing an initialization-order reference to `config` before declaration.
+- Kept the default app-theme inheritance behavior and independent palette option unchanged. Exact-main CI pending; no APK or emulator.
