@@ -545,3 +545,9 @@
 - Kept restore-hidden and reset-counter actions in the opened group header for primary, subgroup, and user-created groups; no actions are shown on the main collection list.
 - Removed the duplicate action strip from Daily Plan sessions and excluded Daily Plan/Prayer sessions from group-management actions.
 - Added a Compose regression test for the group header controls. Verification pending; no APK/emulator.
+
+
+## 2026-12-30 — Daily Plan adhkar save regression tests
+- Added unit tests for canonical group/subgroup membership resolution and duplicate suppression.
+- Added an Android Compose regression test that presses the actual adhkar editor Save button, persists a scheduled rule through the V2 authoring repository, then reloads and asserts the saved rule, selected dhikr, group context, schedule time, and recurrence.
+- Full instrumentation execution and APK workflow remain pending; no APK artifact is claimed yet.
