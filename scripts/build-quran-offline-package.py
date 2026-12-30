@@ -119,6 +119,8 @@ def validate_prebuilt_package(source: Path) -> dict:
             raise ValueError(f"Tanzil package manifest mismatch for {key}")
     verify_sha256(ayah_bytes, EXPECTED_AYAH_SHA256, "Tanzil ayah text v1.1")
     verify_sha256(surah_bytes, EXPECTED_SURAHS_SHA256, "Tanzil surah metadata v1.1")
+    if manifest.get("sha256") != EXPECTED_AYAH_SHA256 or manifest.get("surahsSha256") != EXPECTED_SURAHS_SHA256:
+        raise ValueError("Tanzil manifest payload hashes do not match the reviewed pins")
     ayahs, surahs = json.loads(ayah_bytes), json.loads(surah_bytes)
     if len(ayahs) != 6236 or len(surahs) != 114:
         raise ValueError("Tanzil package must contain 6,236 ayahs and 114 surahs")
