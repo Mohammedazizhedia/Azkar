@@ -413,3 +413,11 @@
 - First custom AAR build failed before native compilation due to upstream ORT v1.28.0 Android Dockerfile selecting Ubuntu 20.04/Python 3.8; ORT helper code uses `set[str]` syntax requiring Python 3.9+.
 - CI now patches only the ephemeral build container base to Ubuntu 22.04/Python 3.10; pinned ORT source, model, and reduced operator config remain unchanged.
 - Retry run `52690499231` is pending. No runtime AAR produced yet.
+
+
+## Pass 84 — bounded audio preparation and feedback persistence (2026-12-30)
+- Added domain speech detector, bounded 20s/2s-overlap window planner and conservative transcript stitcher.
+- Added separate passage score and whole-passage score to the word judge; uncertain substitutions suppress both scores.
+- Extended `QuranTasmeeAttempt` with backward-compatible local transcript, score and per-word feedback fields; added legacy JSON decoding tests.
+- Added unit tests for audio gating, chunk planning/stitching, model compatibility and score semantics. Exact-head verification pending.
+- The current recorder stores AAC/M4A at 44.1 kHz; model input is raw mono 16 kHz float32 PCM. MediaCodec decoding/downsampling and ONNX session adapter are not implemented yet.
