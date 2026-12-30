@@ -96,7 +96,7 @@ class DailyPlanAdhkarSaveButtonTest {
                             targetCountOverride = 3,
                             adhkarGroupId = "test-group",
                             adhkarProgressContextId = "test-group"
-                        ).copy(scheduledAt = scheduledAt)
+                        ).copy(scheduledAt = scheduledAt, adhkarGroupName = "مجموعة اختبار")
                         authoringRepository.addRules(
                             LocalDate.of(2026, 12, 30),
                             listOf(
