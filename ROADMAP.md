@@ -618,3 +618,10 @@
 - [ ] Replace the weather placeholder with a real provider/cache and honest unavailable state.
 - [ ] Connect Quran verse widgets to canonical offline Quran data, not free-form content entries.
 - [ ] Validate full Hijri calendar sizing and design-library persistence on actual launcher sizes after user-approved APK.
+
+
+## Legacy / V1 isolation — 2026-12-30
+- [x] Remove the inactive root-level legacy custom-background/HEX fallback; canonical palette remains the only app-surface color source.
+- [x] Record the V1 source-set boundary and distinguish archived UI from retained lossless migration infrastructure.
+- [ ] Audit all remaining compatibility references and prove they are migration/read-only only; do not remove historical-data readers prematurely.
+- [ ] Verify exact-main unit tests, Android test compilation, Kotlin compilation and lint. No APK or emulator unless explicitly requested.

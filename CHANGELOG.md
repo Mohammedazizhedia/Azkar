@@ -442,3 +442,9 @@
 ## 2026-12-30 — Widget rotation control
 - Activated the periodic-content toggle: rotating adhkar now advances by its configured interval only when enabled; disabling it pins the first item.
 - Added deterministic unit coverage for empty, frozen, interval-boundary, and maximum-interval cases.
+
+
+## 2026-12-30 — Isolate legacy and V1 paths
+- Removed the inactive null-backed legacy custom-background branch from root palette composition; glass opacity now composites only over the active selected theme.
+- Added an explicit legacy/V1 boundary document: archived V1 UI and tests stay outside active source sets; historical migration readers remain isolated to protect user data and are not valid V2 authoring paths.
+- No migration data, historical records, V13 content, or V2 behavior was deleted.

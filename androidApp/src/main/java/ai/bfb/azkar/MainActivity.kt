@@ -1552,17 +1552,8 @@ private fun AzkarApp(
         AppearanceMode.SYSTEM -> isSystemInDarkTheme()
     }
     val basePalette = AzkarVisualTokens.paletteFor(appSettings.themeId, isDarkAppearance, appSettings.themePaletteCustomizations[appSettings.themeId])
-    // Legacy custom color preferences are intentionally isolated from the canonical palette.
-    val customBackground: Color? = null
-    val customSurface = customBackground?.let { backgroundColor ->
-        val target = if (isColorDark(backgroundColor)) Color.White else Color.Black
-        val amount = 0.07f
-        Color(
-            red = backgroundColor.red + (target.red - backgroundColor.red) * amount,
-            green = backgroundColor.green + (target.green - backgroundColor.green) * amount,
-            blue = backgroundColor.blue + (target.blue - backgroundColor.blue) * amount
-        )
-    } ?: basePalette.surface
+    // The active palette is the only source for app surfaces; no legacy HEX branch remains.
+    val customSurface = basePalette.surface
     val glassSettings = appSettings.accessibility
     val useGlassSurfaces = glassSettings.glassEnabled
     val opaqueGlassSurface = customSurface
@@ -1575,9 +1566,9 @@ private fun AzkarApp(
     val effectiveGlassOpacity = if (useGlassSurfaces) (glassSettings.glassOpacity * materialOpacityFactor).coerceIn(0.35f, 0.95f) else 1f
     val glassSurface = if (useGlassSurfaces) opaqueGlassSurface.copy(alpha = effectiveGlassOpacity) else opaqueGlassSurface
     val effectiveGlassSurface = Color(
-        red = (customBackground ?: basePalette.background).red * (1f - glassSurface.alpha) + glassSurface.red * glassSurface.alpha,
-        green = (customBackground ?: basePalette.background).green * (1f - glassSurface.alpha) + glassSurface.green * glassSurface.alpha,
-        blue = (customBackground ?: basePalette.background).blue * (1f - glassSurface.alpha) + glassSurface.blue * glassSurface.alpha
+        red = basePalette.background.red * (1f - glassSurface.alpha) + glassSurface.red * glassSurface.alpha,
+        green = basePalette.background.green * (1f - glassSurface.alpha) + glassSurface.green * glassSurface.alpha,
+        blue = basePalette.background.blue * (1f - glassSurface.alpha) + glassSurface.blue * glassSurface.alpha
     )
     // One source of truth for all app colors. Legacy custom HEX values are retained
     // in storage for backward compatibility, but cannot fork the active visual system.

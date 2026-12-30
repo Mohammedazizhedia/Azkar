@@ -572,3 +572,11 @@
 - Connected the Studio's periodic-content toggle to the live rotating-adhkar renderer: enabled mode advances by the selected interval; disabled mode consistently pins the first item.
 - Centralized slot selection in a pure domain policy and added boundary/interval regression tests. Android's existing 15-minute WorkManager refresh remains best-effort; exact minute scheduling is not promised.
 - Font-family fields remain persisted for compatibility but are not yet applied by Glance; custom font rendering is explicitly still open and must not be represented as working.
+
+
+## Legacy / V1 boundary — 2026-12-30
+- Removed the inactive null-backed legacy custom-background/HEX branch from the root palette composition. App surfaces now derive from the selected canonical palette, with glass opacity composited over that palette only.
+- The V1 Daily Plan dashboard and V1-only tests remain archived under `docs/archive/legacy/`, outside active Android source sets. They are not runtime routes.
+- Historical migration readers, payload codecs, journal/staging stores and read-only adapters remain isolated compatibility infrastructure. They must not become V2 authoring paths or write back into V1 stores; retain them until verified migration and historical-data parity requirements are closed.
+- V13 remains the only active adhkar encyclopedia. V1 labels/identifiers in migration documentation or storage keys are historical compatibility markers, not active content versions.
+- Do not delete historical user data or migration code as part of UI cleanup. Any future removal requires proving no remaining user data depends on it and preserving a recoverable archive.
