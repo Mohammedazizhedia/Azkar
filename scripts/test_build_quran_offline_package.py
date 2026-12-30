@@ -12,6 +12,14 @@ SPEC.loader.exec_module(BUILDER)
 
 
 class QuranOfflinePackageSourcePinTest(unittest.TestCase):
+
+    def test_rejects_invalid_prebuilt_package(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "invalid.zip"
+            source.write_bytes(b"not a zip")
+            with self.assertRaisesRegex(ValueError, "exactly 308299 bytes"):
+                BUILDER.validate_prebuilt_package(source)
+
     def test_metadata_pin_matches_reviewed_tanzil_v1_snapshot(self):
         self.assertEqual(
             BUILDER.METADATA_SHA256,
