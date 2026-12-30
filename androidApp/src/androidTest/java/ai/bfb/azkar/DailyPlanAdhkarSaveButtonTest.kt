@@ -24,7 +24,6 @@ import ai.bfb.azkar.data.dailyplan.AdhkarPlanItemFactory
 import androidx.test.platform.app.InstrumentationRegistry
 import android.content.Context
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Rule
 import org.junit.Test
 import java.time.LocalDate
