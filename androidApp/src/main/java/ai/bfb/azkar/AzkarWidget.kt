@@ -374,13 +374,15 @@ class AzkarWidget : GlanceAppWidget() {
         val contentItems = runCatching { SharedPreferencesWidgetContentLibrary(context).loadAll() }
             .getOrDefault(emptyList())
         val prayerSettings = runCatching { SharedPreferencesPrayerDashboardRepository(context).load() }.getOrNull()
-        val weatherSnapshot = if (prayerSettings?.latitude != null && prayerSettings.longitude != null) {
-            runCatching { MetNoWeatherRepository.load(context, prayerSettings.latitude, prayerSettings.longitude) }.getOrNull()
+        val weatherLatitude = prayerSettings?.latitude
+        val weatherLongitude = prayerSettings?.longitude
+        val weatherSnapshot = if (weatherLatitude != null && weatherLongitude != null) {
+            runCatching { MetNoWeatherRepository.load(context, weatherLatitude, weatherLongitude) }.getOrNull()
         } else null
         val weatherConfigured = config?.canvasElements?.any {
             it.visible && it.kind == WidgetCanvasElementKind.WEATHER
         } == true
-        if (weatherConfigured && prayerSettings?.latitude != null && prayerSettings.longitude != null &&
+        if (weatherConfigured && weatherLatitude != null && weatherLongitude != null &&
             (weatherSnapshot == null || System.currentTimeMillis() - weatherSnapshot.fetchedAtEpochMillis >= 6 * 60 * 60 * 1000L)
         ) {
             WidgetRefreshWorker.requestRefresh(context)
