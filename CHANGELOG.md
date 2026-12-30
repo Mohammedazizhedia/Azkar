@@ -148,3 +148,9 @@
 ## 2026-12-30 — [verify] Tasmee download center wording
 - Clarified that the optional download is model data only; the ONNX Runtime engine is already packaged in the signed app. This avoids implying that the 89.6 MB optional model archive contains or installs executable runtime code.
 - Exact-head verification required; no APK or emulator.
+
+
+## 2026-12-30 — [verify] Quran centers routing audit
+- Audited all 16 dashboard destinations against the standalone activity router; all are explicitly routed to a dedicated or intentionally shared screen.
+- Exact-head verification passed on `6b2d286bcca64aa20caace152a91e4df19a20ab3` (run `52807073587`): Kotlin/tests/lint passed; APK and emulator jobs were skipped.
+- Confirmed recitation downloads remain intentionally gated on documented redistribution rights; no unlicensed audio package was enabled.
