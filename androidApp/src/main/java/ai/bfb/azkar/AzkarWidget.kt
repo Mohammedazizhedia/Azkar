@@ -377,6 +377,14 @@ class AzkarWidget : GlanceAppWidget() {
         val weatherSnapshot = if (prayerSettings?.latitude != null && prayerSettings.longitude != null) {
             runCatching { MetNoWeatherRepository.load(context, prayerSettings.latitude, prayerSettings.longitude) }.getOrNull()
         } else null
+        val weatherConfigured = config?.canvasElements?.any {
+            it.visible && it.kind == WidgetCanvasElementKind.WEATHER
+        } == true
+        if (weatherConfigured && prayerSettings?.latitude != null && prayerSettings.longitude != null &&
+            (weatherSnapshot == null || System.currentTimeMillis() - weatherSnapshot.fetchedAtEpochMillis >= 6 * 60 * 60 * 1000L)
+        ) {
+            WidgetRefreshWorker.requestRefresh(context)
+        }
         val zone = runCatching { ZoneId.of(prayerSettings?.timeZoneId ?: ZoneId.systemDefault().id) }
             .getOrDefault(ZoneId.systemDefault())
         val now = ZonedDateTime.now(zone)
