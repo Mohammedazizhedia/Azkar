@@ -551,3 +551,8 @@
 - Added unit tests for canonical group/subgroup membership resolution and duplicate suppression.
 - Added an Android Compose regression test that presses the actual adhkar editor Save button, persists a scheduled rule through the V2 authoring repository, then reloads and asserts the saved rule, selected dhikr, group context, schedule time, and recurrence.
 - Full instrumentation execution and APK workflow remain pending; no APK artifact is claimed yet.
+
+
+## 2026-12-30 — Deterministic weather forecast point selection
+- Fixed a wall-clock race in the MET Norway parser: current forecast selection now receives an explicit reference timestamp. Cached snapshots still resolve against current time, while tests use a stable fixture time.
+- The earlier quality report exposed one weather assertion mismatch (20.0°C expected, 20.5°C selected). This fix addresses the underlying time-source inconsistency; latest-main CI is pending.
