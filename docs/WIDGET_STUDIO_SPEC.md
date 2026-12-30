@@ -327,3 +327,10 @@ The following implementation has superseded earlier partial-status notes:
 - [ ] Android instrumentation execution and launcher visual acceptance on Huawei MatePad/HarmonyOS plus a phone remain device-gated; they were not run in this verification run.
 - [ ] Keep the compatibility renderer until installed-widget behavior is accepted on real launchers. Do not delete this fallback based only on compilation/unit-test success.
 - No APK or emulator was produced for this verification gate.
+
+
+## Legacy editor retirement and migration safety — 2026-12-30
+- The obsolete Widget Studio panel that edited the old `DashboardWidgetElement` list is retired. The active editor is the canvas palette/inspector only.
+- Do not remove `DashboardWidgetElement`, the legacy JSON decoder, old persisted fields, or `toCanvasComposition()`: they are the compatibility input used to migrate existing launcher instances without losing selected content, linked dhikr, theme, layout, digit, Hijri-offset, seconds, and background preferences.
+- Keep the renderer's non-canvas fallback as a defensive read path until migrated instances are confirmed on the Huawei MatePad/HarmonyOS launcher and a phone launcher. This fallback is not a second provider/receiver.
+- APK creation remains paused until the Widget Factory merge and device-acceptance gate is complete.
