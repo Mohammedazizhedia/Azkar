@@ -108,12 +108,11 @@ internal fun AdhkarCounterSection(
                     Text("اضغط للتسبيح", color = palette.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                 IconButton(onClick = onDecrement, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Default.Replay, contentDescription = "تراجع عن العدّ", tint = palette.muted)
                 }
                 Text("العداد الشخصي", color = palette.muted, fontSize = 12.sp)
-                quickCompleteAction?.invoke()
                 IconButton(onClick = { confirmCounterReset = true }, modifier = Modifier.size(42.dp)) {
                     Icon(Icons.Default.RestartAlt, contentDescription = "تصفير العداد", tint = palette.muted)
                 }
