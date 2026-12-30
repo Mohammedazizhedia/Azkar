@@ -142,3 +142,13 @@
 - [ ] Pass exact-head `[verify]` CI: Kotlin tests, Android test compilation, Kotlin compilation, and lint.
 - [ ] Profile inference and memory/thermal/battery behavior on supported physical devices before acceptance.
 - No APK, emulator, device acceptance, or merge to `main` without explicit request.
+
+
+## Standalone Quran — Tasmee runtime integration gate (2026-12-30)
+- [x] Reuse the previously verified reduced ARM64 ONNX Runtime AAR; do not rebuild it.
+- [x] Publish and pin the optional v1.1.0 model/text-only package; keep executable runtime code out of user downloads.
+- [x] Replace DexClassLoader/reflection with direct ONNX Runtime API and build-time pinned AAR dependency.
+- [x] Diagnose exact-head Gradle script compilation failure and add explicit Java type imports.
+- [ ] Pass exact-head unit tests, Android-test compilation, Kotlin Debug/Release compilation, and lint after the Gradle fix.
+- [ ] After CI passes, continue the next outstanding Quran reader/content center gate; device acceptance remains user-owned.
+- No APK, emulator, or merge to `main` without explicit request.
