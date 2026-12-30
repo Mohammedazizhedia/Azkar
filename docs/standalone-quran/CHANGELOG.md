@@ -308,4 +308,4 @@
 ## 2026-12-30 — Pass 88: consecutive-ayah Tasmee matching
 - Added bounded multi-ayah transcript matching across up to six consecutive ayahs within a surah, with start/end ayah and word offsets.
 - Added conservative ambiguity rejection and regression tests for cross-ayah matching and duplicate locations.
-- This does not yet perform ONNX inference or CTC-table-assisted acoustic candidate retrieval. Exact-head no-APK CI pending; no APK/emulator.
+- This does not yet perform ONNX inference or CTC-table-assisted acoustic candidate retrieval. Exact-head no-APK CI requested on this commit; no APK/emulator.
