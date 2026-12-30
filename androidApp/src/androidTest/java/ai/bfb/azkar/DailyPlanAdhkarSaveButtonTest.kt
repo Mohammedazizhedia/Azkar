@@ -16,6 +16,9 @@ import ai.bfb.azkar.domain.content.RepetitionDefinition
 import ai.bfb.azkar.domain.content.CountSelectionPolicy
 import ai.bfb.azkar.domain.dailyplan.PlanPlacement
 import ai.bfb.azkar.domain.dailyplan.PlanRecurrence
+import ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository
+import ai.bfb.azkar.domain.groups.UserDhikrGroupManagementController
+import ai.bfb.azkar.domain.groups.UserDhikrGroupTree
 import ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleAuthoringRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleDraft
@@ -128,4 +131,91 @@ class DailyPlanAdhkarSaveButtonTest {
             assertEquals(PlanRecurrence.Daily, savedRule.recurrence)
         }
     }
+    @Test
+    fun savedUserGroupCanBeSelectedAndLinkedFromDailyPlanDialog() {
+        val dhikr = DhikrContent(
+            id = "v13:group-link-test",
+            titleAr = "ذكر اختبار ربط المجموعة",
+            bodyAr = "نص ذكر لاختبار ربط المجموعة",
+            provenance = ContentProvenance(
+                kind = ProvenanceKind.EDITORIAL_SOURCE,
+                batchId = "group-link-test"
+            )
+        )
+        val placement = DhikrPlacement(
+            id = "placement-group-link-test",
+            dhikrId = dhikr.id,
+            collection = DhikrCollection.GENERAL,
+            position = 1,
+            repetition = RepetitionDefinition(
+                defaultCount = 3,
+                selectionPolicy = CountSelectionPolicy.FIXED
+            ),
+            sectionId = "test-group",
+            sectionTitleAr = "مجموعة الاختبار"
+        )
+        val source = ContentPackage(
+            schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION,
+            contentVersion = "test",
+            batch = ContentBatch(
+                id = "group-link-test",
+                revision = 1,
+                status = BatchStatus.APPROVED,
+                sourceDescription = "Saved group link instrumentation fixture"
+            ),
+            dhikr = listOf(dhikr),
+            placements = listOf(placement)
+        )
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val groupPreferences = context.getSharedPreferences(
+            SharedPreferencesUserDhikrGroupRepository.PREFERENCES_NAME,
+            Context.MODE_PRIVATE
+        )
+        groupPreferences.edit().clear().commit()
+        val groupController = UserDhikrGroupManagementController(
+            SharedPreferencesUserDhikrGroupRepository(context)
+        )
+        groupController.saveGroup(
+            groupId = null,
+            newGroupId = "daily-plan-link-test-group",
+            name = "مجموعة محفوظة للاختبار",
+            description = "",
+            colorHex = "#2F8F78",
+            orderedDhikrIds = listOf(dhikr.id),
+            directDhikrIds = listOf(dhikr.id),
+            sourceSelections = emptyList(),
+            nowEpochMillis = 1L
+        )
+
+        var linkedGroupId: String? = null
+        var linkedCanonicalIds: List<String> = emptyList()
+        composeRule.setContent {
+            MaterialTheme {
+                DailyPlanAdhkarRuleEditorDialog(
+                    activeDate = LocalDate.of(2026, 12, 30),
+                    sourcePackage = source,
+                    initialRoutine = true,
+                    initialScheduledAt = "07:30",
+                    selectionSession = 41,
+                    onDismiss = {},
+                    onSave = { selections, _, _, _, _, _, _, _, selectedGroupId ->
+                        linkedGroupId = selectedGroupId
+                        linkedCanonicalIds = selections.map { it.content.id }
+                        null
+                    }
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("أو اربط مجموعة محفوظة بالخطة").performClick()
+        composeRule.onNodeWithText("مجموعة محفوظة للاختبار").performClick()
+        composeRule.onNodeWithText("ربط المجموعة بالخطة").performClick()
+
+        composeRule.runOnIdle {
+            assertEquals("daily-plan-link-test-group", linkedGroupId)
+            assertEquals(listOf(dhikr.id), linkedCanonicalIds)
+        }
+        groupPreferences.edit().clear().commit()
+    }
+
 }
