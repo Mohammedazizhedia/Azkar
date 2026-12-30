@@ -29,6 +29,7 @@ kotlin { jvmToolchain(17) }
 val tasmeeOrtAar = layout.buildDirectory.file("tasmee-ort/onnxruntime-android-arm64.aar")
 val downloadTasmeeOrtAar = tasks.register("downloadPinnedTasmeeOrtAar") {
     outputs.file(tasmeeOrtAar)
+    outputs.upToDateWhen { false }
     doLast {
         val destination = tasmeeOrtAar.get().asFile
         destination.parentFile.mkdirs()
@@ -52,8 +53,12 @@ val downloadTasmeeOrtAar = tasks.register("downloadPinnedTasmeeOrtAar") {
             .digest(temporary.readBytes())
             .joinToString("") { "%02x".format(it) }
         check(digest == expectedSha256) { "Pinned ONNX Runtime AAR SHA-256 mismatch." }
-        if (destination.exists()) check(destination.delete()) { "Cannot replace previous ONNX Runtime AAR." }
-        check(temporary.renameTo(destination)) { "Cannot atomically install pinned ONNX Runtime AAR." }
+        java.nio.file.Files.move(
+            temporary.toPath(),
+            destination.toPath(),
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+            java.nio.file.StandardCopyOption.ATOMIC_MOVE
+        )
     }
 }
 
