@@ -4,6 +4,7 @@ import android.content.Context
 import ai.bfb.azkar.domain.quran.QuranTasmeeAudioWindowPlanner
 import ai.bfb.azkar.domain.quran.QuranTasmeeCtcDecoder
 import ai.bfb.azkar.domain.quran.QuranTasmeeTranscriptStitcher
+import ai.bfb.azkar.domain.quran.QuranTasmeeSpanMatchStitcher
 import ai.bfb.azkar.domain.quran.QuranTasmeeVerseMatcher
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -57,7 +58,7 @@ class QuranTasmeeAsrRecognitionService(context: Context) {
                 )
                 if (decoded.text.isNotBlank()) {
                     chunkTexts += decoded.text
-                    matcher.locateConsecutive(decoded.text, loaded.verses)?.let(chunkMatches::add)
+                    matcher.locateConsecutive(decoded.text, loaded.verses)?.let { chunkMatches.add(it) }
                 }
             }
             val transcript = QuranTasmeeTranscriptStitcher.stitch(chunkTexts)
