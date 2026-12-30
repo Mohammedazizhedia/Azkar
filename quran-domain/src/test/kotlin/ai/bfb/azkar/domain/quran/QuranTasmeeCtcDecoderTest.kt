@@ -59,7 +59,7 @@ class QuranTasmeeCtcDecoderTest {
         )
 
         assertEquals(listOf(0, 1), result.tokenIds)
-        assertEquals("أ ب", result.text)
+        assertEquals("ا ب", result.text)
     }
 
     @Test
