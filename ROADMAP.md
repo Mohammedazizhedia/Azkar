@@ -925,3 +925,12 @@
 - [x] Show location, current temperature/condition, humidity, wind, daily range, source attribution, and cached update time on the home dashboard.
 - [ ] [verify] Run unit tests, Android test compilation, Kotlin debug/release compilation, and lint on exact main. No APK or emulator.
 - App-wide display is source-integrated; live network behavior and layout acceptance remain pending device review. APK remains frozen until Widget Factory acceptance.
+
+
+## Shared weather and large-counter quick completion — 2026-12-30
+- [x] Home dashboard now reads the same MET Norway cache/provider as native widgets; stale refresh runs on IO using the saved prayer-dashboard coordinates and does not request GPS.
+- [x] Show weather location, current temperature/condition, humidity, wind, daily range, attribution, and cached update time on the app home screen.
+- [x] Extend the existing large-target quick-complete action to ordinary adhkar reading as well as Daily Plan: target >= 100 and incomplete only.
+- [x] The action writes the target count through the existing counter gateway, records the full delta once, refreshes linked widgets, and keeps the existing undo and completion-behavior rules. Old card layout uses the same action; focus-mode layout remains unchanged.
+- [ ] [verify] Run unit tests, Android test compilation, Kotlin debug/release compilation, and lint on exact main. No APK or emulator.
+- Build 48/APK remains frozen until Widget Factory acceptance is complete.
