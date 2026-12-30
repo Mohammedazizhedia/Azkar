@@ -5561,8 +5561,9 @@ private fun AppearanceSheet(
                         OutlinedButton(onClick = {
                             val existing = themePaletteCustomizations[themeId]
                             val remaining = existing?.let {
-                                if (isDarkAppearance) it.copy(dark = null) else it.copy(light = null)
-                            }?.takeIf { it.light != null || it.dark != null }
+                                if (isDarkAppearance) it.light?.let { light -> ThemePaletteCustomization(light = light) }
+                                else it.dark?.let { dark -> ThemePaletteCustomization(dark = dark) }
+                            }
                             onThemePaletteCustomization(themeId, remaining)
                         }, enabled = activeThemeColors != null, modifier = Modifier.weight(1f)) { Text("استعادة ألوان الوضع الحالي") }
                     }
