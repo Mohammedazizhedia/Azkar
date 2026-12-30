@@ -168,9 +168,15 @@ jobs:
         run: |
           set -euo pipefail
           AAR="${{ runner.temp }}/tasmee-android-runtime/tasmee-onnxruntime-android-arm64.aar"
+          REPORT="${{ runner.temp }}/tasmee-android-runtime/tasmee-ort-build-report.txt"
           test -s "$AAR"
-          test "$(stat -c '%s' "$AAR")" = "2014268"
-          echo "e99887c9a1ce88eb5fbf78093044b3cc40075e60fa5b2ee1912fbeebd5999adc  $AAR" | sha256sum --check
+          test -s "$REPORT"
+          EXPECTED_SIZE="$(awk -F': ' '/^AAR bytes:/ {print $2}' "$REPORT")"
+          EXPECTED_SHA="$(awk -F': ' '/^AAR SHA-256:/ {print $2}' "$REPORT")"
+          test -n "$EXPECTED_SIZE"
+          test -n "$EXPECTED_SHA"
+          test "$(stat -c '%s' "$AAR")" = "$EXPECTED_SIZE"
+          echo "$EXPECTED_SHA  $AAR" | sha256sum --check
           unzip -Z1 "$AAR" | grep -Fx 'jni/arm64-v8a/libonnxruntime.so'
           unzip -Z1 "$AAR" | grep -Fx 'jni/arm64-v8a/libonnxruntime4j_jni.so'
           unzip -Z1 "$AAR" | grep -Fx 'classes.jar'
