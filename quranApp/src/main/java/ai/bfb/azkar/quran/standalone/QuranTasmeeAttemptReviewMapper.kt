@@ -45,11 +45,29 @@ object QuranTasmeeAttemptReviewMapper {
             ) {
                 val prefixWords = expectedWordsByVerse.take(startIndex).sumOf { it.size }
                 val startVerseWordCount = expectedWordsByVerse[startIndex].size
-                if (match.wordStartIndex in 0..startVerseWordCount) {
+                val hasModelBasmalaPrefix = match.startAyah == 1 &&
+                    match.startSurah !in setOf(1, 9)
+                val modelPrefixWords = if (hasModelBasmalaPrefix) BASMALA_WORD_COUNT else 0
+                val includesCanonicalAyahText = !hasModelBasmalaPrefix ||
+                    match.endAyah > match.startAyah || match.wordEndIndex >= modelPrefixWords
+                val canonicalStartOffset = if (hasModelBasmalaPrefix) {
+                    (match.wordStartIndex - modelPrefixWords).coerceAtLeast(0)
+                } else {
+                    match.wordStartIndex
+                }
+                val transcriptPrefixToIgnore = if (hasModelBasmalaPrefix) {
+                    (modelPrefixWords - match.wordStartIndex).coerceAtLeast(0)
+                } else {
+                    0
+                }
+                val judgedTranscript = recognition.transcript
+                    .split(WHITESPACE).filter(String::isNotBlank)
+                    .drop(transcriptPrefixToIgnore).joinToString(" ")
+                if (includesCanonicalAyahText && canonicalStartOffset in 0..startVerseWordCount) {
                     val judged = QuranTasmeeAttemptJudge().judge(
                         expectedText = expectedText,
-                        recognizedText = recognition.transcript,
-                        startExpectedWordIndex = prefixWords + match.wordStartIndex
+                        recognizedText = judgedTranscript,
+                        startExpectedWordIndex = prefixWords + canonicalStartOffset
                     )
                     scorePercent = judged.scorePercent
                     overallPercent = judged.overallPercent
@@ -95,4 +113,5 @@ object QuranTasmeeAttemptReviewMapper {
 
     private val WHITESPACE = Regex("\\s+")
     private const val MAX_TRANSCRIPT_CHARS = 20_000
+    private const val BASMALA_WORD_COUNT = 4
 }
