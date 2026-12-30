@@ -683,3 +683,9 @@
 - Removed the duplicate recovery/reset action strip from Daily Plan reading sessions and excluded both Daily Plan and Prayer sessions from group-management controls.
 - Reset remains confirmation-gated and affects counters only; restore remains scoped to the currently opened group/subgroup. Added Compose coverage for both header actions.
 - Verification requested by `[verify]` commits; no APK or emulator has been created.
+
+
+## Daily Plan — adhkar save and group-link regression coverage — 2026-12-30
+- Added unit coverage for mapping complete V13 groups, subgroups, and standalone selections into canonical group memberships without duplicate direct members.
+- Added an Android Compose test that taps the adhkar editor's Save button, sends the selected dhikr and schedule through the authoring callback, writes a real V2 rule using `DailyPlanRuleAuthoringRepository`, and reads it back from `DailyPlanRuleStore` to verify the persisted content, group context, time, and recurrence.
+- Exact-main CI verification is pending. The Android instrumentation test must execute on the emulator job (not merely compile) before this save path is accepted. No APK is considered ready until the complete workflow passes.
