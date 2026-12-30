@@ -325,3 +325,9 @@
 - Confirmed the custom AAR build and inspected its ARM64-only contents and exact sizes.
 - Pending optional package installer, model/vocabulary asset validation, runtime inference, and recording-review integration. No device test or APK.
 - Exact-head validation requested for Pass 89 runner and Pass 88 test corrections.
+
+
+## 2026-12-30 — Pass 90: ASR asset verification loader
+- Added runtime-side validation for pinned Tilawi vocabulary, CTC token reference table, Quran text and source notice. Model file is checked against its pinned SHA-256 and exact size.
+- Added full ordered 6,236-ayah / 114-surah coverage checks and per-ayah token ID validation. Derived ASR text is isolated from the Quran reader display source.
+- Package install, inference connection and golden/device validation remain pending. No APK/emulator.
