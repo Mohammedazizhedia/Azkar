@@ -1,3 +1,9 @@
+## 2026-12-31 — [verify] Quran theme consistency and compile repair
+- Confirmed the existing standalone Quran theme architecture provides 16 coordinated theme families, each with System / Light / Dark mode support, through one persisted app-level theme source.
+- Kept Quran page-paper, Tajweed, and content-specific colors independent from application chrome.
+- Fixed missing `MaterialTheme` imports in `QuranCenterScreens.kt` and `QuranHifzPracticeScreen.kt`, resolving the exact compiler errors reported by run `52999772788`.
+- Requested fresh exact-head Kotlin/tests/lint verification. No APK, emulator, or merge to main.
+
 ## 2026-12-31 — [verify] Unified Quran theme system
 - Added one persisted theme controller and palette source for the standalone Quran app; the selected family and light/dark/system mode are shared by every Compose screen and reader chrome.
 - Added 16 distinct theme families, each with coordinated light and dark palettes; Emerald Sanctuary and Deep Obsidian Matte remain first-class presets.
