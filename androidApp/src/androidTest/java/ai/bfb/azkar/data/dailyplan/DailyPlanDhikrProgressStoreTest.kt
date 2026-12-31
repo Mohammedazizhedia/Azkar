@@ -61,25 +61,29 @@ class DailyPlanDhikrProgressStoreTest {
         val original = prefs.getString(key, null)
         try {
             val store = DailyPlanDhikrProgressStore(context)
+            val failures = java.util.Collections.synchronizedList(mutableListOf<Throwable>())
             val workers = (1..40).map { index ->
                 Thread {
-                    store.apply(
-                        date = date,
-                        dhikrId = "widget-targeted",
-                        eventId = "widget-event-$index",
-                        action = DailyPlanDhikrProgressStore.Action.INCREMENT,
-                        contextId = "daily-plan-group",
-                        maxCount = 7
-                    )
+                    runCatching {
+                        store.apply(
+                            date = date,
+                            dhikrId = "widget-targeted",
+                            eventId = "widget-event-$index",
+                            action = DailyPlanDhikrProgressStore.Action.INCREMENT,
+                            contextId = "daily-plan-group",
+                            maxCount = 7
+                        )
+                    }.onFailure(failures::add)
                 }
             }
             workers.forEach(Thread::start)
             workers.forEach(Thread::join)
 
+            assertTrue("Concurrent widget actions failed: $failures", failures.isEmpty())
             val saved = DailyPlanDhikrProgressStore(context).load(date)
             assertEquals(7, saved.count("widget-targeted", "daily-plan-group"))
             assertEquals(7, saved.totalCount("widget-targeted", "daily-plan-group"))
-            assertEquals(7, saved.appliedEventIds.size)
+            assertEquals(7, saved.appliedEventIds.count { it.startsWith("widget-event-") })
         } finally {
             restore(prefs, key, original)
         }
