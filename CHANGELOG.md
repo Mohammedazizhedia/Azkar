@@ -701,3 +701,8 @@
 - Fixed V13 Home shortcut routing by preserving top-level collection identity independently from section IDs.
 - Extended completed-list reset handling to saved groups through canonical group membership and added collection-routing regression tests.
 - Follow-up work remains open for Daily Plan group linking, complete Widget Studio settings, multi-group adhkar cards, and group re-entry behavior. Build 48 is not the acceptance build for these follow-up fixes.
+
+
+## 13.0.0 — 2026-12-31 hidden-content restoration correction
+- Fixed collection membership resolution to include hidden and dismissed adhkar, allowing restore/reset actions and completed-list reset detection to operate on the full group instead of an already-filtered visible subset.
+- Exact-main verification is pending; no APK or emulator.
