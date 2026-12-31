@@ -584,3 +584,5 @@
 - [ ] Confirm the Tanzil package is actually installed and its text/metadata can be read offline on the Huawei device.
 - [ ] Recheck frame/header composition, all three page sizes and Tasmee recording-to-local-recognition on the Huawei device.
 - No APK or emulator until the source gate is green and a new test build is explicitly requested.
+
+- [x] Show local recognition progress while an installed ASR package analyzes a saved recording; prevent overlapping recording sessions during that analysis.
