@@ -15,6 +15,13 @@ class QuranWordMeaningTest {
         edition = "Arabic sample edition"
     )
 
+    @Test fun qvpWordAlignmentIgnoresOptionalArabicMarksButPreservesLetters() {
+        assertEquals(true, quranWordTextEquivalent("الرَّحْمَٰنِ", "الرحمن"))
+        assertEquals(true, quranWordTextEquivalent("ٱلرَّحْمَٰنِ", "الرحمن"))
+        assertEquals(false, quranWordTextEquivalent("الرَّحْمَٰنِ", "الرَّحِيمِ"))
+        assertEquals(false, quranWordTextEquivalent("الرحمن", "الرحيم"))
+    }
+
     @Test fun validatesExactVerseOffsetsAndFindsMeaningByTapOffset() {
         val ayah = "بِسْمِ الرَّحْمَٰنِ الرَّحِيمِ"
         val index = QuranAyahWordMeanings(1, 1, ayah, listOf(gloss))
