@@ -1,3 +1,9 @@
+## 2026-12-31 — Multi-theme integration and compile repair
+- Confirmed the standalone Quran app already has one `QuranAppTheme` / `QuranThemePalette` source with 16 coordinated theme families and System / Light / Dark modes; no duplicate theme engine or parallel settings path was added.
+- Theme selection remains persisted in the standalone Quran preference namespace and is intended to apply across home, centers, dialogs, reader chrome, and study surfaces. Quran page paper and Tajweed/content colors remain independent.
+- Repaired missing `MaterialTheme` imports in `QuranCenterScreens.kt` and `QuranHifzPracticeScreen.kt`, the exact compile failures reported by workflow `52999772788`.
+- Exact-head verification is pending after these fixes. No APK, emulator, or merge to `main`.
+
 ## Active visual system — 2026-12-31
 - A single QuranAppTheme / QuranThemePalette source owns app-wide colors and selected theme state.
 - 16 theme families each support System, Light, and Dark mode; selection persists in quran_standalone_theme_v1.
