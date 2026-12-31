@@ -156,7 +156,7 @@ fun QuranStandalonePlansScreen(
     } else {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp)) {
-                TextButton(onClick = onBack) { Text("رجوع", color = MaterialTheme.colorScheme.secondary) }
+                ai.bfb.azkar.quran.ui.QuranBackAction(onClick = onBack, tint = MaterialTheme.colorScheme.secondary)
                 if (coordinator == null) {
                     Text("يمكن حفظ الخطة الآن، لكن إنشاء الجدول والتنبيهات يحتاج حزمة نص القرآن المثبتة.",
                         color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, modifier = Modifier.padding(8.dp))
@@ -287,7 +287,7 @@ private fun QuranStandalonePlanDetailScreen(
     var showDelete by remember(plan.id) { mutableStateOf(false) }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().padding(16.dp)) {
-            TextButton(onClick = onBack) { Text("رجوع", color = MaterialTheme.colorScheme.secondary) }
+            ai.bfb.azkar.quran.ui.QuranBackAction(onClick = onBack, tint = MaterialTheme.colorScheme.secondary)
             Text(plan.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp)
             Text(scheduleLabel(plan), color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
             LazyColumn(Modifier.weight(1f)) {
