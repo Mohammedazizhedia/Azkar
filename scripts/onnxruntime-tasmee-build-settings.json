@@ -10,8 +10,6 @@
     "--cmake_generator=Ninja",
     "--build_java",
     "--build_shared_lib",
-    "--minimal_build",
-    "extended",
     "--skip_tests"
   ]
 }
