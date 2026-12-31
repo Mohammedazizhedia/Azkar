@@ -994,7 +994,7 @@
 - [x] Deduplicate the final resolved adhkar list by canonical dhikr identity before rendering a widget counter, preserving the first selected placement and its independent counter.
 - [x] Keep legacy entries with blank canonical identity independent instead of accidentally collapsing them.
 - [x] Add a domain regression test for overlapping saved groups and multiple placements of the same canonical dhikr.
-- [ ] Exact-main verification pending. No APK or emulator.
+- [ ] Exact-main verification requested for saved-group edit preservation, progress context, Widget Studio fonts, and overlapping-group counter deduplication. No APK or emulator.
 
 
 ## Daily Plan saved-group edit/reopen correction — 2026-12-31
