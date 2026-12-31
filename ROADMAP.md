@@ -1051,3 +1051,5 @@
 - [x] Keep the existing manual launcher-list fallback when the launcher does not support direct pin requests.
 - [x] Explain that launcher approval must be completed externally and the Studio reopened to select/configure the new AppWidget ID.
 - [ ] Exact-main verification and launcher acceptance pending. No APK or emulator.
+
+- [verify] Exact-main gate for independent counter-card rendering/persistence and native launcher pin request; no APK or emulator.
