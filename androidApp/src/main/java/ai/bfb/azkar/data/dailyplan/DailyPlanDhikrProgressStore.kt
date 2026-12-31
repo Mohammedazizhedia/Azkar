@@ -127,20 +127,28 @@ class DailyPlanDhikrProgressStore(
         action: Action,
         requestedCount: Int? = null,
         contextId: String? = null,
-        adjustTotal: Boolean = true
+        adjustTotal: Boolean = true,
+        /** Optional atomic ceiling for widget increments; checked under the shared mutation lock. */
+        maxCount: Int? = null
     ): Int {
         DailyPlanMutationLock.withLock {
         require(dhikrId.isNotBlank())
         require(contextId == null || contextId.isNotBlank())
         require(eventId.isNotBlank())
+        require(maxCount == null || maxCount >= 0)
         if (action == Action.SET) require(requestedCount != null && requestedCount >= 0)
         return closureStore.withOpenDate(date) {
             val current = load(date)
             val currentCount = current.count(dhikrId, contextId)
             if (eventId in current.appliedEventIds) return@withOpenDate currentCount
+            if (action == Action.INCREMENT && maxCount != null && currentCount >= maxCount) {
+                return@withOpenDate currentCount
+            }
 
             val nextCount = when (action) {
-                Action.INCREMENT -> Math.addExact(currentCount, 1)
+                Action.INCREMENT -> Math.addExact(currentCount, 1).let { incremented ->
+                    maxCount?.let(incremented::coerceAtMost) ?: incremented
+                }
                 Action.DECREMENT -> (currentCount - 1).coerceAtLeast(0)
                 Action.RESET -> 0
                 Action.SET -> requestedCount!!
