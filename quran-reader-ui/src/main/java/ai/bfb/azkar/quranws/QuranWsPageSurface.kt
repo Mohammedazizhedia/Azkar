@@ -134,8 +134,12 @@ fun QuranWsPageSurface(
     val latestMarkerColor = rememberUpdatedState(ayahMarkColorRgba)
     val latestPaperColor = rememberUpdatedState(paperColorArgb)
     var appliedZoomStep by remember(page) { mutableIntStateOf(Int.MIN_VALUE) }
-    val requestedZoomMode = if (presentationStage > 0) QvpZoomMode.MAGNIFY else QvpZoomMode.CONTINUOUS
-    val requestedZoomStep = if (presentationStage > 0) 1 else zoomStep
+    // Keep one predictable zoom policy in every presentation stage. QVP's STEPPED
+    // mode uses the page's shipped zoom table and reflows rows without inventing levels.
+    // Focus/expanded stages gain viewport space by removing reader chrome, not by
+    // silently replacing the user's saved zoom step with a fixed magnification.
+    val requestedZoomMode = QvpZoomMode.STEPPED
+    val requestedZoomStep = zoomStep.coerceIn(0, 4)
     val latestRequestedZoomMode = rememberUpdatedState(requestedZoomMode)
     val latestRequestedZoomStep = rememberUpdatedState(requestedZoomStep)
     val latestOnWordTap = rememberUpdatedState(onWordTap)
