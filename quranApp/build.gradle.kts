@@ -17,11 +17,13 @@ val appBuildNumber = rootProject.file("BUILD_NUMBER").readText().trim().toInt()
 val debugKeystorePath = System.getenv("AZKAR_DEBUG_KEYSTORE_PATH")
 val debugSigningEnabled = !debugKeystorePath.isNullOrBlank()
 val debugSigningConfigured = debugSigningEnabled &&
+    rootProject.file(requireNotNull(debugKeystorePath)).isFile &&
     !System.getenv("AZKAR_DEBUG_KEYSTORE_PASSWORD").isNullOrBlank() &&
     !System.getenv("AZKAR_DEBUG_KEY_ALIAS").isNullOrBlank() &&
     !System.getenv("AZKAR_DEBUG_KEY_PASSWORD").isNullOrBlank()
 val releaseKeystorePath = System.getenv("AZKAR_KEYSTORE_PATH")
-val releaseSigningConfigured = !releaseKeystorePath.isNullOrBlank() &&
+val releaseKeystoreFile = rootProject.file(releaseKeystorePath ?: "azkar-release.jks")
+val releaseSigningConfigured = releaseKeystoreFile.isFile && !releaseKeystorePath.isNullOrBlank() &&
     !System.getenv("AZKAR_KEYSTORE_PASSWORD").isNullOrBlank() &&
     !System.getenv("AZKAR_KEY_ALIAS").isNullOrBlank() &&
     !System.getenv("AZKAR_KEY_PASSWORD").isNullOrBlank()
