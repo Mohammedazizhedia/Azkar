@@ -56,7 +56,10 @@ data class QuranThemePalette(
     val onSurface: Color,
     val onSurfaceVariant: Color,
     val readerBackground: Color,
-    val readerText: Color
+    val readerText: Color,
+    val success: Color,
+    val warning: Color,
+    val danger: Color
 ) {
     companion object {
         fun forFamily(family: QuranThemeFamily, dark: Boolean): QuranThemePalette {
@@ -100,7 +103,10 @@ data class QuranThemePalette(
                 onSurface = text,
                 onSurfaceVariant = if (dark) Color(0xFFB9C1C8) else Color(0xFF68716F),
                 readerBackground = background,
-                readerText = text
+                readerText = text,
+                success = if (dark) Color(0xFFB8D1A2) else Color(0xFF2E6B43),
+                warning = if (dark) Color(0xFFE0C78F) else Color(0xFF8A641E),
+                danger = if (dark) Color(0xFFFFA49B) else Color(0xFFB3261E)
             )
         }
     }
@@ -136,6 +142,9 @@ object QuranVisualTokens {
     val darkSurface: Color @Composable get() = LocalQuranThemePalette.current.surface
     val darkElevated: Color @Composable get() = LocalQuranThemePalette.current.surfaceVariant
     val darkText: Color @Composable get() = LocalQuranThemePalette.current.onSurface
+    val success: Color @Composable get() = LocalQuranThemePalette.current.success
+    val warning: Color @Composable get() = LocalQuranThemePalette.current.warning
+    val danger: Color @Composable get() = LocalQuranThemePalette.current.danger
 }
 
 @Composable
