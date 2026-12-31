@@ -722,3 +722,8 @@
 ## 13.0.0 — 2026-12-31 Daily Plan saved-group reopen
 - Daily Plan edit now retains the linked saved-group identity and refreshes selected members from the unified group manager on reopen.
 - Added Compose instrumentation coverage for group membership edits and the reopened plan editor. No APK/emulator.
+
+
+## 13.0.0 — 2026-12-31 Widget Studio typography
+- Added per-element Arabic and Latin font controls in Widget Studio, with a reset to inherit widget-wide font choices.
+- No APK or emulator.
