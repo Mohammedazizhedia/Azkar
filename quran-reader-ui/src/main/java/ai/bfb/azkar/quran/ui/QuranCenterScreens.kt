@@ -201,7 +201,9 @@ fun QuranTasmeeCenterScreen(
     onReview: ((String) -> Unit)? = null,
     recognitionPackageInstalled: Boolean = false,
     isRecognitionRunning: Boolean = false,
-    onOpenDownloads: (() -> Unit)? = null
+    statusMessage: String? = null,
+    onOpenDownloads: (() -> Unit)? = null,
+    onAnalyze: ((String) -> Unit)? = null
 ) {
     CenterScaffold("مركز التسميع", "تسجيل محلي خاص • تحليل صوتي على الجهاز بعد تثبيت حزمة المحرك", modifier) {
         item {
@@ -213,6 +215,9 @@ fun QuranTasmeeCenterScreen(
                         color = if (recognitionPackageInstalled) Color(0xFFB8D1A2) else ScreenGold,
                         fontSize = 12.sp
                     )
+                    statusMessage?.let {
+                        Text(it, color = if (it.startsWith("تعذر")) Color(0xFFFFA49B) else Color(0xFFE0C78F), fontSize = 11.sp)
+                    }
                     if (isRecognitionRunning) {
                         Text("جارٍ تحليل التسجيل محليًا ومطابقة الآيات…", color = Color(0xFFB8D1A2), fontSize = 12.sp)
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -234,7 +239,12 @@ fun QuranTasmeeCenterScreen(
                     Text("حالة المقارنة: ${attempt.comparisonStatusLabel}", color = ScreenGold, fontSize = 10.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (attempt.hasPrivateRecording) OutlinedButton(onClick = { onReplay(attempt.id) }) { Text("استماع") }
-                        if (onReview != null) OutlinedButton(onClick = { onReview(attempt.id) }) { Text("تسجيل الأخطاء") }
+                        if (onReview != null) OutlinedButton(onClick = { onReview(attempt.id) }) { Text("مراجعة") }
+                        if (recognitionPackageInstalled && attempt.hasPrivateRecording && onAnalyze != null) {
+                            OutlinedButton(onClick = { onAnalyze(attempt.id) }, enabled = !isRecognitionRunning) {
+                                Text(if (attempt.comparisonStatusLabel == "لم تُجرَ مقارنة") "تحليل التسجيل" else "إعادة التحليل")
+                            }
+                        }
                         OutlinedButton(onClick = { onDelete(attempt.id) }) { Text("حذف التسجيل") }
                     }
                 }
