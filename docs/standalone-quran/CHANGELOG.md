@@ -413,3 +413,10 @@
 
 ## 2026-12-31 — Verification follow-up
 - Fixed the remaining Android compilation reference after centralizing Madinah surah names: the daily-plan Quran metadata fallback now calls the shared `QuranWsHafsTextSource` instead of the removed local map. Re-run Kotlin/tests/lint on the updated branch head; no APK or emulator requested.
+
+
+## 2026-12-31 — Pass 101: CI recovery and flat reader controls
+- Exact-head no-APK CI run 52951223252 passed Quran source validation, unit tests, Android test compilation, Kotlin compilation and lint.
+- Corrected the surah-start-page round-trip test for short surahs sharing a printed page.
+- Removed stale 3D toggles and depth slider from standalone settings because flat rendering is intentionally enforced; this avoids exposing controls that have no effect.
+- Follow-up CI for the settings cleanup is required. Reader scale, frame/header composition, Uthmani package installation and Tasmee inference remain physical-device acceptance items. No APK/emulator.
