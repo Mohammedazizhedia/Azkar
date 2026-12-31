@@ -1,3 +1,9 @@
+## Widget verification follow-up — 2026-12-31
+- [x] Inspect failed exact-main run `52968327053`; the Kotlin errors were in Home dashboard icon-style plumbing (`appSettings` out of scope, extra arguments to `DeepObsidianHomeActionCard`, and local `vector` declared after its use), not in the Daily Plan counter ledger.
+- [x] Pass the persisted global icon style through `HomeDashboardScreen` and `DeepObsidianHomeActionCard`; declare the semantic vector before the local composable uses it.
+- [ ] Re-run exact-main unit tests, Android test compilation, debug/release Kotlin compilation, and lint. No APK or emulator.
+- [ ] Physical launcher acceptance for Daily Plan sync, target cap, multi-instance behavior, and refresh.
+
 ## Widget Daily Plan counter — concurrent target protection — 2026-12-31
 - [x] Move the target ceiling into the Daily Plan ledger mutation so concurrent launcher taps cannot race between a pre-read and increment.
 - [x] Route decrement through the ledger's atomic zero-floor behavior.
