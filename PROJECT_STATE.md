@@ -1,3 +1,10 @@
+## Icon coverage audit and V13 source-icon wiring — 2026-12-31
+- Current implementation base before this audit: 23 stable semantic icon IDs with 69 VectorDrawable variants (line/filled/subtle-3D), one catalog and one resolver.
+- Exact-main CI for the prior icon catalog commit `8e23691788ab85db7a8809e8e0c5cbae763a9d35` completed successfully in Actions run `53010571856`; the APK job was skipped as intended.
+- Repository audit found V13 already carries emoji icon metadata for all 29 groups and their subgroups. The app was loading this map and using it in the landing collection/subgroup models, but the navigation drawer still rendered generic Material folder/category glyphs.
+- Wired the existing V13 metadata into both category tiles and subgroup rows in the Adhkar drawer, retaining the existing Material glyph as a safe fallback. No new icon registry, IDs, or resource family was added.
+- Remaining scope: audit and migrate the remaining Material icon consumers in Quran, prayer, settings, widget studio, and common actions to the existing catalog/semantic icon system; expand the catalog only where bespoke vector artwork is justified. No APK or emulator.
+
 ## Current verified state — Build 49 and settings/icon closeout — 2026-12-31
 - Canonical main commit: `f107078f8c8d77fc1d29b8e74ac401b0371a6372`; version `13.0.0`, build `49`.
 - GitHub Actions run `52978556732`: stable Debug signing-key verification, unit tests, Android test compilation, Kotlin compilation, and lint all passed. The update-compatible Debug APK was assembled, its application identity/version/signing certificate were verified, and artifact `azkar-debug-apk-9147` was uploaded. Emulator instrumentation execution was skipped; no physical-device acceptance is claimed.
