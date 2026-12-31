@@ -212,14 +212,16 @@ internal fun WidgetStudioScreen(
         DashboardWidgetTheme.LIGHT, DashboardWidgetTheme.DARK, DashboardWidgetTheme.FOLLOW_APP, null -> ThemeId.OBSIDIAN_HALO
         else -> runCatching { ThemeId.valueOf(requireNotNull(config).theme.name) }.getOrDefault(ThemeId.OBSIDIAN_HALO)
     }
+    val followsAppTheme = config?.followAppTheme != false
     val independentThemeDark = when (config?.theme) {
         DashboardWidgetTheme.LIGHT -> false
         DashboardWidgetTheme.DARK -> true
         else -> isDarkAppearance
     }
     val independentWidgetPalette = remember(independentThemeId, independentThemeDark) { AzkarVisualTokens.paletteFor(independentThemeId, independentThemeDark) }
-    val widgetThemeVariant = config?.theme ?: DashboardWidgetTheme.FOLLOW_APP
-    val previewWidgetPalette = if (config?.followAppTheme != false) themePalette else independentWidgetPalette
+    val widgetThemeVariant = if (followsAppTheme) DashboardWidgetTheme.FOLLOW_APP else config?.theme ?: DashboardWidgetTheme.OBSIDIAN_HALO
+    val previewWidgetDark = if (followsAppTheme) isDarkAppearance else independentThemeDark
+    val previewWidgetPalette = if (followsAppTheme) themePalette else independentWidgetPalette
     var selectedCanvasElementId by remember(selectedWidgetId) { mutableStateOf<String?>(null) }
     var canvasTextColorDraft by remember(selectedCanvasElementId) { mutableStateOf("") }
     var canvasBackgroundColorDraft by remember(selectedCanvasElementId) { mutableStateOf("") }
@@ -374,7 +376,7 @@ internal fun WidgetStudioScreen(
                     }
                     Text(if (config?.followAppTheme != false) "ألوان القالب تتبع ثيم التطبيق." else "ألوان القالب مستقلة عن ثيم التطبيق.", color = muted, fontSize = 10.sp)
                     widgetTemplates.firstOrNull { it.id == selectedTemplateId }?.let { preview ->
-                        WidgetTemplatePreview(preview, widgetThemeVariant, isDarkAppearance, previewWidgetPalette, Modifier.fillMaxWidth())
+                        WidgetTemplatePreview(preview, widgetThemeVariant, previewWidgetDark, previewWidgetPalette, Modifier.fillMaxWidth())
                     }
                     val filteredTemplates = widgetTemplates.filter { selectedTemplateCategory == "all" || it.category == selectedTemplateCategory }
                     filteredTemplates.chunked(2).forEach { pair ->
@@ -988,7 +990,7 @@ internal fun WidgetStudioScreen(
                                     }
                                     DropdownMenu(expanded = showDhikrMenu, onDismissRequest = { showDhikrMenu = false }) {
                                         savedDhikrGroups.forEach { group ->
-                                            val groupPlacementIds = adhkarOptions.filter { it.canonicalDhikrId in group.dhikrIds }.map { it.id }.distinct()
+                                            val groupPlacementIds = adhkarOptions.filter { it.canonicalDhikrId in group.dhikrIds }.distinctBy { it.canonicalDhikrId }.map { it.id }
                                             DropdownMenuItem(
                                                 text = { Text("مجموعة: ${group.name} (${groupPlacementIds.size})") },
                                                 onClick = {
