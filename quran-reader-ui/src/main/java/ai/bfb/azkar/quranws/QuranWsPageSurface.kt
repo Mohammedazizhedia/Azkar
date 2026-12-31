@@ -441,14 +441,12 @@ fun QuranWsPageSurface(
         // A delayed color transition made the user perceive the glossary as loading late.
         val expectedText = latestDifficultWordTexts.value
         val enabledKeys = latestDifficultWordKeys.value
+        val displayedTextByKey = page.words.associate { word ->
+            word.wordKey to page.wordForm(word.index).ifBlank { word.text }
+        }
+        val eligibleKeys = exactQvpWordKeys(page.words, expectedText, displayedTextByKey)
         val handles = page.words.asSequence()
-            .filter { word ->
-                word.wordKey in enabledKeys &&
-                    expectedText[word.wordKey]?.let { expected ->
-                        val displayed = page.wordForm(word.index).ifBlank { word.text }
-                        quranWordTextEquivalent(expected, displayed)
-                    } == true
-            }
+            .filter { word -> word.wordKey in enabledKeys && word.wordKey in eligibleKeys }
             .mapNotNull { word ->
                 runCatching {
                     page.style(
@@ -623,13 +621,15 @@ private class AyahMarker3dOverlay(
 
 /** A meaning span is eligible only when the same QVP identity has a matching Uthmani form. */
 internal fun exactQvpWordKeys(
-    page: QvpPage,
-    expectedTextByKey: Map<String, String>
-): Set<String> = page.words.asSequence()
+    pageWords: List<QvpWord>,
+    expectedTextByKey: Map<String, String>,
+    displayedTextByKey: Map<String, String> = pageWords.associate { it.wordKey to it.text }
+): Set<String> = pageWords.asSequence()
     .filter { word ->
         expectedTextByKey[word.wordKey]?.let { expected ->
-            val displayed = page.wordForm(word.index).ifBlank { word.text }
-            quranWordTextEquivalent(expected, displayed)
+            displayedTextByKey[word.wordKey]?.let { displayed ->
+                quranWordTextEquivalent(expected, displayed)
+            } == true
         } == true
     }
     .map { it.wordKey }
