@@ -645,3 +645,18 @@
 - [x] Record APK SHA-256 `415718493eddf02a1dd5c386f96e9af57ea08f3d2b948cf6fa40953ff1871a60`.
 - [ ] User acceptance on Huawei MatePad: zoom levels, page bounds, portrait/landscape clipping, Uthmani download/install/offline use, and Tasmee local inference.
 - No emulator or merge to `main`.
+
+## Pass 104 — reader reliability closure gates
+
+- [x] Keep QVP's native surah frames when optional QVO dressing does not succeed.
+- [x] Preserve the approved ornamental frame's aspect ratio.
+- [x] Match Tajweed QTD1 spans through canonical QVP word identity.
+- [x] Make Quranics V5 word-meaning package independently visible/downloadable beside the base Uthmani text entry.
+- [x] Normalize optional Arabic marks for difficult-word overlay matching while retaining canonical word identity.
+- [ ] Complete the full ONNX-loader ARM64 runtime build and verify its exact AAR size/SHA.
+- [ ] Update the app's pinned runtime AAR only after the new build artifact is verified.
+- [ ] Run Kotlin unit tests, Android test compilation, Kotlin compilation and lint on this pass.
+- [ ] Confirm the Uthmani text report: download/install failure versus a requested text-reading mode.
+- [ ] Device-check ornaments, Tajweed colors, difficult-word colors and ASR session creation on the Huawei MatePad after a new APK is explicitly requested.
+
+No APK, emulator, or device acceptance is part of this pass.
