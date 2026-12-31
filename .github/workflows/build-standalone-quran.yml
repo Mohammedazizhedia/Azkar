@@ -1,0 +1,86 @@
+name: Build standalone Quran APK
+
+on:
+  push:
+    branches:
+      - standalone-quran-app
+    paths:
+      - ".github/workflows/build-standalone-quran.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: standalone-quran-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-standalone-quran:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[quran-apk]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact standalone Quran branch
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools"
+
+      - name: Assemble standalone Quran Debug APK
+        run: gradle --no-daemon --console=plain --stacktrace --no-parallel --max-workers=2 :quranApp:assembleDebug
+
+      - name: Verify standalone package identity and APK signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_SOURCE="quranApp/build/outputs/apk/debug/quranApp-debug.apk"
+          test -s "$APK_SOURCE"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          AAPT="$(dirname "$APKSIGNER")/aapt"
+          SIGNATURE_INFO="$("$APKSIGNER" verify --verbose --print-certs "$APK_SOURCE")"
+          printf '%s\\n' "$SIGNATURE_INFO"
+          "$AAPT" dump badging "$APK_SOURCE" | grep -F "package: name='ai.bfb.azkar.quran.standalone'"
+          VERSION="$(tr -d '\\r\\n' < VERSION)"
+          BUILD_NUMBER="$(tr -d '\\r\\n' < BUILD_NUMBER)"
+          "$AAPT" dump badging "$APK_SOURCE" | grep -F "versionCode='$BUILD_NUMBER' versionName='$VERSION'"
+          mkdir -p dist
+          APK_NAME="Quran_Standalone_v${VERSION}_build${BUILD_NUMBER}_debug.apk"
+          cp "$APK_SOURCE" "dist/$APK_NAME"
+          printf '%s\\n' "$SIGNATURE_INFO" > dist/SIGNATURE-INFO.txt
+          sha256sum "dist/$APK_NAME" > dist/SHA256SUMS.txt
+          {
+            echo "Application ID: ai.bfb.azkar.quran.standalone"
+            echo "Version: $VERSION"
+            echo "Build number: $BUILD_NUMBER"
+            echo "Variant: debug"
+            echo "APK: $APK_NAME"
+            echo "SHA-256: $(cut -d ' ' -f1 dist/SHA256SUMS.txt)"
+            echo "Tests executed: no"
+            echo "Emulator executed: no"
+          } > dist/BUILD-INFO.txt
+
+      - name: Upload standalone Quran APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: quran-standalone-debug-apk-${{ github.run_number }}
+          path: |
+            dist/*.apk
+            dist/BUILD-INFO.txt
+            dist/SHA256SUMS.txt
+            dist/SIGNATURE-INFO.txt
+          if-no-files-found: error
+          retention-days: 14
