@@ -282,3 +282,5 @@
 - Replaced settings theme-preview bullet/check glyphs with actual circular palette swatches and the semantic Check vector.
 - Audited the remaining standalone UI/dialog files for emoji icon sets and duplicate icon libraries. The legacy Azkar-hosted reader is outside this standalone module and was not modified.
 - [verify] Run exact-head Kotlin, unit tests, Android-test compilation, Debug/Release compilation, and lint only. No APK or emulator.
+
+- [verify] Exact-head verification trigger for the shared Quran icon catalog/navigation and settings preview migration; no APK or emulator.
