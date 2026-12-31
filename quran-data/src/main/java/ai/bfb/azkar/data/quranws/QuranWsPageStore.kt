@@ -115,10 +115,10 @@ class QuranWsPageStore(
         require(bytes.isNotEmpty() && bytes.size <= MAX_WORD_SIDECAR_BYTES) {
             "Mushaf word sidecar $pageNumber is empty or oversized."
         }
+        verifyPayloadHash(file.name, bytes)
         require(JSONObject(bytes.toString(Charsets.UTF_8)).length() > 0) {
             "Mushaf word sidecar $pageNumber contains no word forms."
         }
-        verifyPayloadHash(file.name, bytes)
         return bytes
     }
 
