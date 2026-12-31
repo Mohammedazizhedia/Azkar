@@ -473,3 +473,10 @@
 - QTD1 marks-only spans now style the exact QVP mark paths at their QPC offsets, including word-level marks, without recolouring the underlying letters.
 - Non-marks-only spans retain the existing exact QPC character-range behavior.
 - No APK or emulator run.
+
+
+## 2026-12-31 — Offline Mushaf loading correction
+- The reader now resolves the installed Quran.ws page archive using its pinned version and no longer waits for a live signed catalog to open local pages.
+- Missing or damaged page data produces a specific recovery message and keeps the existing page-package download path available.
+- Uthmani Tanzil text remains separately reported and downloadable from the QVP printed-page archive.
+- No APK or emulator run.
