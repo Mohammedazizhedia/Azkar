@@ -411,14 +411,23 @@ class AzkarWidget : GlanceAppWidget() {
             AppearanceMode.SYSTEM, null -> systemIsDark
         }
         val followsApp = config?.followAppTheme != false
-        // Follow the app by default; opting out uses the widget's own neutral palette.
-        val selectedThemeId = appSettings?.themeId ?: ThemeId.OBSIDIAN_HALO
+        val configuredWidgetTheme = config?.theme ?: DashboardWidgetTheme.FOLLOW_APP
+        val selectedThemeId = if (followsApp) appSettings?.themeId ?: ThemeId.OBSIDIAN_HALO else when (configuredWidgetTheme) {
+            DashboardWidgetTheme.PEARL_SAGE -> ThemeId.PEARL_AND_SAGE
+            DashboardWidgetTheme.FOLLOW_APP, DashboardWidgetTheme.LIGHT, DashboardWidgetTheme.DARK -> ThemeId.OBSIDIAN_HALO
+            else -> runCatching { ThemeId.valueOf(configuredWidgetTheme.name) }.getOrDefault(ThemeId.OBSIDIAN_HALO)
+        }
+        val widgetIsDark = when (configuredWidgetTheme) {
+            DashboardWidgetTheme.LIGHT -> false
+            DashboardWidgetTheme.DARK -> true
+            else -> isDarkTheme
+        }
         val appPalette = AzkarVisualTokens.paletteFor(
             selectedThemeId,
             isDarkTheme,
             appSettings?.themePaletteCustomizations?.get(selectedThemeId)
         )
-        val widgetPalette = AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDarkTheme)
+        val widgetPalette = AzkarVisualTokens.paletteFor(selectedThemeId, widgetIsDark)
         val sharedPalette = if (followsApp) appPalette else widgetPalette
         val rawPalette = WidgetPalette(
             background = sharedPalette.background,
@@ -456,7 +465,7 @@ class AzkarWidget : GlanceAppWidget() {
             val density = context.resources.displayMetrics.density
             runCatching {
                 WidgetTemplateCanvasRenderer.renderBackground(
-                    DashboardWidgetTheme.FOLLOW_APP, isDarkTheme,
+                    configuredWidgetTheme, widgetIsDark,
                     (widgetSizeDp * density).toInt(),
                     (widgetHeightDp * density).toInt(),
                     backgroundAlpha,
@@ -495,11 +504,14 @@ class AzkarWidget : GlanceAppWidget() {
                 config?.canvasLayoutMode ?: ai.bfb.azkar.domain.widget.WidgetCanvasLayoutMode.SMART_GRID
             )
         } else emptyList()
-        val canvasCounterPlacementId = canvasElements.firstOrNull { it.kind == WidgetCanvasElementKind.DHIKR_COUNTER }?.linkedPlacementId
-        val linkedDhikr = if ((hasCanvasComposition && canvasElements.any { it.kind == WidgetCanvasElementKind.DHIKR_COUNTER }) ||
+        val canvasCounter = canvasElements.firstOrNull { it.kind == WidgetCanvasElementKind.DHIKR_COUNTER }
+        val canvasCounterPlacementIds = canvasCounter?.linkedPlacementIds.orEmpty().ifEmpty { listOfNotNull(canvasCounter?.linkedPlacementId) }
+        val linkedDhikrs = if ((hasCanvasComposition && canvasElements.any { it.kind == WidgetCanvasElementKind.DHIKR_COUNTER }) ||
             (!hasCanvasComposition && DashboardWidgetElement.LINKED_COUNTER in elementsSafe(config))) {
-            loadLinkedDhikrWidgetData(context, canvasCounterPlacementId ?: config?.linkedDhikrPlacementId)
-        } else null
+            (canvasCounterPlacementIds.ifEmpty { listOfNotNull(config?.linkedDhikrPlacementId) })
+                .distinct().mapNotNull { loadLinkedDhikrWidgetData(context, it) }
+        } else emptyList()
+        val linkedDhikr = linkedDhikrs.firstOrNull()
         val renderItems: List<Pair<DashboardWidgetElement, WidgetCanvasElement?>> =
             if (hasCanvasComposition) canvasElements.map { canvas ->
                 val legacy = when (canvas.kind) {
@@ -750,37 +762,29 @@ class AzkarWidget : GlanceAppWidget() {
                             }
                         }
                         DashboardWidgetElement.LINKED_COUNTER -> {
-                            if (linkedDhikr == null) {
-                                Text("اختر ذكرًا من إعدادات الويدجت", style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp))
+                            if (linkedDhikrs.isEmpty()) {
+                                Text("اختر مجموعة أو ذكرًا من إعدادات الويدجت", style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp))
                             } else {
-                                Text(linkedDhikr.title, style = TextStyle(color = ColorProvider(elementAccent), fontSize = elementFontSize.sp))
-                                Text(linkedDhikr.text, style = TextStyle(color = ColorProvider(elementForeground), fontSize = (elementFontSize + 1).sp))
-                                if (linkedDhikr.isUnverified) {
-                                    Text("محتوى غير معتمد — راجع المصدر", style = TextStyle(color = ColorProvider(elementMuted), fontSize = 8.sp))
-                                }
-                                Text(
-                                    "${linkedDhikr.count} / ${linkedDhikr.target}".withArabicDigits(useArabicDigits),
-                                    style = TextStyle(color = ColorProvider(elementForeground), fontSize = (elementFontSize + 2).sp)
-                                )
-                                Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                linkedDhikrs.forEach { dhikr ->
+                                    Text(dhikr.title, style = TextStyle(color = ColorProvider(elementAccent), fontSize = elementFontSize.sp))
+                                    Text(dhikr.text, style = TextStyle(color = ColorProvider(elementForeground), fontSize = (elementFontSize + 1).sp))
+                                    if (dhikr.isUnverified) Text("محتوى غير معتمد — راجع المصدر", style = TextStyle(color = ColorProvider(elementMuted), fontSize = 8.sp))
                                     Text(
-                                        "−",
-                                        modifier = GlanceModifier.padding(horizontal = 12.dp).clickable(
+                                        "${dhikr.count} / ${dhikr.target}".withArabicDigits(useArabicDigits),
+                                        style = TextStyle(color = ColorProvider(elementForeground), fontSize = (elementFontSize + 2).sp)
+                                    )
+                                    Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Text("−", modifier = GlanceModifier.padding(horizontal = 12.dp).clickable(
                                             actionRunCallback<DecrementLinkedWidgetCounterAction>(
-                                                actionParametersOf(linkedPlacementKey to linkedDhikr.placementId, linkedTargetKey to linkedDhikr.target)
+                                                actionParametersOf(linkedPlacementKey to dhikr.placementId, linkedTargetKey to dhikr.target)
                                             )
-                                        ),
-                                        style = TextStyle(color = ColorProvider(elementAccent), fontSize = (elementFontSize + 4).sp)
-                                    )
-                                    Text(
-                                        "+",
-                                        modifier = GlanceModifier.padding(horizontal = 12.dp).clickable(
+                                        ), style = TextStyle(color = ColorProvider(elementAccent), fontSize = (elementFontSize + 4).sp))
+                                        Text("+", modifier = GlanceModifier.padding(horizontal = 12.dp).clickable(
                                             actionRunCallback<IncrementLinkedWidgetCounterAction>(
-                                                actionParametersOf(linkedPlacementKey to linkedDhikr.placementId, linkedTargetKey to linkedDhikr.target)
+                                                actionParametersOf(linkedPlacementKey to dhikr.placementId, linkedTargetKey to dhikr.target)
                                             )
-                                        ),
-                                        style = TextStyle(color = ColorProvider(elementAccent), fontSize = (elementFontSize + 4).sp)
-                                    )
+                                        ), style = TextStyle(color = ColorProvider(elementAccent), fontSize = (elementFontSize + 4).sp))
+                                    }
                                 }
                             }
                         }
