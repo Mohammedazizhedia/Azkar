@@ -10,6 +10,14 @@ import java.nio.ByteOrder
 
 class QuranWsTajweedSchemeTest {
     @Test
+    fun parsesCanonicalOneBasedQvpWordIdentity() {
+        assertEquals(Triple(1, 1, 7), parseQvpWordIdentity("1:1:7"))
+        assertEquals(null, parseQvpWordIdentity("1:1:0"))
+        assertEquals(null, parseQvpWordIdentity("1:1"))
+        assertEquals(null, parseQvpWordIdentity("bad:1:2"))
+    }
+
+    @Test
     fun decodesOfficialRecordFieldsAndAyahOffsets() {
         val scheme = QuranWsTajweedScheme.parse(sampleQtd1())
 
