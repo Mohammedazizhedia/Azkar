@@ -727,3 +727,8 @@
 ## 13.0.0 — 2026-12-31 Widget Studio typography
 - Added per-element Arabic and Latin font controls in Widget Studio, with a reset to inherit widget-wide font choices.
 - No APK or emulator.
+
+
+## 13.0.0 — 2026-12-31 Daily Plan group edit preservation
+- Reopened plan rows retain their saved-group identity and progress context. Single-item edits remain scoped to the selected row when the canonical group's membership changes.
+- Multi-member sessions refresh from the canonical manager and validate the complete group. No APK/emulator.
