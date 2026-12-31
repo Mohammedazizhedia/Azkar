@@ -123,7 +123,7 @@ fun QuranReaderSurface(
                         TextButton(onClick = handleReaderBack) { Text("رجوع", color = QuranVisualTokens.goldMuted, fontSize = 10.sp) }
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("القرآن الكريم", color = QuranVisualTokens.goldMuted, fontSize = 9.sp)
-                            Text(page.surahName, color = Color(0xFFFFF9F0), fontSize = if (appearance.presentationStage == 1) 12.sp else 15.sp)
+                            Text(page.surahName, color = MaterialTheme.colorScheme.onPrimary, fontSize = if (appearance.presentationStage == 1) 12.sp else 15.sp)
                             Text(
                                 when {
                                     page.juzNumber != null && page.hizbNumber != null ->
@@ -246,7 +246,7 @@ fun QuranReaderSurface(
             title = { Text("إعدادات عرض المصحف", color = QuranVisualTokens.goldMuted) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text("مساحة الصفحة", color = Color.White, fontSize = 12.sp)
+                    Text("مساحة الصفحة", color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         listOf("طبيعي", "توسيع", "تركيز").forEachIndexed { index, label ->
                             if (appearance.presentationStage == index) {
@@ -349,6 +349,6 @@ private fun BoxedReaderPage(
 private fun SettingToggle(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Checkbox(checked = checked, onCheckedChange = onCheckedChange)
-        Text(label, color = Color.White, fontSize = 11.sp)
+        Text(label, color = MaterialTheme.colorScheme.onPrimary, fontSize = 11.sp)
     }
 }

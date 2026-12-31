@@ -2,7 +2,8 @@
 - [x] Establish one app-level theme controller and shared palette.
 - [x] Add 16 theme families with Light / Dark / System modes and persisted selection.
 - [x] Expose shared composable visual tokens for the reader and center screens.
-- [ ] Audit all remaining hard-coded UI colors and migrate only application chrome; preserve Quran page artwork, Tajweed colors, and content-specific status colors.
+- [x] Route home hero and reader chrome foreground colors through the active Material color scheme.
+- [ ] Audit remaining content-specific colors; preserve Quran page artwork, Tajweed colors, and status semantics.
 - [ ] Pass exact-head Kotlin, unit tests, Android-test compilation, and lint.
 - No APK, emulator, or merge to main.
 

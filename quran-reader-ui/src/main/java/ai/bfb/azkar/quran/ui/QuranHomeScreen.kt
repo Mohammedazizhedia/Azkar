@@ -95,8 +95,8 @@ fun QuranHomeScreen(
                 ) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("متابعة المصحف", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                            Text("افتح آخر موضع قراءة أو ابدأ التصفح", color = Color.White.copy(alpha = .82f), fontSize = 12.sp)
+                            Text("متابعة المصحف", color = MaterialTheme.colorScheme.onPrimary, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                            Text("افتح آخر موضع قراءة أو ابدأ التصفح", color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .82f), fontSize = 12.sp)
                         }
                         Text(QuranIcons.Mushaf, color = QuranVisualTokens.gold, fontSize = 42.sp)
                     }
