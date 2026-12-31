@@ -1,3 +1,11 @@
+## 2026-12-31 — Verification closure
+- [x] Exact-head workflow `52896101957` passed on `40b1138a0051e69c1b81ef4bfc245ac8b79e652d` (Quran source packages, unit tests, Android test compilation, Kotlin compilation, lint).
+- [x] Close deterministic Tanzil CI source pin and full-history Tasmee statistics verification gates.
+- [ ] Physical-device reader validation on phone/tablet, portrait/landscape, including page fit and touch mapping.
+- [ ] Profile Tasmee inference, memory, thermal, and battery on supported devices.
+- [ ] Enable recitation downloads only after source/edition redistribution rights are documented.
+- No APK, emulator, or merge to `main`.
+
 # Roadmap — 2026-12-28
 
 ## Milestone 1 — V13-only baseline
