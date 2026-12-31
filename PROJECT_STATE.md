@@ -224,3 +224,8 @@
 - Reverted the accidental `.debug` package suffix so the package ID remains update-compatible. Standalone Quran now has its own QURAN_DEBUG_KEYSTORE secret contract and certificate pin; the build workflow checks the original certificate before producing any APK.
 - The previous hosted-runner default debug keystore's private key was not saved in the artifact or repository. The matching private keystore must be provided as GitHub Secrets to preserve in-place updates. If it cannot be recovered, a one-time uninstall/reinstall is unavoidable to migrate to a new stable key; future builds will then remain update-compatible.
 - Azkar's existing stable key was independently verified against its installed certificate. No APK or emulator was built/run.
+
+
+## 2026-12-31 — Quran signing key availability check
+- Exact CI check run `52992848059` confirmed that `QURAN_DEBUG_KEYSTORE_BASE64` is not configured; the update-compatible Quran APK job was skipped after the verification gate failed. No APK was produced.
+- The old Quran Build 41 private signing key cannot be reconstructed from the APK; only its public certificate is available. Preserve the current package ID and keep builds blocked until the original keystore is recovered or the user explicitly approves a one-time signing-key migration.
