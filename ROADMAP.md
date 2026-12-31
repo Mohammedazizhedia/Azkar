@@ -1,3 +1,11 @@
+## Completed Adhkar re-entry verification — 2026-12-31
+- [x] Queue completed-list reset when the app process backgrounds while an ordinary Adhkar reader is open.
+- [x] Apply pending reset when the app returns to foreground without requiring a route or collection change.
+- [x] Determine completion from persisted counter values; keep incomplete groups and special sessions unchanged.
+- [x] Add domain tests for reset eligibility and preference opt-out.
+- [ ] Run exact-main unit tests, Android test compilation, Kotlin debug/release compilation, and lint.
+- [ ] Verify on Huawei MatePad/phone that completed content returns with zeroed session counters while incomplete content resumes its previous counts.
+
 ## Final verification gate — Daily Plan + Widget Factory — 2026-12-31
 - [x] Add V13 source groups to the Daily Plan saved-group picker through the unified group manager.
 - [x] Verify persisted Daily Plan group rules and payloads by reloading the canonical rule store after save.
