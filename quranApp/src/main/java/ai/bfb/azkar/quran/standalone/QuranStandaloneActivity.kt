@@ -73,6 +73,8 @@ import ai.bfb.azkar.domain.quran.QuranTasmeeAttempt
 import ai.bfb.azkar.domain.quran.TextComparisonStatus
 import ai.bfb.azkar.domain.quran.QuranTargetUnit
 import ai.bfb.azkar.quran.ui.QuranAppTheme
+import ai.bfb.azkar.quran.ui.QuranIcons
+import ai.bfb.azkar.quran.ui.QuranVectorIcon
 import ai.bfb.azkar.quran.ui.QuranCenterDestination
 import ai.bfb.azkar.quran.ui.QuranCenterOverviewScreen
 import ai.bfb.azkar.quran.ui.QuranCentersDashboard
@@ -645,7 +647,15 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 )
                             } else if (readerLoading) {
                                 Column(Modifier.fillMaxSize()) {
-                                    TextButton(onClick = { selectedCenter = null }) { Text("‹ رجوع") }
+                                    TextButton(onClick = { selectedCenter = null }) {
+                                        androidx.compose.foundation.layout.Row(
+                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            QuranVectorIcon(QuranIcons.Back, tint = MaterialTheme.colorScheme.secondary, size = 18.dp)
+                                            Text("رجوع")
+                                        }
+                                    }
                                     Text("جارٍ تحميل صفحة المصحف…")
                                 }
                             } else {
