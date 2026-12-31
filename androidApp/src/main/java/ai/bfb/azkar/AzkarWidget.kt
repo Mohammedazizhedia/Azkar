@@ -32,6 +32,7 @@ import ai.bfb.azkar.domain.widget.DashboardWidgetTheme
 import ai.bfb.azkar.domain.widget.WidgetCanvasElement
 import ai.bfb.azkar.domain.widget.WidgetCanvasElementKind
 import ai.bfb.azkar.domain.widget.WidgetCanvasLayoutEngine
+import ai.bfb.azkar.domain.widget.distinctWidgetDhikrItemsByCanonicalId
 import ai.bfb.azkar.domain.widget.WidgetContentRotation
 import ai.bfb.azkar.domain.widget.WidgetContentKind
 import ai.bfb.azkar.domain.widget.PrayerCountdownCalculator
@@ -513,8 +514,10 @@ class AzkarWidget : GlanceAppWidget() {
         val canvasCounterPlacementIds = canvasCounter?.linkedPlacementIds.orEmpty().ifEmpty { listOfNotNull(canvasCounter?.linkedPlacementId) }
         val linkedDhikrs = if ((hasCanvasComposition && canvasElements.any { it.kind == WidgetCanvasElementKind.DHIKR_COUNTER }) ||
             (!hasCanvasComposition && DashboardWidgetElement.LINKED_COUNTER in elementsSafe(config))) {
-            (canvasCounterPlacementIds.ifEmpty { listOfNotNull(config?.linkedDhikrPlacementId) })
-                .distinct().mapNotNull { loadLinkedDhikrWidgetData(context, it) }
+            distinctWidgetDhikrItemsByCanonicalId(
+                (canvasCounterPlacementIds.ifEmpty { listOfNotNull(config?.linkedDhikrPlacementId) })
+                    .distinct().mapNotNull { loadLinkedDhikrWidgetData(context, it) }
+            ) { it.canonicalDhikrId }
         } else emptyList()
         val linkedDhikr = linkedDhikrs.firstOrNull()
         val renderItems: List<Pair<DashboardWidgetElement, WidgetCanvasElement?>> =
