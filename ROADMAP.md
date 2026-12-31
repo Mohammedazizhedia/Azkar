@@ -237,7 +237,7 @@
 - [x] Align Material light/dark schemes with the approved warm-paper / obsidian direction.
 - [x] Apply theme-aware colors to the home screen, dashboard, study-center cards, and Mushaf reader chrome.
 - [x] Remove elevation from the refreshed home/dashboard cards; retain flat, readable surfaces.
-- [x] Reorganize settings into reading experience, page appearance, Mushaf markers/ornaments, and reminders/plans.
+- [x] Reorganize settings into reading experience, page appearance, Mushaf markers/ornaments, and notifications/permissions.
 - [x] Preserve the existing persisted reader settings and standalone storage namespace.
 - [ ] Exact-head Kotlin, unit tests, Android-test compilation, Debug/Release compilation, and lint.
 - [ ] Review all centers and dialogs for remaining hard-coded colors and complete token adoption without changing their behavior.
