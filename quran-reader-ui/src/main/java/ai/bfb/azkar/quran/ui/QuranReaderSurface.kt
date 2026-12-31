@@ -154,7 +154,11 @@ fun QuranReaderSurface(
                             fontSize = 9.sp,
                             maxLines = 2
                         )
-                        if (message.contains("النص القرآني العثماني غير مثبت")) {
+                        if (message.contains("صفحات مصحف المدينة غير مثبتة أو تالفة")) {
+                            TextButton(onClick = onOpenDownloads) {
+                                Text("تنزيل الصفحات", color = Color(0xFFE0C78F), fontSize = 9.sp)
+                            }
+                        } else if (message.contains("النص القرآني العثماني غير مثبت")) {
                             TextButton(onClick = onOpenDownloads) {
                                 Text("تنزيل النص", color = Color(0xFFE0C78F), fontSize = 9.sp)
                             }
