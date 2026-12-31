@@ -312,3 +312,14 @@
 - [ ] Audit all remaining Quran screens, settings, dialogs, and action rows for inline symbols/emoji and bind them to the catalog.
 - [ ] Replace temporary text glyph artwork with approved vector assets while preserving the same token names and call sites.
 - [ ] Run exact-head Kotlin, tests, Android-test compilation, Debug/Release compilation, and lint. No APK/emulator until explicitly requested.
+
+
+## Quran icon system — continued audit (2026-12-31)
+- [x] Extend the existing catalog with a reusable shared Back action and semantic Check vector.
+- [x] Replace standalone destination Back controls with the shared vector action across calendar, downloads, plans, statistics, personal library, recitations, and settings.
+- [x] Replace settings theme-preview text bullets/check marks with circular palette swatches and the catalog Check vector.
+- [x] Audit the remaining standalone screen/dialog sources for emoji icon sets or a second icon library; none was introduced.
+- [ ] Review remaining reader action rows and dialogs for places where a semantic icon materially improves recognition; keep text-only controls where they are clearer and accessible.
+- [ ] Run exact-head Kotlin, unit tests, Android-test compilation, Debug/Release compilation, and lint. No APK/emulator.
+- [ ] Device visual review on phone and Huawei MatePad, portrait/landscape, light/dark.
+- Scope note: the older embedded Azkar-hosted `androidApp/QuranReaderScreen.kt` is not the standalone Quran screen and remains untouched.
