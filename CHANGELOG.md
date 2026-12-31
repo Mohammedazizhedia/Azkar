@@ -777,3 +777,10 @@
 ### Changed — Widget Studio launcher-action cleanup (2026-12-31)
 - Removed the duplicate pin action from the onboarding card while retaining the single instance-settings pin action and manual launcher guidance.
 - The preceding renderer/pin commit passed unit tests, Android test compilation, Kotlin compilation, and lint (run `52957131321`). The follow-up UI-only commit did not trigger CI; exact-head verification is pending. No APK or emulator.
+
+## Unreleased — Emerald Sanctuary visual settings and semantic icon integration
+- Recovered and inspected the full user-supplied ZIP. Kept its incomplete duplicate settings store, fake download queue, and parallel widget preference channel out of production.
+- Expanded the canonical semantic icon catalog to 23 IDs and added 11 missing vector resources; existing supplied vectors were reused without duplication.
+- Updated the Appearance Studio to present eight primary themes as visual color cards, with an expandable view of all presets.
+- Added live previews to the global icon-style selector and semantic icons to settings section navigation.
+- Full settings hub replacement, lossless settings backup/migration, cleanup of superseded UI/assets, final verification, and update-compatible APK remain open.

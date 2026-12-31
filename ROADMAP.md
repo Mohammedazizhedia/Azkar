@@ -1097,3 +1097,18 @@
 - [x] Preserve manual launcher instructions in onboarding for launchers without pin support.
 - [x] Confirm Android minSdk is 26, matching the native pin API baseline.
 - [ ] Exact-main verification for this UI cleanup pending; physical launcher acceptance and remaining Widget Factory closeout remain open. No APK or emulator.
+
+## Emerald Sanctuary settings and icon replacement — 2026-12-31
+- [x] Recover and inspect the complete uploaded ZIP from the Library.
+- [x] Reject duplicate/partial settings repository, fake download queue, and side-channel widget preferences from the sample pack.
+- [x] Consolidate the pack's semantic icons into the existing canonical icon catalog (23 semantic IDs).
+- [x] Add the missing 11 VectorDrawable resources and map every catalog ID through the existing resolver.
+- [x] Add catalog uniqueness, full semantic coverage, and style-fallback regression tests.
+- [x] Redesign the Appearance Studio's primary theme selector as eight visual brand cards with an expandable complete preset list.
+- [x] Add icon-style previews and use semantic catalog icons in settings section navigation.
+- [ ] Replace the remaining old SettingsDialog navigation and presentation with the new unified settings hub; retain every current functional control.
+- [ ] Complete AppSettings JSON backup/import with round-trip, malformed-input, and unsupported-version tests.
+- [ ] Implement a lossless migration for every active setting key before removing the old persistence adapter; preserve the original store for rollback until verified.
+- [ ] Verify global palette/font/icon settings propagate to all app screens and existing Widget Factory instances through the canonical source.
+- [ ] Remove superseded settings UI/icon code only after repository-wide reference and data-compatibility audits.
+- [ ] Exact-main Kotlin/unit/Android-test-compilation/lint verification, then update-compatible APK build using the pinned installed-app certificate. No emulator unless requested.
