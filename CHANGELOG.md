@@ -1,3 +1,9 @@
+## 2026-12-31 — [verify] Quran theme contrast and scaffold audit
+- Dark/light theme accent pairs were tuned so accent labels and links remain readable on light surfaces.
+- Fixed the shared center scaffold to use the app background color instead of the foreground text color.
+- Preserved Quran page paper override, Tajweed/difficult-word meaning, and semantic success/error states.
+- Exact-head Kotlin/tests/lint verification requested. No APK, emulator, or merge to main.
+
 ## 2026-12-31 — [verify] Quran theme applied across standalone app
 - Migrated every standalone screen family from the old fixed dark palette to the shared app-level Material color scheme: calendar, plans, personal library, statistics, recitations, downloads, translation library, tafsir/word-meaning libraries, search, bookmark/note dialogs, home, dashboards, and reader chrome.
 - Preserved Quran page artwork and independent paper preference, Tajweed and difficult-word highlighting semantics, plus semantic error/success colors.

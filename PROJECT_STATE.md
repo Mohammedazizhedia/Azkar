@@ -1,3 +1,10 @@
+## 2026-12-31 — Theme contrast and scaffold audit
+- Completed the source audit of standalone Quran UI colors and replaced remaining application-chrome colors with shared Material roles.
+- Dark and light palette accents were adjusted for readable text contrast while retaining each theme's intended color identity.
+- Corrected the shared center scaffold background to use the theme background role rather than the foreground text role.
+- Preserved semantic status colors, Tajweed/content colors, and explicit Quran paper overrides.
+- Exact-head Kotlin/tests/lint verification pending. No APK, emulator, or merge to main.
+
 ## 2026-12-31 — App-wide theme rollout
 - The selected 16-family theme palette now drives all standalone Quran application screens, including calendar, plan details, personal library, statistics, recitations, downloads, translation libraries, study libraries, search, bookmark/note dialogs, home, center dashboards, and reader chrome.
 - Fixed remaining screen-local dark backgrounds and foreground colors by routing them through MaterialTheme color roles; semantic error/success and Quran-specific Tajweed/page content colors remain semantic/content-owned.

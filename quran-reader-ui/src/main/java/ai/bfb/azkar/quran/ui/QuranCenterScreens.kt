@@ -359,7 +359,7 @@ private fun CenterScaffold(
     modifier: Modifier,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit
 ) {
-    Surface(modifier = modifier, color = MaterialTheme.colorScheme.onSurface) {
+    Surface(modifier = modifier, color = MaterialTheme.colorScheme.background) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

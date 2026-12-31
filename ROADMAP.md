@@ -1,3 +1,10 @@
+## Final polish — unified theme contrast
+- [x] Audit app-wide surfaces and shared center scaffold backgrounds.
+- [x] Raise light-theme accent contrast for small labels and links without flattening the theme identities.
+- [x] Keep semantic status colors and Quran content-specific rendering independent.
+- [ ] Pass exact-head Kotlin, unit tests, Android-test compilation, and lint.
+- No APK, emulator, or merge to main.
+
 ## Closed plan — full-screen Quran theme consistency
 - [x] One persisted app-level theme source with 16 families and System / Light / Dark modes.
 - [x] Apply shared palettes to home, center dashboards, reader chrome, settings, dialogs, calendar, plans, personal library, statistics, recitations, downloads, translation and study libraries.
