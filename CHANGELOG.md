@@ -746,3 +746,8 @@
 - Each card resolves and deduplicates its own placements, preserving separate counter state.
 - Added resolver unit tests and persistence instrumentation coverage for multiple cards.
 - Exact-main verification pending; no APK built.
+
+### Added — native Widget Studio launcher pin request (2026-12-31)
+- Widget Studio can request that the Android launcher pin a new Azkar widget instance.
+- Unsupported launchers retain the manual add-widget instructions; no second provider or configuration path was added.
+- Exact-main verification pending. No APK built.
