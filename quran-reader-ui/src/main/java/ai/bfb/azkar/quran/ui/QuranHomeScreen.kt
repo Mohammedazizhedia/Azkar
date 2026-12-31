@@ -74,23 +74,48 @@ enum class QuranCenter(
         listOf("إحصائيات يومية وأسبوعية وشهرية وسنوية", "إنجاز الأوراد والختمات", "مستوى الحفظ والمواضع الضعيفة", "تقارير قابلة للتصدير"))
 }
 
-private val QuranGreen = Color(0xFF17483D)
-private val QuranGold = Color(0xFFC6A15B)
+/** Single visual source for the standalone Quran experience. Keep surfaces flat and contrast readable. */
+object QuranVisualTokens {
+    val emerald = Color(0xFF144D3A)
+    val emeraldDeep = Color(0xFF103B30)
+    val emeraldSoft = Color(0xFF1B664D)
+    val gold = Color(0xFFC2933B)
+    val goldMuted = Color(0xFFD5B879)
+    val paper = Color(0xFFF6F4EF)
+    val surface = Color(0xFFFFFFFF)
+    val ink = Color(0xFF202923)
+    val muted = Color(0xFF6D756F)
+    val darkBackground = Color(0xFF111714)
+    val darkSurface = Color(0xFF1A241F)
+    val darkElevated = Color(0xFF222E28)
+    val darkText = Color(0xFFECE8DD)
+}
+
 
 @Composable
 fun QuranAppTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     MaterialTheme(
         colorScheme = if (dark) darkColorScheme(
-            primary = Color(0xFFD5B879),
-            secondary = Color(0xFF8DB7A6),
-            background = Color(0xFF101916),
-            surface = Color(0xFF18231F)
+            primary = QuranVisualTokens.goldMuted,
+            onPrimary = QuranVisualTokens.darkBackground,
+            secondary = QuranVisualTokens.emeraldSoft,
+            background = QuranVisualTokens.darkBackground,
+            surface = QuranVisualTokens.darkSurface,
+            onSurface = QuranVisualTokens.darkText,
+            onBackground = QuranVisualTokens.darkText,
+            surfaceVariant = QuranVisualTokens.darkElevated,
+            onSurfaceVariant = Color(0xFFB5BDB6)
         ) else lightColorScheme(
-            primary = QuranGreen,
-            secondary = QuranGold,
-            background = Color(0xFFF7F6F0),
-            surface = Color.White
+            primary = QuranVisualTokens.emerald,
+            onPrimary = Color.White,
+            secondary = QuranVisualTokens.gold,
+            background = QuranVisualTokens.paper,
+            surface = QuranVisualTokens.surface,
+            onSurface = QuranVisualTokens.ink,
+            onBackground = QuranVisualTokens.ink,
+            surfaceVariant = Color(0xFFECE9E1),
+            onSurfaceVariant = QuranVisualTokens.muted
         ),
         content = content
     )
@@ -120,7 +145,7 @@ fun QuranHomeScreen(
                             Text("متابعة المصحف", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                             Text("افتح آخر موضع قراءة أو ابدأ التصفح", color = Color.White.copy(alpha = .82f), fontSize = 12.sp)
                         }
-                        Text("۞", color = QuranGold, fontSize = 42.sp)
+                        Text("۞", color = QuranVisualTokens.gold, fontSize = 42.sp)
                     }
                 }
                 Spacer(Modifier.height(18.dp))
@@ -140,7 +165,7 @@ fun QuranHomeScreen(
                                 .clickable { onOpenCenter(center) },
                             shape = RoundedCornerShape(18.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                         ) {
                             Column(Modifier.fillMaxSize().padding(13.dp), verticalArrangement = Arrangement.SpaceBetween) {
                                 Text(center.symbol, color = MaterialTheme.colorScheme.secondary,
