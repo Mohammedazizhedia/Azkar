@@ -241,7 +241,10 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     onSave: (List<SelectedAdhkarPlacement>, String?, List<UserDhikrSourceSelection>, List<String>, PlanPlacement, String?, PlanRecurrence?, LocalDate?, String?) -> String?
 ) {
     val context = LocalContext.current
-    var linkedGroupId by remember(selectionSession) { mutableStateOf<String?>(null) }
+    val initialLinkedGroupId = remember(initialSelection) {
+        initialSelection.map { it.adhkarGroupId }.distinct().singleOrNull()?.takeIf { !it.isNullOrBlank() }
+    }
+    var linkedGroupId by remember(selectionSession, initialSelection) { mutableStateOf(initialLinkedGroupId) }
     var showSavedGroups by remember(selectionSession) { mutableStateOf(false) }
     val savedUserGroups = remember(context, selectionSession) {
         runCatching {
@@ -272,7 +275,6 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         mutableStateOf((initialRecurrence as? PlanRecurrence.Yearly)?.let { runCatching { LocalDate.of(2000, it.month, it.dayOfMonth) }.getOrNull() } ?: activeDate)
     }
     var error by remember(selectionSession) { mutableStateOf<String?>(null) }
-    val selected = remember(selectionSession, initialSelection) { mutableStateMapOf<String, Boolean>().apply { initialSelection.forEach { put(it.placement.id, true) } } }
     val personalContent = personalDhikrOptions.map(::personalDhikrContent)
     val canonical = (sourcePackage?.dhikr.orEmpty() + personalContent).associateBy { it.id }
     val canonicalIdAliases = remember(libraryDhikrOptions) {
@@ -301,6 +303,15 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         .map { placement -> placement.copy(dhikrId = canonicalIdFor(placement.dhikrId)) }
         .filter { it.dhikrId in canonical }
         .sortedWith(compareBy({ it.sectionTitleAr.orEmpty() }, { it.subgroupTitleAr.orEmpty() }, { it.position }))
+    // When an existing linked group is edited, refresh its selected members from
+    // the canonical manager instead of reopening a stale per-item snapshot.
+    val selected = remember(selectionSession, initialSelection, linkedGroup?.dhikrIds) {
+        mutableStateMapOf<String, Boolean>().apply {
+            val memberIds = linkedGroup?.dhikrIds?.map(::canonicalIdFor)?.toSet()
+                ?: initialSelection.map { it.content.id }.toSet()
+            placements.filter { it.dhikrId in memberIds }.forEach { put(it.id, true) }
+        }
+    }
     // A canonical V13 record can have several source placements. Keep one
     // plan entry per canonical record even when the user selected multiple sources.
     val chosen = placements.filter { selected[it.id] == true }.distinctBy { it.dhikrId }
