@@ -2364,12 +2364,22 @@ private fun AzkarApp(
                                                                 .border(1.dp, palette.accent.copy(alpha = .24f), RoundedCornerShape(14.dp)),
                                                             contentAlignment = Alignment.Center
                                                         ) {
-                                                            Icon(
-                                                                adhkarCategoryIcon(id),
-                                                                contentDescription = null,
-                                                                tint = if (selectedCollection == id) palette.accent else palette.muted,
-                                                                modifier = Modifier.size(curtainPreferences.iconSizeDp.coerceIn(18, 24).dp)
-                                                            )
+                                                            val sourceIcon = adhkarGroupIcons[id]?.takeIf { it.isNotBlank() }
+                                                            if (sourceIcon != null) {
+                                                                Text(
+                                                                    text = sourceIcon,
+                                                                    fontSize = curtainPreferences.iconSizeDp.coerceIn(18, 24).sp,
+                                                                    textAlign = TextAlign.Center,
+                                                                    maxLines = 1
+                                                                )
+                                                            } else {
+                                                                Icon(
+                                                                    adhkarCategoryIcon(id),
+                                                                    contentDescription = null,
+                                                                    tint = if (selectedCollection == id) palette.accent else palette.muted,
+                                                                    modifier = Modifier.size(curtainPreferences.iconSizeDp.coerceIn(18, 24).dp)
+                                                                )
+                                                            }
                                                         }
                                                     }
                                                     if (curtainPreferences.showLabels) {
