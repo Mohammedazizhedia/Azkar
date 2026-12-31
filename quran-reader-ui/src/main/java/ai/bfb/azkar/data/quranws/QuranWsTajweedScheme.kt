@@ -56,13 +56,20 @@ class QuranWsTajweedScheme private constructor(
             draws.forEach { draw ->
                 if (draw.word == identity.third) {
                     val selectors = if (draw.marksOnly) {
-                        // Android QVP 0.11 exposes mark paths and their qpc offsets.
-                        // Select only mark paths inside the QTD1 span, including cut pieces.
-                        page.letters(pageWord.index)
-                            .flatMap { it.marks }
-                            .filter { it.path >= 0 && it.at in draw.first..draw.last }
-                            .distinctBy { it.path }
-                            .map { Selector.path(it.path) }
+                        // Android QVP 0.11 exposes letter marks and word-level marks with
+                        // their exact qpc offsets. Select only marks inside the QTD1 span,
+                        // including cut pieces; never recolour the base letter.
+                        val markPaths = buildSet {
+                            page.letters(pageWord.index)
+                                .flatMap { it.marks }
+                                .filter { it.path >= 0 && it.at in draw.first..draw.last }
+                                .forEach { add(it.path) }
+                            for (pathIndex in pageWord.firstPath until (pageWord.firstPath + pageWord.nPaths)) {
+                                val role = page.pathLetter(pathIndex)
+                                if (role?.letter == -1 && role.at in draw.first..draw.last) add(pathIndex)
+                            }
+                        }
+                        markPaths.map(Selector::path)
                     } else {
                         listOf(Selector.wordChars(pageWord.index, draw.first, draw.last))
                     }
