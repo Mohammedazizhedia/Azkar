@@ -1,3 +1,7 @@
+## Hidden adhkar restoration scope correction — 2026-12-31
+- Corrected the shared collection-membership resolver to include hidden/dismissed placements when calculating group membership. This allows restore actions, completed-list detection/reset, and hidden-count display to see the exact members that were previously filtered out.
+- Regression verification for this correction is pending on the exact `main` revision. No APK or emulator.
+
 ## Completed Adhkar list re-entry defect — 2026-12-31
 - Root cause addressed: completed-list reset was triggered only by in-app navigation hooks. Backgrounding the app while the completed reader remained open did not change the Compose route, so no reset was queued and no re-entry effect ran on resume.
 - Added process lifecycle handling: queue a reset on process `ON_STOP` and apply it on `ON_START` when the same Adhkar reader is still active. Navigation-based reset hooks remain intact.
