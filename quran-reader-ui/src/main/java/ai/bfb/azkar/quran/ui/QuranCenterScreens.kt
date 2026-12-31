@@ -123,7 +123,7 @@ fun QuranWirdCenterScreen(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(plan.title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(plan.title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text("${plan.kindLabel} • ${plan.targetLabel}", color = MaterialTheme.colorScheme.secondary, fontSize = 12.sp)
                     Text(plan.scheduleLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                     LinearProgressIndicator(progress = { plan.progressPercent / 100f }, modifier = Modifier.fillMaxWidth())
@@ -175,7 +175,7 @@ fun QuranHifzCenterScreen(
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(review.referenceLabel, color = Color.White, fontWeight = FontWeight.SemiBold)
+                        Text(review.referenceLabel, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                         Text("الإتقان ${review.masteryPercent}% • ${review.dueLabel}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                     }
                     Button(onClick = { onStartReview(review.key) }) { Text("راجع") }
@@ -229,7 +229,7 @@ fun QuranTasmeeCenterScreen(
         items(attempts, key = { it.id }) { attempt ->
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(attempt.title, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(attempt.title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                     Text("${attempt.dateLabel} • ${attempt.durationLabel} • ${attempt.mistakeCount} أخطاء", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                     Text("حالة المقارنة: ${attempt.comparisonStatusLabel}", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -263,7 +263,7 @@ fun QuranContentCenterScreen(
         items(packages, key = { it.id }) { pack ->
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(pack.title, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(pack.title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                     Text(pack.sourceEdition, color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
                     Text("${pack.coverageLabel} • ${pack.sizeLabel}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                     Text(pack.statusLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
@@ -313,7 +313,7 @@ fun QuranTopicsCenterScreen(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(topic.title, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(topic.title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                     Text(topic.description, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                     Text("${topic.ayahCount} موضع • ${topic.sourceEdition}", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
                 }
@@ -340,7 +340,7 @@ fun QuranRecitationCenterScreen(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(item.reciter, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(item.reciter, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                     Text(item.riwayah, color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
                     Text(item.coverageLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                     Text("المحفوظ: ${item.downloadedCount} / ${item.totalAvailable}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
@@ -378,7 +378,7 @@ private fun CenterScaffold(
 @Composable
 private fun EmptyCenterState(title: String, description: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = 22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Text(title, color = Color.White, fontWeight = FontWeight.SemiBold)
+        Text(title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
         Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
     }
 }
