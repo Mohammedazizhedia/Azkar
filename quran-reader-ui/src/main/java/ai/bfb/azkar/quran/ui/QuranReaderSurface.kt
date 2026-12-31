@@ -326,8 +326,14 @@ private fun BoxedReaderPage(
             onEmptyPageTap = onEmptyPageTap,
             onVerticalSwipe = onVerticalSwipe,
             onPresentationPinchAtFit = { direction ->
-                onAppearanceChange(appearance.copy(presentationStage = (appearance.presentationStage + direction).coerceIn(0, 2)))
-                true
+                val nextStage = (appearance.presentationStage + direction).coerceIn(0, 2)
+                if (nextStage != appearance.presentationStage) {
+                    onAppearanceChange(appearance.copy(presentationStage = nextStage))
+                    true
+                } else {
+                    // At either presentation boundary, leave the gesture to QVP's native zoom.
+                    false
+                }
             },
             ayahMarker3dEnabled = false,
             ayahMarker3dDepth = appearance.marker3dDepth,
