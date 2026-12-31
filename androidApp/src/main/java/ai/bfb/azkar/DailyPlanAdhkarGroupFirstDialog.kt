@@ -321,6 +321,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     // plan entry per canonical record even when the user selected multiple sources.
     val chosen = placements.filter { selected[it.id] == true }.distinctBy { it.dhikrId }
     val resolvedLinkedMemberIds = linkedGroup?.dhikrIds.orEmpty().map(::canonicalIdFor).toSet()
+    val requiresCompleteGroupMembership = initialSelection.size > 1
     val until = untilText.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     val monthTokens = monthDays.split(',', '،', ' ')
     val parsedMonthDays = monthTokens.mapNotNull { it.trim().toIntOrNull() }.toSet()
@@ -535,7 +536,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     }
                     
                     if (creating && chosen.isEmpty()) Text("اختر ذكرًا واحدًا على الأقل.", color = MaterialTheme.colorScheme.error)
-                    if (linkedGroup != null && chosen.map { it.dhikrId }.toSet() != resolvedLinkedMemberIds) {
+                    if (requiresCompleteGroupMembership && linkedGroup != null && chosen.map { it.dhikrId }.toSet() != resolvedLinkedMemberIds) {
                         Text("بعض محتويات المجموعة غير متاحة ضمن مصدر V13 الحالي؛ لم يتم إنشاء رابط ناقص.", color = MaterialTheme.colorScheme.error)
                     }
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -543,7 +544,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = if (creating && !nameAccepted) groupName.isNotBlank() else (sourcePackage != null || personalDhikrOptions.isNotEmpty()) && chosen.isNotEmpty() && time.isNotBlank() && recurrence != null && validUntil && (linkedGroupId == null || linkedGroup != null && resolvedLinkedMemberIds == chosen.map { it.dhikrId }.toSet()), onClick = {
+            TextButton(enabled = if (creating && !nameAccepted) groupName.isNotBlank() else (sourcePackage != null || personalDhikrOptions.isNotEmpty()) && chosen.isNotEmpty() && time.isNotBlank() && recurrence != null && validUntil && (linkedGroupId == null || linkedGroup != null && (!requiresCompleteGroupMembership || resolvedLinkedMemberIds == chosen.map { it.dhikrId }.toSet())), onClick = {
                 if (creating && !nameAccepted) nameAccepted = true
                 else {
                     val selections = chosen.mapNotNull { p -> canonical[p.dhikrId]?.let { d ->
