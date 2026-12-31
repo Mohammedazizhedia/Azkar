@@ -216,3 +216,6 @@
 ## Signing clarification
 - The standalone Quran application ID remains `ai.bfb.azkar.quran.standalone`; the earlier accidental `.debug` suffix was reverted.
 - Azkar and Quran signing keys are separate today because their installed certificates differ. Do not use the Azkar key to sign a Quran update. Quran APK packaging stays blocked until its original Build 41 private keystore is recovered or a one-time migration is explicitly approved.
+
+
+- [verify] Exact-head verification for the Quran visual identity/settings refresh. Run Kotlin, unit tests, Android-test compilation, Debug/Release compilation, and lint only; do not build an APK or run an emulator.
