@@ -450,3 +450,12 @@
 - Ignored missing mark-path references safely before applying styles.
 
 - No APK or emulator run.
+
+
+## 2026-12-31 — Reader presentation and data-state fixes
+- Replaced the viewport-sized static border overlay with the existing QVP-native QVO page frame so the ornament engine aligns it to the printed page; Focus mode still removes the outer frame.
+- Kept native surah frames visible whenever optional QVO dressing is absent or rejected.
+- Added a clear reader status when Quranics V5 difficult-word data is missing, naming the exact optional package required for word colors.
+- Clarified that the Tanzil Uthmani text corpus is a separate download from the QVP printed-page archive.
+- Updated the ASR runtime audit trigger to rebuild when the app's ONNX runner, asset loader or Gradle dependency pin changes. The full ONNX-loader AAR is not yet verified; the app remains pinned to the old runtime until the replacement's size, digest and contents are confirmed.
+- No APK or emulator run.
