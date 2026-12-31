@@ -1,6 +1,8 @@
 package ai.bfb.azkar.quran.standalone
 
 import androidx.compose.material3.MaterialTheme
+import ai.bfb.azkar.quran.ui.QuranIcons
+import ai.bfb.azkar.quran.ui.QuranVectorIcon
 import ai.bfb.azkar.domain.quran.QuranDailyPlanEntry
 import ai.bfb.azkar.domain.quran.QuranDailyState
 import ai.bfb.azkar.domain.quran.QuranPlanKind
@@ -139,10 +141,20 @@ fun QuranStandaloneCalendarScreen(
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(onClick = { month = month.minusMonths(1) }) { Text("‹ السابق", color = MaterialTheme.colorScheme.secondary) }
+                            TextButton(onClick = { month = month.minusMonths(1) }) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    QuranVectorIcon(QuranIcons.Back, tint = MaterialTheme.colorScheme.secondary, size = 16.dp)
+                                    Text("السابق", color = MaterialTheme.colorScheme.secondary)
+                                }
+                            }
                             Text(monthLabel, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-                            TextButton(onClick = { month = month.plusMonths(1) }) { Text("التالي ›", color = MaterialTheme.colorScheme.secondary) }
+                            TextButton(onClick = { month = month.plusMonths(1) }) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text("التالي", color = MaterialTheme.colorScheme.secondary)
+                                    QuranVectorIcon(QuranIcons.Next, tint = MaterialTheme.colorScheme.secondary, size = 16.dp)
+                                }
+                            }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                             weekDays.forEach { day ->
