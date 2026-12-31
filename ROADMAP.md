@@ -1,3 +1,14 @@
+## Final verification gate — Daily Plan + Widget Factory — 2026-12-31
+- [x] Add V13 source groups to the Daily Plan saved-group picker through the unified group manager.
+- [x] Verify persisted Daily Plan group rules and payloads by reloading the canonical rule store after save.
+- [x] Persist multiple dhikr placement IDs in one widget counter card, retaining legacy single-ID compatibility.
+- [x] Deduplicate canonical dhikr when adding individual items or whole saved groups to a widget counter.
+- [x] Align Widget Studio preview and launcher dark mode with the app whenever follow-app-theme is enabled.
+- [ ] Run exact-main `[verify]` after the latest theme and selection changes: unit tests, Android test compilation, Kotlin debug/release compilation, and lint.
+- [ ] Close any remaining Daily Plan link edge cases and confirm a saved V13 group appears correctly in the plan after reopening.
+- [ ] Review widget multi-item counter layout, independent counters, theme inheritance/opt-out, and legacy config migration on the Huawei MatePad/phone.
+- [ ] Build a new update-compatible APK only after the widget and Daily Plan gates above are closed; no emulator unless explicitly requested.
+
 ## Widget Factory closeout and Build 48 — 2026-12-31
 - [x] One active Glance widget provider and the canvas-based Widget Studio are the current implementation; the obsolete legacy editor panel has been removed.
 - [x] Preserve the old configuration decoder/renderer only as a migration fallback for existing saved widgets; do not remove it until an installed-device upgrade confirms migration safety.
