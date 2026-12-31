@@ -1002,3 +1002,10 @@
 - [x] Rebuild selected members from the latest canonical group-manager membership on reopen, rather than the stale per-item selection snapshot.
 - [x] Add Compose instrumentation coverage: edit a linked group in the unified manager, reopen the Daily Plan editor, save the refreshed members, and verify shared group identity, progress context, name, and initial progress in persisted rules.
 - [ ] Exact-main verification pending. Physical instrumentation remains device-gated; no APK or emulator.
+
+
+## Widget Studio per-element typography — 2026-12-31
+- [x] Expose Arabic and Latin font overrides for the selected canvas element using the existing supported font presets.
+- [x] Add an explicit reset action so an element can inherit the widget-wide font settings again.
+- [x] Renderer already consumes per-element font overrides; this change exposes the persisted model capability in the editor.
+- [ ] Exact-main verification pending. No APK or emulator.
