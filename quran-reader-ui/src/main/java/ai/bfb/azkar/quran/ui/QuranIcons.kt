@@ -39,6 +39,7 @@ object QuranIcons {
     const val Back = "back"
     const val Next = "next"
     const val MushafSeal = "mushaf-seal"
+    const val Check = "check"
 }
 
 /** Draws the catalog's crisp, theme-tinted vector artwork. */
@@ -148,12 +149,33 @@ fun QuranVectorIcon(
                 line(.38f,.52f,.38f,.7f); line(.62f,.52f,.62f,.7f)
             }
             QuranIcons.Back -> path(.68f,.18f,.34f,.5f,.68f,.82f)
+            QuranIcons.Check -> path(.18f,.52f,.41f,.74f,.83f,.25f)
             QuranIcons.Next -> path(.32f,.18f,.66f,.5f,.32f,.82f)
             QuranIcons.MushafSeal -> {
                 path(.5f,.1f,.61f,.38f,.9f,.4f,.68f,.59f,.75f,.88f,.5f,.72f,
                     .25f,.88f,.32f,.59f,.1f,.4f,.39f,.38f,.5f,.1f)
             }
             else -> { circle(.5f,.5f,.34f); line(.3f,.5f,.7f,.5f) }
+        }
+    }
+}
+
+
+/** Shared RTL-friendly back action for every standalone Quran destination. */
+@Composable
+fun QuranBackAction(
+    onClick: () -> Unit,
+    tint: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier,
+    label: String = "رجوع"
+) {
+    androidx.compose.material3.TextButton(onClick = onClick, modifier = modifier) {
+        androidx.compose.foundation.layout.Row(
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)
+        ) {
+            QuranVectorIcon(QuranIcons.Back, tint = tint, size = 16.dp)
+            androidx.compose.material3.Text(label, color = tint)
         }
     }
 }
