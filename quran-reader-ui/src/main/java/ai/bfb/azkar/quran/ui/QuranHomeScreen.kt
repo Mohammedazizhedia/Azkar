@@ -99,7 +99,7 @@ fun QuranAppTheme(content: @Composable () -> Unit) {
         colorScheme = if (dark) darkColorScheme(
             primary = QuranVisualTokens.goldMuted,
             onPrimary = QuranVisualTokens.darkBackground,
-            secondary = QuranVisualTokens.emeraldSoft,
+            secondary = QuranVisualTokens.goldMuted,
             background = QuranVisualTokens.darkBackground,
             surface = QuranVisualTokens.darkSurface,
             onSurface = QuranVisualTokens.darkText,
