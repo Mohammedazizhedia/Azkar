@@ -132,7 +132,7 @@ fun QuranStandaloneCalendarScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             item {
-                TextButton(onClick = onBack) { Text("رجوع", color = MaterialTheme.colorScheme.secondary) }
+                ai.bfb.azkar.quran.ui.QuranBackAction(onClick = onBack, tint = MaterialTheme.colorScheme.secondary)
                 Text("التقويم القرآني", color = MaterialTheme.colorScheme.secondary, fontSize = 23.sp, fontWeight = FontWeight.Bold)
                 Text("مواعيد الأوراد والختمات والحفظ والمراجعة من تقويم التطبيق المستقل.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
