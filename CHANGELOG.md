@@ -679,3 +679,9 @@
 - Verified exact `main` revision with GitHub Actions run `52838477245`: unit tests, Android test compilation, Kotlin debug/release compilation, and lint all passed.
 - Android instrumentation was compiled but not executed; no emulator/device launcher acceptance was performed.
 - Build 48/APK remains paused by user instruction. No APK, signing, or emulator job was run.
+
+
+## 13.0.0 — 2026-12-31 follow-up
+- Fixed V13 Home shortcut routing by preserving top-level collection identity independently from section IDs.
+- Extended completed-list reset handling to saved groups through canonical group membership and added collection-routing regression tests.
+- Follow-up work remains open for Daily Plan group linking, complete Widget Studio settings, multi-group adhkar cards, and group re-entry behavior. Build 48 is not the acceptance build for these follow-up fixes.
