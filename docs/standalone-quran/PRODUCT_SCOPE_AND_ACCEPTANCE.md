@@ -168,10 +168,13 @@ This is a complete planning and execution center, not a single daily counter.
 
 A center is not complete because its screen exists. It is complete only when its data model, workflows, persistence, tests, source rights (where relevant), offline behavior and device acceptance are complete.
 
-## Current implementation truth
+## Current implementation truth — superseding the initial scaffold status (2026-12-31)
 
-- quran-domain has been extracted as the first shared pure Kotlin module; exact-head CI is pending.
-- Signed content catalog, Tanzil text package path, QVP/QVL page package, Quranics V5 word meanings, Quranpedia tafsir archives, Tajweed source validation and resumable package downloads have source/CI work in progress or recorded evidence.
-- quran-data, quran-reader-ui and standalone quranApp do not yet exist.
-- The Wird and Khatmah domain engines in the current code are foundations, not proof that the full centers above are complete.
-- Hifz/Muraja'ah/Tasmee, full knowledge centers, personal library, reports and standalone host still require implementation and acceptance.
+- The shared modules `:quran-domain`, `:quran-data`, and `:quran-reader-ui` exist and are integrated into the standalone `:quranApp` host. The standalone application ID is `ai.bfb.azkar.quran.standalone`; the active development branch is `standalone-quran-app`.
+- Reader: the 604-page Quran.ws Madinah QVP/QVL page path, verified letter sidecars, Tajweed scheme, optional QVO ornaments, shared reader surface, saved last page, staged Normal/Expand/Focus modes, search and personal library are implemented in source. The optional Tanzil Uthmani/Hafs text package has a signed-catalog download/install path and shared storage repository. The reader header now receives actual surah/juz metadata, with hizb from the installed text package and a shared-map fallback when it is absent.
+- Content: signed catalog, Quranpedia tafsir archives, Quranics V5 word meanings, Tajweed source payload and Tanzil text-source verification have recorded CI validation. Translation installation remains incomplete; translation UI activates only for a compatible installed payload.
+- Study: Wird/Khatmah scheduling and reading progress, Hifz/Muraja'ah sessions and mastery, Tasmee private recording and attempt storage, topic links, statistics and personal library have connected source implementations. Source presence is not equivalent to complete device acceptance.
+- Tasmee: Arabic normalization, CTC decoding, bounded local audio decoding, ONNX runner, conservative verse/span matching and word feedback are implemented in source. The model/text data package is optional and user-initiated; the reduced ARM64 ONNX Runtime is a build-time app dependency. Actual on-device inference and held-out recitation accuracy are not yet accepted.
+- Recitations stream from the validated catalogue; offline redistribution remains disabled pending recording-specific rights. No unsupported audio package is exposed as downloadable.
+- Current open gates: exact-head CI; Huawei MatePad and phone testing for package install/offline reading, audio permission/recording/inference, memory/performance, portrait/landscape, all reader sizes, frame/QVO rendering, accessibility/TalkBack, lifecycle and data recovery; complete licensed translation and remaining study/share workflows.
+- No APK or emulator unless explicitly requested. No merge to `main` without explicit approval.

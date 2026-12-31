@@ -404,3 +404,9 @@
 - Added a direct route from the reader's missing-Uthmani-text notice to the existing Downloads center and surfaced precise package validation/hash/size failures.
 - Tasmee readiness and download state now refresh on center entry; analysis failures are visible, and saved recordings can be analyzed again after package installation.
 - Source/CI/device acceptance remain distinct. No APK, emulator or main merge.
+
+
+## 2026-12-31 — Pass 100: shared reader header metadata
+- Moved the existing Madinah surah-name/page-start/juz-start mapping into the existing shared Hafs text source and removed the duplicate from the Azkar reader.
+- Populated standalone reader headers with the actual surah and juz, plus hizb when verified text metadata is installed; added a shared-map fallback when the optional text package is absent.
+- Added regression tests for page metadata. CI and Huawei visual acceptance remain pending; no APK/emulator.

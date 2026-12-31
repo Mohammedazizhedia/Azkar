@@ -115,3 +115,12 @@ Before adding the standalone APK host:
 - Strengthened the pinned-release verifier to check every present QVL layer's minimum header size, QVL1 magic, format version and embedded page number against its filename; duplicate/missing page identities now fail the 604-page inventory check.
 - This complements the installer/store checks and prevents a release archive with valid-looking QVL magic but mismatched page identities from passing CI. Optional absence remains permitted by the release verifier; the installed app contract still determines whether the selected package is installable.
 - Exact-head CI pending; no APK/emulator.
+
+
+## Pass 100 — page header metadata and source reuse (2026-12-31)
+- The standalone Activity was not populating `QuranReaderSurfacePage.surahName`, `juzNumber` or `hizbNumber`, so the shared header displayed its generic default and omitted the page location.
+- The Madinah surah-name and page-start maps already existed in `androidApp/.../QuranReaderScreen.kt`. They are now centralized in the existing `QuranWsHafsTextSource.kt`; the Azkar reader consumes that same helper, eliminating the duplicate rather than adding a second mapping.
+- The standalone page model now receives exact metadata from the installed Tanzil package, with the shared page map as fallback for surah/juz when the optional text package is absent.
+- Added unit tests for page 1, page 2, page 50, page 604, juz 1/2/30 and invalid lookups.
+- The earlier Stage 1/2 notes above are historical; the current Stage 2 code now uses viewport-aware fill-height and removes the frame/chrome. The actual width/height and frame acceptance remain device-measured work, not source-complete claims.
+- Exact-head CI and Huawei visual acceptance pending. No APK/emulator.

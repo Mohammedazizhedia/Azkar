@@ -609,3 +609,12 @@
 - [ ] Verify approved outer frame and optional QVO surah headers on-device, including with QVO absent and after manual download.
 - [ ] Complete offline translation/tafsir/word-meaning/tajweed acceptance, recitation-rights decision, study-plan end-to-end tests, share/export, TalkBack and accessibility.
 - APK, emulator and merge to main remain disabled unless explicitly requested.
+
+
+## Pass 100 — canonical page header metadata (2026-12-31)
+- [x] Reuse the existing Madinah page-to-surah and page-to-juz tables by moving them into the existing shared `QuranWsHafsTextSource`; remove the old Azkar-local duplicate.
+- [x] Populate standalone reader page models with actual surah name, juz and (when the text package is installed) hizb metadata.
+- [x] Add a fallback surah/juz header when the optional Uthmani text package is not installed.
+- [x] Add regression tests for canonical surah/juz names and start-page boundaries.
+- [ ] Run exact-head CI for the metadata extraction and all preceding reader/Tasmee changes.
+- [ ] Verify header labels, frame composition and all three reader sizes on the Huawei MatePad.

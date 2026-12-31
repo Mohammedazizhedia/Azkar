@@ -574,3 +574,12 @@
 - Exact-head CI: run `52919671413` passed signed catalog, Quranpedia archive, Quranics V5, QVP 604-page release, Tajweed payload and Tanzil source-package validation before the Kotlin/test/compile/Lint stage. The run was superseded by subsequent source commits; a fresh exact-head run is required. No APK, emulator or device test was run.
 - Remaining acceptance: confirm Tanzil package download/install/offline lookup on the Huawei device; test microphone permission, recording, local ONNX session creation, inference and retry on saved recordings; measure Normal/Expand/Focus page bounds and verify frame/QVO composition in portrait/landscape; complete held-out recitation evaluation and device memory/performance checks. Translations, tafsir, recitation downloads (rights), study-center end-to-end and accessibility acceptance remain separate product gates.
 - No merge to `main`; no new path; no APK or emulator.
+
+
+## Pass 100 — restore canonical reader header metadata (2026-12-31)
+
+- Found a concrete unfinished reader detail during source audit: `QuranReaderSurfacePage` defaulted to the generic name `مصحف المدينة`, and `:quranApp` did not populate the surah, juz or hizb fields even when the verified Tanzil text package was installed. The header therefore could not show the actual surah and location.
+- Moved the already-existing 604-page Madinah surah-name, surah-start-page and juz-start-page tables from the Azkar reader into the existing shared `QuranWsHafsTextSource`. Updated the Azkar reader to consume that same shared source and removed its duplicate tables; no new file or parallel mapping was created.
+- The standalone reader now derives the current page's surah name, juz and hizb from the installed verified text package. If the optional text package is absent, it falls back to the same shared Madinah page map for surah and juz, so the header is still meaningful.
+- Added unit coverage for known surah/juz page boundaries and invalid metadata lookups. Exact-head CI is pending.
+- This fixes metadata plumbing only; final frame, header typography, page scale and portrait/landscape composition still require visual acceptance on the Huawei MatePad. No APK/emulator/device test or main merge.
