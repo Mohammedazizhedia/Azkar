@@ -852,3 +852,9 @@
 - Added Android instrumentation coverage for one-time and weekly links within the same saved group, including schedule time, group ID, and zeroed initial session progress.
 - This closes a readback assertion gap only; the wider saved/edited membership, reopen, and progress-context lifecycle remains open pending end-to-end verification.
 - Exact-main CI is pending. No APK or emulator was built or run.
+
+
+## Widget Factory overlapping-group counter correction — 2026-12-31
+- The widget renderer now deduplicates resolved selections by canonical dhikr ID after loading current content, so overlapping saved groups cannot show the same dhikr twice in one counter card.
+- The first selected placement remains the counter identity; each unique dhikr retains its own stored counter. Blank legacy identities remain separate.
+- Added a domain regression test. Exact-main verification pending; no APK/emulator.
