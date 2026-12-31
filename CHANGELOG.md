@@ -732,3 +732,10 @@
 ## 13.0.0 — 2026-12-31 Daily Plan group edit preservation
 - Reopened plan rows retain their saved-group identity and progress context. Single-item edits remain scoped to the selected row when the canonical group's membership changes.
 - Multi-member sessions refresh from the canonical manager and validate the complete group. No APK/emulator.
+
+
+### Fixed — Widget Factory independent counter cards (2026-12-31)
+- Each canvas counter now renders only its own selected adhkar placements.
+- Deduplication remains card-local, preserving independent counter state across separate cards.
+- Legacy single-counter configurations retain their fallback without leaking it into additional unconfigured cards.
+- Added domain regression coverage; exact-main CI pending. No APK built.
