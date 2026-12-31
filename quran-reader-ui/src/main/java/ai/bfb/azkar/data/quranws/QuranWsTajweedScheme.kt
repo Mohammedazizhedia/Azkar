@@ -61,8 +61,8 @@ class QuranWsTajweedScheme private constructor(
                         page.letters(pageWord.index)
                             .flatMap { it.marks }
                             .filter { it.at in draw.first..draw.last }
+                            .distinctBy { it.path }
                             .map { Selector.path(it.path) }
-                            .distinctBy { it.arr.contentHashCode() }
                     } else {
                         listOf(Selector.wordChars(pageWord.index, draw.first, draw.last))
                     }
