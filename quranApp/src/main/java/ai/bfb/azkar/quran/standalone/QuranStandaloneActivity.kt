@@ -560,18 +560,10 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         if (missingAsset != null) {
                                             pendingOptionalAsset = missingAsset
                                         } else {
-                                            val optionalDataChanged =
-                                                updated.tajweedEnabled != readerAppearance.tajweedEnabled ||
-                                                    updated.ornamentsEnabled != readerAppearance.ornamentsEnabled
+                                            // readerAppearance is a key of the existing reader-page LaunchedEffect,
+                                            // so changing either optional layer reloads the current page and its bytes.
                                             readerAppearance = updated
                                             readerSettingsStore.save(updated)
-                                            // The page model holds optional bytes captured during loadReaderPage.
-                                            // Refresh it whenever either optional layer is toggled, including
-                                            // the already-installed path; otherwise the UI flag changes while
-                                            // the current page still has null asset bytes.
-                                            if (optionalDataChanged) {
-                                                scope.launch { loadReaderPage(readerPageNumber) }
-                                            }
                                         }
                                     },
                                     onBack = { maybeAutoRecordPageBeforeLeaving(); selectedCenter = null },
