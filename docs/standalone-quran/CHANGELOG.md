@@ -395,3 +395,5 @@
 - Exact-head CI and physical-device verification are pending. No APK/emulator; no merge to main.
 
 - Added visible local ASR processing feedback after recording save and disabled overlapping recording starts while analysis is running.
+
+- Added a direct reader-settings action for manually downloading the optional surah ornament/header package.
