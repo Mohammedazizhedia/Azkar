@@ -334,3 +334,15 @@ The following implementation has superseded earlier partial-status notes:
 - Do not remove `DashboardWidgetElement`, the legacy JSON decoder, old persisted fields, or `toCanvasComposition()`: they are the compatibility input used to migrate existing launcher instances without losing selected content, linked dhikr, theme, layout, digit, Hijri-offset, seconds, and background preferences.
 - Keep the renderer's non-canvas fallback as a defensive read path until migrated instances are confirmed on the Huawei MatePad/HarmonyOS launcher and a phone launcher. This fallback is not a second provider/receiver.
 - APK creation remains paused until the Widget Factory merge and device-acceptance gate is complete.
+
+
+## Daily Plan V2 Adhkar counter binding — 2026-12-31
+
+The existing `DHIKR_COUNTER` canvas element can opt into «ربط تلقائي بالخطة اليومية» per card. This is a source mode on the existing counter, not a second widget kind or a separate progress store.
+
+- The launcher resolves only the current operational date's `OpenV2` Adhkar projection. Closed/unavailable dates fail closed; the card does not silently fall back to manual/global counters.
+- Rows require a canonical V13 content ID and source placement ID, and the loaded placement is checked against the projected canonical identity.
+- Date-scoped progress is read from `DailyPlanDhikrProgressStore`, preserving the plan's group context so identical canonical adhkar in separate groups retain independent progress.
+- Widget increment/decrement actions write to the same Daily Plan ledger. The increment ceiling is enforced atomically inside the ledger mutation lock, so concurrent launcher taps cannot exceed the plan target. Manual/group counter cards keep their existing global counter path.
+- Backward-compatible per-card source configuration and regression coverage are present. Exact-main verification for the atomic target-guard follow-up is tracked in `ROADMAP.md`; no APK or emulator is produced for that gate.
+- Remaining acceptance is physical launcher behavior: verify plan-to-widget and widget-to-plan synchronization, multiple independent widget instances, refresh after taps, and the target cap on Huawei MatePad/HarmonyOS plus a phone. Do not remove the compatibility renderer until installed-widget migration is accepted.
