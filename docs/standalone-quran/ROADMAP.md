@@ -588,3 +588,24 @@
 - [x] Show local recognition progress while an installed ASR package analyzes a saved recording; prevent overlapping recording sessions during that analysis.
 
 - [x] Add a direct, explicit download action for the optional QVO surah-header ornament package in reader settings; no automatic download is introduced.
+
+
+## Pass 99 — audited next state (2026-12-31)
+
+### Completed in existing paths
+- [x] Confirmed the signed catalog already includes the Uthmani Tanzil/Hafs package and traced its existing download worker, integrity checks, installer and shared standalone storage path. No duplicate text package path was added.
+- [x] Added a direct reader status action to the existing Downloads center when the Uthmani text package is missing.
+- [x] Added specific WorkManager failure messages for invalid catalog metadata, download size and SHA-256 mismatches.
+- [x] Refresh Tasmee package readiness and work state when opening the Tasmee center.
+- [x] Show local recognition errors instead of silently swallowing them, and allow re-analysis of saved recordings after the model package is installed.
+- [x] Reuse the existing reader/Tasmee UI and state; no new module, screen, workflow or storage namespace.
+
+### Still open — do not mark complete from source alone
+- [ ] Exact-head Kotlin tests, Android test compilation, Kotlin Debug/Release compilation and lint must pass after Pass 99.
+- [ ] Verify signed Tanzil package download, installation and offline text/search/reading support on the Huawei MatePad.
+- [ ] Verify microphone permission, AAC recording, local ONNX session creation, actual inference, result persistence and saved-recording retry on the Huawei MatePad.
+- [ ] Run held-out recitation evaluation; validate match quality, false positives, memory use, processing time, thermal behavior and cancellation.
+- [ ] Measure the three reader modes (Normal/Expand/Focus) on phone/tablet portrait/landscape. Focus must never render smaller than Expand; verify frame does not clip or cover Quran text.
+- [ ] Verify approved outer frame and optional QVO surah headers on-device, including with QVO absent and after manual download.
+- [ ] Complete offline translation/tafsir/word-meaning/tajweed acceptance, recitation-rights decision, study-plan end-to-end tests, share/export, TalkBack and accessibility.
+- APK, emulator and merge to main remain disabled unless explicitly requested.

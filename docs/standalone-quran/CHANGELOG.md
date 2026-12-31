@@ -397,3 +397,10 @@
 - Added visible local ASR processing feedback after recording save and disabled overlapping recording starts while analysis is running.
 
 - Added a direct reader-settings action for manually downloading the optional surah ornament/header package.
+
+
+## 2026-12-31 — Pass 99: audit and workflow recovery
+- Audited the existing Quran text and Tasmee package paths before editing; no new module, screen, downloader, store or workflow was created.
+- Added a direct route from the reader's missing-Uthmani-text notice to the existing Downloads center and surfaced precise package validation/hash/size failures.
+- Tasmee readiness and download state now refresh on center entry; analysis failures are visible, and saved recordings can be analyzed again after package installation.
+- Source/CI/device acceptance remain distinct. No APK, emulator or main merge.

@@ -111,3 +111,15 @@ Date: 2026-12-29
 - Security boundary: do not pin/enable this package in the app while it contains executable native libraries and a Java runtime jar loaded from app-private downloaded files through DexClassLoader. Keep the current package contract disabled (size 0 / empty SHA) and do not claim install/inference acceptance.
 - Preferred delivery decision: ship the reduced runtime through the signed application installation/build dependency; keep only the acoustic model and text-side assets as explicitly user-initiated optional downloads. Next work must migrate the runner to the packaged ONNX API, split runtime from model/data package, and verify no runtime code is extracted or dynamically loaded from downloaded content.
 - No APK, emulator or device inference test. No merge to main.
+
+
+## Pass 99 — current runtime and package delivery state (2026-12-31)
+
+The earlier Pass 97 notes describe the rejected v1.0.0 combined archive and its dynamic-code loading risk. That archive remains historical only; the current app path has moved on:
+
+- Current optional model/text package: release `tasmee-asr-package-v1.1.0`, 89,586,951 bytes, SHA-256 `bd414c1bf8b5be077d0852b10fa6da855fbe10b435a6af7cd480a12efd9964d8`. It contains model and text-side data only; no runtime JAR or native libraries.
+- Current reduced ARM64 ONNX Runtime AAR: 2,014,268 bytes, SHA-256 `633b2d79bb7f55d06487bb46083057e23156078bd61d3d0bbe174bd7cb79ea99`. It is fetched and hash-checked as a build-time dependency, then packaged in the signed application. The runner imports `ai.onnxruntime.*` directly; it does not use DexClassLoader or load executable code from the optional model package.
+- The app's package installer validates archive paths, exact manifest file inventory, model size/hash, all listed file hashes and the 6,236-ayah CTC-to-text round trip before atomic promotion. Download remains explicit and user-initiated.
+- Current source now exposes readiness refresh on Tasmee-center entry, visible analysis errors and a retry action for already-saved private recordings. This improves observability/recovery but does not prove that ONNX inference has succeeded on the user's device.
+- Not yet accepted: actual device recording and inference, held-out recitation quality, ARM64 device compatibility, memory/thermal/performance behavior, package remove/reinstall and interrupted-download recovery. Do not describe the Tasmee engine as device-verified until these checks pass.
+- No audio or transcript upload is used. No APK/emulator/device acceptance is claimed by this source audit.
