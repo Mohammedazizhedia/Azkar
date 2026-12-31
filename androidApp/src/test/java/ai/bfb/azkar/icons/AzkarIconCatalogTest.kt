@@ -61,6 +61,13 @@ class AzkarIconCatalogTest {
         }
     }
 
+
+    @Test fun homeToolIconsKeepTheirSemanticDomains() {
+        assertEquals(AzkarIconDomain.ADHKAR_GROUP, AzkarIconCatalog.findById(AzkarIconTokens.ADHKAR_FAVORITES)?.domain)
+        assertEquals(AzkarIconDomain.ADHKAR_GROUP, AzkarIconCatalog.findById(AzkarIconTokens.ADHKAR_TASBIH)?.domain)
+        assertEquals(AzkarIconDomain.PRAYER, AzkarIconCatalog.findById(AzkarIconTokens.PRAYER_QIBLA)?.domain)
+    }
+
     @Test fun unknownIconsFailClosed() {
         assertNull(resolveAzkarIconDrawable("ic_unknown", IconStyleOption.REFINED_LINE))
     }
