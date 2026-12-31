@@ -528,7 +528,6 @@ class AzkarWidget : GlanceAppWidget() {
                     .mapNotNull { loadLinkedDhikrWidgetData(context, it) }
             ) { it.canonicalDhikrId }
         } else emptyList()
-        val linkedDhikr = linkedDhikrs.firstOrNull()
         val renderItems: List<Pair<DashboardWidgetElement, WidgetCanvasElement?>> =
             if (hasCanvasComposition) canvasElements.map { canvas ->
                 val legacy = when (canvas.kind) {
