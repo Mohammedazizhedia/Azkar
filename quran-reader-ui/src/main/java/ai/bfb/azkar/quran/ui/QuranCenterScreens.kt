@@ -200,6 +200,7 @@ fun QuranTasmeeCenterScreen(
     modifier: Modifier = Modifier,
     onReview: ((String) -> Unit)? = null,
     recognitionPackageInstalled: Boolean = false,
+    isRecognitionRunning: Boolean = false,
     onOpenDownloads: (() -> Unit)? = null
 ) {
     CenterScaffold("مركز التسميع", "تسجيل محلي خاص • تحليل صوتي على الجهاز بعد تثبيت حزمة المحرك", modifier) {
@@ -212,8 +213,12 @@ fun QuranTasmeeCenterScreen(
                         color = if (recognitionPackageInstalled) Color(0xFFB8D1A2) else ScreenGold,
                         fontSize = 12.sp
                     )
+                    if (isRecognitionRunning) {
+                        Text("جارٍ تحليل التسجيل محليًا ومطابقة الآيات…", color = Color(0xFFB8D1A2), fontSize = 12.sp)
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = onRecord) { Text("ابدأ التسميع") }
+                        Button(onClick = onRecord, enabled = !isRecognitionRunning) { Text("ابدأ التسميع") }
                         if (!recognitionPackageInstalled && onOpenDownloads != null) {
                             OutlinedButton(onClick = onOpenDownloads) { Text("تنزيل محرك التسميع") }
                         }
