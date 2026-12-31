@@ -195,6 +195,12 @@ class QuranStandaloneActivity : ComponentActivity() {
                         } ?: error("نزّل حزمة صفحات مصحف المدينة من مركز التنزيل أولًا.")
                         val packageData = withContext(Dispatchers.IO) { host.offlineQuranPackageRepository.load() }
                         readerCorpus = packageData?.ayahs.orEmpty()
+                        if (packageData == null) {
+                            readerError = "النص القرآني العثماني غير مثبت. افتح التنزيلات وثبّت حزمة «النص القرآني العثماني — حفص عن عاصم»."
+                        }
+                        fun appendReaderStatus(message: String) {
+                            readerError = listOfNotNull(readerError, message).joinToString(" • ")
+                        }
                         // Rebuild the difficult-word overlay from the verified package whenever
                         // a page opens. The renderer applies only exact QVP key + exact-word matches.
                         val pageWordHighlights = packageData?.let { verifiedPackage ->
@@ -214,14 +220,14 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 withContext(Dispatchers.IO) {
                                     QuranWsTajweedSchemeStore(applicationContext).readSchemeBytes()
                                 }
-                            }.onFailure { readerError = "تعذر قراءة بيانات التجويد المثبتة: ${it.message}" }.getOrNull()
-                                .also { if (it == null) readerError = "بيانات التجويد غير مثبتة. افتح إعدادات المصحف واختر تنزيلها يدويًا." }
+                            }.onFailure { appendReaderStatus("تعذر قراءة بيانات التجويد المثبتة: ${it.message}") }.getOrNull()
+                                .also { if (it == null) appendReaderStatus("بيانات التجويد غير مثبتة.") }
                         } else null
                         val ornamentBytes = if (readerAppearance.ornamentsEnabled) {
                             runCatching {
                                 QuranWsOrnamentsRepository(File(filesDir, "quran-ws")).readInstalledBytes()
-                            }.onFailure { readerError = "تعذر قراءة الزخارف المثبتة: ${it.message}" }.getOrNull()
-                                .also { if (it == null) readerError = "زخارف المصحف غير مثبتة. افتح إعدادات المصحف واختر تنزيلها يدويًا." }
+                            }.onFailure { appendReaderStatus("تعذر قراءة الزخارف المثبتة: ${it.message}") }.getOrNull()
+                                .also { if (it == null) appendReaderStatus("زخارف المصحف غير مثبتة.") }
                         } else null
                         readerPage = QuranReaderSurfacePage(
                             pageNumber = pageNumber,
@@ -509,6 +515,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     onOpenTafsir = { selectedCenter = QuranCenterDestination.TAFSIR },
                                     onOpenRecitations = { selectedCenter = QuranCenterDestination.RECITATIONS },
                                     onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS },
+                                    onOpenTasmee = { selectedCenter = QuranCenterDestination.TASMEE },
                                     onSaveNote = {
                                         scope.launch {
                                             runCatching {
@@ -916,6 +923,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     )
                                 },
                                 onRecord = { showTasmeeRecorder = true },
+                                recognitionPackageInstalled = installedPackages[QuranTasmeeAsrPackageContract.PACKAGE_ID] == true,
+                                onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS },
                                 onReplay = { id ->
                                     attempts.firstOrNull { it.id == id }?.privateRecordingLocation?.let(::playTasmeeRecording)
                                 },
