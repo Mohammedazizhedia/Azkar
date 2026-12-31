@@ -235,7 +235,7 @@
 - Established the shared `QuranVisualTokens` palette in the existing Quran UI theme source: Emerald Sanctuary green, matte gold, warm paper, neutral ink, and coordinated dark surfaces.
 - Updated the app Material theme to use the same token source in light and dark system modes; the light palette uses `#F6F4EF` / white / emerald / gold, while dark mode uses matte obsidian surfaces and readable warm text.
 - Aligned the home screen, centers dashboard, study-center cards, and Mushaf reader chrome with Material theme colors. Removed card elevation from the home/dashboard surfaces; no heavy shadows or 3D styling are introduced.
-- Reorganized standalone settings into four clear sections: reading experience, Mushaf page appearance, Mushaf markers/ornaments, and reminders/plans. Preserved existing persisted controls and the standalone-only preferences namespace.
+- Reorganized standalone settings into four clear sections: reading experience, Mushaf page appearance, Mushaf markers/ornaments, and notifications/permissions. Preserved existing persisted controls and the standalone-only preferences namespace.
 - Settings now use the active app theme rather than a hard-coded dark screen. Existing paper presets remain white, ivory, and dark; presentation stage, zoom, tajweed, ornaments, Surah frame, and notification permission remain available.
 - Source edits are committed on `standalone-quran-app`; exact-head Kotlin/tests/lint verification is pending. No APK, emulator, or merge to `main`.
 - Signing gate is unchanged: Azkar and Quran retain their installed certificate identities; Quran packaging remains blocked until the original Build 41 keystore is recovered or the user explicitly approves one-time migration.
