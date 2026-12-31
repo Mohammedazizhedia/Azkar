@@ -444,5 +444,6 @@
 - Normalized optional Arabic marks for difficult-word overlay matching without weakening canonical word identity checks.
 - Loaded and attached the verified QVP word-form sidecar for every page before attaching its letter layer; the reader now has the Uthmani/QPC text forms required by word coloring and Tajweed character selectors.
 - Disabled the QVO outer page frame while the approved static frame is active, preventing duplicate borders; QVO ayah markers and surah headers remain available.
+- Allowed explicit small Uthmani text and word-meaning downloads on connected networks; large page and ASR downloads remain unmetered by default.
 
 - No APK or emulator run.
