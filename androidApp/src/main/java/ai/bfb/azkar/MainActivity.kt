@@ -5112,6 +5112,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
             ) {
             SettingsDialog(
                 palette = palette,
+                iconStyle = appSettings.iconStyle,
                 sourceGroups = remember(contentPackages) {
                     contentPackages.firstOrNull()?.toAdhkarSourceGroupOptions().orEmpty()
                 },
@@ -6494,6 +6495,7 @@ private fun FocusModeDialog(
 @Composable
 private fun SettingsDialog(
     palette: Palette,
+    iconStyle: IconStyleOption,
     sourceGroups: List<AdhkarSourceGroupOption>,
     fontScale: Float,
     operationalDayMode: OperationalDayMode,
@@ -6716,7 +6718,7 @@ private fun SettingsDialog(
                                     "groups" -> "ic_adhkar_daily_awraad"
                                     else -> "ic_adhkar_morning"
                                 }
-                                val iconRes = resolveAzkarIconDrawable(sectionIconId, IconStyleOption.REFINED_LINE)
+                                val iconRes = resolveAzkarIconDrawable(sectionIconId, iconStyle)
                                 Surface(
                                     onClick = { selectedSection = key },
                                     modifier = Modifier.weight(1f),
