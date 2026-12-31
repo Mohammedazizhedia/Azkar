@@ -583,3 +583,12 @@
 - The standalone reader now derives the current page's surah name, juz and hizb from the installed verified text package. If the optional text package is absent, it falls back to the same shared Madinah page map for surah and juz, so the header is still meaningful.
 - Added unit coverage for known surah/juz page boundaries and invalid metadata lookups. Exact-head CI is pending.
 - This fixes metadata plumbing only; final frame, header typography, page scale and portrait/landscape composition still require visual acceptance on the Huawei MatePad. No APK/emulator/device test or main merge.
+
+
+## Pass 101 — exact-head CI and flat-reader controls (2026-12-31)
+- Exact-head no-APK CI passed on commit `cbaa9857c4426d908c7f0f8f8e35f7ad08ad4157`, run [52951223252](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52951223252): Quran source/catalog/package validation, unit tests, Android test compilation, Kotlin compilation and lint all succeeded.
+- The all-surah round-trip test now correctly accounts for multiple short surahs beginning on the same printed Madinah page; it does not alter the shared page map.
+- Static audit found stale 3D controls in the standalone settings screen even though the reader intentionally forces flat markers and headers. Removed those inert controls; the flat reader preference remains enforced by the existing settings store and reader surface. This small follow-up is awaiting exact-head CI.
+- QVP stage audit: Expand and Focus currently request the same MAGNIFY zoom step; Focus gains viewport by removing chrome/frame, while fill-height changes line leading and does not independently widen glyphs. The reported zoom-level ordering and actual page bounds therefore remain unaccepted until measured on the MatePad.
+- Still open: verify the Tanzil Uthmani package download/install and offline reading; test Tasmee package installation, microphone recording and local ONNX inference; measure Normal/Expand/Focus and frame/header composition in portrait/landscape on the Huawei MatePad.
+- No APK, emulator, device test or merge to `main`.
