@@ -230,7 +230,7 @@ class DailyPlanAdhkarSaveButtonTest {
                                 activeUntil = activeUntil
                             )
                         }
-                        authoringRepository.addRules(LocalDate.of(2026, 12, 30), drafts)
+                        authoringRepository.addRulesAndVerify(LocalDate.of(2026, 12, 30), drafts)
                         null
                     }
                 )
