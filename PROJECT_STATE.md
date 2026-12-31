@@ -215,7 +215,7 @@
 - CI now refuses to package Debug/Release APKs if the corresponding complete signing credentials are absent, preventing a silently generated runner-specific certificate from being distributed.
 - Verified Azkar Debug keystore in run `52992563286`: certificate SHA-256 `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`, matching its installed Build 41 pin. The previous standalone Quran Build 41 APK is signed by `0ae696bef549744e0d515346c18b358f9a7ae064d5476ff9b987430850b2b2fa`; its private key is not present in the repository. Quran APK packaging is now blocked unless a `QURAN_DEBUG_KEYSTORE_*` secret matching that exact certificate is supplied. Never substitute the Azkar key.
 - Tasmee ORT v1.28.0 ARM64 AAR was rebuilt and validated: 4,422,521 bytes, SHA-256 `959ead804315e79c63bd2fe85a832013dff0a858278c85e9bb0991f14c15edad`. The release publication job revalidated the archive and uploaded it to prerelease `tasmee-asr-package-v1.1.0`.
-- Gradle pin updated to this exact AAR. Exact-head CI runs `52992305980` (Android verification) and `52992306016` (Tasmee runtime audit) are pending.
+- Gradle pin updated to this exact AAR. Latest exact-head Android verification run `52992945231` is in progress; the Tasmee runtime audit for the validated AAR pin is queued in run `52992798157`.
 - No APK, emulator, or merge to `main`.
 
 
