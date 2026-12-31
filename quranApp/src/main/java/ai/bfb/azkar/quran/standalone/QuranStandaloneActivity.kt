@@ -203,16 +203,23 @@ class QuranStandaloneActivity : ComponentActivity() {
                         fun appendReaderStatus(message: String) {
                             readerError = listOfNotNull(readerError, message).joinToString(" • ")
                         }
-                        // Rebuild the difficult-word overlay from the verified package whenever
-                        // a page opens. The renderer applies only exact QVP key + exact-word matches.
-                        val pageWordHighlights = packageData?.let { verifiedPackage ->
-                            verifiedPackage.page(pageNumber)
-                                .mapNotNull { display ->
-                                    verifiedPackage.wordMeanings[display.ayah.surahNumber to display.ayah.ayahNumber]
-                                }
-                                .flatMap { it.difficultWordHighlights().entries }
-                                .associate { it.toPair() }
-                        }.orEmpty()
+                        // Reuse installed Uthmani page metadata for the header and exact word overlays.
+                        // If the text package is absent, use the same verified Madinah page map as Azkar.
+                        val pageAyahs = packageData?.page(pageNumber).orEmpty()
+                        val firstPageAyah = pageAyahs.firstOrNull()?.ayah
+                        val headerSurahNumber = firstPageAyah?.surahNumber
+                            ?: QuranWsHafsTextSource.surahNumberForPage(pageNumber)
+                        val headerSurahName = packageData?.surahArabicNames?.get(headerSurahNumber)
+                            ?: QuranWsHafsTextSource.surahArabicName(headerSurahNumber)
+                        val headerJuzNumber = firstPageAyah?.juzNumber
+                            ?: QuranWsHafsTextSource.juzNumberForPage(pageNumber)
+                        val headerHizbNumber = firstPageAyah?.hizbQuarter?.let { (it + 3) / 4 }
+                        val pageWordHighlights = pageAyahs
+                            .mapNotNull { display ->
+                                packageData?.wordMeanings?.get(display.ayah.surahNumber to display.ayah.ayahNumber)
+                            }
+                            .flatMap { it.difficultWordHighlights().entries }
+                            .associate { it.toPair() }
                         val directory = File(filesDir, "quran-ws/madinah-pages-${packageItem.version}")
                         val pagePayload = withContext(Dispatchers.IO) {
                             QuranWsPageStore(directory).readPageAndLetterLayerBytes(pageNumber)
@@ -233,6 +240,9 @@ class QuranStandaloneActivity : ComponentActivity() {
                         } else null
                         readerPage = QuranReaderSurfacePage(
                             pageNumber = pageNumber,
+                            surahName = headerSurahName,
+                            juzNumber = headerJuzNumber,
+                            hizbNumber = headerHizbNumber,
                             pageBytes = pagePayload.first,
                             letterLayerBytes = pagePayload.second,
                             tajweedSchemeBytes = tajweedBytes,
