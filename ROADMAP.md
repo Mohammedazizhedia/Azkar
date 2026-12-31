@@ -981,3 +981,10 @@
 - [ ] Finish missing Widget Studio settings and multi-group selection/rendering for one adhkar card.
 - [ ] Validate group hide/restore and counter reset on exit/re-entry, including user groups and custom groups.
 - [ ] Run exact-main verification after all blockers are fixed. Do not build APK before closure.
+
+
+## Daily Plan group-link schedule integrity — 2026-12-31
+- [x] Strengthen the existing canonical authoring repository's post-save readback: one-time links must retain the selected date; recurring links must retain active-from, active-until, and the exact recurrence pattern.
+- [x] Add Android instrumentation coverage for one-time and weekly group links, including placement, time, group ID, and initial progress state.
+- [ ] Exact-main verification of this follow-up is pending. Android instrumentation execution remains device-gated; no APK or emulator.
+- [ ] Continue the broader saved/edited group membership, reopen, and progress-context lifecycle audit before closing the Daily Plan blocker.
