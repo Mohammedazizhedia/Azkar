@@ -191,10 +191,10 @@ class QuranStandaloneActivity : ComponentActivity() {
                     readerPage = null
                     readerError = null
                     try {
-                        val packageItem = downloadCatalog.firstOrNull {
-                            it.category == QuranWsMadinahPackageContract.CATEGORY &&
-                                installedPackages[it.packageId] == true
-                        } ?: error("نزّل حزمة صفحات مصحف المدينة من مركز التنزيل أولًا.")
+                        // The page archive version is pinned in the installer contract.
+                        // Reading an already-installed Mushaf must not depend on a live signed
+                        // catalog fetch or its transient network state.
+                        val pageVersion = QuranWsMadinahPackageContract.VERSION
                         val packageData = withContext(Dispatchers.IO) { host.offlineQuranPackageRepository.load() }
                         readerCorpus = packageData?.ayahs.orEmpty()
                         if (packageData == null) {
@@ -227,9 +227,15 @@ class QuranStandaloneActivity : ComponentActivity() {
                             }
                             .flatMap { it.difficultWordHighlights().entries }
                             .associate { it.toPair() }
-                        val directory = File(filesDir, "quran-ws/madinah-pages-${packageItem.version}")
+                        val directory = File(filesDir, "quran-ws/madinah-pages-$pageVersion")
                         val pageAssets = withContext(Dispatchers.IO) {
-                            QuranWsPageStore(directory).readPageAssets(pageNumber)
+                            runCatching { QuranWsPageStore(directory).readPageAssets(pageNumber) }
+                                .getOrElse { failure ->
+                                    throw IllegalStateException(
+                                        "صفحات مصحف المدينة غير مثبتة أو تالفة. افتح التنزيلات وثبّت حزمة الصفحات.",
+                                        failure
+                                    )
+                                }
                         }
                         val tajweedBytes = if (readerAppearance.tajweedEnabled) {
                             runCatching {
@@ -512,8 +518,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                     }
                 }
 
-                LaunchedEffect(selectedCenter, readerPageNumber, downloadCatalog, installedPackages, readerAppearance) {
-                    if (selectedCenter == QuranCenterDestination.MUSHAF && downloadCatalog.isNotEmpty()) loadReaderPage(readerPageNumber)
+                LaunchedEffect(selectedCenter, readerPageNumber, readerAppearance) {
+                    if (selectedCenter == QuranCenterDestination.MUSHAF) loadReaderPage(readerPageNumber)
                 }
                 BackHandler(enabled = editorKind != null) { editorKind = null }
                 BackHandler(enabled = selectedPlan != null) { selectedPlan = null }
