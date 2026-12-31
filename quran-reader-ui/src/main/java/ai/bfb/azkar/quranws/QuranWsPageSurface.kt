@@ -290,7 +290,7 @@ fun QuranWsPageSurface(
                                     // switch QVP to STEPPED and reflow the printed rows.
                                     appliedZoomStep = latestRequestedZoomStep.value
                                 } else if (view.zoomSteps.isNotEmpty()) {
-                                    val targetStep = latestRequestedZoomStep.value.coerceIn(0, view.zoomSteps.lastIndex)
+                                    val targetStep = latestRequestedZoomStep.value.coerceIn(0, view.zoomSteps.size)
                                     view.zoomToStep(targetStep)
                                     appliedZoomStep = targetStep
                                 }
@@ -347,7 +347,7 @@ fun QuranWsPageSurface(
                                     // switch QVP to STEPPED and reflow the printed rows.
                                     appliedZoomStep = latestRequestedZoomStep.value
                                 } else if (view.zoomSteps.isNotEmpty()) {
-                                    val targetStep = latestRequestedZoomStep.value.coerceIn(0, view.zoomSteps.lastIndex)
+                                    val targetStep = latestRequestedZoomStep.value.coerceIn(0, view.zoomSteps.size)
                                     view.zoomToStep(targetStep)
                                     appliedZoomStep = targetStep
                                 }
