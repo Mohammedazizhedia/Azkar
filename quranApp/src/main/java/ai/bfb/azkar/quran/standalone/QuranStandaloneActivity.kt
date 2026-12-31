@@ -749,7 +749,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                             installed -> "مثبتة • ${item.version}"
                                             !supportedInstaller -> "المصدر ظاهر، لكن لا يوجد مثبت معتمد لهذا النوع بعد"
                                             downloading -> "جارٍ التنزيل ${progressValue ?: 0}%"
-                                            state == WorkInfo.State.FAILED -> "فشل التنزيل — يمكن إعادة المحاولة"
+                                            state == WorkInfo.State.FAILED -> work?.outputData?.getString("download_error")?.let { "فشل التنزيل: $it" } ?: "فشل التنزيل — يمكن إعادة المحاولة"
                                             state == WorkInfo.State.CANCELLED -> "أُلغي التنزيل"
                                             else -> "غير مثبتة"
                                         },
@@ -776,7 +776,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         status = when {
                                             installed -> "مثبتة • ${item.version}"
                                             downloading -> "جارٍ التنزيل ${progressValue ?: 0}%"
-                                            state == WorkInfo.State.FAILED -> "فشل التنزيل — يمكن إعادة المحاولة"
+                                            state == WorkInfo.State.FAILED -> work?.outputData?.getString("download_error")?.let { "فشل التنزيل: $it" } ?: "فشل التنزيل — يمكن إعادة المحاولة"
                                             state == WorkInfo.State.CANCELLED -> "أُلغي التنزيل"
                                             else -> "غير مثبتة"
                                         },
@@ -841,7 +841,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         status = when {
                                             installed -> "مثبتة • ${QuranTasmeeAsrPackageContract.VERSION}"
                                             downloading -> "جارٍ التنزيل ${progressValue ?: 0}%"
-                                            state == WorkInfo.State.FAILED -> "فشل التنزيل — يمكن إعادة المحاولة"
+                                            state == WorkInfo.State.FAILED -> work?.outputData?.getString("download_error")?.let { "فشل التنزيل: $it" } ?: "فشل التنزيل — يمكن إعادة المحاولة"
                                             state == WorkInfo.State.CANCELLED -> "أُلغي التنزيل"
                                             packageReady -> "تنزيل اختياري يدوي • يحتاج اتصال Wi-Fi"
                                             else -> "لم تُنشر الحزمة بعد"
