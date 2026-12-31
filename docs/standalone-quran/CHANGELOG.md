@@ -410,3 +410,6 @@
 - Moved the existing Madinah surah-name/page-start/juz-start mapping into the existing shared Hafs text source and removed the duplicate from the Azkar reader.
 - Populated standalone reader headers with the actual surah and juz, plus hizb when verified text metadata is installed; added a shared-map fallback when the optional text package is absent.
 - Added regression tests for page metadata. CI and Huawei visual acceptance remain pending; no APK/emulator.
+
+## 2026-12-31 — Verification follow-up
+- Fixed the remaining Android compilation reference after centralizing Madinah surah names: the daily-plan Quran metadata fallback now calls the shared `QuranWsHafsTextSource` instead of the removed local map. Re-run Kotlin/tests/lint on the updated branch head; no APK or emulator requested.
