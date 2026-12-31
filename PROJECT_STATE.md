@@ -1,3 +1,9 @@
+## 2026-12-31 — Quran navigation icon migration
+- Extended the single semantic vector icon catalog into standalone app-level back navigation and Quran calendar month navigation.
+- Home, centers dashboard/overview, loading fallback navigation, and calendar month controls now render the same theme-tinted vector artwork.
+- Existing text labels remain for accessibility and clarity; no APK, emulator, or merge to main.
+- Exact-head verification is required for commit `3b139cd` and documentation follow-up.
+
 ## 2026-12-31 — Quran vector icon foundation
 - Replaced text-glyph values in the existing `QuranIcons` catalog with stable semantic IDs and added one theme-tinted Compose vector renderer; no new icon dependency or parallel catalog.
 - Migrated the standalone home, center dashboard, and center overview icon call sites to the shared vector renderer. Mushaf page artwork and Quran text rendering remain untouched.
