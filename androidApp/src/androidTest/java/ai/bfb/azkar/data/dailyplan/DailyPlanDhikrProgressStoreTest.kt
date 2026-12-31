@@ -53,6 +53,38 @@ class DailyPlanDhikrProgressStoreTest {
         }
     }
 
+    @Test fun concurrentWidgetIncrementsNeverExceedTheDailyPlanTarget() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("azkar_daily_plan_dhikr_progress_v1", Context.MODE_PRIVATE)
+        val date = LocalDate.of(2099, 3, 5)
+        val key = "day_$date"
+        val original = prefs.getString(key, null)
+        try {
+            val store = DailyPlanDhikrProgressStore(context)
+            val workers = (1..40).map { index ->
+                Thread {
+                    store.apply(
+                        date = date,
+                        dhikrId = "widget-targeted",
+                        eventId = "widget-event-$index",
+                        action = DailyPlanDhikrProgressStore.Action.INCREMENT,
+                        contextId = "daily-plan-group",
+                        maxCount = 7
+                    )
+                }
+            }
+            workers.forEach(Thread::start)
+            workers.forEach(Thread::join)
+
+            val saved = DailyPlanDhikrProgressStore(context).load(date)
+            assertEquals(7, saved.count("widget-targeted", "daily-plan-group"))
+            assertEquals(7, saved.totalCount("widget-targeted", "daily-plan-group"))
+            assertEquals(7, saved.appliedEventIds.size)
+        } finally {
+            restore(prefs, key, original)
+        }
+    }
+
     @Test fun closedDateRejectsMutationsAndKeepsItsLedgerUnchanged() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val progressPrefs = context.getSharedPreferences("azkar_daily_plan_dhikr_progress_v1", Context.MODE_PRIVATE)
