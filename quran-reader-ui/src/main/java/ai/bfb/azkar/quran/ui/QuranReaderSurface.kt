@@ -2,11 +2,9 @@ package ai.bfb.azkar.quran.ui
 
 import ai.bfb.azkar.quranws.QuranWsPageSurface
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,8 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -285,7 +281,7 @@ private fun BoxedReaderPage(
     onVerticalSwipe: ((Int) -> Unit)?,
     modifier: Modifier
 ) {
-    BoxWithConstraints(
+    Box(
         modifier = modifier
             .background(Color(0xFFF4EBDD))
             .padding(
@@ -294,8 +290,6 @@ private fun BoxedReaderPage(
             ),
         contentAlignment = Alignment.Center
     ) {
-        val showApprovedFrame = appearance.presentationStage < 2 && appearance.surahFramesEnabled
-        val frameInset = (minOf(maxWidth.value, maxHeight.value) * 0.075f).coerceIn(18f, 34f).dp
         QuranWsPageSurface(
             pageBytes = page.pageBytes,
             letterLayerBytes = page.letterLayerBytes,
@@ -303,7 +297,7 @@ private fun BoxedReaderPage(
             tajweedSchemeBytes = page.tajweedSchemeBytes,
             tajweedEnabled = appearance.tajweedEnabled && page.tajweedSchemeBytes != null,
             paperColorArgb = appearance.paperColorArgb,
-            modifier = Modifier.fillMaxSize().padding(if (showApprovedFrame) frameInset else 0.dp),
+            modifier = Modifier.fillMaxSize(),
             zoomStep = appearance.zoomStep,
             presentationStage = appearance.presentationStage,
             // Focus uses the same viewport-aware line leading as Expand, then gains more room
@@ -327,18 +321,12 @@ private fun BoxedReaderPage(
             surahHeader3dEnabled = false,
             ornamentsBytes = page.ornamentsBytes,
             ornamentsEnabled = appearance.ornamentsEnabled && page.ornamentsBytes != null,
-            // The approved frame image is the single outer frame; QVO supplies only
-            // ayah markers and surah headers to avoid drawing a second misaligned frame.
-            ornamentPageFrameEnabled = false
+            // Let QVP place the selected mushaf frame in its native page geometry.
+            // The old full-screen bitmap overlay was viewport-sized rather than page-sized,
+            // so it drifted away from the printed text and clipped on different aspect ratios.
+            ornamentPageFrameEnabled =
+                appearance.presentationStage < 2 && appearance.ornamentsEnabled && page.ornamentsBytes != null
         )
-        if (showApprovedFrame) {
-            Image(
-                painter = painterResource(R.drawable.quran_ornamental_frame_approved),
-                contentDescription = "الإطار الزخرفي المعتمد للمصحف",
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Fit
-            )
-        }
     }
 }
 
