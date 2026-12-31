@@ -4,6 +4,7 @@
 - [x] Persist multiple dhikr placement IDs in one widget counter card, retaining legacy single-ID compatibility.
 - [x] Deduplicate canonical dhikr when adding individual items or whole saved groups to a widget counter.
 - [x] Align Widget Studio preview and launcher dark mode with the app whenever follow-app-theme is enabled.
+- [x] Prevent Daily Plan failure cleanup from deleting a group after plan rules have already persisted references to it.
 - [ ] Run exact-main `[verify]` after the latest theme and selection changes: unit tests, Android test compilation, Kotlin debug/release compilation, and lint.
 - [ ] Close any remaining Daily Plan link edge cases and confirm a saved V13 group appears correctly in the plan after reopening.
 - [ ] Review widget multi-item counter layout, independent counters, theme inheritance/opt-out, and legacy config migration on the Huawei MatePad/phone.
