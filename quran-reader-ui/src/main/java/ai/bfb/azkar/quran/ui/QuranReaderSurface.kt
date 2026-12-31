@@ -138,14 +138,24 @@ fun QuranReaderSurface(
                     }
                 }
                 if (appearance.presentationStage < 2) statusMessage?.let { message ->
-                    Text(
-                        message,
+                    Row(
                         modifier = Modifier.fillMaxWidth().background(Color(0xFF332B1B))
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                        color = Color(0xFFE0C78F),
-                        fontSize = 9.sp,
-                        maxLines = 2
-                    )
+                            .padding(horizontal = 10.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            message,
+                            modifier = Modifier.weight(1f).padding(vertical = 4.dp),
+                            color = Color(0xFFE0C78F),
+                            fontSize = 9.sp,
+                            maxLines = 2
+                        )
+                        if (message.contains("النص القرآني العثماني غير مثبت")) {
+                            TextButton(onClick = onOpenDownloads) {
+                                Text("تنزيل النص", color = Color(0xFFE0C78F), fontSize = 9.sp)
+                            }
+                        }
+                    }
                 }
                 if (appearance.presentationStage == 0) {
                     Row(
