@@ -586,3 +586,5 @@
 - No APK or emulator until the source gate is green and a new test build is explicitly requested.
 
 - [x] Show local recognition progress while an installed ASR package analyzes a saved recording; prevent overlapping recording sessions during that analysis.
+
+- [x] Add a direct, explicit download action for the optional QVO surah-header ornament package in reader settings; no automatic download is introduced.
