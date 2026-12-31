@@ -18,10 +18,10 @@ class QuranStandaloneReaderSettingsStore(context: Context) {
         presentationStage = preferences.getInt(KEY_STAGE, 0).coerceIn(0, 2),
         zoomStep = preferences.getInt(KEY_ZOOM, 0).coerceIn(0, 4),
         tajweedEnabled = preferences.getBoolean(KEY_TAJWEED, false),
-        marker3dEnabled = preferences.getBoolean(KEY_MARKER_3D, true),
+        marker3dEnabled = false,
         marker3dDepth = preferences.getFloat(KEY_MARKER_DEPTH, 1f).coerceIn(0.5f, 1.8f),
         surahFramesEnabled = preferences.getBoolean(KEY_FRAMES, true),
-        surahHeader3dEnabled = preferences.getBoolean(KEY_HEADER_3D, true),
+        surahHeader3dEnabled = false,
         ornamentsEnabled = preferences.getBoolean(KEY_ORNAMENTS, true),
         paperColorArgb = preferences.getInt(KEY_PAPER, -1),
         ornamentStyle = preferences.getString(KEY_ORNAMENT_STYLE, "mushaf-hafs-madinah-kabir").orEmpty()
@@ -32,10 +32,10 @@ class QuranStandaloneReaderSettingsStore(context: Context) {
             .putInt(KEY_STAGE, value.presentationStage)
             .putInt(KEY_ZOOM, value.zoomStep)
             .putBoolean(KEY_TAJWEED, value.tajweedEnabled)
-            .putBoolean(KEY_MARKER_3D, value.marker3dEnabled)
+            .putBoolean(KEY_MARKER_3D, false)
             .putFloat(KEY_MARKER_DEPTH, value.marker3dDepth)
             .putBoolean(KEY_FRAMES, value.surahFramesEnabled)
-            .putBoolean(KEY_HEADER_3D, value.surahHeader3dEnabled)
+            .putBoolean(KEY_HEADER_3D, false)
             .putBoolean(KEY_ORNAMENTS, value.ornamentsEnabled)
             .putInt(KEY_PAPER, value.paperColorArgb)
             .putString(KEY_ORNAMENT_STYLE, value.ornamentStyle)
