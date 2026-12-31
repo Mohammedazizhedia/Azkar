@@ -1,4 +1,5 @@
 ## Unreleased — V13 source icons in Adhkar navigation drawer
+- Exact-main verification trigger for V13 drawer icons and Home semantic-catalog routing; no APK or emulator.
 - Exact-main verification trigger for the category and subgroup drawer integration; no APK or emulator.
 - Reused the V13 source icon metadata already loaded by the app to render group and subgroup glyphs in the Adhkar navigation drawer.
 - Routed Home dashboard Quran, settings, prayer-time, and collection glyphs through the existing semantic catalog so they honor the selected global icon style.
