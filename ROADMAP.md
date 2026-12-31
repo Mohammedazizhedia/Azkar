@@ -988,3 +988,10 @@
 - [x] Add Android instrumentation coverage for one-time and weekly group links, including placement, time, group ID, and initial progress state.
 - [ ] Exact-main verification of this follow-up is pending. Android instrumentation execution remains device-gated; no APK or emulator.
 - [ ] Continue the broader saved/edited group membership, reopen, and progress-context lifecycle audit before closing the Daily Plan blocker.
+
+
+## Widget Factory overlapping-group counter — 2026-12-31
+- [x] Deduplicate the final resolved adhkar list by canonical dhikr identity before rendering a widget counter, preserving the first selected placement and its independent counter.
+- [x] Keep legacy entries with blank canonical identity independent instead of accidentally collapsing them.
+- [x] Add a domain regression test for overlapping saved groups and multiple placements of the same canonical dhikr.
+- [ ] Exact-main verification pending. No APK or emulator.
