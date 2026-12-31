@@ -1,3 +1,8 @@
+## 2026-12-31 — [verify] Quran semantic vector icon foundation
+- Replaced temporary glyph values with stable semantic IDs in the single `QuranIcons` catalog and added a theme-tinted Compose vector renderer without new dependencies.
+- Migrated home, center dashboard, and center overview icon artwork to the shared renderer; no duplicate icon source or new screen path was created.
+- Exact-head Kotlin/tests/Android-test compilation/lint verification requested. No APK, emulator, or merge to main.
+
 ## 2026-12-31 — [verify] Unified Quran themes, semantic status colors, and icon tokens
 - Centralized success, warning, and danger status colors in the existing `QuranThemePalette`; Tasmee and reader completion states now follow the selected theme mode.
 - Bound remaining Tafsir and navigation glyphs to the stable `QuranIcons` catalog; removed obsolete local theme imports from the home screen.
