@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
@@ -90,7 +93,7 @@ internal fun PrayerSettingsSection(
             }
         }
         OutlinedButton(onClick = onRefreshPrayerTimes, modifier = Modifier.fillMaxWidth()) {
-            resolveAzkarIconDrawable(AzkarIconTokens.ACTION_DOWNLOAD, iconStyle)?.let { Icon(painterResource(it), contentDescription = null) }
+            Icon(Icons.Default.Refresh, contentDescription = null)
             Spacer(Modifier.width(6.dp))
             Text("تحديث عرض المواقيت")
         }
@@ -100,7 +103,7 @@ internal fun PrayerSettingsSection(
             Text("إعدادات أوقات الصلاة والموقع", color = palette.text)
         }
         OutlinedButton(onClick = onOpenPrayerDashboard, modifier = Modifier.fillMaxWidth()) {
-            resolveAzkarIconDrawable(AzkarIconTokens.PRAYER_SUNNAH, iconStyle)?.let { Icon(painterResource(it), contentDescription = null) }
+            Icon(Icons.Default.NotificationsActive, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text("تنبيهات الصلاة والصامت الذكي", color = palette.text)
         }
