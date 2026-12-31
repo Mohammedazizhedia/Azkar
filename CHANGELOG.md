@@ -2,7 +2,7 @@
 - Reused the existing Widget Factory Adhkar counter card and added an opt-in Daily Plan source per card; existing manual/group selection remains unchanged.
 - Plan-backed cards read only today's OpenV2 Adhkar projection and the date-scoped ledger, preserving canonical dhikr identity and group progress context.
 - Widget +/− taps now update the Daily Plan ledger itself, not the unrelated global placement counter.
-- Added regression coverage for plan row identity/context and widget configuration persistence. Exact-main verification pending; no APK or emulator.
+- Added regression coverage for plan row identity/context and widget configuration persistence. Exact-main GitHub Actions run `52964600234` passed on commit `212afec24049266ba12667272e0c9d2612c1455c`; no APK or emulator.
 
 ## Unreleased — Completed Adhkar re-entry reset
 - Fixed completed Adhkar readers not resetting after the app was backgrounded and reopened: process lifecycle now queues the completed-list reset on stop and applies it on foreground resume.
