@@ -877,3 +877,11 @@
 - A single-row edit remains scoped to that row if the saved group has since gained or lost members; it does not silently expand into a multi-item edit or become blocked by a full-group membership comparison. The selected row keeps its group name and progress context on save.
 - Multi-member editor sessions continue to refresh against the canonical group manager and require complete membership resolution.
 - Compose instrumentation covers changed group membership, reopening a single row, and persisted group/progress context. Exact-main verification pending; no APK/emulator.
+
+
+## Widget Factory — independent counter-card correction (2026-12-31)
+- The renderer now resolves linked placement IDs by canvas element ID instead of reusing the first counter's list for every counter card.
+- Canonical deduplication is performed within each card, not globally across cards; each selected placement retains its own progress identity.
+- Legacy single-placement fallback is limited to configurations with exactly one visible canvas counter.
+- Domain regression tests cover two separately configured cards, overlapping placement IDs, an empty second card, and the single-card legacy fallback.
+- Exact-main CI and launcher/device acceptance are pending. APK remains frozen.
