@@ -751,3 +751,8 @@
 - Widget Studio can request that the Android launcher pin a new Azkar widget instance.
 - Unsupported launchers retain the manual add-widget instructions; no second provider or configuration path was added.
 - Exact-main verification pending. No APK built.
+
+
+### Changed — Widget Studio launcher-action cleanup (2026-12-31)
+- Removed the duplicate pin action from the onboarding card while retaining the single instance-settings pin action and manual launcher guidance.
+- The preceding renderer/pin commit passed unit tests, Android test compilation, Kotlin compilation, and lint (run `52957131321`). The follow-up UI-only commit did not trigger CI; exact-head verification is pending. No APK or emulator.
