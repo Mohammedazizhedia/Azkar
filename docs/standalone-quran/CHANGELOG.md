@@ -445,5 +445,7 @@
 - Loaded and attached the verified QVP word-form sidecar for every page before attaching its letter layer; the reader now has the Uthmani/QPC text forms required by word coloring and Tajweed character selectors.
 - Disabled the QVO outer page frame while the approved static frame is active, preventing duplicate borders; QVO ayah markers and surah headers remain available.
 - Allowed explicit small Uthmani text and word-meaning downloads on connected networks; large page and ASR downloads remain unmetered by default.
+- Verified QVP word-sidecar hashes before JSON parsing and required successful sidecar attachment before applying Tajweed/word overlays.
+- Applied QTD1 marks-only records to character marks only, matching the official QVP Tajweed behavior.
 
 - No APK or emulator run.
