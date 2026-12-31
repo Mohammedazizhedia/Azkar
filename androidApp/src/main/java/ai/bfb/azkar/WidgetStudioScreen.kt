@@ -994,7 +994,9 @@ internal fun WidgetStudioScreen(
                                             DropdownMenuItem(
                                                 text = { Text("مجموعة: ${group.name} (${groupPlacementIds.size})") },
                                                 onClick = {
-                                                    val next = (linkedIds + groupPlacementIds).distinct().take(80)
+                                                    val next = (linkedIds + groupPlacementIds).distinctBy { placementId ->
+                                                        adhkarOptions.firstOrNull { it.id == placementId }?.canonicalDhikrId ?: placementId
+                                                    }.take(80)
                                                     config = config!!.copy(canvasElements = config!!.canvasElements.map {
                                                         if (it.id == selected.id) it.copy(linkedPlacementId = next.firstOrNull(), linkedPlacementIds = next) else it
                                                     })
@@ -1010,7 +1012,9 @@ internal fun WidgetStudioScreen(
                                                     Text(item.title, maxLines = 1)
                                                 } },
                                                 onClick = {
-                                                    val next = if (checked) linkedIds - item.id else (linkedIds + item.id).distinct().take(80)
+                                                    val next = if (checked) linkedIds - item.id else (linkedIds + item.id).distinctBy { placementId ->
+                                                        adhkarOptions.firstOrNull { it.id == placementId }?.canonicalDhikrId ?: placementId
+                                                    }.take(80)
                                                     config = config!!.copy(canvasElements = config!!.canvasElements.map {
                                                         if (it.id == selected.id) it.copy(linkedPlacementId = next.firstOrNull(), linkedPlacementIds = next) else it
                                                     })
