@@ -69,7 +69,7 @@ class QuranWsTajweedScheme private constructor(
                                 if (role?.letter == -1 && role.at in draw.first..draw.last) add(pathIndex)
                             }
                         }
-                        markPaths.map(Selector::path)
+                        markPaths.map { pathIndex -> Selector.path(pathIndex) }
                     } else {
                         listOf(Selector.wordChars(pageWord.index, draw.first, draw.last))
                     }
