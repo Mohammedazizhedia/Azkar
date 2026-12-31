@@ -192,6 +192,7 @@ internal data class Dhikr(
     val ijtihadiTarget: Int? = null,
     val targetOptions: List<Int> = emptyList(),
     val categoryId: String = "sample",
+    val collectionId: String = categoryId,
     val categoryLabel: String = "أذكار",
     val subgroupId: String? = null,
     val subgroupLabel: String? = null,
@@ -207,6 +208,8 @@ internal data class Dhikr(
 )
 
 internal fun Dhikr.belongsToSubgroup(id: String): Boolean = id == subgroupId || id in subgroupIds
+
+internal fun Dhikr.belongsToCollection(id: String): Boolean = categoryId == id || collectionId == id
 
 internal fun Dhikr.subgroupMemberships(): List<Pair<String, String>> =
     subgroupIds.mapIndexedNotNull { index, id ->
@@ -233,6 +236,12 @@ internal fun ContentPackage.toDisplayAdhkar(): List<Dhikr> {
                 targetOptions = if (placement.repetition.selectionPolicy == CountSelectionPolicy.USER_SELECTABLE) {
                     placement.repetition.options.distinct()
                 } else emptyList(),
+                collectionId = when (placement.collection) {
+                    DhikrCollection.MORNING -> "morning"
+                    DhikrCollection.EVENING -> "evening"
+                    DhikrCollection.AFTER_PRAYER -> "after_prayer"
+                    DhikrCollection.GENERAL -> "general"
+                },
                 categoryId = placement.sectionId ?: when (placement.collection) {
                     DhikrCollection.MORNING -> "morning"
                     DhikrCollection.EVENING -> "evening"
@@ -934,7 +943,7 @@ private fun AzkarApp(
         if (subgroupId == targetId) return
         val key = "adhkar_subgroup_order_$collectionId"
         val current = prefs.getString(key, null)?.split("|")?.filter { it.isNotBlank() }.orEmpty()
-        val known = allAdhkar.filter { it.categoryId == collectionId }
+        val known = allAdhkar.filter { it.belongsToCollection(collectionId) }
             .flatMap { it.subgroupMemberships().map { membership -> membership.first } }.distinct()
         val currentOrder = current.filter { it in known } + known.filterNot { it in current }
         val order = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy.moveWithinScope(currentOrder, subgroupId, targetId)
@@ -944,7 +953,7 @@ private fun AzkarApp(
     fun moveCurtainDhikrTo(collectionId: String, subgroupId: String, dhikrId: String, targetId: String) {
         if (dhikrId == targetId) return
         val scopeId = dhikrOrderScopeId(collectionId, subgroupId)
-        val scopedItems = allAdhkar.filter { it.categoryId == collectionId && it.belongsToSubgroup(subgroupId) }
+        val scopedItems = allAdhkar.filter { it.belongsToCollection(collectionId) && it.belongsToSubgroup(subgroupId) }
         val currentOrder = personalizationRepository.ordered(scopeId, scopedItems).map { it.id }
         val order = ai.bfb.azkar.domain.groups.UnifiedAdhkarReorderPolicy.moveWithinScope(currentOrder, dhikrId, targetId)
         personalizationRepository.saveOrder(scopeId, order)
@@ -1311,7 +1320,7 @@ private fun AzkarApp(
             val byId = allAdhkar.associateBy { it.id }
             selectedUserGroupDhikrOrder.mapNotNull { byId[it] }
         } else {
-            allAdhkar.filter { it.categoryId == selectedCollection &&
+            allAdhkar.filter { it.belongsToCollection(selectedCollection) &&
                 (selectedSubgroupId == null || it.belongsToSubgroup(selectedSubgroupId!!)) }
         }.let { items ->
             prayerSessionDhikrIds?.let { ids -> items.filter { it.id in ids } } ?: items
@@ -1340,7 +1349,7 @@ private fun AzkarApp(
             when {
                 selectedCollection == "favorites" -> item.id in favoriteIds
                 selectedCollection.startsWith("usergroup:") -> item.id in selectedUserGroupDhikrIds
-                else -> item.categoryId == selectedCollection &&
+                else -> item.belongsToCollection(selectedCollection) &&
                     (selectedSubgroupId == null || item.belongsToSubgroup(selectedSubgroupId!!))
             }
         }.map { it.id }.toSet()
@@ -1430,7 +1439,7 @@ private fun AzkarApp(
         val selectedItems = when {
             selectedCollection == "favorites" -> allAdhkar.filter { it.id in favoriteIds }
             selectedCollection.startsWith("usergroup:") -> allAdhkar.filter { it.id in selectedUserGroupDhikrIds }
-            else -> allAdhkar.filter { it.categoryId == selectedCollection &&
+            else -> allAdhkar.filter { it.belongsToCollection(selectedCollection) &&
                 (selectedSubgroupId == null || it.belongsToSubgroup(selectedSubgroupId!!)) }
         }
         selectedItems.filterNot { it.id in hiddenDhikrIds }
@@ -1452,7 +1461,7 @@ private fun AzkarApp(
                     allAdhkar.filter { it.canonicalDhikrId in canonicalIds && it.id !in hiddenDhikrIds }.map { it.id }.toSet()
                 }.orEmpty()
             }
-            else -> allAdhkar.filter { it.categoryId == collectionId && (subgroupId == null || it.belongsToSubgroup(subgroupId)) && it.id !in hiddenDhikrIds }.map { it.id }.toSet()
+            else -> allAdhkar.filter { it.belongsToCollection(collectionId) && (subgroupId == null || it.belongsToSubgroup(subgroupId)) && it.id !in hiddenDhikrIds }.map { it.id }.toSet()
         }
     }
 
@@ -1477,7 +1486,7 @@ private fun AzkarApp(
         if (adhkarBrowseLevel != 2 || !restorationPreferences.resetCompletedListOnReentry ||
             dailyPlanSessionDhikrIds != null || prayerSessionDhikrIds != null ||
             selectedCollection == "favorites" || selectedCollection.startsWith("usergroup:") ||
-            allAdhkar.none { it.categoryId == selectedCollection }
+            allAdhkar.none { it.belongsToCollection(selectedCollection) }
         ) return
 
         val subgroupOnly = restorationPreferences.resetScope ==
@@ -1486,7 +1495,7 @@ private fun AzkarApp(
         if (subgroupOnly && subgroupId == null) return
 
         val members = allAdhkar.filter { item ->
-            item.categoryId == selectedCollection &&
+            item.belongsToCollection(selectedCollection) &&
                 (subgroupId == null || item.belongsToSubgroup(subgroupId)) &&
                 item.id !in hiddenDhikrIds
         }
@@ -1628,7 +1637,7 @@ private fun AzkarApp(
         }
         if (!isAdhkarExperienceRoute && (showHomeDashboard || showPrayerDashboard || showQuranReader)) {
             queueCompletedListResetOnExit()
-            val leavingItems = allAdhkar.filter { it.categoryId == selectedCollection && it.id !in hiddenDhikrIds }
+            val leavingItems = allAdhkar.filter { it.belongsToCollection(selectedCollection) && it.id !in hiddenDhikrIds }
             val leavingComplete = leavingItems.isNotEmpty() && leavingItems.all { item ->
                 (progress[item.id] ?: 0) >= (targets[item.id] ?: item.initialTarget).coerceAtLeast(1)
             }
@@ -1795,7 +1804,7 @@ private fun AzkarApp(
         val subgroupId = if (resetKey == collectionResetKey) null else selectedSubgroupId
 
         val members = allAdhkar.filter { item ->
-            item.categoryId == selectedCollection &&
+            item.belongsToCollection(selectedCollection) &&
                 (subgroupId == null || item.belongsToSubgroup(subgroupId)) &&
                 item.id !in hiddenDhikrIds
         }
@@ -1927,7 +1936,7 @@ private fun AzkarApp(
                 ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(collectionId.removePrefix("usergroup:"))) { memberId -> allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId }
             }.orEmpty()
             else -> {
-                val members = allAdhkar.filter { it.categoryId == collectionId && (subgroupId == null || it.belongsToSubgroup(subgroupId)) }
+                val members = allAdhkar.filter { it.belongsToCollection(collectionId) && (subgroupId == null || it.belongsToSubgroup(subgroupId)) }
                 personalizationRepository.ordered(dhikrOrderScopeId(collectionId, subgroupId), members).map { it.id }
             }
         }.distinct()
@@ -2470,7 +2479,7 @@ private fun AzkarApp(
                             val savedOrder = prefs.getString("adhkar_subgroup_order_$selectedCollection", null)
                                 ?.split("|")?.filter { it.isNotBlank() }.orEmpty()
                             val savedRank = savedOrder.withIndex().associate { it.value to it.index }
-                            allAdhkar.filter { it.categoryId == selectedCollection }
+                            allAdhkar.filter { it.belongsToCollection(selectedCollection) }
                                 .flatMap { it.subgroupMemberships() }
                                 .distinctBy { it.first }
                                 .sortedWith(compareBy<Pair<String, String>> { savedRank[it.first] ?: Int.MAX_VALUE }.thenBy { it.second })
@@ -2490,7 +2499,7 @@ private fun AzkarApp(
                             ) { selectedSubgroupId = null; adhkarBrowseLevel = 0; scope.launch { drawerState.close() } }
                             drawerSubgroups.forEach { sub ->
                                 val subgroupId = sub.first
-                                val subgroupEntries = allAdhkar.filter { it.categoryId == selectedCollection && it.belongsToSubgroup(subgroupId) }
+                                val subgroupEntries = allAdhkar.filter { it.belongsToCollection(selectedCollection) && it.belongsToSubgroup(subgroupId) }
                                 Column {
                                     Row(
                                         Modifier.fillMaxWidth()
@@ -2792,7 +2801,7 @@ private fun AzkarApp(
                                 adhkarBrowseLevel == 0 -> "الأذكار"
                                 selectedCollection == "favorites" -> "الأذكار المفضلة"
                                 selectedCollection.startsWith("usergroup:") -> userDhikrGroupTree?.groups?.firstOrNull { it.id == selectedCollection.removePrefix("usergroup:") }?.name ?: "مجموعة شخصية"
-                                else -> allAdhkar.firstOrNull { it.categoryId == selectedCollection }?.let { item -> prefs.getString("adhkar_category_alias_${item.categoryId}", null)?.trim()?.takeIf { it.isNotEmpty() } ?: item.categoryLabel } ?: "الأذكار"
+                                else -> allAdhkar.firstOrNull { it.belongsToCollection(selectedCollection) }?.let { item -> prefs.getString("adhkar_category_alias_${item.categoryId}", null)?.trim()?.takeIf { it.isNotEmpty() } ?: item.categoryLabel } ?: "الأذكار"
                             },
                             color = palette.text, fontSize = 18.sp, fontWeight = FontWeight.Bold
                         )
@@ -3805,8 +3814,8 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                     counterProgress = progress,
                     counterTargets = targets,
                     allAdhkar = allAdhkar,
-                    morningProgress = allAdhkar.filter { it.categoryId == "morning" }.let { items -> if (items.isEmpty()) 0f else items.count { (progress[it.id] ?: 0) >= (targets[it.id] ?: it.initialTarget) }.toFloat() / items.size },
-                    eveningProgress = allAdhkar.filter { it.categoryId == "evening" }.let { items -> if (items.isEmpty()) 0f else items.count { (progress[it.id] ?: 0) >= (targets[it.id] ?: it.initialTarget) }.toFloat() / items.size },
+                    morningProgress = allAdhkar.filter { it.belongsToCollection("morning") }.let { items -> if (items.isEmpty()) 0f else items.count { (progress[it.id] ?: 0) >= (targets[it.id] ?: it.initialTarget) }.toFloat() / items.size },
+                    eveningProgress = allAdhkar.filter { it.belongsToCollection("evening") }.let { items -> if (items.isEmpty()) 0f else items.count { (progress[it.id] ?: 0) >= (targets[it.id] ?: it.initialTarget) }.toFloat() / items.size },
                     onOpenMorning = {
                         restoreHiddenAdhkarWhenReturningHome(); handleAdhkarCollectionChange("morning")
                         showHomeDashboard = false; selectedCollection = "morning"; selectedSubgroupId = null
