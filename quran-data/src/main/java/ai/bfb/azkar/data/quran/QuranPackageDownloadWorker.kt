@@ -27,7 +27,9 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
         val catalogData = runCatching { fetchCatalog(catalogUrl) }.getOrElse { return Result.retry() }
         val entry = runCatching {
             verifyCatalogAndFindEntry(catalogData.first, catalogData.second, packageId, expectedSize)
-        }.getOrElse { return Result.failure() }
+        }.getOrElse {
+            return Result.failure(workDataOf(KEY_ERROR to (it.message ?: "تعذر التحقق من كتالوج النص القرآني.")))
+        }
 
         val target = File(applicationContext.cacheDir, "quran-download-$packageId-${entry.sha256}.part")
         if (target.exists() && target.length() > entry.sizeBytes) target.delete()
@@ -254,6 +256,7 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
         const val KEY_PROGRESS = "download_progress"
         const val KEY_PROGRESS_BYTES = "download_progress_bytes"
         const val KEY_PROGRESS_TOTAL = "download_progress_total"
+        const val KEY_ERROR = "download_error"
         private const val CATALOG_SCHEMA_VERSION = 1
         private const val MAX_CATALOG_BYTES = 512 * 1024
         private const val MAX_SIGNATURE_BYTES = 4096
