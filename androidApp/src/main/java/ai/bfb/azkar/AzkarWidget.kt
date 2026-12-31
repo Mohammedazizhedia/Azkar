@@ -33,6 +33,7 @@ import ai.bfb.azkar.domain.widget.WidgetCanvasElement
 import ai.bfb.azkar.domain.widget.WidgetCanvasElementKind
 import ai.bfb.azkar.domain.widget.WidgetCanvasLayoutEngine
 import ai.bfb.azkar.domain.widget.distinctWidgetDhikrItemsByCanonicalId
+import ai.bfb.azkar.domain.widget.widgetDhikrPlacementIdsByCanvasElement
 import ai.bfb.azkar.domain.widget.WidgetContentRotation
 import ai.bfb.azkar.domain.widget.WidgetContentKind
 import ai.bfb.azkar.domain.widget.PrayerCountdownCalculator
