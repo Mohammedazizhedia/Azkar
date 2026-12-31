@@ -447,5 +447,6 @@
 - Allowed explicit small Uthmani text and word-meaning downloads on connected networks; large page and ASR downloads remain unmetered by default.
 - Verified QVP word-sidecar hashes before JSON parsing and required successful sidecar attachment before applying Tajweed/word overlays.
 - Applied QTD1 marks-only records to QVP mark paths at the exact QPC offsets, leaving the base letters unchanged.
+- Ignored missing mark-path references safely before applying styles.
 
 - No APK or emulator run.
