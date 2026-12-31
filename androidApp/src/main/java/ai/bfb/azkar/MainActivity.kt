@@ -4340,6 +4340,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                         accent = palette.accent,
                         text = quranColors[2],
                         muted = quranColors[3],
+                        iconStyle = appSettings.iconStyle,
                         onBack = {
                             // A reader opened from a Daily Plan task must return to that
                             // plan so its persisted page progress is visible immediately.
