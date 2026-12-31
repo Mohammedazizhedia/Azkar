@@ -870,3 +870,10 @@
 - Added selected-element Arabic and Latin font selectors using the existing bundled/system presets.
 - Added an inherit-global-font action that clears the element overrides. The Glance renderer already applies element-level font selections over the widget-wide defaults.
 - Exact-main verification pending; no APK or emulator.
+
+
+## Daily Plan saved-group edit/reopen correction — 2026-12-31
+- Existing plan rows now recover their saved-group ID from the original selection when reopened.
+- A single-row edit remains scoped to that row if the saved group has since gained or lost members; it does not silently expand into a multi-item edit or become blocked by a full-group membership comparison. The selected row keeps its group name and progress context on save.
+- Multi-member editor sessions continue to refresh against the canonical group manager and require complete membership resolution.
+- Compose instrumentation covers changed group membership, reopening a single row, and persisted group/progress context. Exact-main verification pending; no APK/emulator.
