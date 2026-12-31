@@ -4,7 +4,7 @@
 - Widget +/− actions now write directly to the same date-scoped Daily Plan Adhkar ledger for plan-backed rows; manual/group counter cards continue using the existing global placement ledger unchanged.
 - Preserves `adhkarProgressContextId`, so the same canonical dhikr in separate plan groups does not merge progress. Closed/unavailable plan dates fail closed instead of falling back to global counts.
 - Added unit coverage for V2 Adhkar row filtering, canonical identity requirements, and context-aware deduplication. Added persistent config round-trip coverage.
-- Exact-main verification for this commit is pending. No APK, no emulator, and no device acceptance.
+- Exact-main GitHub Actions run `52964600234` passed on commit `212afec24049266ba12667272e0c9d2612c1455c`: unit tests, Android test compilation, Kotlin compilation, and lint. No APK, no emulator, and no device acceptance.
 
 ## Hidden adhkar restoration scope correction — 2026-12-31
 - Corrected the shared collection-membership resolver to include hidden/dismissed placements when calculating group membership. This allows restore actions, completed-list detection/reset, and hidden-count display to see the exact members that were previously filtered out.
@@ -18,7 +18,7 @@
 - Added domain policy tests for complete/incomplete lists, special sessions, empty lists, and the preference opt-out. Exact-main GitHub Actions run `52921092719` passed unit tests, Android test compilation, Kotlin debug/release compilation, and lint. No APK or device acceptance yet.
 
 ## Current project state — 2026-12-31
-- Canonical source remains `main`; latest code changes are on main. The latest completed full verification is run `52921092719` on commit `2aca728fdf9ba3cebe0e92a1beceb6c5b4011f77`: unit tests, Android test compilation, Kotlin debug/release compilation, and lint passed. The workflow also skipped APK and emulator jobs as requested.
+- Canonical source remains `main`; latest code changes are on main. The latest completed full verification is run `52964600234` on commit `212afec24049266ba12667272e0c9d2612c1455c`: unit tests, Android test compilation, Kotlin compilation, and lint passed. The workflow also skipped APK and emulator jobs as requested.
 - APK build and emulator jobs remain intentionally skipped. No APK is to be issued until Widget Factory and Daily Plan group linking are closed and verified; physical Huawei MatePad/phone acceptance will follow the approved build.
 - Widget Factory uses the canvas editor and one active Glance receiver. The obsolete legacy editor panel is removed. Old saved-widget configuration decoding/rendering remains only as a compatibility migration fallback until a real installed-device upgrade is confirmed.
 - Widget capabilities include independent widget-instance configuration, app-theme inheritance by default with opt-out, system font-family presets for Arabic and Latin text, canonical installed-Hafs Quran verse references, and MET Norway weather with saved-location reuse, attribution, offline cache, and refresh policy.
