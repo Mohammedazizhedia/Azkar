@@ -949,3 +949,7 @@
 - The Appearance Studio now presents the eight primary brand themes as visual swatch cards and expands to the full preset library on demand. Each choice remains persisted by the existing canonical AppSettings repository and global palette resolver.
 - Added visual icon samples to the global icon-style selector. The current screen retains the existing functional settings controls and their real repositories; no duplicate settings persistence or fake download/widget adapters were introduced.
 - Latest UI changes require exact-main CI before an update-compatible APK. A complete audit of obsolete setting subcomponents and storage migration is still required before deleting any remaining legacy persistence or compatibility code.
+## Build 49 candidate — settings and icons — 2026-12-31
+- Build number incremented to 49 for the user-requested update-compatible APK candidate.
+- Candidate includes the semantic icon catalog/resources, visual theme-card picker, semantic control-center navigation, and all already-integrated Widget Factory and Daily Plan V2 updates.
+- Build is gated on exact-main tests/lint and pinned Debug signing-certificate verification. No emulator run is requested.

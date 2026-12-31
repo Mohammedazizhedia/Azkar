@@ -790,3 +790,7 @@
 - Redesigned the theme chooser as visual palette cards for the eight primary identities, with an expandable view of the complete preset library.
 - Added live icon-style previews and semantic icons for settings categories.
 - Kept the canonical settings repository and current settings actions connected while the full legacy-component and migration audit continues.
+## 2026-12-31 — Build 49 candidate
+- Incremented BUILD_NUMBER to 49 for the requested update-compatible Debug APK.
+- Candidate includes the Emerald Sanctuary settings/theme/icon UI changes and the latest integrated Widget Factory, Daily Plan V2 group-linking, and Adhkar progress updates.
+- APK packaging remains gated by successful verification and the existing installed-app-compatible signing certificate.
