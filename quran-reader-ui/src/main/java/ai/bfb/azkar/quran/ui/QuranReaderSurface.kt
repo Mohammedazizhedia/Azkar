@@ -214,7 +214,7 @@ fun QuranReaderSurface(
                             TextButton(onClick = onSaveNote) { Text("ملاحظة", color = QuranVisualTokens.goldMuted, fontSize = 8.sp) }
                         }
                         if (appearance.presentationStage == 0 && onMarkPageRead != null) {
-                            TextButton(onClick = onMarkPageRead) { Text("تمت القراءة", color = Color(0xFFB8D1A2), fontSize = 8.sp) }
+                            TextButton(onClick = onMarkPageRead) { Text("تمت القراءة", color = QuranVisualTokens.success, fontSize = 8.sp) }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
                             TextButton(onClick = { onPageSwipe(-1) }) { Text("السابق", color = QuranVisualTokens.goldMuted, fontSize = 9.sp) }
