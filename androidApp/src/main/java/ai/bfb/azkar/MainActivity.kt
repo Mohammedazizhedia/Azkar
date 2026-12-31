@@ -2564,9 +2564,19 @@ private fun AzkarApp(
                                         ) {
                                             if (curtainPreferences.showIcons) {
                                                 Box(Modifier.size(29.dp).clip(RoundedCornerShape(9.dp)).background(palette.accent.copy(alpha = .10f)), contentAlignment = Alignment.Center) {
-                                                    Icon(Icons.Default.FolderOpen, contentDescription = null,
-                                                        tint = if (subgroupSelected) palette.accent else palette.muted,
-                                                        modifier = Modifier.size(curtainPreferences.iconSizeDp.coerceIn(16, 21).dp))
+                                                    val subgroupSourceIcon = adhkarGroupIcons[subgroupId]?.takeIf { it.isNotBlank() }
+                                                    if (subgroupSourceIcon != null) {
+                                                        Text(
+                                                            text = subgroupSourceIcon,
+                                                            fontSize = curtainPreferences.iconSizeDp.coerceIn(16, 21).sp,
+                                                            textAlign = TextAlign.Center,
+                                                            maxLines = 1
+                                                        )
+                                                    } else {
+                                                        Icon(Icons.Default.FolderOpen, contentDescription = null,
+                                                            tint = if (subgroupSelected) palette.accent else palette.muted,
+                                                            modifier = Modifier.size(curtainPreferences.iconSizeDp.coerceIn(16, 21).dp))
+                                                    }
                                                 }
                                             }
                                             if (curtainPreferences.showLabels) {
