@@ -86,6 +86,28 @@ class SharedPreferencesDashboardWidgetConfigRepositoryTest {
         assertEquals(false, repository.load(405)?.followAppTheme)
     }
 
+    @Test fun oneCounterCardCanPersistMultipleDhikrPlacements() {
+        val config = DashboardWidgetConfig(
+            appWidgetId = 808,
+            canvasCompositionEnabled = true,
+            canvasElements = listOf(
+                WidgetCanvasElement(
+                    id = "multi-dhikr",
+                    kind = WidgetCanvasElementKind.DHIKR_COUNTER,
+                    linkedPlacementId = "morning-first",
+                    linkedPlacementIds = listOf("morning-first", "evening-second", "general-third")
+                )
+            )
+        )
+        repository.save(config)
+        val loaded = requireNotNull(repository.load(808))
+        assertEquals(
+            listOf("morning-first", "evening-second", "general-third"),
+            loaded.canvasElements.single().linkedPlacementIds
+        )
+        assertEquals(config, loaded)
+    }
+
     @Test fun deletingOneInstanceDoesNotDeleteAnother() {
         repository.save(DashboardWidgetConfig(appWidgetId = 101))
         repository.save(DashboardWidgetConfig(appWidgetId = 202))
