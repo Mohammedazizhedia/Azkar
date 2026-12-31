@@ -14,19 +14,19 @@ val appBuildNumber = rootProject.file("BUILD_NUMBER").readText().trim().toInt()
 
 // Match the host app's signing identity sources. Debug and release remain separate
 // install tracks, but each track keeps one stable certificate across updates.
-val debugKeystorePath = System.getenv("AZKAR_DEBUG_KEYSTORE_PATH")
+val debugKeystorePath = System.getenv("QURAN_DEBUG_KEYSTORE_PATH")
 val debugSigningEnabled = !debugKeystorePath.isNullOrBlank()
 val debugSigningConfigured = debugSigningEnabled &&
     rootProject.file(requireNotNull(debugKeystorePath)).isFile &&
-    !System.getenv("AZKAR_DEBUG_KEYSTORE_PASSWORD").isNullOrBlank() &&
-    !System.getenv("AZKAR_DEBUG_KEY_ALIAS").isNullOrBlank() &&
-    !System.getenv("AZKAR_DEBUG_KEY_PASSWORD").isNullOrBlank()
-val releaseKeystorePath = System.getenv("AZKAR_KEYSTORE_PATH")
+    !System.getenv("QURAN_DEBUG_KEYSTORE_PASSWORD").isNullOrBlank() &&
+    !System.getenv("QURAN_DEBUG_KEY_ALIAS").isNullOrBlank() &&
+    !System.getenv("QURAN_DEBUG_KEY_PASSWORD").isNullOrBlank()
+val releaseKeystorePath = System.getenv("QURAN_KEYSTORE_PATH")
 val releaseKeystoreFile = rootProject.file(releaseKeystorePath ?: "azkar-release.jks")
 val releaseSigningConfigured = releaseKeystoreFile.isFile && !releaseKeystorePath.isNullOrBlank() &&
-    !System.getenv("AZKAR_KEYSTORE_PASSWORD").isNullOrBlank() &&
-    !System.getenv("AZKAR_KEY_ALIAS").isNullOrBlank() &&
-    !System.getenv("AZKAR_KEY_PASSWORD").isNullOrBlank()
+    !System.getenv("QURAN_KEYSTORE_PASSWORD").isNullOrBlank() &&
+    !System.getenv("QURAN_KEY_ALIAS").isNullOrBlank() &&
+    !System.getenv("QURAN_KEY_PASSWORD").isNullOrBlank()
 val requestedTasks = gradle.startParameter.taskNames.map { it.lowercase() }
 val isCiBuild = System.getenv("CI").equals("true", ignoreCase = true) ||
     System.getenv("GITHUB_ACTIONS").equals("true", ignoreCase = true)
@@ -37,10 +37,10 @@ val requestsReleasePackage = requestedTasks.any {
     it.contains("assemblerelease") || it.contains("packagerelease") || it.contains("bundlerelease")
 }
 if (isCiBuild && requestsDebugPackage && !debugSigningConfigured) {
-    throw GradleException("Refusing to publish a Debug APK without the repository's stable AZKAR_DEBUG_KEYSTORE_* signing secret.")
+    throw GradleException("Refusing to publish a Debug APK without the repository's stable QURAN_DEBUG_KEYSTORE_* signing secret.")
 }
 if (isCiBuild && requestsReleasePackage && !releaseSigningConfigured) {
-    throw GradleException("Refusing to publish a Release APK without the repository's stable AZKAR_KEYSTORE_* signing secret.")
+    throw GradleException("Refusing to publish a Release APK without the repository's stable QURAN_KEYSTORE_* signing secret.")
 }
 
 android {
@@ -58,23 +58,22 @@ android {
         if (debugSigningEnabled) {
             create("debugStable") {
                 storeFile = file(requireNotNull(debugKeystorePath))
-                storePassword = System.getenv("AZKAR_DEBUG_KEYSTORE_PASSWORD") ?: ""
-                keyAlias = System.getenv("AZKAR_DEBUG_KEY_ALIAS") ?: ""
-                keyPassword = System.getenv("AZKAR_DEBUG_KEY_PASSWORD") ?: ""
+                storePassword = System.getenv("QURAN_DEBUG_KEYSTORE_PASSWORD") ?: ""
+                keyAlias = System.getenv("QURAN_DEBUG_KEY_ALIAS") ?: ""
+                keyPassword = System.getenv("QURAN_DEBUG_KEY_PASSWORD") ?: ""
             }
         }
         create("release") {
-            storeFile = rootProject.file(System.getenv("AZKAR_KEYSTORE_PATH") ?: "azkar-release.jks")
-            storePassword = System.getenv("AZKAR_KEYSTORE_PASSWORD") ?: ""
-            keyAlias = System.getenv("AZKAR_KEY_ALIAS") ?: ""
-            keyPassword = System.getenv("AZKAR_KEY_PASSWORD") ?: ""
+            storeFile = rootProject.file(System.getenv("QURAN_KEYSTORE_PATH") ?: "azkar-release.jks")
+            storePassword = System.getenv("QURAN_KEYSTORE_PASSWORD") ?: ""
+            keyAlias = System.getenv("QURAN_KEY_ALIAS") ?: ""
+            keyPassword = System.getenv("QURAN_KEY_PASSWORD") ?: ""
         }
     }
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
+            // Preserve the installed standalone Quran package identity.
             if (debugSigningEnabled) signingConfig = signingConfigs.getByName("debugStable")
         }
         release {
