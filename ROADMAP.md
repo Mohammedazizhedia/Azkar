@@ -1,3 +1,10 @@
+## Icon system follow-up — 2027-01-01
+- [x] Keep settings navigation on stable semantic tokens; no raw icon-ID strings in its section mapping.
+- [x] Apply the persisted global icon style to the prayer settings shortcuts for prayer times, widgets, and Mushaf.
+- [x] Keep generic transient actions (refresh, notifications, back, reorder, edit, delete, play, share) on Material icons; do not add semantic catalog entries without a stable product-level meaning.
+- [x] Audit the existing Quran reader, prayer dashboard, widget studio, adhkar management, group manager, and Daily Plan screens. Their remaining Material icons are predominantly contextual actions and navigation controls, not missing semantic product icons.
+- [ ] Verify the exact latest main commit with unit tests, Android test compilation, Kotlin compilation, and lint. APK and emulator remain disabled.
+
 ## Icon catalog and global style wiring — 2026-12-31
 - [x] Fix the missing comma in the 26-entry semantic icon catalog that blocked Kotlin compilation.
 - [x] Pass the persisted global `AppSettings.iconStyle` into `SettingsDialog`; settings-section icons now resolve through the selected line/filled/subtle-3D variant instead of being pinned to line style.
