@@ -8,21 +8,38 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AzkarIconCatalogTest {
-    @Test fun catalogIdsAreUnique() {
-        assertEquals(AzkarIconCatalog.items.size, AzkarIconCatalog.items.map { it.id }.distinct().size)
+    @Test fun catalogIdsAreUniqueAndMatchStableTokens() {
+        val ids = AzkarIconCatalog.items.map { it.id }
+        assertEquals(ids.size, ids.distinct().size)
+        assertEquals(AzkarIconCatalog.items.size, AzkarIconTokens::class.java.declaredFields.count {
+            it.name !in setOf("VARIANT_LINE", "VARIANT_FILLED", "VARIANT_SUBTLE_3D") &&
+                it.type == String::class.java
+        })
+        assertEquals(ids.toSet(), setOf(
+            AzkarIconTokens.ADHKAR_MORNING, AzkarIconTokens.ADHKAR_EVENING,
+            AzkarIconTokens.ADHKAR_DAILY_AWRAAD, AzkarIconTokens.QURAN_MUSHAF,
+            AzkarIconTokens.PRAYER_TIMES, AzkarIconTokens.DAILY_PLAN,
+            AzkarIconTokens.WIDGETS_GALLERY, AzkarIconTokens.SETTINGS_DOWNLOADS,
+            AzkarIconTokens.PRAYER_FAJR, AzkarIconTokens.PRAYER_DHUHR,
+            AzkarIconTokens.PRAYER_ASR, AzkarIconTokens.PRAYER_MAGHRIB,
+            AzkarIconTokens.PRAYER_ISHA, AzkarIconTokens.PRAYER_SUNNAH,
+            AzkarIconTokens.PLAN_COMPLETED, AzkarIconTokens.PLAN_PROGRESS,
+            AzkarIconTokens.SETTINGS_GENERAL, AzkarIconTokens.SETTINGS_APPEARANCE,
+            AzkarIconTokens.SETTINGS_PRIVACY, AzkarIconTokens.SETTINGS_ACCESSIBILITY,
+            AzkarIconTokens.ACTION_SEARCH, AzkarIconTokens.ACTION_SHARE,
+            AzkarIconTokens.ACTION_DOWNLOAD
+        ))
     }
 
-    @Test fun completePackCatalogHasAllApprovedSemanticIcons() {
-        val expected = setOf(
-            "ic_adhkar_morning", "ic_adhkar_evening", "ic_adhkar_daily_awraad",
-            "ic_quran_mushaf", "ic_prayer_times", "ic_daily_plan", "ic_widgets_gallery",
-            "ic_settings_downloads", "ic_prayer_fajr", "ic_prayer_dhuhr", "ic_prayer_asr",
-            "ic_prayer_maghrib", "ic_prayer_isha", "ic_prayer_sunnah", "ic_plan_completed",
-            "ic_plan_progress", "ic_settings_general", "ic_settings_appearance",
-            "ic_settings_privacy", "ic_settings_accessibility", "ic_action_search",
-            "ic_action_share", "ic_action_download"
-        )
-        assertEquals(expected, AzkarIconCatalog.items.map { it.id }.toSet())
+    @Test fun eachIconHasThreeDistinctPackagedStyleResources() {
+        AzkarIconCatalog.items.forEach { spec ->
+            assertNotEquals("${spec.id}: line vs filled", spec.lineRes, spec.filledRes)
+            assertNotEquals("${spec.id}: line vs 3D", spec.lineRes, spec.subtle3dRes)
+            assertNotEquals("${spec.id}: filled vs 3D", spec.filledRes, spec.subtle3dRes)
+            assertEquals(spec.lineRes, resolveAzkarIconDrawable(spec.id, IconStyleOption.REFINED_LINE))
+            assertEquals(spec.filledRes, resolveAzkarIconDrawable(spec.id, IconStyleOption.FILLED))
+            assertEquals(spec.subtle3dRes, resolveAzkarIconDrawable(spec.id, IconStyleOption.SUBTLE_3D))
+        }
     }
 
     @Test fun everyCatalogIconResolvesAcrossAllGlobalStyles() {
@@ -30,20 +47,6 @@ class AzkarIconCatalogTest {
             IconStyleOption.values().forEach { style ->
                 assertNotNull("${spec.id} / $style", resolveAzkarIconDrawable(spec.id, style))
             }
-        }
-    }
-
-    @Test fun eachIconHasThreeDistinctPackagedStyleResources() {
-        AzkarIconCatalog.items.forEach { spec ->
-            val line = resolveAzkarIconDrawable(spec.id, IconStyleOption.REFINED_LINE)
-            val filled = resolveAzkarIconDrawable(spec.id, IconStyleOption.FILLED)
-            val threeD = resolveAzkarIconDrawable(spec.id, IconStyleOption.SUBTLE_3D)
-            assertNotNull(spec.id, line)
-            assertNotNull(spec.id, filled)
-            assertNotNull(spec.id, threeD)
-            assertNotEquals("${spec.id}: line vs filled", line, filled)
-            assertNotEquals("${spec.id}: line vs 3D", line, threeD)
-            assertNotEquals("${spec.id}: filled vs 3D", filled, threeD)
         }
     }
 
