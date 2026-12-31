@@ -157,6 +157,10 @@ fun QuranReaderSurface(
                             TextButton(onClick = onOpenDownloads) {
                                 Text("تنزيل النص", color = Color(0xFFE0C78F), fontSize = 9.sp)
                             }
+                        } else if (message.contains("ألوان الكلمات الصعبة تحتاج")) {
+                            TextButton(onClick = onOpenDownloads) {
+                                Text("تنزيل المعاني", color = Color(0xFFE0C78F), fontSize = 9.sp)
+                            }
                         }
                     }
                 }
