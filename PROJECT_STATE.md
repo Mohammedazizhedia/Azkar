@@ -858,3 +858,9 @@
 - The widget renderer now deduplicates resolved selections by canonical dhikr ID after loading current content, so overlapping saved groups cannot show the same dhikr twice in one counter card.
 - The first selected placement remains the counter identity; each unique dhikr retains its own stored counter. Blank legacy identities remain separate.
 - Added a domain regression test. Exact-main verification pending; no APK/emulator.
+
+
+## Daily Plan saved-group edit/reopen correction — 2026-12-31
+- Reopening an existing plan rule now restores its shared saved-group ID when all selected members belong to that same group.
+- The editor refreshes selected members from the current canonical group manager membership, so edits made to a saved group are reflected when the plan rule is reopened. A missing or partially resolvable group still fails closed rather than saving a partial link.
+- Added Compose instrumentation coverage for editing a saved group's membership and reopening the plan editor. Exact-main CI pending; instrumentation not executed on device; no APK/emulator.
