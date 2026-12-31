@@ -1,3 +1,9 @@
+## Widget counter atomic target protection — 2026-12-31
+- Replaced the widget's separate Daily Plan count-check/write sequence with an atomic `maxCount` guard inside `DailyPlanDhikrProgressStore.apply`, protected by the shared mutation lock.
+- Widget decrement now delegates the zero floor to the same atomic store operation rather than performing a stale pre-read.
+- Added a concurrent 40-action instrumentation regression test proving the active and cumulative plan counters stop at the configured target.
+- Exact-main verification is pending for this follow-up. No APK, no emulator, and no device acceptance.
+
 ## Widget counter — Daily Plan V2 Adhkar integration — 2026-12-31
 - Reused the existing `DHIKR_COUNTER` canvas element; no duplicate counter kind or parallel widget path was added.
 - Added a backward-compatible per-counter `useDailyPlanAdhkar` source flag. When enabled, the card reads the current operational day's OpenV2 Adhkar projection, resolves only verified V13 placement/canonical identities, and displays the target and date/context-scoped progress from `DailyPlanDhikrProgressStore`.
