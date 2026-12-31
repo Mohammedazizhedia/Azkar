@@ -316,17 +316,17 @@ class QuranStandaloneActivity : ComponentActivity() {
                 }
 
                 suspend fun analyzeTasmeeAttempt(attempt: QuranTasmeeAttempt) {
-                    val recording = attempt.privateRecordingLocation?.let(::File)
-                        ?: error("ملف التسجيل الخاص غير مرتبط بهذه الجلسة.")
-                    require(recording.isFile && recording.length() > 0L) {
-                        "ملف التسجيل غير موجود على هذا الجهاز. سجّل جلسة جديدة."
-                    }
-                    check(downloadRepository.isTasmeeAsrInstalled()) {
-                        "بيانات محرك التسميع غير مثبتة. افتح مركز التنزيل وثبّت الحزمة أولًا."
-                    }
                     isTasmeeRecognizing = true
                     tasmeeStatusMessage = "جارٍ تجهيز التسجيل وتشغيل التحليل الصوتي محليًا…"
                     try {
+                        val recording = attempt.privateRecordingLocation?.let(::File)
+                            ?: error("ملف التسجيل الخاص غير مرتبط بهذه الجلسة.")
+                        require(recording.isFile && recording.length() > 0L) {
+                            "ملف التسجيل غير موجود على هذا الجهاز. سجّل جلسة جديدة."
+                        }
+                        check(downloadRepository.isTasmeeAsrInstalled()) {
+                            "بيانات محرك التسميع غير مثبتة. افتح مركز التنزيل وثبّت الحزمة أولًا."
+                        }
                         val recognition = asrRecognitionService.recognize(recording)
                         host.studyRepository.saveTasmeeAttempt(
                             QuranTasmeeAttemptReviewMapper.apply(attempt, recognition)
