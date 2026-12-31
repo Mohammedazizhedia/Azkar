@@ -28,10 +28,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val ScreenInk = Color(0xFF101512)
-private val ScreenGold = Color(0xFFC6A66A)
-private val ScreenMuted = Color(0xFF9A9B91)
-private val ScreenPanel = Color(0xFF1B211D)
+private val ScreenInk get() = QuranVisualTokens.darkText
+private val ScreenGold get() = QuranVisualTokens.goldMuted
+private val ScreenMuted get() = Color(0xFFB5BDB6)
+private val ScreenPanel get() = QuranVisualTokens.darkSurface
 
 data class QuranPlanCardState(
     val id: String,
