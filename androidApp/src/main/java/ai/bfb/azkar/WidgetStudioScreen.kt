@@ -119,17 +119,6 @@ internal fun WidgetStudioScreen(
     var selectedTemplateCategory by remember { mutableStateOf("all") }
     var selectedTemplateId by remember { mutableStateOf<String?>("today-board") }
     val savedDhikrGroups = remember(context) { runCatching { SharedPreferencesUserDhikrGroupRepository(context.applicationContext).loadTree().groups }.getOrDefault(emptyList()) }
-    val independentThemeId = when (config?.theme) {
-        DashboardWidgetTheme.PEARL_SAGE -> ThemeId.PEARL_AND_SAGE
-        DashboardWidgetTheme.LIGHT, DashboardWidgetTheme.DARK, DashboardWidgetTheme.FOLLOW_APP, null -> ThemeId.OBSIDIAN_HALO
-        else -> runCatching { ThemeId.valueOf(requireNotNull(config).theme.name) }.getOrDefault(ThemeId.OBSIDIAN_HALO)
-    }
-    val independentThemeDark = when (config?.theme) {
-        DashboardWidgetTheme.LIGHT -> false
-        DashboardWidgetTheme.DARK -> true
-        else -> isDarkAppearance
-    }
-    val independentWidgetPalette = remember(independentThemeId, independentThemeDark) { AzkarVisualTokens.paletteFor(independentThemeId, independentThemeDark) }
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     val initialPrayerSettingsLoad = remember(prayerRepository) { runCatching { prayerRepository.load() } }
     val savedPrayerSettings = initialPrayerSettingsLoad.getOrNull()
@@ -218,6 +207,17 @@ internal fun WidgetStudioScreen(
             else selectedWidgetId?.let { initialConfigResult?.getOrNull() ?: DashboardWidgetConfig(appWidgetId = it).toCanvasComposition() }
         )
     }
+    val independentThemeId = when (config?.theme) {
+        DashboardWidgetTheme.PEARL_SAGE -> ThemeId.PEARL_AND_SAGE
+        DashboardWidgetTheme.LIGHT, DashboardWidgetTheme.DARK, DashboardWidgetTheme.FOLLOW_APP, null -> ThemeId.OBSIDIAN_HALO
+        else -> runCatching { ThemeId.valueOf(requireNotNull(config).theme.name) }.getOrDefault(ThemeId.OBSIDIAN_HALO)
+    }
+    val independentThemeDark = when (config?.theme) {
+        DashboardWidgetTheme.LIGHT -> false
+        DashboardWidgetTheme.DARK -> true
+        else -> isDarkAppearance
+    }
+    val independentWidgetPalette = remember(independentThemeId, independentThemeDark) { AzkarVisualTokens.paletteFor(independentThemeId, independentThemeDark) }
     val previewWidgetPalette = if (config?.followAppTheme != false) themePalette else independentWidgetPalette
     var selectedCanvasElementId by remember(selectedWidgetId) { mutableStateOf<String?>(null) }
     var canvasTextColorDraft by remember(selectedCanvasElementId) { mutableStateOf("") }
@@ -731,7 +731,7 @@ internal fun WidgetStudioScreen(
                         }
                         Spacer(Modifier.height(10.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = config!!.followAppTheme, onCheckedChange = { config = config!!.copy(followAppTheme = it) })
+                            Checkbox(checked = config!!.followAppTheme, onCheckedChange = { enabled -> config = config!!.copy(followAppTheme = enabled, theme = if (!enabled && config!!.theme == DashboardWidgetTheme.FOLLOW_APP) DashboardWidgetTheme.OBSIDIAN_HALO else config!!.theme) })
                             Column(Modifier.weight(1f)) {
                                 Text("استخدام ثيم التطبيق للويدجت", color = text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                                 Text(if (config!!.followAppTheme) "مفعّل افتراضيًا: تتبع الويدجت الثيم وألوانه المخصصة." else "متوقف: تستخدم الويدجت ألوانها المستقلة مع بقاء تخصيصات عناصرها محفوظة.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
