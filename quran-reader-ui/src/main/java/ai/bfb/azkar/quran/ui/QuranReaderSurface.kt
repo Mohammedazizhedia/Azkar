@@ -110,19 +110,19 @@ fun QuranReaderSurface(
         }
     }
     BackHandler(enabled = appearance.presentationStage > 0) { handleReaderBack() }
-    Surface(modifier = modifier.fillMaxSize(), color = Color(0xFF101512)) {
+    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
                 if (appearance.presentationStage < 2) {
                     Row(
-                        Modifier.fillMaxWidth().background(Color(0xFF123D32))
+                        Modifier.fillMaxWidth().background(QuranVisualTokens.emeraldDeep)
                             .padding(horizontal = 10.dp, vertical = if (appearance.presentationStage == 1) 3.dp else 7.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        TextButton(onClick = handleReaderBack) { Text("رجوع", color = Color(0xFFC6A66A), fontSize = 10.sp) }
+                        TextButton(onClick = handleReaderBack) { Text("رجوع", color = QuranVisualTokens.goldMuted, fontSize = 10.sp) }
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("القرآن الكريم", color = Color(0xFFC6A66A), fontSize = 9.sp)
+                            Text("القرآن الكريم", color = QuranVisualTokens.goldMuted, fontSize = 9.sp)
                             Text(page.surahName, color = Color(0xFFFFF9F0), fontSize = if (appearance.presentationStage == 1) 12.sp else 15.sp)
                             Text(
                                 when {
@@ -136,50 +136,50 @@ fun QuranReaderSurface(
                             )
                         }
                         if (appearance.presentationStage == 0) {
-                            TextButton(onClick = onOpenSearch) { Text("بحث", color = Color(0xFFC6A66A), fontSize = 10.sp) }
+                            TextButton(onClick = onOpenSearch) { Text("بحث", color = QuranVisualTokens.goldMuted, fontSize = 10.sp) }
                         }
-                        TextButton(onClick = { settingsOpen = true }) { Text("إعدادات", color = Color(0xFFC6A66A), fontSize = 10.sp) }
+                        TextButton(onClick = { settingsOpen = true }) { Text("إعدادات", color = QuranVisualTokens.goldMuted, fontSize = 10.sp) }
                     }
                 }
                 if (appearance.presentationStage < 2) statusMessage?.let { message ->
                     Row(
-                        modifier = Modifier.fillMaxWidth().background(Color(0xFF332B1B))
+                        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant)
                             .padding(horizontal = 10.dp, vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             message,
                             modifier = Modifier.weight(1f).padding(vertical = 4.dp),
-                            color = Color(0xFFE0C78F),
+                            color = QuranVisualTokens.goldMuted,
                             fontSize = 9.sp,
                             maxLines = 2
                         )
                         if (message.contains("صفحات مصحف المدينة غير مثبتة أو تالفة")) {
                             TextButton(onClick = onOpenDownloads) {
-                                Text("تنزيل الصفحات", color = Color(0xFFE0C78F), fontSize = 9.sp)
+                                Text("تنزيل الصفحات", color = QuranVisualTokens.goldMuted, fontSize = 9.sp)
                             }
                         } else if (message.contains("النص القرآني العثماني غير مثبت")) {
                             TextButton(onClick = onOpenDownloads) {
-                                Text("تنزيل النص", color = Color(0xFFE0C78F), fontSize = 9.sp)
+                                Text("تنزيل النص", color = QuranVisualTokens.goldMuted, fontSize = 9.sp)
                             }
                         } else if (message.contains("ألوان الكلمات الصعبة تحتاج")) {
                             TextButton(onClick = onOpenDownloads) {
-                                Text("تنزيل المعاني", color = Color(0xFFE0C78F), fontSize = 9.sp)
+                                Text("تنزيل المعاني", color = QuranVisualTokens.goldMuted, fontSize = 9.sp)
                             }
                         }
                     }
                 }
                 if (appearance.presentationStage == 0) {
                     Row(
-                        Modifier.fillMaxWidth().background(Color(0xFF1B211D)).padding(horizontal = 8.dp, vertical = 2.dp),
+                        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(horizontal = 8.dp, vertical = 2.dp),
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TextButton(onClick = onOpenBookmarkLibrary) { Text("المحفوظات", color = Color(0xFFE0C78F), fontSize = 10.sp) }
-                        TextButton(onClick = onOpenTafsir) { Text("التفسير", color = Color(0xFFE0C78F), fontSize = 10.sp) }
-                        TextButton(onClick = onOpenRecitations) { Text("القراء", color = Color(0xFFE0C78F), fontSize = 10.sp) }
-                        TextButton(onClick = onOpenDownloads) { Text("التنزيلات", color = Color(0xFFE0C78F), fontSize = 10.sp) }
-                        TextButton(onClick = onOpenTasmee) { Text("التسميع", color = Color(0xFFE0C78F), fontSize = 10.sp) }
+                        TextButton(onClick = onOpenBookmarkLibrary) { Text("المحفوظات", color = QuranVisualTokens.goldMuted, fontSize = 10.sp) }
+                        TextButton(onClick = onOpenTafsir) { Text("التفسير", color = QuranVisualTokens.goldMuted, fontSize = 10.sp) }
+                        TextButton(onClick = onOpenRecitations) { Text("القراء", color = QuranVisualTokens.goldMuted, fontSize = 10.sp) }
+                        TextButton(onClick = onOpenDownloads) { Text("التنزيلات", color = QuranVisualTokens.goldMuted, fontSize = 10.sp) }
+                        TextButton(onClick = onOpenTasmee) { Text("التسميع", color = QuranVisualTokens.goldMuted, fontSize = 10.sp) }
                     }
                 }
                 BoxedReaderPage(
@@ -196,7 +196,7 @@ fun QuranReaderSurface(
                 if (appearance.presentationStage < 2) {
                     HorizontalDivider(color = Color(0xFF665638).copy(alpha = .6f))
                     Row(
-                        Modifier.fillMaxWidth().background(Color(0xFF171E19))
+                        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
                             .padding(horizontal = 8.dp, vertical = if (appearance.presentationStage == 1) 1.dp else 5.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -205,20 +205,20 @@ fun QuranReaderSurface(
                             Text("مصحف المدينة • حفص", color = Color(0xFFB7B7A9), fontSize = 9.sp)
                         }
                         TextButton(onClick = onOpenPagePicker) {
-                            Text("صفحة ${page.pageNumber} / 604", color = Color(0xFFC6A66A), fontSize = 10.sp)
+                            Text("صفحة ${page.pageNumber} / 604", color = QuranVisualTokens.goldMuted, fontSize = 10.sp)
                         }
                         if (appearance.presentationStage == 0 && onSaveBookmark != null) {
-                            TextButton(onClick = onSaveBookmark) { Text("حفظ", color = Color(0xFFE0C78F), fontSize = 8.sp) }
+                            TextButton(onClick = onSaveBookmark) { Text("حفظ", color = QuranVisualTokens.goldMuted, fontSize = 8.sp) }
                         }
                         if (appearance.presentationStage == 0 && onSaveNote != null) {
-                            TextButton(onClick = onSaveNote) { Text("ملاحظة", color = Color(0xFFE0C78F), fontSize = 8.sp) }
+                            TextButton(onClick = onSaveNote) { Text("ملاحظة", color = QuranVisualTokens.goldMuted, fontSize = 8.sp) }
                         }
                         if (appearance.presentationStage == 0 && onMarkPageRead != null) {
                             TextButton(onClick = onMarkPageRead) { Text("تمت القراءة", color = Color(0xFFB8D1A2), fontSize = 8.sp) }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
-                            TextButton(onClick = { onPageSwipe(-1) }) { Text("السابق", color = Color(0xFFE0C78F), fontSize = 9.sp) }
-                            TextButton(onClick = { onPageSwipe(1) }) { Text("التالي", color = Color(0xFFE0C78F), fontSize = 9.sp) }
+                            TextButton(onClick = { onPageSwipe(-1) }) { Text("السابق", color = QuranVisualTokens.goldMuted, fontSize = 9.sp) }
+                            TextButton(onClick = { onPageSwipe(1) }) { Text("التالي", color = QuranVisualTokens.goldMuted, fontSize = 9.sp) }
                         }
                     }
                 }
@@ -230,10 +230,10 @@ fun QuranReaderSurface(
                         .padding(horizontal = 3.dp, vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TextButton(onClick = handleReaderBack) { Text("رجوع", color = Color(0xFFE0C78F), fontSize = 10.sp) }
-                    TextButton(onClick = onOpenPagePicker) { Text("${page.pageNumber}/604", color = Color(0xFFE0C78F), fontSize = 10.sp) }
-                    TextButton(onClick = { settingsOpen = true }) { Text("إعدادات", color = Color(0xFFE0C78F), fontSize = 10.sp) }
-                    TextButton(onClick = onOpenSearch) { Text("بحث", color = Color(0xFFE0C78F), fontSize = 10.sp) }
+                    TextButton(onClick = handleReaderBack) { Text("رجوع", color = QuranVisualTokens.goldMuted, fontSize = 10.sp) }
+                    TextButton(onClick = onOpenPagePicker) { Text("${page.pageNumber}/604", color = QuranVisualTokens.goldMuted, fontSize = 10.sp) }
+                    TextButton(onClick = { settingsOpen = true }) { Text("إعدادات", color = QuranVisualTokens.goldMuted, fontSize = 10.sp) }
+                    TextButton(onClick = onOpenSearch) { Text("بحث", color = QuranVisualTokens.goldMuted, fontSize = 10.sp) }
                 }
             }
         }
@@ -242,8 +242,8 @@ fun QuranReaderSurface(
     if (settingsOpen) {
         AlertDialog(
             onDismissRequest = { settingsOpen = false },
-            containerColor = Color(0xFF1B211D),
-            title = { Text("إعدادات عرض المصحف", color = Color(0xFFE0C78F)) },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("إعدادات عرض المصحف", color = QuranVisualTokens.goldMuted) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text("مساحة الصفحة", color = Color.White, fontSize = 12.sp)
@@ -260,7 +260,7 @@ fun QuranReaderSurface(
                         onAppearanceChange(appearance.copy(tajweedEnabled = it))
                     }
                     if (appearance.tajweedEnabled && page.tajweedSchemeBytes == null) {
-                        Text("بيانات التجويد غير مثبتة أو تعذر قراءتها.", color = Color(0xFFE0C78F), fontSize = 10.sp)
+                        Text("بيانات التجويد غير مثبتة أو تعذر قراءتها.", color = QuranVisualTokens.goldMuted, fontSize = 10.sp)
                         OutlinedButton(onClick = onRequestTajweedDownload) {
                             Text("إعادة تنزيل بيانات التجويد", fontSize = 10.sp)
                         }
@@ -272,14 +272,14 @@ fun QuranReaderSurface(
                         onAppearanceChange(appearance.copy(ornamentsEnabled = it))
                     }
                     if (page.ornamentsBytes == null) {
-                        Text("الإطار الخارجي وزخارف رؤوس السور تحتاج الحزمة الإضافية؛ يظل إطار اسم السورة الأصلي ظاهرًا.", color = Color(0xFFE0C78F), fontSize = 10.sp)
+                        Text("الإطار الخارجي وزخارف رؤوس السور تحتاج الحزمة الإضافية؛ يظل إطار اسم السورة الأصلي ظاهرًا.", color = QuranVisualTokens.goldMuted, fontSize = 10.sp)
                         OutlinedButton(onClick = onRequestOrnamentsDownload) {
                             Text("تنزيل زخارف ورؤوس السور", fontSize = 10.sp)
                         }
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { settingsOpen = false }) { Text("تم", color = Color(0xFFC6A66A)) } }
+            confirmButton = { TextButton(onClick = { settingsOpen = false }) { Text("تم", color = QuranVisualTokens.goldMuted) } }
         )
     }
 }
