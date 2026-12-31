@@ -18,6 +18,29 @@ class QuranWsHafsTextSourceTest {
     }
 
     @Test
+    fun madinahPageMetadataUsesTheExistingPrintedPageMap() {
+        assertEquals("الفاتحة", QuranWsHafsTextSource.surahArabicName(1))
+        assertEquals(1, QuranWsHafsTextSource.surahNumberForPage(1))
+        assertEquals(2, QuranWsHafsTextSource.surahNumberForPage(2))
+        assertEquals(3, QuranWsHafsTextSource.surahNumberForPage(50))
+        assertEquals(114, QuranWsHafsTextSource.surahNumberForPage(604))
+        assertEquals("الناس", QuranWsHafsTextSource.surahArabicName(114))
+        assertEquals(1, QuranWsHafsTextSource.juzNumberForPage(1))
+        assertEquals(2, QuranWsHafsTextSource.juzNumberForPage(22))
+        assertEquals(30, QuranWsHafsTextSource.juzNumberForPage(582))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsInvalidSurahForMadinahHeader() {
+        QuranWsHafsTextSource.surahArabicName(115)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsInvalidPageForMadinahHeader() {
+        QuranWsHafsTextSource.juzNumberForPage(605)
+    }
+
+    @Test
     fun finalSurahHasSixAyahs() {
         assertEquals(6, QuranWsHafsTextSource.surahAyahCount(114))
     }
