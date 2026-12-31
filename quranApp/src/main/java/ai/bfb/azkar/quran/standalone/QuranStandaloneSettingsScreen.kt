@@ -76,6 +76,14 @@ fun QuranStandaloneSettingsScreen(
                     }
                 }
             }
+            Text("مستوى تكبير النص", color = Color(0xFFE7E0D1), fontSize = 14.sp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                listOf("الأصل", "١", "٢", "٣", "٤").forEachIndexed { index, label ->
+                    TextButton(onClick = { update(appearance.copy(zoomStep = index)) }) {
+                        Text(label, color = if (appearance.zoomStep == index) Color(0xFFE0C78F) else Color(0xFFB8B7AB))
+                    }
+                }
+            }
             SettingSwitch("إظهار ألوان التجويد", appearance.tajweedEnabled) {
                 update(appearance.copy(tajweedEnabled = it))
             }
