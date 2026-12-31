@@ -1,3 +1,8 @@
+## 2026-12-31 — Quran vector icon foundation
+- Replaced text-glyph values in the existing `QuranIcons` catalog with stable semantic IDs and added one theme-tinted Compose vector renderer; no new icon dependency or parallel catalog.
+- Migrated the standalone home, center dashboard, and center overview icon call sites to the shared vector renderer. Mushaf page artwork and Quran text rendering remain untouched.
+- Exact-head Kotlin, unit tests, Android test compilation, and lint are pending for this icon migration. No APK, emulator, or merge to `main`.
+
 ## 2026-12-31 — Unified multi-theme and semantic UI pass
 - Confirmed one persisted `QuranAppTheme` / `QuranThemePalette` governs the standalone Quran app: 16 theme families, each with System / Light / Dark modes.
 - Added centralized semantic success, warning, and danger colors to the shared palette; Tasmee status and reader completion states now follow the selected light/dark contrast instead of fixed hex colors.
