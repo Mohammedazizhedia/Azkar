@@ -943,3 +943,14 @@
 - [x] The action writes the target count through the existing counter gateway, records the full delta once, refreshes linked widgets, and keeps the existing undo and completion-behavior rules. Old card layout uses the same action; focus-mode layout remains unchanged.
 - [ ] [verify] Run unit tests, Android test compilation, Kotlin debug/release compilation, and lint on exact main. No APK or emulator.
 - Build 48/APK remains frozen until Widget Factory acceptance is complete.
+
+
+## Home routing and saved-group reset — 2026-12-31
+- [x] Keep V13 top-level collection identity distinct from the nested section/category ID.
+- [x] Route Home morning/evening/after-prayer shortcuts and category-based browsing through the combined collection matcher.
+- [x] Allow saved user groups to enter and consume the completed-list reset queue through canonical group membership.
+- [x] Add regression tests for morning/evening V13 section routing.
+- [ ] Review Daily Plan group linking end-to-end against the single canonical group manager; prove saved and edited membership, persistence, reopen, and progress context.
+- [ ] Finish missing Widget Studio settings and multi-group selection/rendering for one adhkar card.
+- [ ] Validate group hide/restore and counter reset on exit/re-entry, including user groups and custom groups.
+- [ ] Run exact-main verification after all blockers are fixed. Do not build APK before closure.
