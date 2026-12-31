@@ -267,7 +267,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                         val pinned = downloadRepository.pinnedContentPackages()
                         val installed = withContext(Dispatchers.IO) {
                             items.associate { it.packageId to downloadRepository.isInstalled(it) } +
-                                pinned.associate { it.packageId to downloadRepository.isPinnedContentInstalled(it.packageId) } +
+                                pinned.associate { "pinned:${it.packageId}" to downloadRepository.isPinnedContentInstalled(it.packageId) } +
                                 (QuranTasmeeAsrPackageContract.PACKAGE_ID to downloadRepository.isTasmeeAsrInstalled())
                         }
                         downloadCatalog = items
@@ -285,7 +285,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                     val pinned = downloadRepository.pinnedContentPackages()
                     val snapshot = withContext(Dispatchers.IO) {
                         val work = items.associate { it.packageId to downloadRepository.workInfo(it) } +
-                            pinned.associate { it.packageId to downloadRepository.pinnedContentWorkInfo(it.packageId) } +
+                            pinned.associate { "pinned:${it.packageId}" to downloadRepository.pinnedContentWorkInfo(it.packageId) } +
                             (QuranTasmeeAsrPackageContract.PACKAGE_ID to downloadRepository.tasmeeAsrWorkInfo())
                         val installed = items.associate { it.packageId to downloadRepository.isInstalled(it) } +
                             pinned.associate { it.packageId to downloadRepository.isPinnedContentInstalled(it.packageId) } +
@@ -814,14 +814,17 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         pinned = false
                                     ))
                                 }
-                                pinnedPackages.filterNot { pinned -> downloadCatalog.any { it.packageId == pinned.packageId } }.forEach { item ->
-                                    val work = downloadWorkInfos[item.packageId]
+                                pinnedPackages.filterNot { pinned ->
+                                    downloadCatalog.any { it.packageId == pinned.packageId && it.category == pinned.category }
+                                }.forEach { item ->
+                                    val entryId = "pinned:${item.packageId}"
+                                    val work = downloadWorkInfos[entryId]
                                     val state = work?.state
-                                    val installed = installedPackages[item.packageId] == true
+                                    val installed = installedPackages[entryId] == true
                                     val downloading = state == WorkInfo.State.ENQUEUED || state == WorkInfo.State.RUNNING || state == WorkInfo.State.BLOCKED
                                     val progressValue = work?.progress?.getInt("download_progress", -1)?.takeIf { it >= 0 }
                                     add(QuranStandaloneDownloadEntry(
-                                        id = item.packageId,
+                                        id = entryId,
                                         title = item.title,
                                         source = item.sourceEdition,
                                         coverage = item.coverageLabel,
@@ -837,8 +840,11 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         installed = installed,
                                         downloading = downloading,
                                         canDownload = !installed && !downloading,
+                                        // Word meanings are stored in the same verified archive as the Uthmani text.
+                                        // Removing this row must not accidentally remove the text package too.
                                         canRemove = item.category == "tafsir",
-                                        pinned = true
+                                        pinned = true,
+                                        packageId = item.packageId
                                     ))
                                 }
                                 if (downloadCatalog.none { it.category.contains("translation", ignoreCase = true) || it.packageId.contains("translation", ignoreCase = true) }) {
@@ -921,7 +927,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         runCatching {
                                             when {
                                                 entry.id == QuranTasmeeAsrPackageContract.PACKAGE_ID -> downloadRepository.enqueueTasmeeAsr()
-                                                entry.pinned -> downloadRepository.enqueuePinnedContent(entry.id)
+                                                entry.pinned -> downloadRepository.enqueuePinnedContent(entry.packageId)
                                                 else -> downloadCatalog.firstOrNull { it.packageId == entry.id }?.let { downloadRepository.enqueue(it) }
                                             }
                                                 ?: error("الحزمة لم تعد موجودة في الكتالوج الحالي.")
@@ -934,7 +940,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     scope.launch(Dispatchers.IO) {
                                         when {
                                             entry.id == QuranTasmeeAsrPackageContract.PACKAGE_ID -> downloadRepository.cancelTasmeeAsr()
-                                            entry.pinned -> downloadRepository.cancelPinnedContent(entry.id)
+                                            entry.pinned -> downloadRepository.cancelPinnedContent(entry.packageId)
                                             else -> downloadCatalog.firstOrNull { it.packageId == entry.id }?.let { downloadRepository.cancel(it) }
                                         }
                                         refreshDownloadWorkInfo()
@@ -948,7 +954,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                                     asrRecognitionService.close()
                                                     downloadRepository.removeTasmeeAsr()
                                                 }
-                                                entry.pinned -> downloadRepository.removePinnedTafsir(entry.id)
+                                                entry.pinned -> downloadRepository.removePinnedTafsir(entry.packageId)
                                                 else -> downloadCatalog.firstOrNull { it.packageId == entry.id }?.let { downloadRepository.remove(it) }
                                             }
                                                 ?: error("الحزمة لم تعد موجودة في الكتالوج الحالي.")
