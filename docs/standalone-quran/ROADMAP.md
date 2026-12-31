@@ -664,3 +664,15 @@
 - [ ] Device-check ornaments, Tajweed colors, difficult-word colors and ASR session creation on the Huawei MatePad after a new APK is explicitly requested.
 
 No APK, emulator, or device acceptance is part of this pass.
+
+
+## Pass 105 — reader reliability follow-up (2026-12-31)
+- [x] Remove the viewport-sized bitmap border overlay and let the existing QVP/QVO ornament engine place the selected Madinah page frame in native page geometry.
+- [x] Keep the page frame out of Focus mode and preserve native surah-frame fallback if QVO dressing is unavailable.
+- [x] Show a precise reader status when the Quranics V5 difficult-word data is not installed; point to the exact optional package in Downloads.
+- [x] Clarify the missing Tanzil Uthmani corpus state independently of the QVP page archive.
+- [ ] Verify exact-head Kotlin unit tests, Android test compilation, Kotlin compilation and lint.
+- [ ] Finish the full ONNX-loader ARM64 runtime AAR build; verify AAR contents, exact size and SHA-256.
+- [ ] Update the pinned runtime dependency only after the new AAR is published and verified.
+- [ ] Rebuild a standalone APK only when explicitly requested; then device-check the ornament alignment, Uthmani corpus, Tajweed and difficult-word colors on Huawei MatePad.
+- No emulator, APK, or merge to main.
