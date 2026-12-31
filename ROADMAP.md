@@ -1,3 +1,15 @@
+## Emerald Sanctuary settings/icon pack integration — 2026-12-31
+- [x] Compare the supplied pack with the current settings, downloads, widget, icon, and resource architecture before adding code.
+- [x] Confirm global appearance, icon style, theme palettes, accessibility/typography, and home appearance already live in AppSettings and the existing settings repository.
+- [x] Confirm the current icon catalog/resolver and existing VectorDrawable resources; avoid adding duplicate catalog/resolver paths or references to nonexistent drawable resources.
+- [x] Reject the sample fake download queue and side-channel widget sync as production implementations; keep Quran WorkManager downloads and native widget refresh as canonical paths.
+- [x] Fix Home dashboard references to appSettings.iconStyle outside its scope by using the already-passed iconStyle parameter.
+- [ ] Exact-main unit tests, Android test compilation, Kotlin debug/release compilation, and lint.
+- [ ] Implement a complete AppSettings backup/import codec with round-trip and malformed-input tests.
+- [ ] Plan and test a lossless SharedPreferences-to-DataStore migration across all existing settings keys before switching the active repository.
+- [ ] Extend icon catalog coverage only for drawable assets that actually exist; test uniqueness and style fallback.
+- No APK or emulator.
+
 ## Widget verification follow-up — 2026-12-31
 - [x] Inspect failed exact-main run `52968327053`; the Kotlin errors were in Home dashboard icon-style plumbing (`appSettings` out of scope, extra arguments to `DeepObsidianHomeActionCard`, and local `vector` declared after its use), not in the Daily Plan counter ledger.
 - [x] Pass the persisted global icon style through `HomeDashboardScreen` and `DeepObsidianHomeActionCard`; declare the semantic vector before the local composable uses it.

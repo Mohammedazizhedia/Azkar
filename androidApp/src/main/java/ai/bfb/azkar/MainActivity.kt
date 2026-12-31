@@ -9631,7 +9631,7 @@ private fun HomeDashboardScreen(
                     cardStyle = homeCardStyle,
                     globalCardOpacity = homeCardOpacity,
                     homeFontWeight = homeFontWeight,
-                    cardOverride = homeCardOverrides["morning"], iconStyle = appSettings.iconStyle
+                    cardOverride = homeCardOverrides["morning"], iconStyle = iconStyle
                 )
                 DeepObsidianHomeProgressCard(
                     modifier = Modifier.weight(1f),
@@ -9649,7 +9649,7 @@ private fun HomeDashboardScreen(
                     cardStyle = homeCardStyle,
                     globalCardOpacity = homeCardOpacity,
                     homeFontWeight = homeFontWeight,
-                    cardOverride = homeCardOverrides["evening"], iconStyle = appSettings.iconStyle
+                    cardOverride = homeCardOverrides["evening"], iconStyle = iconStyle
                 )
             }
 
@@ -9696,7 +9696,7 @@ private fun HomeDashboardScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(shape = RoundedCornerShape(12.dp), color = cardAccentFor("today_plan").copy(alpha = .12f)) {
                             Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
-                                HomeDashboardSemanticIcon(AzkarIconKind.PLAN, cardAccentFor("today_plan"), homeIconFamily, glassIconScale, appSettings.iconStyle)
+                                HomeDashboardSemanticIcon(AzkarIconKind.PLAN, cardAccentFor("today_plan"), homeIconFamily, glassIconScale, iconStyle)
                             }
                         }
                         Spacer(Modifier.width(10.dp))
@@ -9734,12 +9734,12 @@ private fun HomeDashboardScreen(
 
             Text("مكتبتك وأدواتك", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DeepObsidianHomeActionCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["after_prayer"], appSettings.iconStyle)
-                DeepObsidianHomeActionCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["favorites"], appSettings.iconStyle)
+                DeepObsidianHomeActionCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["after_prayer"], iconStyle)
+                DeepObsidianHomeActionCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["favorites"], iconStyle)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DeepObsidianHomeActionCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["widgets"], appSettings.iconStyle)
-                DeepObsidianHomeActionCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["settings"], appSettings.iconStyle)
+                DeepObsidianHomeActionCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["widgets"], iconStyle)
+                DeepObsidianHomeActionCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["settings"], iconStyle)
             }
         }
         }

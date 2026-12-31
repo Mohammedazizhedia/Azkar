@@ -1,3 +1,9 @@
+## Emerald Sanctuary settings/icon pack audit and compile correction — 2026-12-31
+- Audited the supplied pack against the actual main architecture before integration. Existing AppSettings already owns global appearance, icon style, theme palettes, typography/accessibility, and home appearance; SharedPreferencesSettingsRepository is the active persistence adapter. Existing icon catalog, resolver, VectorDrawable assets, Quran download center, and native widget provider are already present.
+- Did not add a second Settings contract, unused Compose entry point, fake DownloadManager queue, or a parallel widget-sync preferences channel. The supplied sample download controller reports synthetic progress and its reset/cache behavior is not safe to adopt as production code. A DataStore migration must preserve the full existing AppSettings schema and be wired to all current readers/writers before replacing the active store.
+- Fixed the exact-main Kotlin compile blocker: HomeDashboardScreen already receives persisted iconStyle, but its body incorrectly referenced appSettings outside MainActivity scope. All such body references now use the existing parameter; no settings behavior or persisted values changed.
+- Exact-main verification is queued by this [verify] commit. No APK and no emulator.
+
 ## Verification trigger — widget atomic counter guard and compile fix — 2026-12-31
 - Run exact-main Kotlin compilation, unit tests, Android test compilation, and lint. Verify only; no APK and no emulator.
 

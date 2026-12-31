@@ -1,3 +1,9 @@
+## Unreleased — Emerald Sanctuary pack audit and Home icon-style compile fix
+- Audited the supplied settings/icons pack against the existing AppSettings, SharedPreferences repository, Quran download workers, widget provider, icon catalog, and drawable resources.
+- Avoided introducing duplicate settings models, an unconnected settings screen, synthetic download progress, or a second widget-sync store.
+- Fixed Home dashboard compile errors by using the existing persisted iconStyle parameter instead of out-of-scope appSettings references.
+- Exact-main verification pending. No APK or emulator.
+
 ## Unreleased — Widget verification compile blocker correction
 - Corrected Home dashboard icon-style parameter propagation and local icon-vector declaration discovered by exact-main Kotlin compilation. This was separate from the Daily Plan counter ledger change.
 - Re-verification of the atomic Daily Plan widget target guard is pending. No APK or emulator.
