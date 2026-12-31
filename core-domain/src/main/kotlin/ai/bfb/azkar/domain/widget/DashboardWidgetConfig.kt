@@ -59,6 +59,8 @@ data class WidgetCanvasElement(
     val text: String? = null,
     val contentId: String? = null,
     val linkedPlacementId: String? = null,
+    /** Multiple independent adhkar counters may be attached to one widget card. */
+    val linkedPlacementIds: List<String> = linkedPlacementId?.let(::listOf).orEmpty(),
     val arabicFontFamily: String? = null,
     val latinFontFamily: String? = null,
     val fontSizeSp: Int = 16,
@@ -76,6 +78,7 @@ data class WidgetCanvasElement(
         require(text == null || text.length <= 10_000) { "canvas element text is too long" }
         require(contentId == null || contentId.isNotBlank())
         require(linkedPlacementId == null || linkedPlacementId.isNotBlank())
+        require(linkedPlacementIds.size <= 80 && linkedPlacementIds.all { it.isNotBlank() } && linkedPlacementIds.distinct().size == linkedPlacementIds.size)
         require(arabicFontFamily == null || arabicFontFamily.isNotBlank())
         require(latinFontFamily == null || latinFontFamily.isNotBlank())
         require(fontSizeSp in 8..64) { "font size must be between 8 and 64 sp" }
