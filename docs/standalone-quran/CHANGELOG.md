@@ -422,3 +422,9 @@
 - Follow-up CI for the settings cleanup is required. Reader scale, frame/header composition, Uthmani package installation and Tasmee inference remain physical-device acceptance items. No APK/emulator.
 
 - Exact-head no-APK verification requested for Pass 101 flat-settings cleanup; APK and emulator jobs remain intentionally disabled.
+
+## 2026-12-31 — Pass 102: reader zoom correction and CI
+- Changed the existing QVP page surface to STEPPED zoom and wired the four settings levels: printed/original, 1, 2 and 3.
+- Fixed the last-step off-by-one caused by QVP exposing additional zoom steps separately from the printed step.
+- Exact-head validation run 52959184894 passed source/package checks, unit tests, Android test compilation, Kotlin compilation and lint on commit 3aeed58d72493bed78148e3693a55b4c01c62b25.
+- Requested standalone debug APK build next. No emulator, physical-device acceptance or merge to main is claimed.
