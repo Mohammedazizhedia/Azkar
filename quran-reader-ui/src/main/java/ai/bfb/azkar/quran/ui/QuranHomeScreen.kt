@@ -94,7 +94,7 @@ fun QuranHomeScreen(
                             Text("متابعة المصحف", color = MaterialTheme.colorScheme.onPrimary, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                             Text("افتح آخر موضع قراءة أو ابدأ التصفح", color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .82f), fontSize = 12.sp)
                         }
-                        Text(QuranIcons.Mushaf, color = QuranVisualTokens.gold, fontSize = 42.sp)
+                        QuranVectorIcon(QuranIcons.Mushaf, tint = QuranVisualTokens.gold, size = 44.dp)
                     }
                 }
                 Spacer(Modifier.height(18.dp))
@@ -117,8 +117,7 @@ fun QuranHomeScreen(
                             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                         ) {
                             Column(Modifier.fillMaxSize().padding(13.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                                Text(center.symbol, color = MaterialTheme.colorScheme.secondary,
-                                    fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                                QuranVectorIcon(center.symbol, tint = MaterialTheme.colorScheme.secondary, size = 27.dp)
                                 Column {
                                     Text(center.title, color = MaterialTheme.colorScheme.onSurface,
                                         fontSize = 15.sp, fontWeight = FontWeight.Bold)
@@ -147,8 +146,14 @@ fun QuranCenterOverviewScreen(
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
-                Text("${QuranIcons.Back}  رجوع", modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp),
-                    color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Row(
+                    modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    QuranVectorIcon(QuranIcons.Back, tint = MaterialTheme.colorScheme.primary, size = 18.dp)
+                    Text("رجوع", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                }
                 Spacer(Modifier.height(12.dp))
                 Text(center.title, fontSize = 26.sp, fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary)
