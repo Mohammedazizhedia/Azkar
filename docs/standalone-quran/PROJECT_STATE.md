@@ -628,3 +628,12 @@
 - Clarified the missing Uthmani corpus message when the page archive is present but the Tanzil text package is not installed.
 - ASR: the old 2,014,268-byte minimal AAR remains the app's current pin and is not accepted as the fixed runtime. The audit workflow now triggers on ASR app integration changes and is being rerun to build the full ONNX loader with model-reduced ARM64 kernels. Do not update the app pin until the new AAR artifact's exact size, SHA-256 and contents are verified.
 - CI for the reader/UI changes is requested on exact HEAD. No APK, emulator, or device acceptance is claimed.
+
+
+## Pass 106 — optional reader asset activation and retry UX (2026-12-31)
+- Reader settings now expose a direct retry action for Tajweed data when Tajweed is enabled but the installed scheme cannot be read; the action reuses the existing consent-confirmed install path.
+- The reader status row now offers direct navigation to Downloads for missing Quranics V5 difficult-word data as well as missing Tanzil Uthmani text.
+- The optional asset states remain explicit: Tajweed and QVO ornaments are never downloaded automatically, and their existing confirmation dialog remains the only install entry point.
+- The QVP-native page frame is used instead of a viewport-scaled bitmap overlay; the settings copy now accurately explains the fallback when the ornament package is absent.
+- ASR full-loader AAR rebuild is being retried after a cancelled build step. The app pin is intentionally unchanged until the replacement artifact is published and independently verified.
+- Exact-head verification is pending; no APK, emulator, or device acceptance is claimed.
