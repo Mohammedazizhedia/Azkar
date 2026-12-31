@@ -206,3 +206,14 @@
 - The first offline-package verification correctly validated ZIP size, members, manifest, both payload SHA-256 pins, and Quran structure, but exposed an overly specific wording assumption in the license-text check.
 - The validator now requires a non-empty bundled license notice and verifies the exact pinned source and license identifiers in the manifest; it does not assume a particular sentence or URL formatting inside the notice.
 - Re-running exact-head CI before closing this change.
+
+
+## 2026-12-31 — Unified versioning and stable signing policy
+- Both Android application modules read the same repository-root `VERSION` and `BUILD_NUMBER`; current values remain `13.0.0` and `41`. No independent module version counters are introduced.
+- The standalone Quran module now uses the same `AZKAR_DEBUG_KEYSTORE_*` and `AZKAR_KEYSTORE_*` credential contract as the main Azkar module.
+- Debug and Release are separate install tracks with stable package IDs: Debug uses the `.debug` suffix; Release uses the base application ID. Each track must retain its own signing certificate across updates.
+- CI now refuses to package Debug/Release APKs if the corresponding complete signing credentials are absent, preventing a silently generated runner-specific certificate from being distributed.
+- The repository does not expose private GitHub Secret values or the keystore itself; the configured secret fingerprint still needs verification against the previously installed APK certificate before claiming upgrade compatibility.
+- Tasmee ORT v1.28.0 ARM64 AAR was rebuilt and validated: 4,422,521 bytes, SHA-256 `959ead804315e79c63bd2fe85a832013dff0a858278c85e9bb0991f14c15edad`. The release publication job revalidated the archive and uploaded it to prerelease `tasmee-asr-package-v1.1.0`.
+- Gradle pin updated to this exact AAR. Exact-head CI runs `52992305980` (Android verification) and `52992306016` (Tasmee runtime audit) are pending.
+- No APK, emulator, or merge to `main`.
