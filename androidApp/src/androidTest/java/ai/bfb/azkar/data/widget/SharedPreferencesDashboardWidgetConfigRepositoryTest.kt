@@ -116,7 +116,8 @@ class SharedPreferencesDashboardWidgetConfigRepositoryTest {
                 WidgetCanvasElement(
                     id = "morning-counter",
                     kind = WidgetCanvasElementKind.DHIKR_COUNTER,
-                    linkedPlacementIds = listOf("morning-a", "shared")
+                    linkedPlacementIds = listOf("morning-a", "shared"),
+                    useDailyPlanAdhkar = true
                 ),
                 WidgetCanvasElement(
                     id = "evening-counter",
@@ -130,6 +131,8 @@ class SharedPreferencesDashboardWidgetConfigRepositoryTest {
 
         val restored = requireNotNull(repository.load(809))
         assertEquals(config, restored)
+        assertEquals(true, restored.canvasElements.first { it.id == "morning-counter" }.useDailyPlanAdhkar)
+        assertEquals(false, restored.canvasElements.first { it.id == "evening-counter" }.useDailyPlanAdhkar)
         assertEquals(
             listOf("morning-a", "shared"),
             restored.canvasElements.first { it.id == "morning-counter" }.linkedPlacementIds

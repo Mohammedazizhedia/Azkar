@@ -1,3 +1,14 @@
+## Widget counter — Daily Plan V2 Adhkar integration — 2026-12-31
+- [x] Reuse the existing counter card; do not add a second counter element.
+- [x] Add a backward-compatible per-card opt-in for automatic Daily Plan Adhkar source.
+- [x] Resolve today's OpenV2 Adhkar projection using the existing operational-day resolver.
+- [x] Read the same date-scoped V2 ledger using canonical dhikr ID and group progress context.
+- [x] Route widget increment/decrement actions to the Daily Plan ledger; keep manual counter behavior unchanged.
+- [x] Add projection filtering/context deduplication and persistence regression coverage.
+- [ ] Exact-main unit tests, Android test compilation, Kotlin debug/release compilation, and lint.
+- [ ] Huawei MatePad/phone acceptance for Daily Plan sync, multi-instance cards, and launcher refresh.
+- [ ] No APK until Widget Factory and Daily Plan group-linking gates are closed and explicitly authorized.
+
 ## Hidden adhkar restoration scope correction — 2026-12-31
 - [x] Keep hidden/dismissed placements in the canonical collection-scope membership set so restore/reset can resolve them.
 - [x] Apply the same complete membership set to completed-list eligibility and hidden-count display.

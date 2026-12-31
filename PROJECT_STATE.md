@@ -1,3 +1,11 @@
+## Widget counter — Daily Plan V2 Adhkar integration — 2026-12-31
+- Reused the existing `DHIKR_COUNTER` canvas element; no duplicate counter kind or parallel widget path was added.
+- Added a backward-compatible per-counter `useDailyPlanAdhkar` source flag. When enabled, the card reads the current operational day's OpenV2 Adhkar projection, resolves only verified V13 placement/canonical identities, and displays the target and date/context-scoped progress from `DailyPlanDhikrProgressStore`.
+- Widget +/− actions now write directly to the same date-scoped Daily Plan Adhkar ledger for plan-backed rows; manual/group counter cards continue using the existing global placement ledger unchanged.
+- Preserves `adhkarProgressContextId`, so the same canonical dhikr in separate plan groups does not merge progress. Closed/unavailable plan dates fail closed instead of falling back to global counts.
+- Added unit coverage for V2 Adhkar row filtering, canonical identity requirements, and context-aware deduplication. Added persistent config round-trip coverage.
+- Exact-main verification for this commit is pending. No APK, no emulator, and no device acceptance.
+
 ## Hidden adhkar restoration scope correction — 2026-12-31
 - Corrected the shared collection-membership resolver to include hidden/dismissed placements when calculating group membership. This allows restore actions, completed-list detection/reset, and hidden-count display to see the exact members that were previously filtered out.
 - Regression verification for this correction is pending on the exact `main` revision. No APK or emulator.
