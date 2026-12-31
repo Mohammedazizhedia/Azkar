@@ -184,3 +184,11 @@
 ## 2026-12-31 — Tanzil license notice validation
 - Adjusted the pinned package validator to avoid brittle wording assumptions in the license notice while still requiring the notice to be present and the manifest to declare the expected Tanzil source and CC BY 3.0 license.
 - Exact-head CI rerun requested; no APK or emulator.
+
+
+## 2026-12-31 — Unified Android versioning and signing tracks
+- Kept the repository-root `VERSION` and `BUILD_NUMBER` as the shared version source for Azkar and standalone Quran.
+- Aligned standalone Quran signing inputs with the same stable Debug and Release credential names used by Azkar.
+- Added a dedicated `.debug` application ID suffix for standalone Quran and CI guards that reject APK packaging without complete stable signing credentials.
+- Rebuilt and validated the ONNX Runtime v1.28.0 ARM64 AAR (4,422,521 bytes; SHA-256 `959ead804315e79c63bd2fe85a832013dff0a858278c85e9bb0991f14c15edad`) and updated the Gradle pin.
+- Exact-head verification and runtime audit are pending; no APK or emulator.
