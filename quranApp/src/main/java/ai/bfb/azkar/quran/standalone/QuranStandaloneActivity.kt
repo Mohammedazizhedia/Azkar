@@ -198,13 +198,13 @@ class QuranStandaloneActivity : ComponentActivity() {
                         val packageData = withContext(Dispatchers.IO) { host.offlineQuranPackageRepository.load() }
                         readerCorpus = packageData?.ayahs.orEmpty()
                         if (packageData == null) {
-                            readerError = "النص القرآني العثماني غير مثبت. افتح التنزيلات وثبّت حزمة «النص القرآني العثماني — حفص عن عاصم»."
+                            readerError = "بيانات الآيات والفهرسة والمعاني الإضافية غير مثبتة. افتح التنزيلات وثبّت حزمة النص العثماني من Tanzil."
                         }
                         fun appendReaderStatus(message: String) {
                             readerError = listOfNotNull(readerError, message).joinToString(" • ")
                         }
-                        // Reuse installed Uthmani page metadata for the header and exact word overlays.
-                        // If the text package is absent, use the same verified Madinah page map as Azkar.
+                        // Tanzil supplies page metadata and word meanings. The QVP words sidecar
+                        // separately supplies the printed page's Uthmani/QPC text forms.
                         val pageAyahs = packageData?.page(pageNumber).orEmpty()
                         val firstPageAyah = pageAyahs.firstOrNull()?.ayah
                         val headerSurahNumber = firstPageAyah?.surahNumber
@@ -221,8 +221,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                             .flatMap { it.difficultWordHighlights().entries }
                             .associate { it.toPair() }
                         val directory = File(filesDir, "quran-ws/madinah-pages-${packageItem.version}")
-                        val pagePayload = withContext(Dispatchers.IO) {
-                            QuranWsPageStore(directory).readPageAndLetterLayerBytes(pageNumber)
+                        val pageAssets = withContext(Dispatchers.IO) {
+                            QuranWsPageStore(directory).readPageAssets(pageNumber)
                         }
                         val tajweedBytes = if (readerAppearance.tajweedEnabled) {
                             runCatching {
@@ -243,8 +243,9 @@ class QuranStandaloneActivity : ComponentActivity() {
                             surahName = headerSurahName,
                             juzNumber = headerJuzNumber,
                             hizbNumber = headerHizbNumber,
-                            pageBytes = pagePayload.first,
-                            letterLayerBytes = pagePayload.second,
+                            pageBytes = pageAssets.pageBytes,
+                            letterLayerBytes = pageAssets.letterLayerBytes,
+                            wordSidecarBytes = pageAssets.wordSidecarBytes,
                             tajweedSchemeBytes = tajweedBytes,
                             ornamentsBytes = ornamentBytes,
                             highlightWordKeys = pageWordHighlights.keys,
@@ -288,7 +289,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                             pinned.associate { "pinned:${it.packageId}" to downloadRepository.pinnedContentWorkInfo(it.packageId) } +
                             (QuranTasmeeAsrPackageContract.PACKAGE_ID to downloadRepository.tasmeeAsrWorkInfo())
                         val installed = items.associate { it.packageId to downloadRepository.isInstalled(it) } +
-                            pinned.associate { it.packageId to downloadRepository.isPinnedContentInstalled(it.packageId) } +
+                            pinned.associate { "pinned:${it.packageId}" to downloadRepository.isPinnedContentInstalled(it.packageId) } +
                             (QuranTasmeeAsrPackageContract.PACKAGE_ID to downloadRepository.isTasmeeAsrInstalled())
                         work to installed
                     }
