@@ -1,3 +1,10 @@
+## 2026-12-31 — Quran vector icon foundation
+- [x] Keep one semantic `QuranIcons` catalog with stable IDs; artwork is centralized in one Compose vector renderer.
+- [x] Migrate home, center dashboard, and center overview icons to theme-tinted vector artwork without adding dependencies.
+- [ ] Audit remaining standalone screen actions and calendar navigation for text-symbol leftovers; migrate only where the icon improves clarity.
+- [ ] Pass exact-head Kotlin, unit tests, Android test compilation, and lint.
+- No APK, emulator, or merge to `main`.
+
 ## 2026-12-31 — Multi-theme completion pass
 - [x] One shared, persisted Quran theme controller and palette across the standalone app.
 - [x] 16 theme families with System / Light / Dark modes.
