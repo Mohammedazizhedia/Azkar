@@ -1,6 +1,7 @@
 ## Unreleased — Daily Plan group linking and Widget Factory hardening
 - Added V13 source groups to the Daily Plan group picker, saving new groups through the unified group manager before linking them.
 - Added post-save persistence verification for group rules, scheduled placement, and canonical adhkar payloads.
+- Protected newly created groups from rollback deletion when persisted plan rules already reference them after a verification error.
 - Added multi-placement persistence to widget counter cards with legacy single-placement compatibility.
 - Deduplicated canonical adhkar when combining saved groups and individual selections in a widget counter.
 - Fixed app-theme inheritance so the widget preview and launcher use the app's real light/dark appearance while inheritance is enabled.
