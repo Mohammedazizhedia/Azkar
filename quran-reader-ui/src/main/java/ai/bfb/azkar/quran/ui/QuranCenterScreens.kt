@@ -208,11 +208,11 @@ fun QuranTasmeeCenterScreen(
                     Text(
                         if (recognitionPackageInstalled) "محرك التسميع مثبت وجاهز للتحليل المحلي بعد حفظ التسجيل."
                         else "التسجيل متاح، لكن التحليل الصوتي يحتاج تنزيل حزمة المحرك من مركز التنزيل.",
-                        color = if (recognitionPackageInstalled) Color(0xFFB8D1A2) else MaterialTheme.colorScheme.secondary,
+                        color = if (recognitionPackageInstalled) QuranVisualTokens.success else MaterialTheme.colorScheme.secondary,
                         fontSize = 12.sp
                     )
                     statusMessage?.let {
-                        Text(it, color = if (it.startsWith("تعذر")) Color(0xFFFFA49B) else Color(0xFFE0C78F), fontSize = 11.sp)
+                        Text(it, color = if (it.startsWith("تعذر")) QuranVisualTokens.danger else QuranVisualTokens.warning, fontSize = 11.sp)
                     }
                     if (isRecognitionRunning) {
                         Text("جارٍ تحليل التسجيل محليًا ومطابقة الآيات…", color = Color(0xFFB8D1A2), fontSize = 12.sp)
@@ -260,7 +260,7 @@ fun QuranContentCenterScreen(
     errorMessage: String? = null
 ) {
     CenterScaffold(title, "المصدر والإصدار والتغطية والحجم وحالة التثبيت", modifier) {
-        errorMessage?.let { message -> item { Text(message, color = Color(0xFFFF9B8E), fontSize = 11.sp) } }
+        errorMessage?.let { message -> item { Text(message, color = QuranVisualTokens.danger, fontSize = 11.sp) } }
         items(packages, key = { it.id }) { pack ->
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
