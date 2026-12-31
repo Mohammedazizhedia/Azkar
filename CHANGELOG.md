@@ -5,6 +5,7 @@
 - Added multi-placement persistence to widget counter cards with legacy single-placement compatibility.
 - Deduplicated canonical adhkar when combining saved groups and individual selections in a widget counter.
 - Fixed app-theme inheritance so the widget preview and launcher use the app's real light/dark appearance while inheritance is enabled.
+- Made inherited widget backgrounds resolve through the app-theme renderer as well, preventing stale independent presets from tinting the launcher card.
 - Latest full verification passed on the earlier daily-plan commit; the current main head requires a fresh exact-main verification. No APK or emulator.
 
 ## 2026-12-31 — Widget Factory closeout and Build 48 request
