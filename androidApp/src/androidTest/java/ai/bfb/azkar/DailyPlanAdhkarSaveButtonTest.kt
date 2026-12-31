@@ -403,6 +403,16 @@ class DailyPlanAdhkarSaveButtonTest {
             val initialSelection = listOf(
                 SelectedAdhkarPlacement(first, firstPlacement, 3, "daily-plan-reopen-group", "مجموعة يعاد فتحها")
             )
+            val rulePreferences = context.getSharedPreferences("daily_plan_reopen_group_rules", Context.MODE_PRIVATE)
+            val closurePreferences = context.getSharedPreferences("daily_plan_reopen_group_closures", Context.MODE_PRIVATE)
+            rulePreferences.edit().clear().commit()
+            closurePreferences.edit().clear().commit()
+            val ruleStore = DailyPlanRuleStore(context, rulePreferences)
+            val authoringRepository = DailyPlanRuleAuthoringRepository(
+                ruleStore,
+                DailyPlanClosureStore(context, closurePreferences)
+            )
+            val planDate = LocalDate.of(2026, 12, 31)
             var returnedGroupId: String? = null
             var returnedIds: List<String> = emptyList()
             composeRule.setContent {
@@ -415,9 +425,31 @@ class DailyPlanAdhkarSaveButtonTest {
                         initialScheduledAt = "07:30",
                         selectionSession = 91,
                         onDismiss = {},
-                        onSave = { selections, _, _, _, _, _, _, _, selectedGroupId ->
+                        onSave = { selections, _, _, _, planPlacement, scheduledAt, recurrence, activeUntil, selectedGroupId ->
                             returnedGroupId = selectedGroupId
                             returnedIds = selections.map { it.content.id }
+                            val savedGroup = groupController.load().groups.single { it.id == selectedGroupId }
+                            val drafts = selections.mapIndexed { index, selection ->
+                                val item = AdhkarPlanItemFactory.fromCanonical(
+                                    content = selection.content,
+                                    placement = selection.placement,
+                                    planItemId = "reopened-group-item-$index",
+                                    targetCountOverride = selection.targetCountOverride,
+                                    adhkarGroupId = selectedGroupId,
+                                    adhkarProgressContextId = selectedGroupId
+                                ).copy(
+                                    scheduledAt = scheduledAt,
+                                    adhkarGroupName = savedGroup.name
+                                )
+                                DailyPlanRuleDraft(
+                                    ruleId = "reopened-group-rule-$index",
+                                    placement = planPlacement,
+                                    item = item,
+                                    recurrence = recurrence,
+                                    activeUntil = activeUntil
+                                )
+                            }
+                            authoringRepository.addRulesAndVerify(planDate, drafts)
                             null
                         }
                     )
@@ -428,9 +460,19 @@ class DailyPlanAdhkarSaveButtonTest {
             composeRule.runOnIdle {
                 assertEquals("daily-plan-reopen-group", returnedGroupId)
                 assertEquals(listOf(first.id, second.id), returnedIds)
+                val saved = ruleStore.load().routines.single()
+                assertEquals(2, saved.items.size)
+                saved.items.forEach { item ->
+                    assertEquals("daily-plan-reopen-group", item.adhkarGroupId)
+                    assertEquals("daily-plan-reopen-group", item.adhkarProgressContextId)
+                    assertEquals("مجموعة يعاد فتحها", item.adhkarGroupName)
+                    assertEquals(0, item.completed)
+                }
             }
         } finally {
             groupPreferences.edit().clear().commit()
+            context.getSharedPreferences("daily_plan_reopen_group_rules", Context.MODE_PRIVATE).edit().clear().commit()
+            context.getSharedPreferences("daily_plan_reopen_group_closures", Context.MODE_PRIVATE).edit().clear().commit()
         }
     }
 
