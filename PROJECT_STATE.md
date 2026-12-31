@@ -194,3 +194,9 @@
 - Added strict ZIP member, manifest, SHA-256, ayah/surah count, page/juz/hizb coverage, and attribution checks before atomically promoting the package to the workflow artifact path.
 - The live-source builder remains available for an intentional reviewed refresh; normal verification no longer depends on Tanzil TLS availability.
 - Exact-head Kotlin/tests/lint verification is pending. No APK, emulator, or merge to main.
+
+
+## 2026-12-31 — Tanzil license validation correction
+- The first offline-package verification correctly validated ZIP size, members, manifest, both payload SHA-256 pins, and Quran structure, but exposed an overly specific wording assumption in the license-text check.
+- The validator now requires a non-empty bundled license notice and verifies the exact pinned source and license identifiers in the manifest; it does not assume a particular sentence or URL formatting inside the notice.
+- Re-running exact-head CI before closing this change.
