@@ -3,6 +3,9 @@ package ai.bfb.azkar
 // [verify] Exact-main quality gate after final Daily Plan effect scope correction and Mushaf viewport documentation; no runtime behavior change.
 
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.domain.settings.IconStyleOption
+import ai.bfb.azkar.icons.AzkarIconTokens
+import ai.bfb.azkar.icons.resolveAzkarIconDrawable
 import ai.bfb.azkar.data.quran.QuranRecitationLibraryStore
 import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
 import ai.bfb.azkar.data.quranws.QuranWsPageStore
@@ -82,6 +85,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import android.widget.Toast
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
@@ -267,6 +271,7 @@ internal fun QuranReaderScreen(
     accent: Color,
     text: Color,
     muted: Color,
+    iconStyle: IconStyleOption,
     onBack: () -> Unit,
     onImmersiveModeChange: (Boolean) -> Unit = {},
     cardCornerRadius: Float,
@@ -1530,7 +1535,7 @@ internal fun QuranReaderScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Icon(Icons.Default.Book, contentDescription = null, tint = accent, modifier = Modifier.size(58.dp))
+                resolveAzkarIconDrawable(AzkarIconTokens.QURAN_MUSHAF, iconStyle)?.let { Icon(painterResource(it), contentDescription = null, tint = accent, modifier = Modifier.size(58.dp)) }
                 Spacer(Modifier.height(16.dp))
                 Text(
                     when {
