@@ -1457,15 +1457,15 @@ private fun AzkarApp(
     var collectionsLeftSinceLastVisit by remember { mutableStateOf<Set<String>>(emptySet()) }
     fun placementIdsForCollection(collectionId: String, subgroupId: String? = null): Set<String> {
         return when {
-            collectionId == "favorites" -> allAdhkar.filter { it.id in favoriteIds && it.id !in hiddenDhikrIds }.map { it.id }.toSet()
+            collectionId == "favorites" -> allAdhkar.filter { it.id in favoriteIds }.map { it.id }.toSet()
             collectionId.startsWith("usergroup:") -> {
                 val groupId = collectionId.removePrefix("usergroup:")
                 userDhikrGroupTree?.let { tree ->
                     val canonicalIds = ai.bfb.azkar.domain.groups.UserDhikrGroupTreeSelection.resolveDhikrIdsInDisplayOrder(tree, setOf(groupId), canonicalIdFor = { memberId -> allAdhkar.firstOrNull { it.id == memberId }?.canonicalDhikrId ?: memberId }).toSet()
-                    allAdhkar.filter { it.canonicalDhikrId in canonicalIds && it.id !in hiddenDhikrIds }.map { it.id }.toSet()
+                    allAdhkar.filter { it.canonicalDhikrId in canonicalIds }.map { it.id }.toSet()
                 }.orEmpty()
             }
-            else -> allAdhkar.filter { it.belongsToCollection(collectionId) && (subgroupId == null || it.belongsToSubgroup(subgroupId)) && it.id !in hiddenDhikrIds }.map { it.id }.toSet()
+            else -> allAdhkar.filter { it.belongsToCollection(collectionId) && (subgroupId == null || it.belongsToSubgroup(subgroupId)) }.map { it.id }.toSet()
         }
     }
 
