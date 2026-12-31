@@ -510,13 +510,21 @@ class AzkarWidget : GlanceAppWidget() {
                 config?.canvasLayoutMode ?: ai.bfb.azkar.domain.widget.WidgetCanvasLayoutMode.SMART_GRID
             )
         } else emptyList()
-        val canvasCounter = canvasElements.firstOrNull { it.kind == WidgetCanvasElementKind.DHIKR_COUNTER }
-        val canvasCounterPlacementIds = canvasCounter?.linkedPlacementIds.orEmpty().ifEmpty { listOfNotNull(canvasCounter?.linkedPlacementId) }
-        val linkedDhikrs = if ((hasCanvasComposition && canvasElements.any { it.kind == WidgetCanvasElementKind.DHIKR_COUNTER }) ||
-            (!hasCanvasComposition && DashboardWidgetElement.LINKED_COUNTER in elementsSafe(config))) {
+        val canvasCounterPlacementIdsByElementId = if (hasCanvasComposition) {
+            widgetDhikrPlacementIdsByCanvasElement(
+                canvasElements,
+                config?.linkedDhikrPlacementId
+            )
+        } else emptyMap()
+        val canvasCounterDhikrsByElementId = canvasCounterPlacementIdsByElementId.mapValues { (_, placementIds) ->
             distinctWidgetDhikrItemsByCanonicalId(
-                (canvasCounterPlacementIds.ifEmpty { listOfNotNull(config?.linkedDhikrPlacementId) })
-                    .distinct().mapNotNull { loadLinkedDhikrWidgetData(context, it) }
+                placementIds.mapNotNull { loadLinkedDhikrWidgetData(context, it) }
+            ) { it.canonicalDhikrId }
+        }
+        val linkedDhikrs = if (!hasCanvasComposition && DashboardWidgetElement.LINKED_COUNTER in elementsSafe(config)) {
+            distinctWidgetDhikrItemsByCanonicalId(
+                listOfNotNull(config?.linkedDhikrPlacementId)
+                    .mapNotNull { loadLinkedDhikrWidgetData(context, it) }
             ) { it.canonicalDhikrId }
         } else emptyList()
         val linkedDhikr = linkedDhikrs.firstOrNull()
@@ -770,10 +778,13 @@ class AzkarWidget : GlanceAppWidget() {
                             }
                         }
                         DashboardWidgetElement.LINKED_COUNTER -> {
-                            if (linkedDhikrs.isEmpty()) {
+                            val counterItems = if (hasCanvasComposition) {
+                                canvasElement?.id?.let(canvasCounterDhikrsByElementId::get).orEmpty()
+                            } else linkedDhikrs
+                            if (counterItems.isEmpty()) {
                                 Text("اختر مجموعة أو ذكرًا من إعدادات الويدجت", style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp))
                             } else {
-                                linkedDhikrs.forEach { dhikr ->
+                                counterItems.forEach { dhikr ->
                                     Text(dhikr.title, style = TextStyle(color = ColorProvider(elementAccent), fontSize = elementFontSize.sp))
                                     Text(dhikr.text, style = TextStyle(color = ColorProvider(elementForeground), fontSize = (elementFontSize + 1).sp))
                                     if (dhikr.isUnverified) Text("محتوى غير معتمد — راجع المصدر", style = TextStyle(color = ColorProvider(elementMuted), fontSize = 8.sp))
