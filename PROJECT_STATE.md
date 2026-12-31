@@ -1,3 +1,6 @@
+## Verification trigger — widget atomic counter guard and compile fix — 2026-12-31
+- Run exact-main Kotlin compilation, unit tests, Android test compilation, and lint. Verify only; no APK and no emulator.
+
 ## Latest Widget verification follow-up — 2026-12-31
 - Exact-main run `52968327053` failed at Kotlin compilation. Compiler output identified unrelated Home dashboard icon-style wiring: `appSettings` was referenced outside its scope, `DeepObsidianHomeActionCard` was passed an unsupported argument, and a local vector was referenced before declaration.
 - Corrected the Home dashboard parameter flow and action-card signature; moved semantic vector initialization before the local composable.
