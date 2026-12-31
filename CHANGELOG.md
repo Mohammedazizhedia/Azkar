@@ -1,3 +1,7 @@
+## Unreleased — Widget verification compile blocker correction
+- Corrected Home dashboard icon-style parameter propagation and local icon-vector declaration discovered by exact-main Kotlin compilation. This was separate from the Daily Plan counter ledger change.
+- Re-verification of the atomic Daily Plan widget target guard is pending. No APK or emulator.
+
 ## Unreleased — Atomic Daily Plan widget target guard
 - Moved the Daily Plan widget increment ceiling into the shared progress-store mutation lock, preventing concurrent widget taps from exceeding the planned target.
 - Removed unnecessary pre-reads from widget increment/decrement actions; decrement relies on the ledger's non-negative clamp.
