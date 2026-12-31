@@ -561,3 +561,5 @@
 - Tasmee follow-up: the center now shows an in-progress state during on-device recognition and prevents starting a second recording until analysis finishes. This is UI feedback only; actual recognition still requires a valid installed package and device microphone/audio acceptance.
 
 - Added a direct reader-settings action to download the optional QVO ornament set, making the decorative surah headers available without toggling the ornament setting off and on. The approved outer frame is bundled from the existing approved artwork; QVO remains a user-initiated optional download.
+
+- Final verification request after the Pass 98 reader/Tasmee follow-ups: exact-head Kotlin tests, Android compilation and lint only. APK and emulator remain disabled.
