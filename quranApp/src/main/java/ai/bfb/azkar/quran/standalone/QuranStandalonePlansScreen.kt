@@ -1,5 +1,6 @@
 package ai.bfb.azkar.quran.standalone
 
+import androidx.compose.material3.MaterialTheme
 import ai.bfb.azkar.domain.quran.QuranDailyPlanEntry
 import ai.bfb.azkar.domain.quran.QuranDailyState
 import ai.bfb.azkar.domain.quran.QuranPlanKind
@@ -153,15 +154,15 @@ fun QuranStandalonePlansScreen(
             }
         )
     } else {
-        Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp)) {
-                TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
+                TextButton(onClick = onBack) { Text("رجوع", color = MaterialTheme.colorScheme.secondary) }
                 if (coordinator == null) {
                     Text("يمكن حفظ الخطة الآن، لكن إنشاء الجدول والتنبيهات يحتاج حزمة نص القرآن المثبتة.",
-                        color = Color(0xFFE7E0D1), fontSize = 11.sp, modifier = Modifier.padding(8.dp))
-                    TextButton(onClick = onOpenDownloads) { Text("فتح مركز التنزيل", color = Color(0xFFC6A66A)) }
+                        color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, modifier = Modifier.padding(8.dp))
+                    TextButton(onClick = onOpenDownloads) { Text("فتح مركز التنزيل", color = MaterialTheme.colorScheme.secondary) }
                 }
-                error?.let { Text(it, color = Color(0xFFE6A09A), fontSize = 11.sp, modifier = Modifier.padding(8.dp)) }
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp, modifier = Modifier.padding(8.dp)) }
                 QuranWirdCenterScreen(
                     plans = cardStates,
                     onCreate = { editorOpen = true },
@@ -255,9 +256,9 @@ fun QuranStandalonePlansScreen(
                 LazyColumn(modifier = Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(days, key = { it.second.planId + it.second.date.toString() }) { (title, entry) ->
                         Column(Modifier.fillMaxWidth()) {
-                            Text("$title • ${entry.date}", color = Color(0xFF173E32))
+                            Text("$title • ${entry.date}", color = MaterialTheme.colorScheme.onSurface)
                             Text("${entry.targetStartOrdinal.value}–${entry.targetEndOrdinal.value} • ${dailyStateLabel(entry.state)}",
-                                color = Color(0xFF8A7047), fontSize = 11.sp)
+                                color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
                         }
                     }
                 }
@@ -284,24 +285,24 @@ private fun QuranStandalonePlanDetailScreen(
         initialSelectedDateMillis = today.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     )
     var showDelete by remember(plan.id) { mutableStateOf(false) }
-    Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().padding(16.dp)) {
-            TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
-            Text(plan.title, color = Color(0xFFE7E0D1), fontSize = 22.sp)
-            Text(scheduleLabel(plan), color = Color(0xFFC6A66A), fontSize = 11.sp)
+            TextButton(onClick = onBack) { Text("رجوع", color = MaterialTheme.colorScheme.secondary) }
+            Text(plan.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp)
+            Text(scheduleLabel(plan), color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
             LazyColumn(Modifier.weight(1f)) {
                 items(entries, key = { it.planId + it.date.toString() }) { entry ->
                     Column(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
-                        Text("${entry.date} • ${dailyStateLabel(entry.state)}", color = Color(0xFFE7E0D1))
+                        Text("${entry.date} • ${dailyStateLabel(entry.state)}", color = MaterialTheme.colorScheme.onSurface)
                         Text("الهدف: ${entry.targetStartOrdinal.value}–${entry.targetEndOrdinal.value} • المنجز: ${entry.completedOrdinals.size}",
-                            color = Color(0xFFB8B7AB), fontSize = 11.sp)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                         if (entry.state != QuranDailyState.COMPLETED && entry.state != QuranDailyState.RESCHEDULED) {
-                            TextButton(onClick = { selectedEntry = entry }) { Text("إعادة جدولة", color = Color(0xFFC6A66A)) }
+                            TextButton(onClick = { selectedEntry = entry }) { Text("إعادة جدولة", color = MaterialTheme.colorScheme.secondary) }
                         }
                     }
                 }
             }
-            TextButton(onClick = { showDelete = true }) { Text("حذف الخطة", color = Color(0xFFE6A09A)) }
+            TextButton(onClick = { showDelete = true }) { Text("حذف الخطة", color = MaterialTheme.colorScheme.error) }
         }
     }
     selectedEntry?.let { entry ->
@@ -310,7 +311,7 @@ private fun QuranStandalonePlanDetailScreen(
             title = { Text("إعادة جدولة الورد") },
             text = {
                 TextButton(onClick = { showDatePicker = true }) {
-                    Text("التاريخ الجديد • $newDate", color = Color(0xFFC6A66A))
+                    Text("التاريخ الجديد • $newDate", color = MaterialTheme.colorScheme.secondary)
                 }
             },
             confirmButton = {

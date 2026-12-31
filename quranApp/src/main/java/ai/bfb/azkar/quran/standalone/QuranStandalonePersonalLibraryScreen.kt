@@ -1,5 +1,6 @@
 package ai.bfb.azkar.quran.standalone
 
+import androidx.compose.material3.MaterialTheme
 import ai.bfb.azkar.data.quran.QuranReaderLibraryStore
 import ai.bfb.azkar.domain.quran.QuranBookmark
 import ai.bfb.azkar.domain.quran.QuranReaderNote
@@ -68,16 +69,16 @@ fun QuranStandalonePersonalLibraryScreen(
 
     LaunchedEffect(store) { refresh() }
 
-    Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         LazyColumn(
             Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             item(key = "library-header") {
                 Column(Modifier.fillMaxWidth()) {
-                    TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
-                    Text("مكتبتي القرآنية", color = Color(0xFFC6A66A), fontSize = 22.sp)
-                    Text("كل محفوظاتك وملاحظاتك وسجل البحث في قائمة واحدة.", color = Color(0xFFB8B7AB), fontSize = 11.sp)
+                    TextButton(onClick = onBack) { Text("رجوع", color = MaterialTheme.colorScheme.secondary) }
+                    Text("مكتبتي القرآنية", color = MaterialTheme.colorScheme.secondary, fontSize = 22.sp)
+                    Text("كل محفوظاتك وملاحظاتك وسجل البحث في قائمة واحدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 }
             }
 
@@ -92,7 +93,7 @@ fun QuranStandalonePersonalLibraryScreen(
                 items(bookmarks, key = { "bookmark-${it.key}" }) { bookmark ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1B241E))
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
                         Row(
                             Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
@@ -101,7 +102,7 @@ fun QuranStandalonePersonalLibraryScreen(
                             TextButton(onClick = { onOpenPage(bookmark.pageNumber) }, modifier = Modifier.weight(1f)) {
                                 Text(
                                     "${bookmark.label.ifBlank { "موضع محفوظ" }} • سورة ${bookmark.surahNumber} • آية ${bookmark.ayahNumber} • صفحة ${bookmark.pageNumber}",
-                                    color = Color(0xFFE7E0D1), fontSize = 11.sp
+                                    color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp
                                 )
                             }
                             TextButton(onClick = {
@@ -109,7 +110,7 @@ fun QuranStandalonePersonalLibraryScreen(
                                     withContext(Dispatchers.IO) { store.removeBookmark(bookmark.surahNumber, bookmark.ayahNumber) }
                                     refresh()
                                 }
-                            }) { Text("حذف", color = Color(0xFFE6A09A), fontSize = 10.sp) }
+                            }) { Text("حذف", color = MaterialTheme.colorScheme.error, fontSize = 10.sp) }
                         }
                     }
                 }
@@ -126,19 +127,19 @@ fun QuranStandalonePersonalLibraryScreen(
                 items(notes, key = { "note-${it.id}" }) { note ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1B241E))
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
                         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("سورة ${note.surahNumber} • آية ${note.ayahNumber} • صفحة ${note.pageNumber}", color = Color(0xFFE0C78F), fontSize = 10.sp)
-                            Text(note.content, color = Color(0xFFE7E0D1), fontSize = 12.sp)
+                            Text("سورة ${note.surahNumber} • آية ${note.ayahNumber} • صفحة ${note.pageNumber}", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
+                            Text(note.content, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextButton(onClick = { onOpenPage(note.pageNumber) }) { Text("فتح الموضع", color = Color(0xFFC6A66A), fontSize = 10.sp) }
+                                TextButton(onClick = { onOpenPage(note.pageNumber) }) { Text("فتح الموضع", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp) }
                                 TextButton(onClick = {
                                     scope.launch {
                                         withContext(Dispatchers.IO) { store.deleteNote(note.id) }
                                         refresh()
                                     }
-                                }) { Text("حذف", color = Color(0xFFE6A09A), fontSize = 10.sp) }
+                                }) { Text("حذف", color = MaterialTheme.colorScheme.error, fontSize = 10.sp) }
                             }
                         }
                     }
@@ -154,7 +155,7 @@ fun QuranStandalonePersonalLibraryScreen(
                         selectedReferences = (bookmarks.map { QuranAyahReference(it.surahNumber, it.ayahNumber) } +
                             notes.map { QuranAyahReference(it.surahNumber, it.ayahNumber) }).toSet()
                         createCollection = true
-                    }) { Text("إنشاء مجموعة", color = Color(0xFFE0C78F), fontSize = 10.sp) }
+                    }) { Text("إنشاء مجموعة", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp) }
                 }
             }
             if (collections.isEmpty()) {
@@ -165,13 +166,13 @@ fun QuranStandalonePersonalLibraryScreen(
                 items(collections, key = { "collection-${it.id}" }) { collection ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1B241E))
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
                         TextButton(onClick = { openedCollection = collection }, modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.fillMaxWidth()) {
-                                Text(collection.title, color = Color(0xFFE7E0D1), fontSize = 13.sp)
+                                Text(collection.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
                                 Text("${collection.ayahs.size} موضع آية • ${collection.topicIds.size} موضوع مرتبط",
-                                    color = Color(0xFFC6A66A), fontSize = 10.sp)
+                                    color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
                             }
                         }
                     }
@@ -187,7 +188,7 @@ fun QuranStandalonePersonalLibraryScreen(
                                 withContext(Dispatchers.IO) { store.clearSearchHistory() }
                                 refresh()
                             }
-                        }) { Text("مسح السجل", color = Color(0xFFE6A09A), fontSize = 10.sp) }
+                        }) { Text("مسح السجل", color = MaterialTheme.colorScheme.error, fontSize = 10.sp) }
                     }
                 }
             }
@@ -198,7 +199,7 @@ fun QuranStandalonePersonalLibraryScreen(
             } else {
                 items(history, key = { "search-${it}" }) { query ->
                     TextButton(onClick = { onSearch(query) }, modifier = Modifier.fillMaxWidth()) {
-                        Text(query, color = Color(0xFFE0C78F), fontSize = 11.sp)
+                        Text(query, color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
                     }
                 }
             }
@@ -219,11 +220,11 @@ fun QuranStandalonePersonalLibraryScreen(
                         label = { Text("اسم المجموعة") },
                         singleLine = true
                     )
-                    Text("اختر مواضع الآيات المحفوظة لإضافتها:", color = Color(0xFFB8B7AB), fontSize = 11.sp)
+                    Text("اختر مواضع الآيات المحفوظة لإضافتها:", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                     LazyColumn(Modifier.heightIn(max = 260.dp)) {
                         items(candidates, key = { "candidate-${it.surah}-${it.ayah}" }) { reference ->
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("سورة ${reference.surah} • آية ${reference.ayah}", color = Color(0xFFE7E0D1), modifier = Modifier.weight(1f))
+                                Text("سورة ${reference.surah} • آية ${reference.ayah}", color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                                 Checkbox(
                                     checked = reference in selectedReferences,
                                     onCheckedChange = { checked ->
@@ -269,7 +270,7 @@ fun QuranStandalonePersonalLibraryScreen(
                             enabled = page != null
                         ) {
                             Text("سورة ${reference.surah} • آية ${reference.ayah}${page?.let { " • صفحة $it" } ?: ""}",
-                                color = if (page != null) Color(0xFFE0C78F) else Color(0xFF9A9B91))
+                                color = if (page != null) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -282,11 +283,11 @@ fun QuranStandalonePersonalLibraryScreen(
 
 @Composable
 private fun SectionHeading(title: String, count: Int) {
-    Text("$title • $count", color = Color(0xFFE7E0D1), fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))
+    Text("$title • $count", color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))
 }
 
 @Composable
 private fun EmptyLibrarySection(message: String) {
-    Text(message, color = Color(0xFFB8B7AB), fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
+    Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
 }
 

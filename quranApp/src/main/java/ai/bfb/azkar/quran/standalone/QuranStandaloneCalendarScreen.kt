@@ -1,5 +1,6 @@
 package ai.bfb.azkar.quran.standalone
 
+import androidx.compose.material3.MaterialTheme
 import ai.bfb.azkar.domain.quran.QuranDailyPlanEntry
 import ai.bfb.azkar.domain.quran.QuranDailyState
 import ai.bfb.azkar.domain.quran.QuranPlanKind
@@ -123,29 +124,29 @@ fun QuranStandaloneCalendarScreen(
     val completed = selectedItems.count { it.entry.state == QuranDailyState.COMPLETED }
     val weekDays = listOf("الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد")
 
-    Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         LazyColumn(
             Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             item {
-                TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
-                Text("التقويم القرآني", color = Color(0xFFC6A66A), fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                TextButton(onClick = onBack) { Text("رجوع", color = MaterialTheme.colorScheme.secondary) }
+                Text("التقويم القرآني", color = MaterialTheme.colorScheme.secondary, fontSize = 23.sp, fontWeight = FontWeight.Bold)
                 Text("مواعيد الأوراد والختمات والحفظ والمراجعة من تقويم التطبيق المستقل.",
-                    color = Color(0xFFB8B7AB), fontSize = 11.sp)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             }
             item {
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF1B241E))) {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(onClick = { month = month.minusMonths(1) }) { Text("‹ السابق", color = Color(0xFFE0C78F)) }
-                            Text(monthLabel, color = Color(0xFFE7E0D1), fontWeight = FontWeight.Bold,
+                            TextButton(onClick = { month = month.minusMonths(1) }) { Text("‹ السابق", color = MaterialTheme.colorScheme.secondary) }
+                            Text(monthLabel, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-                            TextButton(onClick = { month = month.plusMonths(1) }) { Text("التالي ›", color = Color(0xFFE0C78F)) }
+                            TextButton(onClick = { month = month.plusMonths(1) }) { Text("التالي ›", color = MaterialTheme.colorScheme.secondary) }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                             weekDays.forEach { day ->
-                                Text(day.take(2), color = Color(0xFFC6A66A), fontSize = 9.sp,
+                                Text(day.take(2), color = MaterialTheme.colorScheme.secondary, fontSize = 9.sp,
                                     textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
                             }
                         }
@@ -162,8 +163,8 @@ fun QuranStandaloneCalendarScreen(
                                             Modifier.weight(1f).heightIn(min = 42.dp)
                                                 .background(
                                                     when {
-                                                        isSelected -> Color(0xFF6E5936)
-                                                        isToday -> Color(0xFF26362C)
+                                                        isSelected -> MaterialTheme.colorScheme.primary
+                                                        isToday -> MaterialTheme.colorScheme.surfaceVariant
                                                         else -> Color.Transparent
                                                     },
                                                     RoundedCornerShape(9.dp)
@@ -174,29 +175,29 @@ fun QuranStandaloneCalendarScreen(
                                             verticalArrangement = Arrangement.Center
                                         ) {
                                             Text(date.dayOfMonth.toString(),
-                                                color = if (isSelected || isToday) Color.White else Color(0xFFE7E0D1),
+                                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                                 fontSize = 12.sp)
                                             Text(if (count == 0) " " else "•".repeat(count.coerceAtMost(3)),
-                                                color = Color(0xFFE0C78F), fontSize = 8.sp, lineHeight = 8.sp)
+                                                color = MaterialTheme.colorScheme.secondary, fontSize = 8.sp, lineHeight = 8.sp)
                                         }
                                     }
                                 }
                             }
                         }
-                        if (loading) Text("جارٍ تحديث المواعيد…", color = Color(0xFFB8B7AB), fontSize = 10.sp)
-                        error?.let { Text(it, color = Color(0xFFE6A09A), fontSize = 10.sp) }
+                        if (loading) Text("جارٍ تحديث المواعيد…", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                        error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 10.sp) }
                     }
                 }
             }
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(selectedDate.toString(), color = Color(0xFFE0C78F), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text(selectedDate.toString(), color = MaterialTheme.colorScheme.secondary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         Text("مواعيد اليوم • ${selectedItems.size} • مكتمل $completed",
-                            color = Color(0xFFB8B7AB), fontSize = 10.sp)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                     }
                     TextButton(onClick = { selectedDate = today; month = today.withDayOfMonth(1) }) {
-                        Text("اليوم", color = Color(0xFFC6A66A))
+                        Text("اليوم", color = MaterialTheme.colorScheme.secondary)
                     }
                 }
             }
@@ -205,21 +206,21 @@ fun QuranStandaloneCalendarScreen(
                     Column(Modifier.fillMaxWidth().padding(vertical = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("لا توجد أهداف مجدولة في هذا اليوم", color = Color.White, fontWeight = FontWeight.SemiBold)
                         Text("اختر يومًا آخر أو أنشئ خطة من مركز الأوراد أو الحفظ.",
-                            color = Color(0xFF9A9B91), fontSize = 11.sp, textAlign = TextAlign.Center)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
                     }
                 }
             } else {
                 items(selectedItems, key = { it.planId + it.entry.date.toString() }) { item ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1B241E))
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
                         Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(item.planTitle, color = Color(0xFFE7E0D1), fontWeight = FontWeight.Bold)
+                            Text(item.planTitle, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                             Text("${planKindLabel(item.kind)} • ${calendarStateLabel(item.entry.state)}",
-                                color = Color(0xFFC6A66A), fontSize = 10.sp)
+                                color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
                             Text("الهدف: ${item.entry.targetStartOrdinal.value}–${item.entry.targetEndOrdinal.value} • المنجز: ${item.entry.completedOrdinals.size}",
-                                color = Color(0xFFB8B7AB), fontSize = 10.sp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                             val target = (item.entry.targetEndOrdinal.value - item.entry.targetStartOrdinal.value + 1).coerceAtLeast(1)
                             LinearProgressIndicator(
                                 progress = { (item.entry.completedOrdinals.size.toFloat() / target).coerceIn(0f, 1f) },
@@ -232,7 +233,7 @@ fun QuranStandaloneCalendarScreen(
             }
             item {
                 Text("الخطط المسجلة: ${plans.size} • المواعيد تُحسب وفق التقويم المحلي المستقل للتطبيق.",
-                    color = Color(0xFF9A9B91), fontSize = 9.sp, modifier = Modifier.padding(vertical = 8.dp))
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, modifier = Modifier.padding(vertical = 8.dp))
             }
         }
     }

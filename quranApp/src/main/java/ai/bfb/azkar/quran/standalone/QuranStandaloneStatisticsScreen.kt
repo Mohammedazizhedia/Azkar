@@ -1,5 +1,6 @@
 package ai.bfb.azkar.quran.standalone
 
+import androidx.compose.material3.MaterialTheme
 import ai.bfb.azkar.domain.quran.QuranDailyState
 import ai.bfb.azkar.domain.quran.QuranPlanStatus
 import ai.bfb.azkar.domain.quran.QuranStudyCenterRepository
@@ -94,25 +95,25 @@ fun QuranStandaloneStatisticsScreen(
         }
     }
 
-    Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().padding(12.dp)) {
-            TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
-            Text("إحصاءات التقدم", color = Color(0xFFC6A66A), fontSize = 22.sp)
-            Text("ملخص محلي من سجل القراءة والخطط والحفظ والتسميع.", color = Color(0xFFB8B7AB), fontSize = 11.sp)
-            if (loading) Text("جارٍ حساب الإحصاءات…", color = Color(0xFFE7E0D1))
-            error?.let { Text(it, color = Color(0xFFE6A09A), fontSize = 11.sp) }
+            TextButton(onClick = onBack) { Text("رجوع", color = MaterialTheme.colorScheme.secondary) }
+            Text("إحصاءات التقدم", color = MaterialTheme.colorScheme.secondary, fontSize = 22.sp)
+            Text("ملخص محلي من سجل القراءة والخطط والحفظ والتسميع.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            if (loading) Text("جارٍ حساب الإحصاءات…", color = MaterialTheme.colorScheme.onSurface)
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(statistics, key = { it.label }) { stat ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1B241E))
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
                         Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                             Column(Modifier.weight(1f)) {
-                                Text(stat.label, color = Color(0xFFE7E0D1), fontSize = 13.sp)
-                                Text(stat.detail, color = Color(0xFF9FA99D), fontSize = 10.sp)
+                                Text(stat.label, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
+                                Text(stat.detail, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                             }
-                            Text(stat.value, color = Color(0xFFE0C78F), fontSize = 20.sp)
+                            Text(stat.value, color = MaterialTheme.colorScheme.secondary, fontSize = 20.sp)
                         }
                     }
                 }

@@ -148,7 +148,7 @@ fun QuranStandaloneSettingsScreen(
                     }
                 )
                 Text(
-                    "الهوية المعتمدة: أخضر زمردي هادئ، ذهبي مطفأ، وخلفيات ورقية مريحة؛ دون ظلال ثقيلة أو مؤثرات ثلاثية الأبعاد.",
+                    "لون ورق المصحف مستقل عن الثيم العام؛ اختيار «افتراضي» يجعله يتبع لوحة التطبيق.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp
                 )
