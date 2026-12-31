@@ -198,10 +198,29 @@ fun QuranTasmeeCenterScreen(
     onReplay: (String) -> Unit,
     onDelete: (String) -> Unit,
     modifier: Modifier = Modifier,
-    onReview: ((String) -> Unit)? = null
+    onReview: ((String) -> Unit)? = null,
+    recognitionPackageInstalled: Boolean = false,
+    onOpenDownloads: (() -> Unit)? = null
 ) {
-    CenterScaffold("مركز التسميع", "تسجيل محلي خاص ومراجعة الأخطاء يدويًا • المقارنة الآلية غير متاحة حاليًا", modifier) {
-        item { Button(onClick = onRecord) { Text("بدء جلسة تسميع") } }
+    CenterScaffold("مركز التسميع", "تسجيل محلي خاص • تحليل صوتي على الجهاز بعد تثبيت حزمة المحرك", modifier) {
+        item {
+            Card(colors = CardDefaults.cardColors(containerColor = ScreenPanel)) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        if (recognitionPackageInstalled) "محرك التسميع مثبت وجاهز للتحليل المحلي بعد حفظ التسجيل."
+                        else "التسجيل متاح، لكن التحليل الصوتي يحتاج تنزيل حزمة المحرك من مركز التنزيل.",
+                        color = if (recognitionPackageInstalled) Color(0xFFB8D1A2) else ScreenGold,
+                        fontSize = 12.sp
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = onRecord) { Text("ابدأ التسميع") }
+                        if (!recognitionPackageInstalled && onOpenDownloads != null) {
+                            OutlinedButton(onClick = onOpenDownloads) { Text("تنزيل محرك التسميع") }
+                        }
+                    }
+                }
+            }
+        }
         items(attempts, key = { it.id }) { attempt ->
             Card(colors = CardDefaults.cardColors(containerColor = ScreenPanel)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
