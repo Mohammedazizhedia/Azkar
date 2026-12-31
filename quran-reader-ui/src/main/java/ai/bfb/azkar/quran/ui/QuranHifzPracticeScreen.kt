@@ -54,7 +54,7 @@ fun QuranHifzEntryDialog(
                     ayah, { ayah = it.filter(Char::isDigit); error = null },
                     label = { Text("رقم الآية") }, singleLine = true
                 )
-                error?.let { Text(it, color = Color(0xFFB3261E), fontSize = 11.sp) }
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
             }
         },
         confirmButton = {
@@ -86,19 +86,19 @@ fun QuranHifzPracticeScreen(
         ?: QuranWordMask(reference, words.indices.toSet())
     var showExitConfirmation by remember { mutableStateOf(false) }
     val revealedCount = currentMask.revealedWordIndexes.size
-    Surface(modifier = modifier.fillMaxSize(), color = Color(0xFF101512)) {
+    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { showExitConfirmation = true }) { Text("رجوع", color = Color(0xFFC6A66A)) }
+                TextButton(onClick = { showExitConfirmation = true }) { Text("رجوع", color = MaterialTheme.colorScheme.primary) }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("جلسة الحفظ", color = Color(0xFFC6A66A), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Text("سورة ${reference.surah} • آية ${reference.ayah}", color = Color(0xFFB7B7A9), fontSize = 11.sp)
+                    Text("جلسة الحفظ", color = MaterialTheme.colorScheme.primary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text("سورة ${reference.surah} • آية ${reference.ayah}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 }
-                Text("${revealedCount}/${currentMask.hiddenWordIndexes.size}", color = Color(0xFFE0C78F), fontSize = 11.sp)
+                Text("${revealedCount}/${currentMask.hiddenWordIndexes.size}", color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
             }
             Card(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFAF8F1))
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -106,7 +106,7 @@ fun QuranHifzPracticeScreen(
                 ) {
                     Text(
                         "اضغط على كل موضع لإظهار الكلمة تدريجيًا.",
-                        color = Color(0xFF7A6845), fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp,
                         modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center
                     )
                     words.forEachIndexed { index, word ->
@@ -120,7 +120,7 @@ fun QuranHifzPracticeScreen(
                         ) {
                             Text(
                                 if (isHidden) "ـــــــــ" else word,
-                                color = if (isHidden) Color(0xFFB99A5B) else Color(0xFF173E32),
+                                color = if (isHidden) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
                                 fontSize = 22.sp, textAlign = TextAlign.Center
                             )
                         }
