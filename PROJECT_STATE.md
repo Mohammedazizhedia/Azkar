@@ -1,3 +1,8 @@
+## Icon catalog syntax correction — 2026-12-31
+- Fixed the missing list separator between `ACTION_DOWNLOAD` and `ADHKAR_FAVORITES` in `AzkarIconCatalog.kt`; this was a Kotlin compile blocker introduced with the expanded 26-token catalog.
+- The earlier exact-main run for commit `f0979d2` was skipped, not passed. A new `[verify]` run is required for the corrected main head.
+- No APK build and no emulator.
+
 ## Icon coverage audit and V13 source-icon wiring — 2026-12-31
 - Current implementation base before this audit: 23 stable semantic icon IDs with 69 VectorDrawable variants (line/filled/subtle-3D), one catalog and one resolver.
 - Exact-main CI for the prior icon catalog commit `8e23691788ab85db7a8809e8e0c5cbae763a9d35` completed successfully in Actions run `53010571856`; the APK job was skipped as intended.
