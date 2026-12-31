@@ -557,3 +557,5 @@
 - Verification boundary: source changes only at this point. Exact-head CI and compile checks are pending; no APK, emulator or device acceptance has been run. No merge to main.
 
 - Verification request: run exact-head no-APK CI for Pass 98 on this branch; do not build an APK or start an emulator.
+
+- Tasmee follow-up: the center now shows an in-progress state during on-device recognition and prevents starting a second recording until analysis finishes. This is UI feedback only; actual recognition still requires a valid installed package and device microphone/audio acceptance.
