@@ -37,11 +37,15 @@ class QuranWsHafsTextSourceTest {
 
     @Test
     fun everyMadinahSurahAndJuzStartPageRoundTripsToItsNumber() {
-        for (surah in 1..QuranWsHafsTextSource.SURAH_COUNT) {
+        val surahStartPages = (1..QuranWsHafsTextSource.SURAH_COUNT)
+            .groupBy(QuranWsHafsTextSource::surahStartPage)
+        for ((page, surahsStartingOnPage) in surahStartPages) {
+            // Several short surahs share a printed page; the page header identifies
+            // the last surah whose opening appears on that page.
             assertEquals(
-                "Surah $surah start page",
-                surah,
-                QuranWsHafsTextSource.surahNumberForPage(QuranWsHafsTextSource.surahStartPage(surah))
+                "Surah start page $page",
+                surahsStartingOnPage.maxOrNull(),
+                QuranWsHafsTextSource.surahNumberForPage(page)
             )
         }
         for (juz in 1..30) {
