@@ -1,6 +1,7 @@
 package ai.bfb.azkar.quranws
 
 import ai.bfb.azkar.data.quranws.QuranWsTajweedScheme
+import ai.bfb.azkar.domain.quran.quranWordTextEquivalent
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -61,7 +62,7 @@ fun QuranWsPageSurface(
     highlightWordColorRgba: Int = 0xE1A3B8FF.toInt(),
     /** Exact QVP word identities to pre-highlight from verified word-meaning records. */
     highlightWordKeys: Set<String> = emptySet(),
-    /** Exact source word strings keyed by the same QVP identity; mismatches are never highlighted. */
+    /** Verified source words keyed by the same QVP identity; only optional Arabic marks are normalized. */
     highlightWordTextByKey: Map<String, String> = emptyMap(),
     selectedAyahs: Set<Pair<Int, Int>> = emptySet(),
     selectionColorRgba: Int = 0x1B6B4BFF.toInt(),
@@ -430,7 +431,8 @@ fun QuranWsPageSurface(
         val enabledKeys = latestDifficultWordKeys.value
         val handles = page.words.asSequence()
             .filter { word ->
-                word.wordKey in enabledKeys && expectedText[word.wordKey] == word.text
+                word.wordKey in enabledKeys &&
+                    expectedText[word.wordKey]?.let { quranWordTextEquivalent(it, word.text) } == true
             }
             .mapNotNull { word ->
                 runCatching {
@@ -609,6 +611,6 @@ internal fun exactQvpWordKeys(
     pageWords: List<QvpWord>,
     expectedTextByKey: Map<String, String>
 ): Set<String> = pageWords.asSequence()
-    .filter { word -> expectedTextByKey[word.wordKey] == word.text }
+    .filter { word -> expectedTextByKey[word.wordKey]?.let { quranWordTextEquivalent(it, word.text) } == true }
     .map { it.wordKey }
     .toSet()
