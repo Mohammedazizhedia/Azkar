@@ -84,6 +84,8 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                                     text = item.optString("text").takeIf { it.isNotBlank() && it != "null" },
                                     contentId = item.optString("contentId").takeIf { it.isNotBlank() && it != "null" },
                                     linkedPlacementId = item.optString("linkedPlacementId").takeIf { it.isNotBlank() && it != "null" },
+                                    linkedPlacementIds = item.optJSONArray("linkedPlacementIds")?.let { ids -> (0 until ids.length()).map { ids.getString(it) } }
+                                        ?: item.optString("linkedPlacementId").takeIf { it.isNotBlank() && it != "null" }?.let(::listOf).orEmpty(),
                                     arabicFontFamily = item.optString("arabicFontFamily").takeIf { it.isNotBlank() && it != "null" },
                                     latinFontFamily = item.optString("latinFontFamily").takeIf { it.isNotBlank() && it != "null" },
                                     fontSizeSp = item.optInt("fontSizeSp", 16),
