@@ -637,3 +637,10 @@
 - The QVP-native page frame is used instead of a viewport-scaled bitmap overlay; the settings copy now accurately explains the fallback when the ornament package is absent.
 - ASR full-loader AAR rebuild is being retried after a cancelled build step. The app pin is intentionally unchanged until the replacement artifact is published and independently verified.
 - Exact-head verification is pending; no APK, emulator, or device acceptance is claimed.
+
+
+## Pass 107 — exact QTD1 marks-only rendering (2026-12-31)
+- QTD1 marks-only records now target QVP mark paths by their exact QPC offsets, including word-level marks, without recolouring the base glyphs.
+- Ordinary QTD1 records continue to use inclusive QPC character-range selectors.
+- This closes the previously incomplete mark-only path in the existing Tajweed renderer; exact-head CI is required before calling the code change verified.
+- No APK, emulator, or device acceptance is claimed.
