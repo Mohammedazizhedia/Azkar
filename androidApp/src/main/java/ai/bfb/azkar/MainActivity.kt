@@ -3831,6 +3831,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                     homeCardOpacity = appSettings.homeAppearance.cardOpacity,
                     homeIconFamily = appSettings.homeAppearance.iconFamily,
                     isDarkAppearance = isDarkAppearance,
+                    iconStyle = appSettings.iconStyle,
                     counterEvents = counterEvents,
                     operationalDayMode = operationalDayMode,
                     allTimeAdhkarTotal = appWideLifetimeTotal,
@@ -9061,6 +9062,7 @@ private fun HomeDashboardScreen(
     homeCardOpacity: Float,
     homeIconFamily: HomeIconFamily,
     isDarkAppearance: Boolean,
+    iconStyle: IconStyleOption = IconStyleOption.SUBTLE_3D,
     counterEvents: List<CounterActivityEvent>,
     operationalDayMode: OperationalDayMode,
     allTimeAdhkarTotal: Long,
@@ -9757,13 +9759,6 @@ private fun HomeDashboardSemanticIcon(icon: AzkarIconKind, tint: Color, family: 
         else -> null
     }
     val catalogDrawable = catalogId?.let { resolveAzkarIconDrawable(it, iconStyle) }
-    @Composable
-    fun IconGlyph(modifier: Modifier) {
-        if (catalogDrawable != null) {
-            Icon(painter = painterResource(catalogDrawable), contentDescription = null,
-                tint = if (iconStyle == IconStyleOption.SUBTLE_3D) Color.Unspecified else tint, modifier = modifier)
-        } else Icon(vector, contentDescription = null, tint = tint, modifier = modifier)
-    }
     val vector = when (icon) {
         AzkarIconKind.MORNING -> Icons.Outlined.WbSunny
         AzkarIconKind.EVENING -> Icons.Outlined.NightsStay
@@ -9777,6 +9772,13 @@ private fun HomeDashboardSemanticIcon(icon: AzkarIconKind, tint: Color, family: 
         AzkarIconKind.QIBLA -> Icons.Outlined.Explore
         AzkarIconKind.PLAN -> Icons.Outlined.EventNote
         AzkarIconKind.COLLECTIONS -> Icons.Outlined.FolderOpen
+    }
+    @Composable
+    fun IconGlyph(modifier: Modifier) {
+        if (catalogDrawable != null) {
+            Icon(painter = painterResource(catalogDrawable), contentDescription = null,
+                tint = if (iconStyle == IconStyleOption.SUBTLE_3D) Color.Unspecified else tint, modifier = modifier)
+        } else Icon(vector, contentDescription = null, tint = tint, modifier = modifier)
     }
     when (family) {
         HomeIconFamily.SEMANTIC -> if (catalogDrawable != null) IconGlyph(Modifier.size(glyphSize)) else AzkarSemanticIcon(icon, tint = tint, modifier = Modifier.size(glyphSize))
@@ -10038,7 +10040,8 @@ private fun DeepObsidianHomeActionCard(
     cardStyle: HomeCardStyle,
     globalCardOpacity: Float,
     homeFontWeight: Int,
-    cardOverride: HomeCardOverride? = null
+    cardOverride: HomeCardOverride? = null,
+    iconStyle: IconStyleOption = IconStyleOption.SUBTLE_3D
 ) {
     val override = cardOverride ?: HomeCardOverride()
     val resolvedStyle = override.style ?: cardStyle
@@ -10071,7 +10074,7 @@ private fun DeepObsidianHomeActionCard(
         shadowElevation = 0.dp
     ) {
         Column(Modifier.fillMaxWidth().padding((override.paddingDp ?: cardPadding).dp), verticalArrangement = Arrangement.spacedBy((override.sectionSpacingDp ?: sectionSpacing).dp)) {
-            HomeDashboardSemanticIcon(icon, resolvedAccent, iconFamily, resolvedIconScale)
+            HomeDashboardSemanticIcon(icon, resolvedAccent, iconFamily, resolvedIconScale, iconStyle)
             Text(title, color = resolvedText, fontSize = (13f * resolvedFontScale).sp, fontWeight = FontWeight(homeFontWeight))
             Text(subtitle, color = resolvedMuted, fontSize = (10f * resolvedFontScale).sp)
         }
