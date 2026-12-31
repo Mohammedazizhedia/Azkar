@@ -198,3 +198,8 @@
 - No APK, emulator, or merge to main.
 
 - [verify] Exact-head run for deterministic Tanzil package validation and full-history Tasmee statistics; Kotlin/tests/lint only, no APK or emulator.
+
+
+## Follow-up — license notice compatibility
+- [x] Removed brittle phrase matching from the bundled Tanzil license text check while retaining exact manifest source/license pins and non-empty notice validation.
+- [ ] Re-run exact-head CI; Kotlin/tests/lint were skipped in the preceding failed run because package validation stopped the job.
