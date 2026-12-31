@@ -23,10 +23,10 @@ private fun normalizeQuranWordText(value: String): String {
             continue
         }
         when (Character.getType(codePoint)) {
-            Character.NON_SPACING_MARK,
-            Character.COMBINING_SPACING_MARK,
-            Character.ENCLOSING_MARK,
-            Character.FORMAT -> continue
+            Character.NON_SPACING_MARK.toInt(),
+            Character.COMBINING_SPACING_MARK.toInt(),
+            Character.ENCLOSING_MARK.toInt(),
+            Character.FORMAT.toInt() -> continue
         }
         result.appendCodePoint(if (codePoint == 0x0671) 0x0627 else codePoint)
     }
