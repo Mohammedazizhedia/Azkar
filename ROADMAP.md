@@ -1034,3 +1034,13 @@
 - [x] Add domain tests for multiple independent counters, overlapping placement selections, empty cards, and single-counter legacy fallback.
 - [ ] Exact-main CI: unit tests, Android test compilation, debug/release compilation, and lint.
 - [ ] Physical launcher acceptance and remaining Widget Factory closeout checks remain open. No APK or emulator.
+
+
+## Widget Factory independent counter-card verification — 2026-12-31
+- [x] Resolve each canvas counter from its own selected placement IDs; no shared first-card selection.
+- [x] Keep canonical identity deduplication local to each card, so repeated content in separate cards keeps separate placement progress.
+- [x] Keep legacy fallback limited to a single counter card.
+- [x] Add domain tests for per-card resolution and fallback boundaries.
+- [x] Add Android persistence instrumentation coverage for two counter cards with independent overlapping selections.
+- [ ] Exact-main CI must pass unit tests, Android test compilation, Kotlin debug/release compilation, and lint.
+- [ ] Instrumentation execution and real launcher acceptance remain separate device/emulator gates; no APK.
