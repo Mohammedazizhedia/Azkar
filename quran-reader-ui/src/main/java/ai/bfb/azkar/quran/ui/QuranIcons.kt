@@ -31,6 +31,8 @@ object QuranIcons {
     const val Calendar = "▦"
     const val Recitations = "♫"
     const val Review = "م"
+    const val Back = "‹"
+    const val Next = "›"
 
     // Shared decorative mark
     const val MushafSeal = "۞"
