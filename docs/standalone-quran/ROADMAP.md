@@ -686,3 +686,11 @@ No APK, emulator, or device acceptance is part of this pass.
 - [ ] Complete and verify the full ONNX-loader ARM64 AAR, then update the Gradle size/SHA pin.
 - [ ] Build a new standalone APK only after explicit request; verify on Huawei MatePad.
 - No emulator, no merge to main.
+
+
+## Pass 107 — Tajweed mark rendering (2026-12-31)
+- [x] Apply QTD1 marks-only records to QVP mark paths using exact QPC offsets, including word-level marks.
+- [x] Keep ordinary QTD1 character spans on the existing inclusive QPC selector path.
+- [ ] Verify exact-head Kotlin tests, Android test compilation, Kotlin compilation and lint.
+- [ ] Finish and verify the full ONNX-loader ARM64 AAR; update the pinned Gradle dependency only after the artifact is verified.
+- [ ] Build and device-test a new APK only after explicit request.
