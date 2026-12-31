@@ -211,3 +211,14 @@
 ## Follow-up — license notice compatibility
 - [x] Removed brittle phrase matching from the bundled Tanzil license text check while retaining exact manifest source/license pins and non-empty notice validation.
 - [ ] Re-run exact-head CI; Kotlin/tests/lint were skipped in the preceding failed run because package validation stopped the job.
+
+
+## Unified Android version and signing identity (2026-12-31)
+- [x] Keep `VERSION` and `BUILD_NUMBER` as the single source of truth for both Android modules.
+- [x] Align standalone Quran signing configuration with the main app's shared stable Debug/Release secret names.
+- [x] Separate Debug package identity with the `.debug` suffix so Debug and Release can coexist without overwriting one another.
+- [x] Block CI APK packaging when the corresponding stable signing credentials are missing.
+- [x] Pin the rebuilt and validated ONNX Runtime v1.28.0 ARM64 AAR by exact size and SHA-256.
+- [ ] Verify the GitHub signing secret certificate fingerprint against the previously installed APK certificate; secret values are not readable through repository source.
+- [ ] Await exact-head CI runs `52992305980` and `52992306016`.
+- No APK, emulator, or merge to `main`.
