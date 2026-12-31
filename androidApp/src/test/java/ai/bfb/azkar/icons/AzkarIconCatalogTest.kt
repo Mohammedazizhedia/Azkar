@@ -2,6 +2,7 @@ package ai.bfb.azkar.icons
 
 import ai.bfb.azkar.domain.settings.IconStyleOption
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -29,6 +30,20 @@ class AzkarIconCatalogTest {
             IconStyleOption.values().forEach { style ->
                 assertNotNull("${spec.id} / $style", resolveAzkarIconDrawable(spec.id, style))
             }
+        }
+    }
+
+    @Test fun eachIconHasThreeDistinctPackagedStyleResources() {
+        AzkarIconCatalog.items.forEach { spec ->
+            val line = resolveAzkarIconDrawable(spec.id, IconStyleOption.REFINED_LINE)
+            val filled = resolveAzkarIconDrawable(spec.id, IconStyleOption.FILLED)
+            val threeD = resolveAzkarIconDrawable(spec.id, IconStyleOption.SUBTLE_3D)
+            assertNotNull(spec.id, line)
+            assertNotNull(spec.id, filled)
+            assertNotNull(spec.id, threeD)
+            assertNotEquals("${spec.id}: line vs filled", line, filled)
+            assertNotEquals("${spec.id}: line vs 3D", line, threeD)
+            assertNotEquals("${spec.id}: filled vs 3D", filled, threeD)
         }
     }
 

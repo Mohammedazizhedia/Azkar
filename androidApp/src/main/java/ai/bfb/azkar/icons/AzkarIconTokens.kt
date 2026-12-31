@@ -1,9 +1,6 @@
 package ai.bfb.azkar.icons
 
-/**
- * Stable semantic IDs shared by the UI, catalog and replaceable artwork packs.
- * Never rename an ID when replacing temporary artwork with the final pack.
- */
+/** Stable semantic IDs. Final artwork packs must preserve every value below. */
 object AzkarIconTokens {
     const val ADHKAR_MORNING = "ic_adhkar_morning"
     const val ADHKAR_EVENING = "ic_adhkar_evening"
