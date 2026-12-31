@@ -113,6 +113,73 @@ class AdhkarExperiencePreferencesTest {
         assertEquals(DrawerPresentation.GRID_CARDS, preferences.presentation)
     }
 
+    @Test fun completedReaderResetIsQueuedWhenLeavingForBackgroundOrNavigation() {
+        val defaults = HiddenAdhkarRestorationPreferences()
+        assertTrue(defaults.resetCompletedListOnReentry)
+        assertTrue(
+            HiddenAdhkarRestorationPolicy.shouldQueueCompletedListResetOnExit(
+                preferences = defaults,
+                isReaderOpen = true,
+                isSpecialSession = false,
+                memberCount = 4,
+                completedMemberCount = 4
+            )
+        )
+    }
+
+    @Test fun completedReaderResetIsNotQueuedForIncompleteOrSpecialSessions() {
+        val defaults = HiddenAdhkarRestorationPreferences()
+        assertFalse(
+            HiddenAdhkarRestorationPolicy.shouldQueueCompletedListResetOnExit(
+                preferences = defaults,
+                isReaderOpen = true,
+                isSpecialSession = false,
+                memberCount = 4,
+                completedMemberCount = 3
+            )
+        )
+        assertFalse(
+            HiddenAdhkarRestorationPolicy.shouldQueueCompletedListResetOnExit(
+                preferences = defaults,
+                isReaderOpen = true,
+                isSpecialSession = true,
+                memberCount = 4,
+                completedMemberCount = 4
+            )
+        )
+        assertFalse(
+            HiddenAdhkarRestorationPolicy.shouldQueueCompletedListResetOnExit(
+                preferences = defaults,
+                isReaderOpen = false,
+                isSpecialSession = false,
+                memberCount = 4,
+                completedMemberCount = 4
+            )
+        )
+        assertFalse(
+            HiddenAdhkarRestorationPolicy.shouldQueueCompletedListResetOnExit(
+                preferences = defaults,
+                isReaderOpen = true,
+                isSpecialSession = false,
+                memberCount = 0,
+                completedMemberCount = 0
+            )
+        )
+    }
+
+    @Test fun completedReaderResetCanBeDisabledWithoutAffectingIncompleteRestoreRules() {
+        val preferences = HiddenAdhkarRestorationPreferences(resetCompletedListOnReentry = false)
+        assertFalse(
+            HiddenAdhkarRestorationPolicy.shouldQueueCompletedListResetOnExit(
+                preferences = preferences,
+                isReaderOpen = true,
+                isSpecialSession = false,
+                memberCount = 2,
+                completedMemberCount = 2
+            )
+        )
+    }
+
     @Test fun automaticRestorePoliciesAreIndependent() {
         val exitOnly = HiddenAdhkarRestorationPreferences(
             restoreWhenLeavingIncompleteCategory = true,
