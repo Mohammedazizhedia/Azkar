@@ -864,3 +864,9 @@
 - Reopening an existing plan rule now restores its shared saved-group ID when all selected members belong to that same group.
 - The editor refreshes selected members from the current canonical group manager membership, so edits made to a saved group are reflected when the plan rule is reopened. A missing or partially resolvable group still fails closed rather than saving a partial link.
 - Added Compose instrumentation coverage for editing a saved group's membership, reopening the plan editor, saving both refreshed members, and verifying their shared group ID, progress-context ID, group name, and initial progress. Exact-main CI pending; instrumentation not executed on device; no APK/emulator.
+
+
+## Widget Studio per-element typography — 2026-12-31
+- Added selected-element Arabic and Latin font selectors using the existing bundled/system presets.
+- Added an inherit-global-font action that clears the element overrides. The Glance renderer already applies element-level font selections over the widget-wide defaults.
+- Exact-main verification pending; no APK or emulator.
