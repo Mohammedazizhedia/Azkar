@@ -9819,11 +9819,14 @@ private fun HomeDashboardScreen(
 private fun HomeDashboardSemanticIcon(icon: AzkarIconKind, tint: Color, family: HomeIconFamily, scale: Float, iconStyle: IconStyleOption = IconStyleOption.SUBTLE_3D) {
     val glyphSize = (24f * scale).dp
     val catalogId = when (icon) {
-        AzkarIconKind.MORNING -> "ic_adhkar_morning"
-        AzkarIconKind.EVENING -> "ic_adhkar_evening"
-        AzkarIconKind.PRAYER -> "ic_prayer_times"
-        AzkarIconKind.WIDGETS -> "ic_widgets_gallery"
-        AzkarIconKind.PLAN -> "ic_daily_plan"
+        AzkarIconKind.MORNING -> AzkarIconTokens.ADHKAR_MORNING
+        AzkarIconKind.EVENING -> AzkarIconTokens.ADHKAR_EVENING
+        AzkarIconKind.PRAYER, AzkarIconKind.TIMES -> AzkarIconTokens.PRAYER_TIMES
+        AzkarIconKind.WIDGETS -> AzkarIconTokens.WIDGETS_GALLERY
+        AzkarIconKind.PLAN -> AzkarIconTokens.DAILY_PLAN
+        AzkarIconKind.QURAN -> AzkarIconTokens.QURAN_MUSHAF
+        AzkarIconKind.SETTINGS -> AzkarIconTokens.SETTINGS_GENERAL
+        AzkarIconKind.COLLECTIONS -> AzkarIconTokens.ADHKAR_DAILY_AWRAAD
         else -> null
     }
     val catalogDrawable = catalogId?.let { resolveAzkarIconDrawable(it, iconStyle) }
