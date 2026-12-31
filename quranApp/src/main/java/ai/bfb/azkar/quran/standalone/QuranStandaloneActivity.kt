@@ -198,10 +198,17 @@ class QuranStandaloneActivity : ComponentActivity() {
                         val packageData = withContext(Dispatchers.IO) { host.offlineQuranPackageRepository.load() }
                         readerCorpus = packageData?.ayahs.orEmpty()
                         if (packageData == null) {
-                            readerError = "بيانات الآيات والفهرسة والمعاني الإضافية غير مثبتة. افتح التنزيلات وثبّت حزمة النص العثماني من Tanzil."
+                            readerError = "النص القرآني العثماني غير مثبت. افتح التنزيلات وثبّت حزمة النص من Tanzil."
                         }
                         fun appendReaderStatus(message: String) {
                             readerError = listOfNotNull(readerError, message).joinToString(" • ")
+                        }
+                        if (packageData != null &&
+                            (!packageData.manifest.includesWordMeanings || packageData.wordMeanings.isEmpty())
+                        ) {
+                            appendReaderStatus(
+                                "ألوان الكلمات الصعبة تحتاج تثبيت حزمة «معاني الكلمات القرآنية — Quranics v5» من مركز التنزيل."
+                            )
                         }
                         // Tanzil supplies page metadata and word meanings. The QVP words sidecar
                         // separately supplies the printed page's Uthmani/QPC text forms.
