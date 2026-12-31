@@ -92,6 +92,7 @@ fun QuranReaderSurface(
     onOpenRecitations: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenTasmee: () -> Unit,
+    onRequestOrnamentsDownload: () -> Unit,
     statusMessage: String? = null,
     onWordTap: ((String) -> Boolean)? = null,
     onWordLongPress: ((String) -> Unit)? = null,
@@ -241,6 +242,12 @@ fun QuranReaderSurface(
                     }
                     SettingToggle("زخارف المصحف", appearance.ornamentsEnabled) {
                         onAppearanceChange(appearance.copy(ornamentsEnabled = it))
+                    }
+                    if (page.ornamentsBytes == null) {
+                        Text("إطار الصفحة المعتمد ظاهر؛ زخارف رؤوس السور تحتاج الحزمة الإضافية.", color = Color(0xFFE0C78F), fontSize = 10.sp)
+                        OutlinedButton(onClick = onRequestOrnamentsDownload) {
+                            Text("تنزيل زخارف ورؤوس السور", fontSize = 10.sp)
+                        }
                     }
                 }
             },
