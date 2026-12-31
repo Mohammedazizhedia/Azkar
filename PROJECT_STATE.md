@@ -210,10 +210,17 @@
 
 ## 2026-12-31 — Unified versioning and stable signing policy
 - Both Android application modules read the same repository-root `VERSION` and `BUILD_NUMBER`; current values remain `13.0.0` and `41`. No independent module version counters are introduced.
-- The standalone Quran module now uses the same `AZKAR_DEBUG_KEYSTORE_*` and `AZKAR_KEYSTORE_*` credential contract as the main Azkar module.
-- Debug and Release are separate install tracks with stable package IDs: Debug uses the `.debug` suffix; Release uses the base application ID. Each track must retain its own signing certificate across updates.
+- The two app IDs retain separate signing identities because the installed Quran Build 41 certificate differs from the installed Azkar certificate. Azkar uses `AZKAR_DEBUG_KEYSTORE_*`; standalone Quran uses `QURAN_DEBUG_KEYSTORE_*`.
+- Azkar Debug remains `ai.bfb.azkar.debug`; standalone Quran Debug preserves the existing `ai.bfb.azkar.quran.standalone` package ID. Do not add a `.debug` suffix to the standalone Quran package. Each installed package must retain its exact signing certificate.
 - CI now refuses to package Debug/Release APKs if the corresponding complete signing credentials are absent, preventing a silently generated runner-specific certificate from being distributed.
-- The repository does not expose private GitHub Secret values or the keystore itself; the configured secret fingerprint still needs verification against the previously installed APK certificate before claiming upgrade compatibility.
+- Verified Azkar Debug keystore in run `52992563286`: certificate SHA-256 `57fd77f3d60faa95c362668b89c83cfe80a4ffd32f9f68edcf731d5b2064ce3c`, matching its installed Build 41 pin. The previous standalone Quran Build 41 APK is signed by `0ae696bef549744e0d515346c18b358f9a7ae064d5476ff9b987430850b2b2fa`; its private key is not present in the repository. Quran APK packaging is now blocked unless a `QURAN_DEBUG_KEYSTORE_*` secret matching that exact certificate is supplied. Never substitute the Azkar key.
 - Tasmee ORT v1.28.0 ARM64 AAR was rebuilt and validated: 4,422,521 bytes, SHA-256 `959ead804315e79c63bd2fe85a832013dff0a858278c85e9bb0991f14c15edad`. The release publication job revalidated the archive and uploaded it to prerelease `tasmee-asr-package-v1.1.0`.
 - Gradle pin updated to this exact AAR. Exact-head CI runs `52992305980` (Android verification) and `52992306016` (Tasmee runtime audit) are pending.
 - No APK, emulator, or merge to `main`.
+
+
+## 2026-12-31 — Quran signing identity preservation correction
+- Inspected the actual Build 41 standalone Quran APK artifact, not just Gradle configuration. Its package ID is `ai.bfb.azkar.quran.standalone` and its certificate SHA-256 is `0ae696bef549744e0d515346c18b358f9a7ae064d5476ff9b987430850b2b2fa`.
+- Reverted the accidental `.debug` package suffix so the package ID remains update-compatible. Standalone Quran now has its own QURAN_DEBUG_KEYSTORE secret contract and certificate pin; the build workflow checks the original certificate before producing any APK.
+- The previous hosted-runner default debug keystore's private key was not saved in the artifact or repository. The matching private keystore must be provided as GitHub Secrets to preserve in-place updates. If it cannot be recovered, a one-time uninstall/reinstall is unavoidable to migrate to a new stable key; future builds will then remain update-compatible.
+- Azkar's existing stable key was independently verified against its installed certificate. No APK or emulator was built/run.
