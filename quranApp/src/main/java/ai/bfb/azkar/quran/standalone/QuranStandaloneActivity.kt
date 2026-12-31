@@ -175,6 +175,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var showTasmeeRecorder by remember { mutableStateOf(false) }
                 var isRecording by remember { mutableStateOf(false) }
                 var isTasmeeRecognizing by remember { mutableStateOf(false) }
+                var tasmeeStatusMessage by remember { mutableStateOf<String?>(null) }
                 var pendingTasmeeReferences by remember { mutableStateOf<List<QuranAyahReference>>(emptyList()) }
                 var selectedTasmeeAttempt by remember { mutableStateOf<QuranTasmeeAttempt?>(null) }
                 val audioPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -314,6 +315,41 @@ class QuranStandaloneActivity : ComponentActivity() {
                     }
                 }
 
+                suspend fun analyzeTasmeeAttempt(attempt: QuranTasmeeAttempt) {
+                    val recording = attempt.privateRecordingLocation?.let(::File)
+                        ?: error("ملف التسجيل الخاص غير مرتبط بهذه الجلسة.")
+                    require(recording.isFile && recording.length() > 0L) {
+                        "ملف التسجيل غير موجود على هذا الجهاز. سجّل جلسة جديدة."
+                    }
+                    check(downloadRepository.isTasmeeAsrInstalled()) {
+                        "بيانات محرك التسميع غير مثبتة. افتح مركز التنزيل وثبّت الحزمة أولًا."
+                    }
+                    isTasmeeRecognizing = true
+                    tasmeeStatusMessage = "جارٍ تجهيز التسجيل وتشغيل التحليل الصوتي محليًا…"
+                    try {
+                        val recognition = asrRecognitionService.recognize(recording)
+                        host.studyRepository.saveTasmeeAttempt(
+                            QuranTasmeeAttemptReviewMapper.apply(attempt, recognition)
+                        )
+                        refreshCenterData()
+                        tasmeeStatusMessage = if (recognition.match == null) {
+                            "اكتمل التحليل، لكن لم يتم العثور على موضع مطابق بدرجة ثقة كافية. يمكنك مراجعة النص أو إعادة التسجيل."
+                        } else {
+                            "اكتمل التحليل المحلي وحُفظت نتيجة المطابقة للمراجعة."
+                        }
+                    } catch (error: Exception) {
+                        runCatching {
+                            host.studyRepository.saveTasmeeAttempt(
+                                attempt.copy(textComparisonStatus = TextComparisonStatus.UNAVAILABLE)
+                            )
+                        }
+                        refreshCenterData()
+                        tasmeeStatusMessage = "تعذر تحليل التسجيل: ${error.message ?: "خطأ غير محدد"}. التسجيل الأصلي ما زال محفوظًا ويمكن إعادة المحاولة."
+                    } finally {
+                        isTasmeeRecognizing = false
+                    }
+                }
+
                 suspend fun recordReaderPage(pageNumber: Int) {
                     val startedAt = readerPageOpenedAt
                     val completedAt = System.currentTimeMillis()
@@ -431,7 +467,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                     refreshCenterData()
                     if (selectedCenter == null || selectedCenter in setOf(
                         QuranCenterDestination.DOWNLOADS, QuranCenterDestination.TAFSIR,
-                        QuranCenterDestination.TRANSLATIONS, QuranCenterDestination.WORD_MEANINGS
+                        QuranCenterDestination.TRANSLATIONS, QuranCenterDestination.WORD_MEANINGS,
+                        QuranCenterDestination.TASMEE
                     )) refreshDownloadCatalog()
                 }
                 LaunchedEffect(readerPageNumber) { readerSettingsStore.saveLastPage(readerPageNumber) }
@@ -441,7 +478,11 @@ class QuranStandaloneActivity : ComponentActivity() {
                     }
                 }
                 LaunchedEffect(selectedCenter, downloadCatalog) {
-                    if (selectedCenter in setOf(QuranCenterDestination.DOWNLOADS, QuranCenterDestination.TAFSIR, QuranCenterDestination.TRANSLATIONS, QuranCenterDestination.WORD_MEANINGS)) {
+                    if (selectedCenter in setOf(
+                        QuranCenterDestination.DOWNLOADS, QuranCenterDestination.TAFSIR,
+                        QuranCenterDestination.TRANSLATIONS, QuranCenterDestination.WORD_MEANINGS,
+                        QuranCenterDestination.TASMEE
+                    )) {
                         while (true) { refreshDownloadWorkInfo(); delay(1_200) }
                     }
                 }
@@ -924,10 +965,19 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         }
                                     )
                                 },
-                                onRecord = { showTasmeeRecorder = true },
+                                onRecord = { tasmeeStatusMessage = null; showTasmeeRecorder = true },
                                 recognitionPackageInstalled = installedPackages[QuranTasmeeAsrPackageContract.PACKAGE_ID] == true,
                                 isRecognitionRunning = isTasmeeRecognizing,
+                                statusMessage = tasmeeStatusMessage,
                                 onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS },
+                                onAnalyze = { id ->
+                                    val attempt = attempts.firstOrNull { it.id == id }
+                                    if (attempt == null) {
+                                        tasmeeStatusMessage = "تعذر العثور على جلسة التسميع المطلوبة."
+                                    } else {
+                                        scope.launch { analyzeTasmeeAttempt(attempt) }
+                                    }
+                                },
                                 onReplay = { id ->
                                     attempts.firstOrNull { it.id == id }?.privateRecordingLocation?.let(::playTasmeeRecording)
                                 },
@@ -1148,29 +1198,9 @@ class QuranStandaloneActivity : ComponentActivity() {
                                             downloadRepository.isTasmeeAsrInstalled()
                                         }
                                         if (asrInstalled) {
-                                            isTasmeeRecognizing = true
-                                            try {
-                                                runCatching {
-                                                    asrRecognitionService.recognize(file)
-                                                }.onSuccess { recognition ->
-                                                    runCatching {
-                                                        host.studyRepository.saveTasmeeAttempt(
-                                                            QuranTasmeeAttemptReviewMapper.apply(attempt, recognition)
-                                                        )
-                                                    }.onFailure {
-                                                        host.studyRepository.saveTasmeeAttempt(
-                                                            attempt.copy(textComparisonStatus = TextComparisonStatus.UNAVAILABLE)
-                                                        )
-                                                    }
-                                                }.onFailure {
-                                                    host.studyRepository.saveTasmeeAttempt(
-                                                        attempt.copy(textComparisonStatus = TextComparisonStatus.UNAVAILABLE)
-                                                    )
-                                                }
-                                                refreshCenterData()
-                                            } finally {
-                                                isTasmeeRecognizing = false
-                                            }
+                                            analyzeTasmeeAttempt(attempt)
+                                        } else {
+                                            tasmeeStatusMessage = "تم حفظ التسجيل محليًا. نزّل بيانات محرك التسميع من مركز التنزيل ثم استخدم «تحليل التسجيل» لهذه الجلسة."
                                         }
                                     }
                                 }
