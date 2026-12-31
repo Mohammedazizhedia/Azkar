@@ -22,6 +22,27 @@ fun <T> distinctWidgetDhikrItemsByCanonicalId(
     }
 }
 
+/**
+ * Resolves each visible canvas counter independently. A legacy placement fallback is
+ * applied only when the canvas has exactly one counter, never shared across cards.
+ */
+fun widgetDhikrPlacementIdsByCanvasElement(
+    elements: List<WidgetCanvasElement>,
+    legacyFallbackPlacementId: String?
+): Map<String, List<String>> {
+    val counters = elements.filter {
+        it.visible && it.kind == WidgetCanvasElementKind.DHIKR_COUNTER
+    }
+    return counters.associate { element ->
+        val configuredIds = element.linkedPlacementIds
+            .ifEmpty { listOfNotNull(element.linkedPlacementId) }
+        val fallbackIds = if (counters.size == 1 && configuredIds.isEmpty()) {
+            listOfNotNull(legacyFallbackPlacementId)
+        } else emptyList()
+        element.id to (configuredIds + fallbackIds).distinct()
+    }
+}
+
 /** SMART_GRID keeps elements aligned; FREEFORM stores normalized free-position coordinates. */
 enum class WidgetCanvasLayoutMode { SMART_GRID, FREEFORM }
 
