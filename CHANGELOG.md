@@ -1,3 +1,9 @@
+## 2026-12-31 — [verify] Quran exact-head CI passed
+- Exact-head workflow `52896101957` passed on `40b1138a0051e69c1b81ef4bfc245ac8b79e652d`.
+- Pinned Quran source validation, QVP, Tajweed, Quranics V5 word meanings, deterministic Tanzil package build/upload, unit tests, Android test compilation, Kotlin compilation, and lint all passed.
+- Closed the Tanzil source reliability/license validation gate and the full-history Tasmee statistics verification gate.
+- APK and emulator jobs were skipped. Physical-device acceptance, Tasmee performance profiling, and recitation redistribution rights remain open.
+
 ## 2026-12-28 — Mushaf viewport comparison corrections
 - Applied the supplied page-531 comparison as a layout-only correction: removed nested default-stage page insets, tightened the native reader header and footer, and reduced footer spacing while preserving the green surah identity and all page metadata.
 - Kept the native QVP printed-page rendering and verse geometry intact; no Quran text, page assets, or V13 content changed.
