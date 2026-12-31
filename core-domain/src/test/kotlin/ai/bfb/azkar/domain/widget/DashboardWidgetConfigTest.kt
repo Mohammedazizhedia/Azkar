@@ -167,6 +167,49 @@ class DashboardWidgetConfigTest {
         assertEquals(true, empty.canvasElements.isEmpty())
     }
 
+    @Test fun canvasCounterCardsKeepTheirOwnPlacementSelections() {
+        val elements = listOf(
+            WidgetCanvasElement(
+                id = "counter-morning",
+                kind = WidgetCanvasElementKind.DHIKR_COUNTER,
+                linkedPlacementIds = listOf("morning-a", "shared")
+            ),
+            WidgetCanvasElement(
+                id = "counter-evening",
+                kind = WidgetCanvasElementKind.DHIKR_COUNTER,
+                linkedPlacementIds = listOf("evening-b", "shared")
+            ),
+            WidgetCanvasElement(
+                id = "counter-empty",
+                kind = WidgetCanvasElementKind.DHIKR_COUNTER
+            )
+        )
+
+        val selections = widgetDhikrPlacementIdsByCanvasElement(elements, "legacy-default")
+
+        assertEquals(listOf("morning-a", "shared"), selections["counter-morning"])
+        assertEquals(listOf("evening-b", "shared"), selections["counter-evening"])
+        assertEquals(emptyList<String>(), selections["counter-empty"])
+    }
+
+    @Test fun legacyCounterFallbackIsUsedOnlyForSingleCanvasCounter() {
+        val single = listOf(
+            WidgetCanvasElement(id = "counter", kind = WidgetCanvasElementKind.DHIKR_COUNTER)
+        )
+        val multiple = single + WidgetCanvasElement(
+            id = "counter-two", kind = WidgetCanvasElementKind.DHIKR_COUNTER
+        )
+
+        assertEquals(
+            listOf("legacy-placement"),
+            widgetDhikrPlacementIdsByCanvasElement(single, "legacy-placement")["counter"]
+        )
+        assertEquals(
+            emptyList<String>(),
+            widgetDhikrPlacementIdsByCanvasElement(multiple, "legacy-placement")["counter-two"]
+        )
+    }
+
     @Test fun overlappingSavedGroupsRenderEachCanonicalDhikrOnlyOnce() {
         data class LinkedDhikr(val placementId: String, val canonicalId: String)
         val selected = listOf(
