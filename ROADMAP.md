@@ -1,3 +1,14 @@
+## 2026-12-31 — Multi-theme completion pass
+- [x] One shared, persisted Quran theme controller and palette across the standalone app.
+- [x] 16 theme families with System / Light / Dark modes.
+- [x] Shared semantic success / warning / danger colors for status feedback.
+- [x] Home, centers, reader chrome, dialogs, calendar, plans, downloads, recitations, library, statistics, and settings use the shared Material theme.
+- [x] Complete remaining Tafsir and navigation icon-token bindings in the centers dashboard.
+- [x] Keep Mushaf paper and Tajweed/content-specific colors independent from app chrome.
+- [ ] Pass exact-head Kotlin, tests, Android test compilation, and lint after this final pass.
+- [ ] Continue vector artwork migration for the stable Quran icon catalog without introducing a second icon source.
+- No APK, emulator, or merge to `main`.
+
 ## Final polish — unified theme contrast
 - [x] Audit app-wide surfaces and shared center scaffold backgrounds.
 - [x] Raise light-theme accent contrast for small labels and links without flattening the theme identities.
