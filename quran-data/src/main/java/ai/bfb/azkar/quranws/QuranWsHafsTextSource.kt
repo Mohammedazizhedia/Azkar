@@ -64,6 +64,18 @@ object QuranWsHafsTextSource {
         return MADINAH_JUZ_START_PAGES.indexOfLast { it <= pageNumber } + 1
     }
 
+    /** First printed page of a Madinah surah. */
+    fun surahStartPage(surahNumber: Int): Int {
+        require(surahNumber in 1..SURAH_COUNT) { "Surah number must be between 1 and $SURAH_COUNT." }
+        return MADINAH_SURAH_START_PAGES[surahNumber - 1]
+    }
+
+    /** First printed page of a Madinah juz. */
+    fun juzStartPage(juzNumber: Int): Int {
+        require(juzNumber in 1..30) { "Juz number must be between 1 and 30." }
+        return MADINAH_JUZ_START_PAGES[juzNumber - 1]
+    }
+
     /** Returns a page in Quran.ws' printed Hafs page and line order. */
     fun pageText(pageNumber: Int): String {
         require(pageNumber in 1..PAGE_COUNT) {
