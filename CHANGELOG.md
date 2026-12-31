@@ -1,3 +1,9 @@
+## Unreleased — Completed Adhkar re-entry reset
+- Fixed completed Adhkar readers not resetting after the app was backgrounded and reopened: process lifecycle now queues the completed-list reset on stop and applies it on foreground resume.
+- Completion eligibility reads persisted counter values to avoid stale in-memory progress.
+- Incomplete groups retain their saved counts; Daily Plan and prayer sessions are excluded from this reset.
+- Added domain regression tests for complete/incomplete and special-session cases. Verification pending; no APK.
+
 ## Unreleased — Daily Plan group linking and Widget Factory hardening
 - Added V13 source groups to the Daily Plan group picker, saving new groups through the unified group manager before linking them.
 - Added post-save persistence verification for group rules, scheduled placement, and canonical adhkar payloads.
