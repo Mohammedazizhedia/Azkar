@@ -385,3 +385,11 @@
 - Successfully assembled and published the combined Tasmee ASR v1.0.0 prerelease (94,445,500 bytes; SHA-256 a0f609aa25ede9fad1636b723cd54468c505c5d71fbca4bfcd92c54952443c54).
 - Kept in-app download disabled: the current archive includes executable runtime code that is dynamically loaded from downloaded files. Next migration is to bundle the reduced runtime with the signed app and keep model/text assets as the optional download.
 - No APK, emulator or device inference test; no main merge.
+
+
+## 2026-12-31 — Pass 98: device feedback fixes
+- Corrected Focus page sizing to use the viewport-aware layout used by Expand, while Focus removes the frame/chrome.
+- Restored the approved Mushaf ornamental frame asset in the shared reader module; removed the rejected 3D ayah/header treatment and migrated saved settings to flat rendering.
+- Added a direct Tasmee entry from the reader and explicit recognition-package readiness/download guidance in the Tasmee center.
+- Added missing Uthmani text-package diagnostics and actionable WorkManager failure messages in the download center.
+- Exact-head CI and physical-device verification are pending. No APK/emulator; no merge to main.
