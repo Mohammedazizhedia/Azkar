@@ -221,7 +221,7 @@
 - [x] Pin the rebuilt and validated ONNX Runtime v1.28.0 ARM64 AAR by exact size and SHA-256.
 - [x] Verify Azkar's stable Debug key against its installed certificate (run `52992563286`).
 - [ ] Supply/recover the standalone Quran Build 41 private keystore matching certificate `0ae696bef549744e0d515346c18b358f9a7ae064d5476ff9b987430850b2b2fa`; until then, block Quran APK packaging rather than signing with a different key.
-- [ ] Await exact-head CI runs `52992305980` and `52992306016`.
+- [ ] Await exact-head Android verification run `52992945231` and Tasmee runtime audit run `52992798157`.
 - No APK, emulator, or merge to `main`.
 
 
