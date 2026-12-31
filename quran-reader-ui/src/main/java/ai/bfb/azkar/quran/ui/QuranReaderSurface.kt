@@ -90,6 +90,7 @@ fun QuranReaderSurface(
     onOpenDownloads: () -> Unit,
     onOpenTasmee: () -> Unit,
     onRequestOrnamentsDownload: () -> Unit,
+    onRequestTajweedDownload: () -> Unit = {},
     statusMessage: String? = null,
     onWordTap: ((String) -> Boolean)? = null,
     onWordLongPress: ((String) -> Unit)? = null,
@@ -253,6 +254,12 @@ fun QuranReaderSurface(
                     }
                     SettingToggle("ألوان التجويد", appearance.tajweedEnabled) {
                         onAppearanceChange(appearance.copy(tajweedEnabled = it))
+                    }
+                    if (appearance.tajweedEnabled && page.tajweedSchemeBytes == null) {
+                        Text("بيانات التجويد غير مثبتة أو تعذر قراءتها.", color = Color(0xFFE0C78F), fontSize = 10.sp)
+                        OutlinedButton(onClick = onRequestTajweedDownload) {
+                            Text("إعادة تنزيل بيانات التجويد", fontSize = 10.sp)
+                        }
                     }
                     SettingToggle("إطار السورة", appearance.surahFramesEnabled) {
                         onAppearanceChange(appearance.copy(surahFramesEnabled = it))
