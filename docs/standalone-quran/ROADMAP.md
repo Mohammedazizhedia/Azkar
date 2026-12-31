@@ -653,6 +653,7 @@
 - [x] Match Tajweed QTD1 spans through canonical QVP word identity.
 - [x] Make Quranics V5 word-meaning package independently visible/downloadable beside the base Uthmani text entry.
 - [x] Normalize optional Arabic marks for difficult-word overlay matching while retaining canonical word identity.
+- [x] Read and verify the QVP .words.json sidecar for each page; attach Uthmani/QPC word forms before the letter layer so Tajweed and word highlights can resolve character offsets.
 - [ ] Complete the full ONNX-loader ARM64 runtime build and verify its exact AAR size/SHA.
 - [ ] Update the app's pinned runtime AAR only after the new build artifact is verified.
 - [ ] Run Kotlin unit tests, Android test compilation, Kotlin compilation and lint on this pass.
