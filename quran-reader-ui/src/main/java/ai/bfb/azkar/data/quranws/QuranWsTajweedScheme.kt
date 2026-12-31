@@ -60,7 +60,7 @@ class QuranWsTajweedScheme private constructor(
                         // Select only mark paths inside the QTD1 span, including cut pieces.
                         page.letters(pageWord.index)
                             .flatMap { it.marks }
-                            .filter { it.at in draw.first..draw.last }
+                            .filter { it.path >= 0 && it.at in draw.first..draw.last }
                             .distinctBy { it.path }
                             .map { Selector.path(it.path) }
                     } else {
