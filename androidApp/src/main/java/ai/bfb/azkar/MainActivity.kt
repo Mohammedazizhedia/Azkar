@@ -6674,66 +6674,64 @@ private fun SettingsDialog(
                         Icon(Icons.Default.FolderOpen, contentDescription = null, tint = palette.accent)
                     }
                 }
-                Row(
-                    Modifier.fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(palette.surface)
-                        .border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(16.dp))
-                        .horizontalScroll(rememberScrollState())
-                        .padding(5.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                        .background(palette.surface.copy(alpha = .72f))
+                        .border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(18.dp))
+                        .padding(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    settingsSections.forEach { (key, label) ->
-                        val selected = selectedSection == key
-                        val sectionIconId = when (key) {
-                            "general" -> "ic_settings_general"
-                            "prayer" -> "ic_prayer_times"
-                            "quran" -> "ic_quran_mushaf"
-                            "sources" -> "ic_settings_privacy"
-                            "groups" -> "ic_adhkar_daily_awraad"
-                            "experience" -> "ic_settings_accessibility"
-                            "day" -> "ic_daily_plan"
-                            else -> "ic_adhkar_morning"
-                        }
-                        val sectionIcon = when (key) {
-                            "general" -> Icons.Default.Settings
-                            "prayer" -> Icons.Default.Mosque
-                            "quran" -> Icons.Default.Book
-                            "sources" -> Icons.Default.LibraryBooks
-                            "groups" -> Icons.Default.Folder
-                            "experience" -> Icons.Default.Tune
-                            else -> Icons.Default.List
-                        }
-                        val sectionIconDrawable = resolveAzkarIconDrawable(sectionIconId, IconStyleOption.REFINED_LINE)
-                        Surface(
-                            modifier = Modifier.clip(RoundedCornerShape(12.dp))
-                                .border(
-                                    1.dp,
-                                    if (selected) palette.accent.copy(alpha = .42f) else Color.Transparent,
-                                    RoundedCornerShape(12.dp)
-                                )
-                                .clickable { selectedSection = key },
-                            color = if (selected) palette.accent.copy(alpha = .18f) else Color.Transparent,
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.widthIn(min = 82.dp).padding(horizontal = 12.dp, vertical = 11.dp),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                if (sectionIconDrawable != null) {
-                                    Icon(painter = painterResource(sectionIconDrawable), contentDescription = null, tint = if (selected) palette.accent else palette.muted, modifier = Modifier.size(15.dp))
-                                } else {
-                                    Icon(sectionIcon, contentDescription = null, tint = if (selected) palette.accent else palette.muted, modifier = Modifier.size(15.dp))
+                    settingsSections.chunked(4).forEach { sectionRow ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            sectionRow.forEach { (key, label) ->
+                                val selected = selectedSection == key
+                                val sectionIconId = when (key) {
+                                    "general" -> "ic_settings_general"
+                                    "day" -> "ic_daily_plan"
+                                    "quran" -> "ic_quran_mushaf"
+                                    "experience" -> "ic_settings_accessibility"
+                                    "prayer" -> "ic_prayer_times"
+                                    "sources" -> "ic_settings_privacy"
+                                    "groups" -> "ic_adhkar_daily_awraad"
+                                    else -> "ic_adhkar_morning"
                                 }
-                                Text(
-                                    label,
-                                    color = if (selected) palette.accent else palette.muted,
-                                    fontSize = 12.sp,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    textAlign = TextAlign.Center
-                                )
+                                val iconRes = resolveAzkarIconDrawable(sectionIconId, IconStyleOption.REFINED_LINE)
+                                Surface(
+                                    onClick = { selectedSection = key },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(13.dp),
+                                    color = if (selected) palette.accent.copy(alpha = .16f) else Color.Transparent,
+                                    border = BorderStroke(
+                                        if (selected) 1.4.dp else 1.dp,
+                                        if (selected) palette.accent.copy(alpha = .58f) else palette.muted.copy(alpha = .16f)
+                                    )
+                                ) {
+                                    Column(
+                                        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 9.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        if (iconRes != null) {
+                                            Icon(
+                                                painter = painterResource(iconRes),
+                                                contentDescription = null,
+                                                tint = if (selected) palette.accent else palette.muted,
+                                                modifier = Modifier.size(19.dp)
+                                            )
+                                        }
+                                        Text(
+                                            label,
+                                            color = if (selected) palette.accent else palette.text,
+                                            fontSize = 9.sp,
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 2,
+                                            lineHeight = 12.sp
+                                        )
+                                    }
+                                }
                             }
+                            repeat(4 - sectionRow.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                 }
