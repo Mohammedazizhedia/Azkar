@@ -7,6 +7,7 @@ import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.AdhkarCardDesign
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
+import ai.bfb.azkar.domain.settings.IconStyleOption
 import ai.bfb.azkar.domain.settings.CompletionBehavior
 import ai.bfb.azkar.domain.settings.GlassMaterial
 import ai.bfb.azkar.domain.settings.HomeAppearanceSettings
@@ -49,6 +50,15 @@ class SharedPreferencesSettingsRepositoryTest {
     fun selectedThemeIsLoadedWhileLegacyPaletteIndexIsIgnored() {
         preferences.edit().putInt("palette", 0).putString("theme_id", "MOONLIT_INDIGO").commit()
         assertEquals(ThemeId.MOONLIT_INDIGO, repository.load().themeId)
+    }
+
+    @Test
+    fun iconStyleDefaultsAndRoundTripsAllVariants() {
+        assertEquals(IconStyleOption.SUBTLE_3D, repository.load().iconStyle)
+        IconStyleOption.values().forEach { style ->
+            repository.save(AppSettings(iconStyle = style))
+            assertEquals(style, repository.load().iconStyle)
+        }
     }
 
     @Test

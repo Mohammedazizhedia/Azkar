@@ -6,6 +6,7 @@ import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.AdhkarCardDesign
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
+import ai.bfb.azkar.domain.settings.IconStyleOption
 import ai.bfb.azkar.domain.settings.TimeFormatPreference
 import ai.bfb.azkar.domain.settings.FontFamilyChoice
 import ai.bfb.azkar.domain.settings.GlassMaterial
@@ -105,6 +106,7 @@ class SharedPreferencesSettingsRepository(
 
         return AppSettings(
             appearanceMode = appearance,
+            iconStyle = enumOrDefault(preferences.getString(KEY_ICON_STYLE, null), IconStyleOption.SUBTLE_3D),
             themeId = themeId,
             themePaletteCustomizations = decodeThemePaletteCustomizations(preferences.getString(KEY_THEME_PALETTE_CUSTOMIZATIONS, null)),
             timeFormatPreference = enumOrDefault(preferences.getString(KEY_TIME_FORMAT, null), TimeFormatPreference.SYSTEM),
@@ -123,6 +125,7 @@ class SharedPreferencesSettingsRepository(
     override fun save(settings: AppSettings) {
         val editor = preferences.edit()
             .putString(KEY_APPEARANCE_MODE, settings.appearanceMode.name)
+            .putString(KEY_ICON_STYLE, settings.iconStyle.name)
             .putString(KEY_THEME_ID, settings.themeId.name)
             .putString(KEY_THEME_PALETTE_CUSTOMIZATIONS, encodeThemePaletteCustomizations(settings.themePaletteCustomizations))
             .putString(KEY_TIME_FORMAT, settings.timeFormatPreference.name)
@@ -282,6 +285,7 @@ class SharedPreferencesSettingsRepository(
         const val PREFERENCES_NAME = "azkar_preferences"
 
         private const val KEY_APPEARANCE_MODE = "appearance_mode"
+        private const val KEY_ICON_STYLE = "icon_style_v1"
         private const val KEY_THEME_ID = "theme_id"
         private const val KEY_THEME_PALETTE_CUSTOMIZATIONS = "theme_palette_customizations_v1"
         private const val KEY_FONT_SCALE = "font_scale"

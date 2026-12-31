@@ -31,6 +31,8 @@ import ai.bfb.azkar.domain.experience.BubbleDhikrSelector
 import ai.bfb.azkar.domain.settings.AppSettings
 import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
+import ai.bfb.azkar.domain.settings.IconStyleOption
+import ai.bfb.azkar.icons.resolveAzkarIconDrawable
 import ai.bfb.azkar.domain.settings.CompletionBehavior
 import ai.bfb.azkar.domain.settings.TimeFormatPreference
 import ai.bfb.azkar.domain.settings.ThemeId
@@ -177,6 +179,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.isSystemInDarkTheme
 import kotlinx.coroutines.launch
@@ -4494,6 +4497,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                 cardCornerRadius = appSettings.accessibility.cardCornerRadius,
                 adhkarCardDesign = appSettings.accessibility.adhkarCardDesign,
                 appearanceMode = appSettings.appearanceMode,
+                iconStyle = appSettings.iconStyle,
                 themeId = appSettings.themeId,
                 reduceMotion = appSettings.accessibility.reduceMotion,
                 hapticsEnabled = appSettings.accessibility.hapticsEnabled,
@@ -4568,6 +4572,10 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                 },
                 onSound = { enabled ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(soundEnabled = enabled))
+                    persistAppSettings(appSettings)
+                },
+                onIconStyle = { style ->
+                    appSettings = appSettings.copy(iconStyle = style)
                     persistAppSettings(appSettings)
                 },
                 onAppearanceMode = { mode ->
@@ -5478,6 +5486,8 @@ private fun AppearanceSheet(
     onAdhkarCardDesign: (AdhkarCardDesign) -> Unit,
     onResetAppearance: () -> Unit,
     appearanceMode: AppearanceMode,
+    iconStyle: IconStyleOption,
+    onIconStyle: (IconStyleOption) -> Unit,
     themeId: ThemeId,
     reduceMotion: Boolean,
     hapticsEnabled: Boolean,
@@ -5526,6 +5536,19 @@ private fun AppearanceSheet(
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
             Text("استوديو المظهر", color = palette.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text("تحكم في وضع العرض والخطوط وتنسيق البطاقات وإمكانية الاستخدام.", color = palette.muted, fontSize = 13.sp)
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(palette.surface)
+                    .border(1.dp, palette.accent.copy(alpha = .18f), RoundedCornerShape(15.dp)).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("أسلوب الأيقونات", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                Text("يُطبّق على الأيقونات المدعومة في الرئيسية ومراكز التطبيق.", color = palette.muted, fontSize = 10.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(IconStyleOption.REFINED_LINE to "خطي", IconStyleOption.FILLED to "ممتلئ", IconStyleOption.SUBTLE_3D to "ثلاثي هادئ").forEach { (style, label) ->
+                        FilterChip(selected = iconStyle == style, onClick = { onIconStyle(style) }, label = { Text(label, fontSize = 10.sp) }, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
             var expandedStudioSections by remember { mutableStateOf(setOf("theme")) }
             fun toggleStudioSection(key: String) {
                 expandedStudioSections = if (key in expandedStudioSections) expandedStudioSections - key else expandedStudioSections + key
@@ -6048,7 +6071,7 @@ private fun AppearanceSheet(
                             previewImage?.let { Image(bitmap = it, contentDescription = "معاينة خلفية الصفحة الرئيسية", modifier = Modifier.matchParentSize(), contentScale = when (homeAppearance.backgroundFit) { HomeBackgroundFit.CROP -> ContentScale.Crop; HomeBackgroundFit.FIT -> ContentScale.Fit; HomeBackgroundFit.FILL_BOUNDS -> ContentScale.FillBounds }, alignment = androidx.compose.ui.BiasAlignment(homeAppearance.backgroundPositionX * 2f - 1f, homeAppearance.backgroundPositionY * 2f - 1f)) }
                             if (previewImage != null) Box(Modifier.matchParentSize().background(previewOverlay.copy(alpha = homeAppearance.overlayOpacity.coerceIn(0.25f, 0.85f))))
                             Row(Modifier.fillMaxWidth().padding((selectedCardOverride.paddingDp ?: homeAppearance.cardPaddingDp).dp), verticalAlignment = Alignment.CenterVertically) {
-                                HomeDashboardSemanticIcon(AzkarIconKind.MORNING, previewAccent, homeAppearance.iconFamily, homeAppearance.iconScale * (selectedCardOverride.iconScale ?: 1f))
+                                HomeDashboardSemanticIcon(AzkarIconKind.MORNING, previewAccent, homeAppearance.iconFamily, homeAppearance.iconScale * (selectedCardOverride.iconScale ?: 1f), iconStyle)
                                 Spacer(Modifier.width(9.dp))
                                 Column {
                                     Text("معاينة: ${homeCardChoices.firstOrNull { it.first == selectedHomeCardKey }?.second ?: "الكارت"}", color = previewText, fontWeight = FontWeight(homeAppearance.fontWeight), fontSize = (12f * previewFontScale).sp, lineHeight = (16f * homeAppearance.lineHeightMultiplier).sp, letterSpacing = homeAppearance.letterSpacingEm.em, fontFamily = previewFontFamily)
@@ -9606,7 +9629,7 @@ private fun HomeDashboardScreen(
                     cardStyle = homeCardStyle,
                     globalCardOpacity = homeCardOpacity,
                     homeFontWeight = homeFontWeight,
-                    cardOverride = homeCardOverrides["morning"]
+                    cardOverride = homeCardOverrides["morning"], iconStyle = appSettings.iconStyle
                 )
                 DeepObsidianHomeProgressCard(
                     modifier = Modifier.weight(1f),
@@ -9624,7 +9647,7 @@ private fun HomeDashboardScreen(
                     cardStyle = homeCardStyle,
                     globalCardOpacity = homeCardOpacity,
                     homeFontWeight = homeFontWeight,
-                    cardOverride = homeCardOverrides["evening"]
+                    cardOverride = homeCardOverrides["evening"], iconStyle = appSettings.iconStyle
                 )
             }
 
@@ -9671,7 +9694,7 @@ private fun HomeDashboardScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(shape = RoundedCornerShape(12.dp), color = cardAccentFor("today_plan").copy(alpha = .12f)) {
                             Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
-                                HomeDashboardSemanticIcon(AzkarIconKind.PLAN, cardAccentFor("today_plan"), homeIconFamily, glassIconScale)
+                                HomeDashboardSemanticIcon(AzkarIconKind.PLAN, cardAccentFor("today_plan"), homeIconFamily, glassIconScale, appSettings.iconStyle)
                             }
                         }
                         Spacer(Modifier.width(10.dp))
@@ -9709,12 +9732,12 @@ private fun HomeDashboardScreen(
 
             Text("مكتبتك وأدواتك", color = tokens.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DeepObsidianHomeActionCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["after_prayer"])
-                DeepObsidianHomeActionCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["favorites"])
+                DeepObsidianHomeActionCard("أذكار الصلاة", "ما بعد الصلاة", AzkarIconKind.PRAYER, Modifier.weight(1f), onOpenAfterPrayer, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["after_prayer"], appSettings.iconStyle)
+                DeepObsidianHomeActionCard("المفضلة", "أذكارك المختارة", AzkarIconKind.FAVORITES, Modifier.weight(1f), onOpenFavorites, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["favorites"], appSettings.iconStyle)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DeepObsidianHomeActionCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["widgets"])
-                DeepObsidianHomeActionCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["settings"])
+                DeepObsidianHomeActionCard("استوديو الودجات", "صمم شاشتك", AzkarIconKind.WIDGETS, Modifier.weight(1f), onOpenWidgets, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["widgets"], appSettings.iconStyle)
+                DeepObsidianHomeActionCard("الإعدادات", "خصص تجربتك", AzkarIconKind.SETTINGS, Modifier.weight(1f), onOpenSettings, tokens, 18f, effectiveCardPadding, effectiveSectionSpacing, homeIconFamily, glassIconScale, homeCardStyle, homeCardOpacity, homeFontWeight, homeCardOverrides["settings"], appSettings.iconStyle)
             }
         }
         }
@@ -9723,8 +9746,24 @@ private fun HomeDashboardScreen(
 }
 
 @Composable
-private fun HomeDashboardSemanticIcon(icon: AzkarIconKind, tint: Color, family: HomeIconFamily, scale: Float) {
+private fun HomeDashboardSemanticIcon(icon: AzkarIconKind, tint: Color, family: HomeIconFamily, scale: Float, iconStyle: IconStyleOption = IconStyleOption.SUBTLE_3D) {
     val glyphSize = (24f * scale).dp
+    val catalogId = when (icon) {
+        AzkarIconKind.MORNING -> "ic_adhkar_morning"
+        AzkarIconKind.EVENING -> "ic_adhkar_evening"
+        AzkarIconKind.PRAYER -> "ic_prayer_times"
+        AzkarIconKind.WIDGETS -> "ic_widgets_gallery"
+        AzkarIconKind.PLAN -> "ic_daily_plan"
+        else -> null
+    }
+    val catalogDrawable = catalogId?.let { resolveAzkarIconDrawable(it, iconStyle) }
+    @Composable
+    fun IconGlyph(modifier: Modifier) {
+        if (catalogDrawable != null) {
+            Icon(painter = painterResource(catalogDrawable), contentDescription = null,
+                tint = if (iconStyle == IconStyleOption.SUBTLE_3D) Color.Unspecified else tint, modifier = modifier)
+        } else Icon(vector, contentDescription = null, tint = tint, modifier = modifier)
+    }
     val vector = when (icon) {
         AzkarIconKind.MORNING -> Icons.Outlined.WbSunny
         AzkarIconKind.EVENING -> Icons.Outlined.NightsStay
@@ -9740,7 +9779,7 @@ private fun HomeDashboardSemanticIcon(icon: AzkarIconKind, tint: Color, family: 
         AzkarIconKind.COLLECTIONS -> Icons.Outlined.FolderOpen
     }
     when (family) {
-        HomeIconFamily.SEMANTIC -> AzkarSemanticIcon(icon, tint = tint, modifier = Modifier.size(glyphSize))
+        HomeIconFamily.SEMANTIC -> if (catalogDrawable != null) IconGlyph(Modifier.size(glyphSize)) else AzkarSemanticIcon(icon, tint = tint, modifier = Modifier.size(glyphSize))
         HomeIconFamily.ROUNDED -> Surface(shape = RoundedCornerShape(14.dp), color = tint.copy(alpha = .12f)) {
             Box(Modifier.size((glyphSize.value + 18f).dp), contentAlignment = Alignment.Center) {
                 Icon(vector, contentDescription = null, tint = tint, modifier = Modifier.size(glyphSize))
@@ -9785,7 +9824,7 @@ private fun HomeDashboardSemanticIcon(icon: AzkarIconKind, tint: Color, family: 
                     AzkarIconKind.PLAN -> Icons.Default.EventNote
                     AzkarIconKind.COLLECTIONS -> Icons.Default.FolderOpen
                 }
-                Icon(filled, contentDescription = null, tint = tint, modifier = Modifier.size(glyphSize))
+                if (catalogDrawable != null) IconGlyph(Modifier.size(glyphSize)) else Icon(filled, contentDescription = null, tint = tint, modifier = Modifier.size(glyphSize))
             }
         }
         HomeIconFamily.ILLUSTRATED -> Surface(shape = RoundedCornerShape(16.dp), color = tint.copy(alpha = .10f)) {
@@ -9938,7 +9977,8 @@ private fun DeepObsidianHomeProgressCard(
     cardStyle: HomeCardStyle,
     globalCardOpacity: Float,
     homeFontWeight: Int,
-    cardOverride: HomeCardOverride? = null
+    cardOverride: HomeCardOverride? = null,
+    iconStyle: IconStyleOption = IconStyleOption.SUBTLE_3D
 ) {
     val override = cardOverride ?: HomeCardOverride()
     val resolvedFontScale = override.fontScale ?: 1f
@@ -9968,7 +10008,7 @@ private fun DeepObsidianHomeProgressCard(
         shadowElevation = 2.dp
     ) {
         Column(Modifier.fillMaxWidth().padding((override.paddingDp ?: cardPadding).dp), verticalArrangement = Arrangement.spacedBy((override.sectionSpacingDp ?: sectionSpacing).dp)) {
-            HomeDashboardSemanticIcon(icon, resolvedAccent, iconFamily, resolvedIconScale)
+            HomeDashboardSemanticIcon(icon, resolvedAccent, iconFamily, resolvedIconScale, iconStyle)
             Text(title, color = resolvedText, fontSize = (13f * resolvedFontScale).sp, fontWeight = FontWeight(homeFontWeight))
             Text(subtitle, color = resolvedMuted, fontSize = (10f * resolvedFontScale).sp)
             LinearProgressIndicator(
