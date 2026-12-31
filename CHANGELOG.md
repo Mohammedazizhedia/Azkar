@@ -784,3 +784,9 @@
 - Updated the Appearance Studio to present eight primary themes as visual color cards, with an expandable view of all presets.
 - Added live previews to the global icon-style selector and semantic icons to settings section navigation.
 - Full settings hub replacement, lossless settings backup/migration, cleanup of superseded UI/assets, final verification, and update-compatible APK remain open.
+
+## Unreleased — Settings control-center and theme picker redesign
+- Replaced the horizontal settings tabs with a responsive semantic category grid.
+- Redesigned the theme chooser as visual palette cards for the eight primary identities, with an expandable view of the complete preset library.
+- Added live icon-style previews and semantic icons for settings categories.
+- Kept the canonical settings repository and current settings actions connected while the full legacy-component and migration audit continues.

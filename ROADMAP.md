@@ -1112,3 +1112,11 @@
 - [ ] Verify global palette/font/icon settings propagate to all app screens and existing Widget Factory instances through the canonical source.
 - [ ] Remove superseded settings UI/icon code only after repository-wide reference and data-compatibility audits.
 - [ ] Exact-main Kotlin/unit/Android-test-compilation/lint verification, then update-compatible APK build using the pinned installed-app certificate. No emulator unless requested.
+
+## Settings control-center UI follow-up — 2026-12-31
+- [x] Replace the horizontal settings tab strip with the semantic control-center grid.
+- [x] Replace theme chips with eight visual primary theme cards and an expandable all-themes view.
+- [x] Add visual icon previews for global icon style and semantic settings section navigation.
+- [ ] Finish auditing each legacy settings subcomponent and map every active control to the final new hub before removing old UI code.
+- [ ] Complete settings backup/import and verify a lossless migration plan for all active preference keys before replacing persistence.
+- [ ] Exact-main verification on the final combined settings/icon changes, then build an update-compatible APK with the pinned installed-app signing certificate.
