@@ -246,3 +246,10 @@
 
 - [x] Extend theme-aware colors to memorization practice and tafsir/translation/audio study panels.
 - [ ] Finish the remaining dialog and status-state color audit; retain semantic warning/error colors where appropriate.
+
+
+## Quran icon system (2026-12-31)
+- [x] Add one dedicated icon catalog with stable semantic tokens and replace home/dashboard literal glyphs with catalog references.
+- [ ] Audit all remaining Quran screens, settings, dialogs, and action rows for inline symbols/emoji and bind them to the catalog.
+- [ ] Replace temporary text glyph artwork with approved vector assets while preserving the same token names and call sites.
+- [ ] Run exact-head Kotlin, tests, Android-test compilation, Debug/Release compilation, and lint. No APK/emulator until explicitly requested.
