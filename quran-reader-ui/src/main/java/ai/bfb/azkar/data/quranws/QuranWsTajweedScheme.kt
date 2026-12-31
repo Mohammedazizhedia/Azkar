@@ -55,18 +55,26 @@ class QuranWsTajweedScheme private constructor(
             val draws = drawsForAyah(identity.first, identity.second)
             draws.forEach { draw ->
                 if (draw.word == identity.third) {
-                    val selector = if (draw.marksOnly) {
-                        Selector.wordCharMarks(pageWord.index, draw.first, draw.last)
+                    val selectors = if (draw.marksOnly) {
+                        // Android QVP 0.11 exposes mark paths and their qpc offsets.
+                        // Select only mark paths inside the QTD1 span, including cut pieces.
+                        page.letters(pageWord.index)
+                            .flatMap { it.marks }
+                            .filter { it.at in draw.first..draw.last }
+                            .map { Selector.path(it.path) }
+                            .distinctBy { it.arr.contentHashCode() }
                     } else {
-                        Selector.wordChars(pageWord.index, draw.first, draw.last)
+                        listOf(Selector.wordChars(pageWord.index, draw.first, draw.last))
                     }
-                    val handle = page.style(
-                        selector,
-                        draw.colorRgba,
-                        transitionMs = 0,
-                        layer = QvpLayer.THEME
-                    )
-                    if (handle != 0) handles += handle
+                    selectors.forEach { selector ->
+                        val handle = page.style(
+                            selector,
+                            draw.colorRgba,
+                            transitionMs = 0,
+                            layer = QvpLayer.THEME
+                        )
+                        if (handle != 0) handles += handle
+                    }
                 }
             }
         }
