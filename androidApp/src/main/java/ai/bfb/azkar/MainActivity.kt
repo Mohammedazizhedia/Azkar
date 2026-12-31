@@ -5546,7 +5546,19 @@ private fun AppearanceSheet(
                 Text("يُطبّق على الأيقونات المدعومة في الرئيسية ومراكز التطبيق.", color = palette.muted, fontSize = 10.sp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(IconStyleOption.REFINED_LINE to "خطي", IconStyleOption.FILLED to "ممتلئ", IconStyleOption.SUBTLE_3D to "ثلاثي هادئ").forEach { (style, label) ->
-                        FilterChip(selected = iconStyle == style, onClick = { onIconStyle(style) }, label = { Text(label, fontSize = 10.sp) }, modifier = Modifier.weight(1f))
+                        FilterChip(
+                            selected = iconStyle == style,
+                            onClick = { onIconStyle(style) },
+                            label = { Text(label, fontSize = 10.sp) },
+                            leadingIcon = {
+                                resolveAzkarIconDrawable("ic_adhkar_morning", style)?.let { iconRes ->
+                                    Icon(painter = painterResource(iconRes), contentDescription = null,
+                                        tint = if (style == IconStyleOption.SUBTLE_3D) Color.Unspecified else palette.accent,
+                                        modifier = Modifier.size(16.dp))
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                 }
             }
@@ -5576,17 +5588,40 @@ private fun AppearanceSheet(
                         FilterChip(selected = appearanceMode == AppearanceMode.LIGHT, onClick = { onAppearanceMode(AppearanceMode.LIGHT) }, label = { Text("فاتح") })
                         FilterChip(selected = appearanceMode == AppearanceMode.DARK, onClick = { onAppearanceMode(AppearanceMode.DARK) }, label = { Text("داكن") })
                     }
-                    Text("الثيمات الجاهزة — 12 هوية متكاملة", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                    AzkarVisualTokens.selectableThemes.chunked(3).forEach { themeRow ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    var showAllThemes by remember { mutableStateOf(false) }
+                    val visibleThemeOptions = if (showAllThemes) AzkarVisualTokens.selectableThemes else AzkarVisualTokens.selectableThemes.take(8)
+                    Text("هويات أذكار — 8 ثيمات أساسية", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    Text("اختر الهوية من معاينة ألوان حقيقية، وسيُطبّق الاختيار على التطبيق والويدجت.", color = palette.muted, fontSize = 10.sp)
+                    visibleThemeOptions.chunked(2).forEach { themeRow ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             themeRow.forEach { option ->
-                                FilterChip(
-                                    selected = themeId == option,
+                                val themePreview = AzkarVisualTokens.paletteFor(option, isDarkAppearance, themePaletteCustomizations[option])
+                                val selectedTheme = themeId == option
+                                Surface(
                                     onClick = { onThemeId(option) },
-                                    label = { Text(AzkarVisualTokens.themeLabel(option), fontSize = 9.sp, maxLines = 1) },
-                                    modifier = Modifier.weight(1f)
-                                )
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = themePreview.background,
+                                    border = BorderStroke(if (selectedTheme) 2.dp else 1.dp,
+                                        if (selectedTheme) themePreview.accent else themePreview.muted.copy(alpha = .28f))
+                                ) {
+                                    Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                            Box(Modifier.weight(1f).height(24.dp).clip(RoundedCornerShape(6.dp)).background(themePreview.surface))
+                                            Box(Modifier.weight(1f).height(24.dp).clip(RoundedCornerShape(6.dp)).background(themePreview.accent))
+                                            Box(Modifier.weight(1f).height(24.dp).clip(RoundedCornerShape(6.dp)).background(themePreview.secondary))
+                                        }
+                                        Text(AzkarVisualTokens.themeLabel(option), color = themePreview.text, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                        Text(if (selectedTheme) "الهوية الحالية" else "معاينة الهوية", color = themePreview.muted, fontSize = 9.sp)
+                                    }
+                                }
                             }
+                            if (themeRow.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                    if (AzkarVisualTokens.selectableThemes.size > 8) {
+                        TextButton(onClick = { showAllThemes = !showAllThemes }, modifier = Modifier.align(Alignment.End)) {
+                            Text(if (showAllThemes) "عرض الثيمات الأساسية فقط" else "عرض كل الثيمات (${AzkarVisualTokens.selectableThemes.size})", color = palette.accent, fontSize = 11.sp)
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -6650,6 +6685,16 @@ private fun SettingsDialog(
                 ) {
                     settingsSections.forEach { (key, label) ->
                         val selected = selectedSection == key
+                        val sectionIconId = when (key) {
+                            "general" -> "ic_settings_general"
+                            "prayer" -> "ic_prayer_times"
+                            "quran" -> "ic_quran_mushaf"
+                            "sources" -> "ic_settings_privacy"
+                            "groups" -> "ic_adhkar_daily_awraad"
+                            "experience" -> "ic_settings_accessibility"
+                            "day" -> "ic_daily_plan"
+                            else -> "ic_adhkar_morning"
+                        }
                         val sectionIcon = when (key) {
                             "general" -> Icons.Default.Settings
                             "prayer" -> Icons.Default.Mosque
@@ -6659,6 +6704,7 @@ private fun SettingsDialog(
                             "experience" -> Icons.Default.Tune
                             else -> Icons.Default.List
                         }
+                        val sectionIconDrawable = resolveAzkarIconDrawable(sectionIconId, IconStyleOption.REFINED_LINE)
                         Surface(
                             modifier = Modifier.clip(RoundedCornerShape(12.dp))
                                 .border(
@@ -6675,7 +6721,11 @@ private fun SettingsDialog(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(sectionIcon, contentDescription = null, tint = if (selected) palette.accent else palette.muted, modifier = Modifier.size(15.dp))
+                                if (sectionIconDrawable != null) {
+                                    Icon(painter = painterResource(sectionIconDrawable), contentDescription = null, tint = if (selected) palette.accent else palette.muted, modifier = Modifier.size(15.dp))
+                                } else {
+                                    Icon(sectionIcon, contentDescription = null, tint = if (selected) palette.accent else palette.muted, modifier = Modifier.size(15.dp))
+                                }
                                 Text(
                                     label,
                                     color = if (selected) palette.accent else palette.muted,
