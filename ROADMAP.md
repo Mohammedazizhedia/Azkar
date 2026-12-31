@@ -609,7 +609,8 @@
 - [x] Add component inspector: visibility, duplicate/delete, font size, opacity, width/height.
 - [x] Add independent Arabic/Latin font-family and motion preferences per widget.
 - [ ] Render all factory components with real app data in Jetpack Glance.
-- [ ] Implement native multi-instance export/pinning and validate many simultaneous widgets.
+- [x] Add an in-app native Android launcher pin request and keep per-AppWidget configuration selection in the existing Studio.
+- [ ] Validate many simultaneous widget instances and launcher-specific pin/resize behavior on approved devices.
 - [ ] Complete per-element colors, themes, adaptive default sizes and launcher resize handling.
 - [ ] Pass exact-main tests, Android compilation and lint. No APK unless explicitly requested.
 
@@ -978,7 +979,7 @@
 - [x] Allow saved user groups to enter and consume the completed-list reset queue through canonical group membership.
 - [x] Add regression tests for morning/evening V13 section routing.
 - [ ] Review Daily Plan group linking end-to-end against the single canonical group manager; prove saved and edited membership, persistence, reopen, and progress context.
-- [ ] Finish missing Widget Studio settings and multi-group selection/rendering for one adhkar card.
+- [ ] Audit any remaining Widget Studio settings and complete real-launcher acceptance; per-element typography and multi-group counter selection/rendering are now implemented.
 - [ ] Validate group hide/restore and counter reset on exit/re-entry, including user groups and custom groups.
 - [ ] Run exact-main verification after all blockers are fixed. Do not build APK before closure.
 
@@ -1044,3 +1045,9 @@
 - [x] Add Android persistence instrumentation coverage for two counter cards with independent overlapping selections.
 - [ ] Exact-main CI must pass unit tests, Android test compilation, Kotlin debug/release compilation, and lint.
 - [ ] Instrumentation execution and real launcher acceptance remain separate device/emulator gates; no APK.
+
+## Widget Studio native launcher pin flow — 2026-12-31
+- [x] Add an in-app request to pin a new native Azkar AppWidget through Android's launcher-supported pin API.
+- [x] Keep the existing manual launcher-list fallback when the launcher does not support direct pin requests.
+- [x] Explain that launcher approval must be completed externally and the Studio reopened to select/configure the new AppWidget ID.
+- [ ] Exact-main verification and launcher acceptance pending. No APK or emulator.
