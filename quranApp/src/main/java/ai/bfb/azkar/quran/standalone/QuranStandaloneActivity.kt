@@ -1,5 +1,6 @@
 package ai.bfb.azkar.quran.standalone
 
+import androidx.compose.material3.MaterialTheme
 import android.Manifest
 import android.content.pm.PackageManager
 import android.media.MediaPlayer
@@ -1411,7 +1412,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         }
                                     }
                                 }, enabled = searchQuery.isNotBlank()) { Text("بحث") }
-                                searchError?.let { Text(it, color = androidx.compose.ui.graphics.Color(0xFFE6A09A)) }
+                                searchError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                                 LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
                                     items(searchResults, key = { it.surahNumber.toString() + ":" + it.ayahNumber }) { hit ->
                                         Column(Modifier.fillMaxWidth().clickable {
@@ -1419,8 +1420,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                                             selectedCenter = QuranCenterDestination.MUSHAF
                                             showSearch = false
                                         }.padding(vertical = 7.dp)) {
-                                            Text(hit.exactArabicText, color = androidx.compose.ui.graphics.Color(0xFFE7E0D1))
-                                            Text("سورة ${hit.surahNumber} • آية ${hit.ayahNumber} • صفحة ${hit.pageNumber}", color = androidx.compose.ui.graphics.Color(0xFFC6A66A), fontSize = 10.sp)
+                                            Text(hit.exactArabicText, color = MaterialTheme.colorScheme.onSurface)
+                                            Text("سورة ${hit.surahNumber} • آية ${hit.ayahNumber} • صفحة ${hit.pageNumber}", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
                                         }
                                     }
                                 }
@@ -1435,7 +1436,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                         title = { Text("حفظ موضع في مكتبتي") },
                         text = {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                bookmarkTarget?.let { Text("سورة ${it.surah} • آية ${it.ayah} • صفحة $bookmarkPage", color = androidx.compose.ui.graphics.Color(0xFFC6A66A)) }
+                                bookmarkTarget?.let { Text("سورة ${it.surah} • آية ${it.ayah} • صفحة $bookmarkPage", color = MaterialTheme.colorScheme.secondary) }
                                 androidx.compose.material3.OutlinedTextField(
                                     value = bookmarkLabelDraft,
                                     onValueChange = { bookmarkLabelDraft = it.take(80); bookmarkError = null },
@@ -1444,7 +1445,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     singleLine = true,
                                     modifier = Modifier.fillMaxWidth()
                                 )
-                                bookmarkError?.let { Text(it, color = androidx.compose.ui.graphics.Color(0xFFE6A09A)) }
+                                bookmarkError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                             }
                         },
                         confirmButton = {
@@ -1481,7 +1482,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                         title = { Text("ملاحظة قرآنية") },
                         text = {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                noteTarget?.let { Text("سورة ${it.surah} • آية ${it.ayah}", color = androidx.compose.ui.graphics.Color(0xFFC6A66A)) }
+                                noteTarget?.let { Text("سورة ${it.surah} • آية ${it.ayah}", color = MaterialTheme.colorScheme.secondary) }
                                 androidx.compose.material3.OutlinedTextField(
                                     value = noteDraft,
                                     onValueChange = { noteDraft = it; noteError = null },
@@ -1489,7 +1490,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     minLines = 4,
                                     modifier = Modifier.fillMaxWidth()
                                 )
-                                noteError?.let { Text(it, color = androidx.compose.ui.graphics.Color(0xFFE6A09A)) }
+                                noteError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                             }
                         },
                         confirmButton = {

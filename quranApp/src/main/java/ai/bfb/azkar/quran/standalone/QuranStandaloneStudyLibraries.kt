@@ -1,5 +1,6 @@
 package ai.bfb.azkar.quran.standalone
 
+import androidx.compose.material3.MaterialTheme
 import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
 import ai.bfb.azkar.quranws.QuranWsHafsTextSource
 import ai.bfb.azkar.domain.quran.QuranTafsirAttribution
@@ -73,20 +74,20 @@ fun QuranStandaloneTafsirScreen(onBack: () -> Unit, onOpenDownloads: () -> Unit)
         loading = false
     }
 
-    Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
-            Text("مكتبة التفسير", color = Color(0xFFC6A66A), fontSize = 23.sp, fontWeight = FontWeight.Bold)
-            Text("كل تفسير يُعرض من نسخته المثبتة مع مصدره وطبعتها وترخيصها.", color = Color(0xFFB8B7AB), fontSize = 11.sp)
-            if (loading) Text("جارٍ فحص التفاسير المثبتة…", color = Color(0xFFE7E0D1))
+            TextButton(onClick = onBack) { Text("رجوع", color = MaterialTheme.colorScheme.secondary) }
+            Text("مكتبة التفسير", color = MaterialTheme.colorScheme.secondary, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+            Text("كل تفسير يُعرض من نسخته المثبتة مع مصدره وطبعتها وترخيصها.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            if (loading) Text("جارٍ فحص التفاسير المثبتة…", color = MaterialTheme.colorScheme.onSurface)
             if (editions.isEmpty() && !loading) {
-                Text("لا توجد حزم تفسير مثبتة بعد.", color = Color(0xFFE7E0D1))
+                Text("لا توجد حزم تفسير مثبتة بعد.", color = MaterialTheme.colorScheme.onSurface)
                 Button(onClick = onOpenDownloads) { Text("فتح مركز التنزيل") }
             } else if (editions.isNotEmpty()) {
                 val selected = editions.firstOrNull { it.packageId == selectedPackageId }
                 TextButton(onClick = { editionMenu = true }) {
-                    Text(selected?.let { "${it.title} • ${it.version}" } ?: "اختر التفسير", color = Color(0xFFE7E0D1))
+                    Text(selected?.let { "${it.title} • ${it.version}" } ?: "اختر التفسير", color = MaterialTheme.colorScheme.onSurface)
                 }
                 DropdownMenu(expanded = editionMenu, onDismissRequest = { editionMenu = false }) {
                     editions.forEach { edition ->
@@ -120,12 +121,12 @@ fun QuranStandaloneTafsirScreen(onBack: () -> Unit, onOpenDownloads: () -> Unit)
                         }
                     }
                 }, enabled = selectedPackageId.isNotBlank()) { Text("عرض التفسير") }
-                error?.let { Text(it, color = Color(0xFFE6A09A), fontSize = 11.sp) }
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
                 commentary?.let {
-                    Text(it, color = Color(0xFFE7E0D1), fontSize = 14.sp)
+                    Text(it, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp)
                     attribution?.let { source ->
-                        Text("${source.authorOrPublisher} • ${source.edition}", color = Color(0xFFC6A66A), fontSize = 10.sp)
-                        Text("${source.licenseName} • ${source.sourceUrl}", color = Color(0xFF9A9B91), fontSize = 9.sp)
+                        Text("${source.authorOrPublisher} • ${source.edition}", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
+                        Text("${source.licenseName} • ${source.sourceUrl}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
                     }
                 }
             }
@@ -157,16 +158,16 @@ fun QuranStandaloneWordMeaningsScreen(onBack: () -> Unit, onOpenDownloads: () ->
         }
     }
 
-    Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
-            Text("معاني الكلمات", color = Color(0xFFC6A66A), fontSize = 23.sp, fontWeight = FontWeight.Bold)
-            Text("معاني مرتبطة بمواضع الكلمات في نص حفص المثبت، دون تعديل النص القرآني.", color = Color(0xFFB8B7AB), fontSize = 11.sp)
+            TextButton(onClick = onBack) { Text("رجوع", color = MaterialTheme.colorScheme.secondary) }
+            Text("معاني الكلمات", color = MaterialTheme.colorScheme.secondary, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+            Text("معاني مرتبطة بمواضع الكلمات في نص حفص المثبت، دون تعديل النص القرآني.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             if (loading) {
-                Text("جارٍ فحص حزمة النص ومعاني الكلمات…", color = Color(0xFFE7E0D1))
+                Text("جارٍ فحص حزمة النص ومعاني الكلمات…", color = MaterialTheme.colorScheme.onSurface)
             } else if (packageData == null) {
-                Text(error ?: "حزمة نص القرآن ومعاني الكلمات غير مثبتة.", color = Color(0xFFE7E0D1))
+                Text(error ?: "حزمة نص القرآن ومعاني الكلمات غير مثبتة.", color = MaterialTheme.colorScheme.onSurface)
                 Button(onClick = onOpenDownloads) { Text("فتح مركز التنزيل") }
             } else {
                 OutlinedTextField(surahInput, { surahInput = it.filter(Char::isDigit) }, label = { Text("رقم السورة") }, singleLine = true)
@@ -188,14 +189,14 @@ fun QuranStandaloneWordMeaningsScreen(onBack: () -> Unit, onOpenDownloads: () ->
                         }
                     }
                 }) { Text("عرض المعاني") }
-                error?.let { Text(it, color = Color(0xFFE6A09A), fontSize = 11.sp) }
-                selectedAyahText?.let { Text(it, color = Color(0xFFE7E0D1), fontSize = 18.sp) }
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
+                selectedAyahText?.let { Text(it, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp) }
                 meanings.forEach { word ->
                     Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
-                        Text(word.exactWord, color = if (word.isDifficultWord) Color(0xFFE1BD72) else Color(0xFFE7E0D1), fontWeight = FontWeight.Bold)
-                        Text(word.meaningArabic, color = Color(0xFFE7E0D1), fontSize = 13.sp)
+                        Text(word.exactWord, color = if (word.isDifficultWord) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                        Text(word.meaningArabic, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
                         Text("${word.sourceName} • ${word.edition} • ${word.licenseName}",
-                            color = Color(0xFF9A9B91), fontSize = 9.sp)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
                     }
                 }
             }

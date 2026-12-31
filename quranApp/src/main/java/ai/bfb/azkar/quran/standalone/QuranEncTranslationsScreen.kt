@@ -1,5 +1,6 @@
 package ai.bfb.azkar.quran.standalone
 
+import androidx.compose.material3.MaterialTheme
 import ai.bfb.azkar.data.quran.QuranEncInstalledTranslation
 import ai.bfb.azkar.data.quran.QuranEncTranslationCatalogClient
 import ai.bfb.azkar.data.quran.QuranEncTranslationEdition
@@ -44,11 +45,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val TranslationInk = Color(0xFF101512)
-private val TranslationGold = Color(0xFFC6A66A)
-private val TranslationPanel = Color(0xFF1B241E)
-private val TranslationText = Color(0xFFE7E0D1)
-private val TranslationMuted = Color(0xFF9A9B91)
+private val MaterialTheme.colorScheme.background = Color(0xFF101512)
+private val MaterialTheme.colorScheme.secondary = Color(0xFFC6A66A)
+private val MaterialTheme.colorScheme.surface = Color(0xFF1B241E)
+private val MaterialTheme.colorScheme.onSurface = Color(0xFFE7E0D1)
+private val MaterialTheme.colorScheme.onSurfaceVariant = Color(0xFF9A9B91)
 
 @Composable
 fun QuranEncTranslationsScreen(
@@ -124,42 +125,42 @@ fun QuranEncTranslationsScreen(
             edition.key.contains(filter.trim(), ignoreCase = true)
     }
 
-    Surface(Modifier.fillMaxSize(), color = TranslationInk) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    TextButton(onClick = onBack) { Text("رجوع", color = TranslationGold) }
-                    Text("ترجمات معاني القرآن", color = TranslationGold, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                    TextButton(onClick = onBack) { Text("رجوع", color = MaterialTheme.colorScheme.secondary) }
+                    Text("ترجمات معاني القرآن", color = MaterialTheme.colorScheme.secondary, fontSize = 23.sp, fontWeight = FontWeight.Bold)
                     Text(
                         "اختر طبعة مرخصة من QuranEnc.com. تُحفظ الترجمة داخل مساحة التطبيق الخاصة وتُعرض بنص المصدر وإصداره دون تعديل.",
-                        color = TranslationMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 11.sp
                     )
                     Text(
                         "شروط المصدر: حفظ النص كما نُشر، ذكر الناشر والإصدار، ومتابعة أحدث نسخة.",
-                        color = TranslationMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 10.sp
                     )
                 }
             }
 
             item {
-                Card(colors = CardDefaults.cardColors(containerColor = TranslationPanel)) {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(
                         Modifier.fillMaxWidth().padding(13.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("الترجمة المثبتة", color = TranslationGold, fontWeight = FontWeight.Bold)
+                        Text("الترجمة المثبتة", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
                         if (installed.isEmpty()) {
-                            Text("لا توجد ترجمة مثبتة بعد. اختر إصدارًا من القائمة أدناه.", color = TranslationText, fontSize = 12.sp)
+                            Text("لا توجد ترجمة مثبتة بعد. اختر إصدارًا من القائمة أدناه.", color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp)
                         } else {
                             TextButton(onClick = { editionMenuOpen = true }) {
                                 Text(
                                     selectedEdition?.let { "${it.title} • ${it.version}" } ?: "اختر ترجمة",
-                                    color = TranslationText
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                             DropdownMenu(
@@ -223,18 +224,18 @@ fun QuranEncTranslationsScreen(
                                 },
                                 enabled = selectedEdition != null
                             ) { Text("عرض الترجمة") }
-                            lookupError?.let { Text(it, color = Color(0xFFE6A09A), fontSize = 11.sp) }
+                            lookupError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
                             verseTranslation?.let {
-                                Text(it, color = TranslationText, fontSize = 15.sp)
+                                Text(it, color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp)
                             }
                             verseFootnotes?.let {
-                                Text("الحواشي كما وردت في المصدر:", color = TranslationGold, fontSize = 10.sp)
-                                Text(it, color = TranslationMuted, fontSize = 11.sp)
+                                Text("الحواشي كما وردت في المصدر:", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
+                                Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                             }
                             selectedEdition?.let {
                                 Text(
                                     "QuranEnc.com • ${it.title} • الإصدار ${it.version}",
-                                    color = TranslationGold,
+                                    color = MaterialTheme.colorScheme.secondary,
                                     fontSize = 10.sp
                                 )
                             }
@@ -244,7 +245,7 @@ fun QuranEncTranslationsScreen(
             }
 
             item {
-                Text("الترجمات المتاحة للتنزيل", color = TranslationGold, fontWeight = FontWeight.Bold)
+                Text("الترجمات المتاحة للتنزيل", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
                 OutlinedTextField(
                     value = filter,
                     onValueChange = { filter = it },
@@ -253,15 +254,15 @@ fun QuranEncTranslationsScreen(
                     label = { Text("ابحث بالاسم أو اللغة") }
                 )
                 if (catalogLoading) {
-                    Text("جارٍ تحديث كتالوج QuranEnc…", color = TranslationMuted, fontSize = 11.sp)
+                    Text("جارٍ تحديث كتالوج QuranEnc…", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 }
                 catalogError?.let {
-                    Text(it, color = Color(0xFFE6A09A), fontSize = 11.sp)
+                    Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
                     TextButton(onClick = { scope.launch { refreshCatalog() } }) {
-                        Text("إعادة المحاولة", color = TranslationGold)
+                        Text("إعادة المحاولة", color = MaterialTheme.colorScheme.secondary)
                     }
                     TextButton(onClick = onOpenDownloads) {
-                        Text("فتح مركز التنزيل العام", color = TranslationGold)
+                        Text("فتح مركز التنزيل العام", color = MaterialTheme.colorScheme.secondary)
                     }
                 }
             }
@@ -272,27 +273,27 @@ fun QuranEncTranslationsScreen(
                 val downloading = work?.state == WorkInfo.State.ENQUEUED || work?.state == WorkInfo.State.RUNNING || work?.state == WorkInfo.State.BLOCKED
                 val progress = work?.progress?.getInt("download_progress", -1)?.takeIf { it >= 0 }
                 val upToDate = installedEdition?.version == edition.version
-                Card(colors = CardDefaults.cardColors(containerColor = TranslationPanel)) {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(
                         Modifier.fillMaxWidth().padding(13.dp),
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        Text(edition.title, color = TranslationText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text("${edition.languageCode.uppercase()} • ${edition.version}", color = TranslationGold, fontSize = 10.sp)
+                        Text(edition.title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("${edition.languageCode.uppercase()} • ${edition.version}", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
                         if (edition.description.isNotBlank()) {
-                            Text(edition.description, color = TranslationMuted, fontSize = 10.sp)
+                            Text(edition.description, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                         }
                         when {
-                            upToDate -> Text("مثبتة ومحدثة", color = Color(0xFF9FC5A4), fontSize = 10.sp)
+                            upToDate -> Text("مثبتة ومحدثة", color = MaterialTheme.colorScheme.tertiary, fontSize = 10.sp)
                             installedEdition != null -> Text(
                                 "المثبتة: ${installedEdition.version} • توجد نسخة أحدث",
-                                color = TranslationGold,
+                                color = MaterialTheme.colorScheme.secondary,
                                 fontSize = 10.sp
                             )
-                            downloading -> Text("جارٍ تنزيل السور والتحقق منها • ${progress ?: 0}%", color = TranslationMuted, fontSize = 10.sp)
+                            downloading -> Text("جارٍ تنزيل السور والتحقق منها • ${progress ?: 0}%", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                             work?.state == WorkInfo.State.FAILED -> Text(
                                 work.outputData.getString("error") ?: "فشل التنزيل؛ يمكنك المحاولة مجددًا.",
-                                color = Color(0xFFE6A09A),
+                                color = MaterialTheme.colorScheme.error,
                                 fontSize = 10.sp
                             )
                         }
@@ -326,7 +327,7 @@ fun QuranEncTranslationsScreen(
                                     lookupError = null
                                 }) { Text("اختيار") }
                                 TextButton(onClick = { pendingRemoval = installedEdition }) {
-                                    Text("إزالة", color = Color(0xFFE6A09A))
+                                    Text("إزالة", color = MaterialTheme.colorScheme.error)
                                 }
                             }
                         }
@@ -335,12 +336,12 @@ fun QuranEncTranslationsScreen(
             }
 
             if (!catalogLoading && filteredCatalog.isEmpty() && catalogError == null) {
-                item { Text("لا توجد نتائج مطابقة.", color = TranslationMuted, fontSize = 11.sp) }
+                item { Text("لا توجد نتائج مطابقة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp) }
             }
             item {
                 Text(
                     "المصدر: QuranEnc.com • شروط النشر: ${QuranEncTranslationCatalogClient.TERMS_URL}",
-                    color = TranslationMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 9.sp
                 )
             }

@@ -1,5 +1,6 @@
 package ai.bfb.azkar.quran.standalone
 
+import androidx.compose.material3.MaterialTheme
 import ai.bfb.azkar.QuranAyahAudioPlayer
 import ai.bfb.azkar.QuranRecitationCatalog
 import ai.bfb.azkar.QuranRecitationOption
@@ -73,10 +74,10 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
     }
 
 
-    Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp)) {
-            TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
-            error?.let { Text(it, color = Color(0xFFE6A09A), fontSize = 11.sp) }
+            TextButton(onClick = onBack) { Text("رجوع", color = MaterialTheme.colorScheme.secondary) }
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
@@ -122,11 +123,11 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
             title = { Text(recitation.reciterName) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(recitation.recitationName, color = Color(0xFF9B7B42), fontSize = 11.sp)
+                    Text(recitation.recitationName, color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
                     Text("التسجيلات المتاحة: ${recitation.surahCount}", fontSize = 11.sp)
                     Text(
                         "يمكن الاستماع مباشرة، أو تشغيل السور المحفوظة محليًا. التنزيل الجديد متوقف حتى توثيق حقوق إعادة التوزيع.",
-                        fontSize = 10.sp, color = Color(0xFF777777)
+                        fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
                         items(recitation.availableSurahs, key = { it }) { surah ->
@@ -155,13 +156,13 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
                                 ) {
                                     Text(
                                         "${if (playingSurah == surah && isPlaying) "إيقاف" else "استماع"} • سورة $surah${if (downloaded) " • محفوظة محليًا" else ""}",
-                                        color = Color(0xFF17483D)
+                                        color = MaterialTheme.colorScheme.primary
                                     )
                                 }
                                 if (!downloaded) {
                                     Text(
                                         "التنزيل دون اتصال متوقف مؤقتًا حتى توثيق حقوق إعادة توزيع هذا التسجيل.",
-                                        color = Color(0xFFB8B7AB),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontSize = 10.sp
                                     )
                                 }

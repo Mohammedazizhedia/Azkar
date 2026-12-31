@@ -1,5 +1,6 @@
 package ai.bfb.azkar.quran.standalone
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,33 +59,33 @@ fun QuranStandaloneDownloadsScreen(
     onRemove: (QuranStandaloneDownloadEntry) -> Unit
 ) {
     var pendingRemoval by remember { mutableStateOf<QuranStandaloneDownloadEntry?>(null) }
-    Surface(Modifier.fillMaxSize(), color = Color(0xFF101512)) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)) {
-            TextButton(onClick = onBack) { Text("رجوع", color = Color(0xFFC6A66A)) }
-            Text("مركز التنزيل والمكتبات", color = Color(0xFFC6A66A), fontSize = 22.sp)
-            Text("المساحة المتاحة: $availableStorageLabel", color = Color(0xFFB8B7AB), fontSize = 11.sp)
-            Text("الحزم لا تُعتمد إلا بعد التحقق من المصدر والإصدار واكتمال المحتوى وشروط النشر.", color = Color(0xFF9FA99D), fontSize = 10.sp)
-            TextButton(onClick = onOpenTranslations) { Text("استعراض وتنزيل الترجمات الاختيارية", color = Color(0xFFC6A66A)) }
+            TextButton(onClick = onBack) { Text("رجوع", color = MaterialTheme.colorScheme.secondary) }
+            Text("مركز التنزيل والمكتبات", color = MaterialTheme.colorScheme.secondary, fontSize = 22.sp)
+            Text("المساحة المتاحة: $availableStorageLabel", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            Text("الحزم لا تُعتمد إلا بعد التحقق من المصدر والإصدار واكتمال المحتوى وشروط النشر.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+            TextButton(onClick = onOpenTranslations) { Text("استعراض وتنزيل الترجمات الاختيارية", color = MaterialTheme.colorScheme.secondary) }
             catalogError?.let {
-                Text(it, color = Color(0xFFE6A09A), fontSize = 11.sp)
-                TextButton(onClick = onRetry) { Text("إعادة تحميل الكتالوج", color = Color(0xFFC6A66A)) }
+                Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+                TextButton(onClick = onRetry) { Text("إعادة تحميل الكتالوج", color = MaterialTheme.colorScheme.secondary) }
             }
             if (catalogLoading && entries.isEmpty()) {
-                Text("جارٍ تحميل كتالوج الحزم والمكتبات…", color = Color(0xFFE7E0D1), modifier = Modifier.padding(16.dp))
+                Text("جارٍ تحميل كتالوج الحزم والمكتبات…", color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(16.dp))
             } else if (entries.isEmpty()) {
-                Text("لا توجد حزم متاحة حاليًا. تعذر عرض أي حزمة غير موثقة.", color = Color(0xFFE7E0D1), modifier = Modifier.padding(16.dp))
+                Text("لا توجد حزم متاحة حاليًا. تعذر عرض أي حزمة غير موثقة.", color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(16.dp))
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(entries, key = { it.id }) { entry ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFF1B241E))
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                         ) {
                             Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text(entry.title, color = Color(0xFFE7E0D1), fontSize = 14.sp)
-                                Text(entry.source, color = Color(0xFFE0C78F), fontSize = 10.sp)
-                                Text(entry.coverage, color = Color(0xFFB8B7AB), fontSize = 10.sp)
-                                Text("${entry.sizeLabel} • ${entry.status}", color = Color(0xFFB8B7AB), fontSize = 10.sp)
+                                Text(entry.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp)
+                                Text(entry.source, color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
+                                Text(entry.coverage, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                                Text("${entry.sizeLabel} • ${entry.status}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                                 entry.progress?.let { LinearProgressIndicator(progress = { it.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth()) }
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     if (entry.canDownload && !entry.installed && !entry.downloading) {
