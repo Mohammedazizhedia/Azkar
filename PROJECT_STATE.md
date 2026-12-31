@@ -1,3 +1,10 @@
+## Completed Adhkar list re-entry defect — 2026-12-31
+- Root cause addressed: completed-list reset was triggered only by in-app navigation hooks. Backgrounding the app while the completed reader remained open did not change the Compose route, so no reset was queued and no re-entry effect ran on resume.
+- Added process lifecycle handling: queue a reset on process `ON_STOP` and apply it on `ON_START` when the same Adhkar reader is still active. Navigation-based reset hooks remain intact.
+- Completion detection now reads each counter from the persisted counter repository instead of preferring a potentially stale in-memory progress map.
+- Reset is gated to non-empty, fully completed ordinary Adhkar readers; incomplete lists retain their counts, and Daily Plan/prayer sessions are excluded.
+- Added domain policy tests for complete/incomplete lists, special sessions, empty lists, and the preference opt-out. Latest changes still require a fresh GitHub verification run; no APK or device acceptance yet.
+
 ## Current project state — 2026-12-31
 - Canonical source remains `main`; latest code changes are on main. The latest completed full verification is run `52914968915` on commit `86702077d5de914f94833597cae61fa7d97f183c`: unit tests, Android test compilation, Kotlin debug/release compilation, and debug/release lint passed.
 - Changes after that verified commit (widget theme-follow correction, preview alignment, and canonical-adhkar deduplication) are committed on main but still require a fresh `[verify]` run.
