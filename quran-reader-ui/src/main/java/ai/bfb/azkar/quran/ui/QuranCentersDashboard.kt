@@ -83,11 +83,6 @@ private val centerSections = listOf(
     )
 )
 
-private val Ink get() = QuranVisualTokens.darkText
-private val Gold get() = QuranVisualTokens.goldMuted
-private val Muted get() = Color(0xFFB5BDB6)
-private val Panel get() = QuranVisualTokens.darkSurface
-
 /** Host-neutral entry point. Navigation, repositories and calendar/time are supplied by the host. */
 @Composable
 fun QuranCentersDashboard(
@@ -109,7 +104,7 @@ fun QuranCentersDashboard(
     }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    Surface(modifier = modifier.fillMaxSize(), color = Ink) {
+    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.onSurface) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             // One-column cards on phones prevent titles/subtitles from being clipped;
             // wider layouts progressively use two and three columns.
@@ -130,14 +125,14 @@ fun QuranCentersDashboard(
             ) {
             item {
                 Column(Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 4.dp)) {
-                    Text(title, color = Gold, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                    Text(subtitle, color = Muted, fontSize = 12.sp)
+                    Text(title, color = MaterialTheme.colorScheme.secondary, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                    Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                     statusSummary?.takeIf { it.isNotBlank() }?.let {
-                        Text(it, color = Gold, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
+                        Text(it, color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
                     }
                     Text(
                         "المراكز المعروضة • ${visibleSections.sumOf { it.second.size }} من ${centerSections.sumOf { it.second.size }}",
-                        color = Muted, fontSize = 10.sp, modifier = Modifier.padding(top = 8.dp)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, modifier = Modifier.padding(top = 8.dp)
                     )
                     OutlinedTextField(
                         value = centerQuery,
@@ -154,7 +149,7 @@ fun QuranCentersDashboard(
                             TextButton(onClick = {
                                 scope.launch { listState.animateScrollToItem(index + 1) }
                             }) {
-                                Text("${section.first} (${section.second.size})", color = Gold, fontSize = 10.sp)
+                                Text("${section.first} (${section.second.size})", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
                             }
                         }
                     }
@@ -162,7 +157,7 @@ fun QuranCentersDashboard(
                     Card(
                         modifier = Modifier.fillMaxWidth().clickable { onOpenCenter(QuranCenterDestination.MUSHAF) },
                         shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = Panel)
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
                         Row(
                             Modifier.fillMaxWidth().padding(20.dp),
@@ -172,19 +167,19 @@ fun QuranCentersDashboard(
                             Box(
                                 Modifier.size(64.dp).background(Color(0xFF242C25), RoundedCornerShape(18.dp)),
                                 contentAlignment = Alignment.Center
-                            ) { Text("۞", color = Gold, fontSize = 36.sp) }
+                            ) { Text("۞", color = MaterialTheme.colorScheme.secondary, fontSize = 36.sp) }
                             Column(Modifier.weight(1f)) {
                                 Text("متابعة القراءة", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                                Text("افتح المصحف من آخر موضع وصلت إليه", color = Muted, fontSize = 11.sp)
+                                Text("افتح المصحف من آخر موضع وصلت إليه", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                             }
-                            Text("‹", color = Gold, fontSize = 28.sp)
+                            Text("‹", color = MaterialTheme.colorScheme.secondary, fontSize = 28.sp)
                         }
                     }
                 }
             }
             items(visibleSections, key = { it.first }) { section ->
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Text(section.first, color = Gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text(section.first, color = MaterialTheme.colorScheme.secondary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     val rows = section.second.chunked(columns)
                     rows.forEach { rowItems ->
                         Row(
@@ -207,7 +202,7 @@ fun QuranCentersDashboard(
             item {
                 Text(
                     "المحتوى القرآني يُعرض وفق مصدره وإصداره وتغطيته، ولا تُستبدل طبعة أو رواية بأخرى دون اختيار.",
-                    color = Muted, fontSize = 10.sp, lineHeight = 16.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, lineHeight = 16.sp,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
                 )
@@ -227,17 +222,17 @@ private fun CenterCard(
     Card(
         modifier = modifier.fillMaxWidth().aspectRatio(aspectRatio).clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Panel),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             Modifier.fillMaxSize().padding(13.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(item.symbol, color = Gold, fontSize = 27.sp)
+            Text(item.symbol, color = MaterialTheme.colorScheme.secondary, fontSize = 27.sp)
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(item.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text(item.subtitle, color = Muted, fontSize = 9.sp, lineHeight = 13.sp)
+                Text(item.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, lineHeight = 13.sp)
             }
         }
     }
