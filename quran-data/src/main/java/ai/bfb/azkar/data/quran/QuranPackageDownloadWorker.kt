@@ -18,11 +18,17 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
     CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
-        val catalogUrl = inputData.getString(KEY_CATALOG_URL) ?: return Result.failure()
-        val packageId = inputData.getString(KEY_PACKAGE_ID) ?: return Result.failure()
+        val catalogUrl = inputData.getString(KEY_CATALOG_URL)
+            ?: return Result.failure(workDataOf(KEY_ERROR to "رابط كتالوج النص القرآني غير موجود."))
+        val packageId = inputData.getString(KEY_PACKAGE_ID)
+            ?: return Result.failure(workDataOf(KEY_ERROR to "معرّف حزمة النص القرآني غير موجود."))
         val expectedSize = inputData.getLong(KEY_EXPECTED_SIZE, -1L)
-        if (expectedSize !in 1..MAX_DOWNLOAD_BYTES) return Result.failure()
-        if (!isTrustedHttpsUrl(catalogUrl)) return Result.failure()
+        if (expectedSize !in 1..MAX_DOWNLOAD_BYTES) {
+            return Result.failure(workDataOf(KEY_ERROR to "حجم حزمة النص القرآني في الكتالوج غير صالح."))
+        }
+        if (!isTrustedHttpsUrl(catalogUrl)) {
+            return Result.failure(workDataOf(KEY_ERROR to "رابط كتالوج النص القرآني غير موثوق."))
+        }
 
         val catalogData = runCatching { fetchCatalog(catalogUrl) }.getOrElse { return Result.retry() }
         val entry = runCatching {
@@ -75,7 +81,7 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
                 val declared = connection.contentLengthLong
                 if (declared > MAX_DOWNLOAD_BYTES || (declared >= 0 && baseBytes + declared > entry.sizeBytes)) {
                     target.delete()
-                    return Result.failure()
+                    return Result.failure(workDataOf(KEY_ERROR to "حجم الملف الذي أعاده الخادم لا يطابق الحجم المعلن."))
                 }
                 if (declared >= 0) check(baseBytes + declared == entry.sizeBytes) {
                     "Server content length differs from signed package size."
@@ -92,7 +98,7 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
                             val total = baseBytes + received
                             if (total > entry.sizeBytes || total > MAX_DOWNLOAD_BYTES) {
                                 target.delete()
-                                return Result.failure()
+                                return Result.failure(workDataOf(KEY_ERROR to "الملف الذي تم تنزيله تجاوز الحجم المعتمد في الكتالوج."))
                             }
                             output.write(buffer, 0, count)
                             setProgress(workDataOf(
@@ -112,11 +118,11 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
             if (downloadedBytes < entry.sizeBytes) return Result.retry()
             if (downloadedBytes != entry.sizeBytes) {
                 target.delete()
-                return Result.failure()
+                return Result.failure(workDataOf(KEY_ERROR to "حجم حزمة النص القرآني بعد التنزيل غير مطابق."))
             }
             if (!sha256(target).equals(entry.sha256, ignoreCase = true)) {
                 target.delete()
-                return Result.failure()
+                return Result.failure(workDataOf(KEY_ERROR to "بصمة SHA-256 لحزمة النص القرآني غير مطابقة؛ أُزيل الملف غير السليم."))
             }
             target.inputStream().use { input ->
                 QuranOfflinePackageRepository(applicationContext).install(
