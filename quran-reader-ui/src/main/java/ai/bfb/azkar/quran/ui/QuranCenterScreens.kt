@@ -24,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -215,7 +214,7 @@ fun QuranTasmeeCenterScreen(
                         Text(it, color = if (it.startsWith("تعذر")) QuranVisualTokens.danger else QuranVisualTokens.warning, fontSize = 11.sp)
                     }
                     if (isRecognitionRunning) {
-                        Text("جارٍ تحليل التسجيل محليًا ومطابقة الآيات…", color = Color(0xFFB8D1A2), fontSize = 12.sp)
+                        Text("جارٍ تحليل التسجيل محليًا ومطابقة الآيات…", color = QuranVisualTokens.success, fontSize = 12.sp)
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
