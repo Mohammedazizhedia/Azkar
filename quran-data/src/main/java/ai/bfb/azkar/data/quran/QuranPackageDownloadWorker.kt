@@ -257,7 +257,6 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
         const val KEY_PROGRESS_BYTES = "download_progress_bytes"
         const val KEY_PROGRESS_TOTAL = "download_progress_total"
         const val KEY_ERROR = "download_error"
-        const val KEY_ERROR = "download_error"
         private const val CATALOG_SCHEMA_VERSION = 1
         private const val MAX_CATALOG_BYTES = 512 * 1024
         private const val MAX_SIGNATURE_BYTES = 4096
