@@ -323,3 +323,6 @@
 - [ ] Run exact-head Kotlin, unit tests, Android-test compilation, Debug/Release compilation, and lint. No APK/emulator.
 - [ ] Device visual review on phone and Huawei MatePad, portrait/landscape, light/dark.
 - Scope note: the older embedded Azkar-hosted `androidApp/QuranReaderScreen.kt` is not the standalone Quran screen and remains untouched.
+
+- [x] Exact-head CI passed for the icon/navigation migration: Kotlin, unit tests, Android-test compilation, lint, Quran source/package validations, and stable signing-key verification.
+- [x] Audit all Kotlin UI sources in the standalone Quran UI and app modules; no additional legacy icon library or duplicate catalog found.
