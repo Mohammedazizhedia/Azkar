@@ -76,7 +76,7 @@ fun QuranStandalonePersonalLibraryScreen(
         ) {
             item(key = "library-header") {
                 Column(Modifier.fillMaxWidth()) {
-                    TextButton(onClick = onBack) { Text("رجوع", color = MaterialTheme.colorScheme.secondary) }
+                    ai.bfb.azkar.quran.ui.QuranBackAction(onClick = onBack, tint = MaterialTheme.colorScheme.secondary)
                     Text("مكتبتي القرآنية", color = MaterialTheme.colorScheme.secondary, fontSize = 22.sp)
                     Text("كل محفوظاتك وملاحظاتك وسجل البحث في قائمة واحدة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 }
