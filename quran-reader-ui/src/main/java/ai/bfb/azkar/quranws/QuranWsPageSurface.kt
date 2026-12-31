@@ -48,6 +48,7 @@ import ws.quran.qvp.QvpOrnamentRef
 fun QuranWsPageSurface(
     pageBytes: ByteArray,
     letterLayerBytes: ByteArray? = null,
+    wordSidecarBytes: ByteArray? = null,
     tajweedSchemeBytes: ByteArray? = null,
     tajweedEnabled: Boolean = false,
     paperColorArgb: Int = android.graphics.Color.WHITE,
@@ -84,13 +85,24 @@ fun QuranWsPageSurface(
     ornamentPageFrameEnabled: Boolean = true
 ) {
     val decodedPage = remember(
-        pageBytes, letterLayerBytes, ornamentsBytes, ornamentsEnabled, ornamentStyle,
+        pageBytes, letterLayerBytes, wordSidecarBytes, ornamentsBytes, ornamentsEnabled, ornamentStyle,
         ornamentAyahMarksEnabled, ornamentSurahHeaderEnabled, ornamentPageFrameEnabled
     ) {
         runCatching {
             val decoded = QvpPage(pageBytes)
             try {
-                if (letterLayerBytes != null) decoded.attachLetters(letterLayerBytes)
+                // The QVP words sidecar supplies rasm_uthmani/qpc text forms used by
+                // word highlighting and text lookup. Attach it before the letter layer.
+                if (wordSidecarBytes != null) {
+                    check(decoded.attachWords(wordSidecarBytes) >= 0) {
+                        "Mushaf word sidecar could not be attached."
+                    }
+                }
+                if (letterLayerBytes != null) {
+                    check(decoded.attachLetters(letterLayerBytes)) {
+                        "Mushaf letter layer could not be attached."
+                    }
+                }
                 val ornamentsApplied = if (ornamentsEnabled && ornamentsBytes != null) {
                     runCatching {
                         QvpOrnaments(ornamentsBytes).use { set ->
@@ -432,7 +444,10 @@ fun QuranWsPageSurface(
         val handles = page.words.asSequence()
             .filter { word ->
                 word.wordKey in enabledKeys &&
-                    expectedText[word.wordKey]?.let { quranWordTextEquivalent(it, word.text) } == true
+                    expectedText[word.wordKey]?.let { expected ->
+                        val displayed = page.wordForm(word.index).ifBlank { word.text }
+                        quranWordTextEquivalent(expected, displayed)
+                    } == true
             }
             .mapNotNull { word ->
                 runCatching {
@@ -606,11 +621,16 @@ private class AyahMarker3dOverlay(
     }
 }
 
-/** A meaning span is eligible only when its exact word text matches the same QVP word identity. */
+/** A meaning span is eligible only when the same QVP identity has a matching Uthmani form. */
 internal fun exactQvpWordKeys(
-    pageWords: List<QvpWord>,
+    page: QvpPage,
     expectedTextByKey: Map<String, String>
-): Set<String> = pageWords.asSequence()
-    .filter { word -> expectedTextByKey[word.wordKey]?.let { quranWordTextEquivalent(it, word.text) } == true }
+): Set<String> = page.words.asSequence()
+    .filter { word ->
+        expectedTextByKey[word.wordKey]?.let { expected ->
+            val displayed = page.wordForm(word.index).ifBlank { word.text }
+            quranWordTextEquivalent(expected, displayed)
+        } == true
+    }
     .map { it.wordKey }
     .toSet()
