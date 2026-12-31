@@ -460,3 +460,10 @@
 - Clarified that the Tanzil Uthmani text corpus is a separate download from the QVP printed-page archive.
 - Updated the ASR runtime audit trigger to rebuild when the app's ONNX runner, asset loader or Gradle dependency pin changes. The full ONNX-loader AAR is not yet verified; the app remains pinned to the old runtime until the replacement's size, digest and contents are confirmed.
 - No APK or emulator run.
+
+
+## 2026-12-31 — Optional reader asset retry and download guidance
+- Added a retry action for Tajweed data when the feature is enabled but the scheme cannot be read; it reuses the existing explicit-consent installer.
+- Added a direct Downloads action for missing Quranics V5 difficult-word data and retained the direct action for missing Tanzil Uthmani text.
+- Updated the ornament settings fallback copy after switching the outer frame to QVP-native page geometry.
+- Kept all optional content downloads manual and consent-gated. No APK or emulator run.
