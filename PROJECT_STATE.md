@@ -968,3 +968,10 @@
 - Build number incremented to 49 for the user-requested update-compatible APK candidate.
 - Candidate includes the semantic icon catalog/resources, visual theme-card picker, semantic control-center navigation, and all already-integrated Widget Factory and Daily Plan V2 updates.
 - Build is gated on exact-main tests/lint and pinned Debug signing-certificate verification. No emulator run is requested.
+
+
+## Semantic icon coverage extension — 2026-12-31
+- Expanded the canonical catalog from 23 to 26 stable semantic IDs: Favorites, Tasbih, and Qibla now each have line, filled, and subtle-3D VectorDrawable resources.
+- Connected those IDs to the existing home semantic-icon renderer; replaced the remaining hard-coded morning icon ID with the stable token constant.
+- Updated the existing catalog contract test and icon-pack index. No parallel catalog, settings store, or APK was created.
+- Exact-head CI for commit 2783e8b is queued/pending; do not treat the change as verified until that run completes. Full Quran, prayer, Widget Studio, and remaining settings/action Material-icon migration remains open.

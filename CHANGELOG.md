@@ -808,3 +808,9 @@
 - Incremented BUILD_NUMBER to 49 for the requested update-compatible Debug APK.
 - Candidate includes the Emerald Sanctuary settings/theme/icon UI changes and the latest integrated Widget Factory, Daily Plan V2 group-linking, and Adhkar progress updates.
 - APK packaging remains gated by successful verification and the existing installed-app-compatible signing certificate.
+
+
+### Added — semantic icon coverage extension (2026-12-31)
+- Expanded the canonical icon registry to 26 stable semantic IDs, adding Favorites, Tasbih, and Qibla with line, filled, and subtle-3D temporary artwork.
+- Connected the new IDs to the existing home semantic-icon renderer and replaced a raw morning icon ID with its token constant.
+- Updated catalog regression tests and the icon-pack index. Exact-head CI is pending; no APK built.

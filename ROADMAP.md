@@ -1139,3 +1139,12 @@
 - [ ] Finish auditing each legacy settings subcomponent and map every active control to the final new hub before removing old UI code.
 - [ ] Complete settings backup/import and verify a lossless migration plan for all active preference keys before replacing persistence.
 - [ ] Exact-main verification on the final combined settings/icon changes, then build an update-compatible APK with the pinned installed-app signing certificate.
+
+
+## Semantic icon coverage extension — 2026-12-31
+- [x] Extend the existing icon token/catalog/resolver only; no parallel registry.
+- [x] Add stable semantic IDs and three temporary visual variants for Favorites, Tasbih, and Qibla.
+- [x] Connect the three IDs to the existing home semantic-icon renderer and use the morning token constant instead of a raw string.
+- [x] Update catalog regression coverage and the icon-pack index.
+- [ ] Exact-main CI for commit 2783e8b must pass before this slice is marked verified.
+- [ ] Continue the repository-wide audit/migration of Quran, prayer, Widget Studio, settings, and common actions; preserve V13 group/subgroup glyph metadata and existing settings/widget behavior.
