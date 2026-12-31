@@ -2798,7 +2798,19 @@ internal fun DailyPlanDashboardV2Content(
                                                 }
                                                 adhkarAuthoringRepository.addRulesAndVerify(presentation.date, drafts)
                                             } catch (failure: Throwable) {
-                                                if (createdGroup) runCatching { groupController.delete(groupId) }
+                                                if (createdGroup) {
+                                                    // A post-save verification failure must not delete a group
+                                                    // that is already referenced by persisted plan rules.
+                                                    val groupHasPersistedPlanLinks = runCatching {
+                                                        val persisted = DailyPlanRuleStore(context.applicationContext).load()
+                                                        (persisted.routines.flatMap { it.items } +
+                                                            persisted.scheduledRules.flatMap { it.items })
+                                                            .any { it.adhkarGroupId == groupId }
+                                                    }.getOrDefault(true)
+                                                    if (!groupHasPersistedPlanLinks) {
+                                                        runCatching { groupController.delete(groupId) }
+                                                    }
+                                                }
                                                 throw failure
                                             }
                                         }
