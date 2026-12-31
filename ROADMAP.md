@@ -1,3 +1,10 @@
+## Icon coverage audit follow-up — 2026-12-31
+- [x] Verify previous semantic catalog commit `8e23691788ab85db7a8809e8e0c5cbae763a9d35`: Actions run `53010571856` passed; APK job skipped.
+- [x] Audit V13 icon metadata: 29 top-level groups and their subgroup records already supply icon glyphs.
+- [x] Wire the existing V13 group/subgroup icon metadata into Adhkar navigation drawer tiles; keep Material fallback when metadata is absent.
+- [ ] Migrate remaining icon consumers in Quran, prayer, settings, Widget Studio, and common actions through the one semantic icon catalog; do not create a parallel registry.
+- [ ] Add targeted UI/source regression checks, then run exact-main tests, compilation, and lint. No APK until explicitly requested.
+
 ## Active closeout — full settings and icon replacement — 2026-12-31
 - [x] Verify Build 49 on exact main: unit tests, Android test compilation, Kotlin compilation, lint, signing-key check, APK identity/version/certificate check.
 - [x] Produce update-compatible Build 49 APK artifact: `azkar-debug-apk-9147`.
