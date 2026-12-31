@@ -7,6 +7,13 @@ import java.security.MessageDigest
 import java.util.Locale
 import org.json.JSONObject
 
+/** Verified data files for one printed page, read atomically under the package lock. */
+data class QuranWsPageAssets(
+    val pageBytes: ByteArray,
+    val wordSidecarBytes: ByteArray,
+    val letterLayerBytes: ByteArray
+)
+
 /**
  * Reads QVP1 page files from an already verified and atomically installed Quran.ws page package.
  *
@@ -60,6 +67,9 @@ class QuranWsPageStore(
         require((1..PAGE_COUNT).all { "%03d.qvl".format(Locale.ROOT, it) in hashes }) {
             "Installed Quran page manifest does not cover all 604 letter layers."
         }
+        require((1..PAGE_COUNT).all { "%03d.words.json".format(Locale.ROOT, it) in hashes }) {
+            "Installed Quran page manifest does not cover all 604 word sidecars."
+        }
         return hashes
     }
 
@@ -76,11 +86,41 @@ class QuranWsPageStore(
         readPageBytesLocked(pageNumber)
     }
 
+    /** Reads the page, word-form sidecar and letter layer under one package lock. */
+    fun readPageAssets(pageNumber: Int): QuranWsPageAssets =
+        QuranWsMadinahPagesInstaller(root).withPackageLock {
+            QuranWsPageAssets(
+                pageBytes = readPageBytesLocked(pageNumber),
+                wordSidecarBytes = readWordSidecarBytesLocked(pageNumber),
+                letterLayerBytes = readLetterLayerBytesLocked(pageNumber)
+            )
+        }
+
     /** Reads a page and its matching letter layer under one package lock. */
     fun readPageAndLetterLayerBytes(pageNumber: Int): Pair<ByteArray, ByteArray> =
         QuranWsMadinahPagesInstaller(root).withPackageLock {
             readPageBytesLocked(pageNumber) to readLetterLayerBytesLocked(pageNumber)
         }
+
+    /** Reads the verified text-form sidecar paired with the same QVP page. */
+    fun readWordSidecarBytes(pageNumber: Int): ByteArray =
+        QuranWsMadinahPagesInstaller(root).withPackageLock { readWordSidecarBytesLocked(pageNumber) }
+
+    private fun readWordSidecarBytesLocked(pageNumber: Int): ByteArray {
+        require(pageNumber in 1..PAGE_COUNT) { "Mushaf page must be between 1 and $PAGE_COUNT" }
+        val file = File(root, "%03d.words.json".format(Locale.ROOT, pageNumber)).canonicalFile
+        require(file.parentFile == root) { "Word-sidecar path escaped the installed package directory." }
+        require(file.isFile) { "Mushaf word sidecar $pageNumber is not installed." }
+        val bytes = file.readBytes()
+        require(bytes.isNotEmpty() && bytes.size <= MAX_WORD_SIDECAR_BYTES) {
+            "Mushaf word sidecar $pageNumber is empty or oversized."
+        }
+        require(JSONObject(bytes.toString(Charsets.UTF_8)).length() > 0) {
+            "Mushaf word sidecar $pageNumber contains no word forms."
+        }
+        verifyPayloadHash(file.name, bytes)
+        return bytes
+    }
 
     /** Reads the verified letter segmentation layer paired with the same QVP page. */
     fun readLetterLayerBytes(pageNumber: Int): ByteArray =
@@ -147,6 +187,7 @@ class QuranWsPageStore(
         private const val QVL_PAGE_NUMBER_OFFSET = 8
         private const val FORMAT_VERSION_OFFSET = 4
         private const val PAGE_NUMBER_OFFSET = 8
+        private const val MAX_WORD_SIDECAR_BYTES = 1024 * 1024
         private val SHA256 = Regex("^[a-f0-9]{64}$")
     }
 }
