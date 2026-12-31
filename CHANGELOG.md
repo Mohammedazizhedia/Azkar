@@ -2,7 +2,7 @@
 - Fixed completed Adhkar readers not resetting after the app was backgrounded and reopened: process lifecycle now queues the completed-list reset on stop and applies it on foreground resume.
 - Completion eligibility reads persisted counter values to avoid stale in-memory progress.
 - Incomplete groups retain their saved counts; Daily Plan and prayer sessions are excluded from this reset.
-- Added domain regression tests for complete/incomplete and special-session cases. Verification pending; no APK.
+- Added domain regression tests for complete/incomplete and special-session cases. Exact-main run `52921092719` passed unit tests, Android test compilation, Kotlin debug/release compilation, and lint. No APK.
 
 ## Unreleased — Daily Plan group linking and Widget Factory hardening
 - Added V13 source groups to the Daily Plan group picker, saving new groups through the unified group manager before linking them.
@@ -12,7 +12,7 @@
 - Deduplicated canonical adhkar when combining saved groups and individual selections in a widget counter.
 - Fixed app-theme inheritance so the widget preview and launcher use the app's real light/dark appearance while inheritance is enabled.
 - Made inherited widget backgrounds resolve through the app-theme renderer as well, preventing stale independent presets from tinting the launcher card.
-- Latest full verification passed on the earlier daily-plan commit; the current main head requires a fresh exact-main verification. No APK or emulator.
+- Latest exact-main verification passed in run `52921092719` on `2aca728fdf9ba3cebe0e92a1beceb6c5b4011f77`. No APK or emulator.
 
 ## 2026-12-31 — Widget Factory closeout and Build 48 request
 - Confirmed the canvas-based Widget Studio is the active editor and removed the obsolete legacy editor panel; retained old saved-config decoding/rendering only for safe migration of existing widgets.
