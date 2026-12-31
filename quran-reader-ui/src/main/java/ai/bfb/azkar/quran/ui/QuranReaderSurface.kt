@@ -331,7 +331,7 @@ private fun BoxedReaderPage(
                 painter = painterResource(R.drawable.quran_ornamental_frame_approved),
                 contentDescription = "الإطار الزخرفي المعتمد للمصحف",
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.FillBounds
+                contentScale = ContentScale.Fit
             )
         }
     }
