@@ -434,3 +434,12 @@
 - APK size 26,485,165 bytes; SHA-256 `415718493eddf02a1dd5c386f96e9af57ea08f3d2b948cf6fa40953ff1871a60`.
 - GitHub Actions confirmed package `ai.bfb.azkar.quran.standalone`, version `13.0.0`, build 41, and valid v2 debug signature. APK build workflow did not run tests or emulator; exact-head tests/lint passed in run 52959184894.
 - Physical-device acceptance remains open; no merge to main.
+
+## 2026-12-31 — Pass 104: reader reliability
+
+- Rebuilt the Tasmee runtime workflow to produce a full ONNX model loader with only the model-required ARM64 operators; runtime build is pending verification.
+- Preserved native QVP surah frames when optional QVO ornament dressing fails and stopped stretching the approved frame image.
+- Aligned Tajweed spans using canonical QVP word identities.
+- Exposed the Quranics V5 word-meaning package as a separate download row despite its shared archive ID with the Uthmani text package.
+- Normalized optional Arabic marks for difficult-word overlay matching without weakening canonical word identity checks.
+- No APK or emulator run.
