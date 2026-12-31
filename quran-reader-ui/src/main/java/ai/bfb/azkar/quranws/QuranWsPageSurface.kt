@@ -139,7 +139,7 @@ fun QuranWsPageSurface(
     // Focus/expanded stages gain viewport space by removing reader chrome, not by
     // silently replacing the user's saved zoom step with a fixed magnification.
     val requestedZoomMode = QvpZoomMode.STEPPED
-    val requestedZoomStep = zoomStep.coerceIn(0, 4)
+    val requestedZoomStep = zoomStep.coerceIn(0, 3)
     val latestRequestedZoomMode = rememberUpdatedState(requestedZoomMode)
     val latestRequestedZoomStep = rememberUpdatedState(requestedZoomStep)
     val latestOnWordTap = rememberUpdatedState(onWordTap)
