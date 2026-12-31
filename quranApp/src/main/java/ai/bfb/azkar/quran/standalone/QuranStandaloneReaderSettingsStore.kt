@@ -16,7 +16,7 @@ class QuranStandaloneReaderSettingsStore(context: Context) {
 
     fun load(): QuranReaderAppearance = QuranReaderAppearance(
         presentationStage = preferences.getInt(KEY_STAGE, 0).coerceIn(0, 2),
-        zoomStep = preferences.getInt(KEY_ZOOM, 0).coerceIn(0, 4),
+        zoomStep = preferences.getInt(KEY_ZOOM, 0).coerceIn(0, 3),
         tajweedEnabled = preferences.getBoolean(KEY_TAJWEED, false),
         marker3dEnabled = false,
         marker3dDepth = preferences.getFloat(KEY_MARKER_DEPTH, 1f).coerceIn(0.5f, 1.8f),
