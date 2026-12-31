@@ -145,7 +145,14 @@ class QuranStandaloneDownloadRepository(context: Context) {
         require(available >= packageInfo.sizeBytes + STORAGE_RESERVE_BYTES) {
             "المساحة المتاحة لا تكفي لتنزيل الحزمة مع الاحتفاظ بمساحة تشغيل آمنة."
         }
-        val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build()
+        // The Quranics word-meaning archive is under 1 MB and is downloaded only
+        // after an explicit tap, so do not leave it queued behind an unmetered-only constraint.
+        val networkType = if (packageId == QuranPinnedContentPackages.wordMeanings.packageId) {
+            NetworkType.CONNECTED
+        } else {
+            NetworkType.UNMETERED
+        }
+        val constraints = Constraints.Builder().setRequiredNetworkType(networkType).build()
         val name = pinnedContentWorkName(packageId)
         val request = when {
             packageId == QuranPinnedContentPackages.wordMeanings.packageId ->
@@ -183,8 +190,11 @@ class QuranStandaloneDownloadRepository(context: Context) {
         val url = catalogUrl()
         require(isTrustedHttpsUrl(url)) { "رابط الكتالوج يجب أن يستخدم HTTPS." }
         val available = StatFs(appContext.filesDir.absolutePath).availableBytes
+        // The small Uthmani corpus (308 KB) is user-requested, so allow any connected
+        // network; large page/ASR downloads remain unmetered unless explicitly overridden.
+        val allowConnected = allowMetered || item.category == QuranDownloadCatalogContract.CATEGORY_QURAN_TEXT
         val constraints = Constraints.Builder()
-            .setRequiredNetworkType(if (allowMetered) NetworkType.CONNECTED else NetworkType.UNMETERED)
+            .setRequiredNetworkType(if (allowConnected) NetworkType.CONNECTED else NetworkType.UNMETERED)
             .build()
         val uniqueName = uniqueWorkName(item)
 
