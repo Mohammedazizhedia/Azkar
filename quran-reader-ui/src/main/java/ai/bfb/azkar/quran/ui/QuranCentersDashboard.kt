@@ -56,30 +56,30 @@ private data class CenterItem(
 
 private val centerSections = listOf(
     "القراءة والدراسة" to listOf(
-        CenterItem(QuranCenterDestination.MUSHAF, "المصحف", "قراءة وتصفح وتدبر", "۞"),
+        CenterItem(QuranCenterDestination.MUSHAF, "المصحف", "قراءة وتصفح وتدبر", QuranIcons.Mushaf),
         CenterItem(QuranCenterDestination.TAFSIR, "التفسير", "تفاسير مثبتة مع المصدر والطبعة", "ت"),
-        CenterItem(QuranCenterDestination.TRANSLATIONS, "الترجمات", "حزم مرخصة تُعرض بعد التثبيت", "文"),
-        CenterItem(QuranCenterDestination.WORD_MEANINGS, "معاني الكلمات", "المفردات والجذور", "ك"),
-        CenterItem(QuranCenterDestination.TOPICS, "موضوعات القرآن", "فهرسة موضوعية للآيات", "◈")
+        CenterItem(QuranCenterDestination.TRANSLATIONS, "الترجمات", "حزم مرخصة تُعرض بعد التثبيت", QuranIcons.Translations),
+        CenterItem(QuranCenterDestination.WORD_MEANINGS, "معاني الكلمات", "المفردات والجذور", QuranIcons.WordMeanings),
+        CenterItem(QuranCenterDestination.TOPICS, "موضوعات القرآن", "فهرسة موضوعية للآيات", QuranIcons.Topics)
     ),
     "الأوراد والختمات" to listOf(
-        CenterItem(QuranCenterDestination.WIRD, "مركز الأوراد", "خطط متعددة ومواعيد وإنجاز", "و"),
-        CenterItem(QuranCenterDestination.KHATMAH, "إدارة الختمات", "ختمات متوازية وتوزيع تلقائي", "خ")
+        CenterItem(QuranCenterDestination.WIRD, "مركز الأوراد", "خطط متعددة ومواعيد وإنجاز", QuranIcons.Wird),
+        CenterItem(QuranCenterDestination.KHATMAH, "إدارة الختمات", "ختمات متوازية وتوزيع تلقائي", QuranIcons.Khatmah)
     ),
     "الحفظ والتسميع" to listOf(
-        CenterItem(QuranCenterDestination.HIFZ, "الحفظ الجديد", "إخفاء وكشف واختبارات", "ح"),
-        CenterItem(QuranCenterDestination.MURAJAAH, "المراجعة", "جدولة ذكية لمواضع الضعف", "م"),
-        CenterItem(QuranCenterDestination.TASMEE, "التسميع", "تسجيل محلي ومراجعة يدوية", "◉")
+        CenterItem(QuranCenterDestination.HIFZ, "الحفظ الجديد", "إخفاء وكشف واختبارات", QuranIcons.Hifz),
+        CenterItem(QuranCenterDestination.MURAJAAH, "المراجعة", "جدولة ذكية لمواضع الضعف", QuranIcons.Review),
+        CenterItem(QuranCenterDestination.TASMEE, "التسميع", "تسجيل محلي ومراجعة يدوية", QuranIcons.Tasmee)
     ),
     "الصوت والمكتبة" to listOf(
-        CenterItem(QuranCenterDestination.RECITATIONS, "مكتبة القراء", "التلاوات المتاحة • التنزيل حسب الحقوق", "♫"),
-        CenterItem(QuranCenterDestination.DOWNLOADS, "مركز التنزيل", "الحزم والتحديثات والمساحة", "↓"),
-        CenterItem(QuranCenterDestination.PERSONAL_LIBRARY, "مكتبتي", "العلامات والملاحظات والمحفوظات", "▤")
+        CenterItem(QuranCenterDestination.RECITATIONS, "مكتبة القراء", "التلاوات المتاحة • التنزيل حسب الحقوق", QuranIcons.Recitations),
+        CenterItem(QuranCenterDestination.DOWNLOADS, "مركز التنزيل", "الحزم والتحديثات والمساحة", QuranIcons.Downloads),
+        CenterItem(QuranCenterDestination.PERSONAL_LIBRARY, "مكتبتي", "العلامات والملاحظات والمحفوظات", QuranIcons.Library)
     ),
     "المتابعة والإدارة" to listOf(
-        CenterItem(QuranCenterDestination.CALENDAR, "التقويم", "المواعيد والأهداف اليومية لكل الخطط", "▦"),
-        CenterItem(QuranCenterDestination.STATISTICS, "الإحصائيات", "الإنجاز والتقارير وسجل القراءة", "▥"),
-        CenterItem(QuranCenterDestination.SETTINGS, "الإعدادات", "المظهر والخط والتنبيهات", "⚙")
+        CenterItem(QuranCenterDestination.CALENDAR, "التقويم", "المواعيد والأهداف اليومية لكل الخطط", QuranIcons.Calendar),
+        CenterItem(QuranCenterDestination.STATISTICS, "الإحصائيات", "الإنجاز والتقارير وسجل القراءة", QuranIcons.Statistics),
+        CenterItem(QuranCenterDestination.SETTINGS, "الإعدادات", "المظهر والخط والتنبيهات", QuranIcons.Settings)
     )
 )
 
@@ -167,7 +167,7 @@ fun QuranCentersDashboard(
                             Box(
                                 Modifier.size(64.dp).background(QuranVisualTokens.emeraldDeep, RoundedCornerShape(18.dp)),
                                 contentAlignment = Alignment.Center
-                            ) { Text("۞", color = MaterialTheme.colorScheme.secondary, fontSize = 36.sp) }
+                            ) { Text(QuranIcons.Mushaf, color = MaterialTheme.colorScheme.secondary, fontSize = 36.sp) }
                             Column(Modifier.weight(1f)) {
                                 Text("متابعة القراءة", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                 Text("افتح المصحف من آخر موضع وصلت إليه", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
