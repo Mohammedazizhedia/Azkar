@@ -592,3 +592,10 @@
 - QVP stage audit: Expand and Focus currently request the same MAGNIFY zoom step; Focus gains viewport by removing chrome/frame, while fill-height changes line leading and does not independently widen glyphs. The reported zoom-level ordering and actual page bounds therefore remain unaccepted until measured on the MatePad.
 - Still open: verify the Tanzil Uthmani package download/install and offline reading; test Tasmee package installation, microphone recording and local ONNX inference; measure Normal/Expand/Focus and frame/header composition in portrait/landscape on the Huawei MatePad.
 - No APK, emulator, device test or merge to `main`.
+
+## Pass 102 — zoom correction and exact-head verification (2026-12-31)
+- Exact-head no-APK CI run [52959184894](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52959184894) passed on commit 3aeed58d72493bed78148e3693a55b4c01c62b25: Quran source/catalog/package validation, unit tests, Android test compilation, Kotlin compilation and lint all succeeded.
+- Reader zoom now uses the existing QVP STEPPED mode and exposes four levels: printed/original plus three additional zoom steps. Expand and Focus no longer hard-code the same magnification step; the selected level is passed through the existing reader settings.
+- Corrected the QVP step upper bound: zoomSteps excludes printed step zero, so the valid selectable range is zero through zoomSteps.size. This restores access to the final zoom level.
+- This is source and CI verification only. Visual page-width/height, text clipping, frame fit and mode ordering still require Huawei MatePad portrait/landscape acceptance. Uthmani package installation and Tasmee local inference also remain device acceptance items.
+- User requested an APK after the successful code gate. Build the standalone debug APK from this branch; do not run an emulator or merge to main.
