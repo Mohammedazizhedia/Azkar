@@ -35,7 +35,7 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
         if (target.exists() && target.length() > entry.sizeBytes) target.delete()
         if (StatFs(applicationContext.cacheDir.absolutePath).availableBytes <
             (entry.sizeBytes - target.length()).coerceAtLeast(0L) + STORAGE_RESERVE_BYTES
-        ) return Result.failure()
+        ) return Result.failure(workDataOf(KEY_ERROR to "المساحة المتاحة في التخزين المؤقت غير كافية."))
 
         return try {
             val existing = if (target.isFile) target.length() else 0L
@@ -53,7 +53,7 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
                 if (shouldRetryQuranDownloadHttpStatus(status)) return Result.retry()
                 if (status !in 200..299) {
                     target.delete()
-                    return Result.failure()
+                    return Result.failure(workDataOf(KEY_ERROR to "خادم حزمة النص أعاد HTTP $status."))
                 }
                 val append = status == HttpURLConnection.HTTP_PARTIAL
                 if (append) {
@@ -139,9 +139,9 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
             Result.success()
         } catch (_: java.io.IOException) {
             Result.retry()
-        } catch (_: Exception) {
+        } catch (error: Exception) {
             target.delete()
-            Result.failure()
+            Result.failure(workDataOf(KEY_ERROR to (error.message ?: "تعذر تثبيت حزمة النص القرآني.")))
         }
     }
 
@@ -256,6 +256,7 @@ class QuranPackageDownloadWorker(appContext: Context, params: WorkerParameters) 
         const val KEY_PROGRESS = "download_progress"
         const val KEY_PROGRESS_BYTES = "download_progress_bytes"
         const val KEY_PROGRESS_TOTAL = "download_progress_total"
+        const val KEY_ERROR = "download_error"
         const val KEY_ERROR = "download_error"
         private const val CATALOG_SCHEMA_VERSION = 1
         private const val MAX_CATALOG_BYTES = 512 * 1024
