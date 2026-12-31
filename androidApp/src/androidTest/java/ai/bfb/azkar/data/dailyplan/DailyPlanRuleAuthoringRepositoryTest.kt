@@ -281,4 +281,77 @@ class DailyPlanRuleAuthoringRepositoryTest {
         }
     }
 
+
+    @Test fun verifiedGroupLinkPersistsExactOnceAndRecurringSchedule() {
+        val date = LocalDate.now().plusDays(6030)
+        val rulePreferences = context.getSharedPreferences("verified_group_link_rules_test", Context.MODE_PRIVATE)
+        val closurePreferences = context.getSharedPreferences("verified_group_link_closures_test", Context.MODE_PRIVATE)
+        val originalRules = rulePreferences.getString("rule_bundle_v1", null)
+        val closureKey = "closed_$date"
+        val originalClosure = closurePreferences.getString(closureKey, null)
+        try {
+            val repository = DailyPlanRuleAuthoringRepository(
+                DailyPlanRuleStore(context, rulePreferences),
+                DailyPlanClosureStore(context, closurePreferences)
+            )
+            val groupId = "verified-daily-plan-group"
+            repository.addRulesAndVerify(
+                date,
+                listOf(
+                    DailyPlanRuleDraft(
+                        ruleId = "verified-group-once",
+                        placement = PlanPlacement.MORNING,
+                        item = PlanItem(
+                            id = "verified-group-once-item",
+                            axis = PlanAxis.ADHKAR,
+                            title = "ذكر المجموعة لمرة واحدة",
+                            canonicalContentId = "v13:verified:once",
+                            sourcePlacementId = "v13:verified:once--morning",
+                            adhkarGroupId = groupId,
+                            target = 5,
+                            scheduledAt = "07:15"
+                        )
+                    ),
+                    DailyPlanRuleDraft(
+                        ruleId = "verified-group-weekly",
+                        placement = PlanPlacement.EVENING,
+                        item = PlanItem(
+                            id = "verified-group-weekly-item",
+                            axis = PlanAxis.ADHKAR,
+                            title = "ذكر المجموعة المتكرر",
+                            canonicalContentId = "v13:verified:weekly",
+                            sourcePlacementId = "v13:verified:weekly--evening",
+                            adhkarGroupId = groupId,
+                            target = 3,
+                            scheduledAt = "19:30"
+                        ),
+                        recurrence = PlanRecurrence.Weekly(date, setOf(DayOfWeek.MONDAY, DayOfWeek.FRIDAY)),
+                        activeUntil = date.plusDays(90)
+                    )
+                )
+            )
+
+            val saved = DailyPlanRuleStore(context, rulePreferences).load()
+            val once = saved.scheduledRules.single { it.id == "verified-group-once" }
+            val weekly = saved.routines.single { it.id == "verified-group-weekly" }
+            assertEquals(PlanRecurrence.Once(date), once.recurrence)
+            assertEquals(PlanPlacement.MORNING, once.placement)
+            assertEquals("07:15", once.items.single().scheduledAt)
+            assertEquals(groupId, once.items.single().adhkarGroupId)
+            assertEquals(0, once.items.single().completed)
+            assertEquals(PlanRecurrence.Weekly(date, setOf(DayOfWeek.MONDAY, DayOfWeek.FRIDAY)), weekly.recurrence)
+            assertEquals(date, weekly.activeFrom)
+            assertEquals(date.plusDays(90), weekly.activeUntil)
+            assertEquals(PlanPlacement.EVENING, weekly.placement)
+            assertEquals("19:30", weekly.items.single().scheduledAt)
+            assertEquals(groupId, weekly.items.single().adhkarGroupId)
+            assertEquals(0, weekly.items.single().completed)
+        } finally {
+            if (originalRules == null) rulePreferences.edit().remove("rule_bundle_v1").commit()
+            else rulePreferences.edit().putString("rule_bundle_v1", originalRules).commit()
+            if (originalClosure == null) closurePreferences.edit().remove(closureKey).commit()
+            else closurePreferences.edit().putString(closureKey, originalClosure).commit()
+        }
+    }
+
 }
