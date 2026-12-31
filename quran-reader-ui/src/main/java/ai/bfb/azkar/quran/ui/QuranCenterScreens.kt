@@ -28,11 +28,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val ScreenInk get() = QuranVisualTokens.darkText
-private val ScreenGold get() = QuranVisualTokens.goldMuted
-private val ScreenMuted get() = Color(0xFFB5BDB6)
-private val ScreenPanel get() = QuranVisualTokens.darkSurface
-
 data class QuranPlanCardState(
     val id: String,
     val title: String,
@@ -125,15 +120,15 @@ fun QuranWirdCenterScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = ScreenPanel)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(plan.title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text("${plan.kindLabel} • ${plan.targetLabel}", color = ScreenGold, fontSize = 12.sp)
-                    Text(plan.scheduleLabel, color = ScreenMuted, fontSize = 11.sp)
+                    Text("${plan.kindLabel} • ${plan.targetLabel}", color = MaterialTheme.colorScheme.secondary, fontSize = 12.sp)
+                    Text(plan.scheduleLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                     LinearProgressIndicator(progress = { plan.progressPercent / 100f }, modifier = Modifier.fillMaxWidth())
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("${plan.progressPercent}% • ${plan.completedLabel}", color = ScreenMuted, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                        Text("${plan.progressPercent}% • ${plan.completedLabel}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, modifier = Modifier.weight(1f))
                         OutlinedButton(onClick = { onTogglePause(plan.id) }) {
                             Text(if (plan.isPaused) "استئناف" else "إيقاف مؤقت")
                         }
@@ -162,10 +157,10 @@ fun QuranHifzCenterScreen(
 ) {
     CenterScaffold(title, subtitle, modifier) {
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = ScreenPanel)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("متوسط الإتقان", color = ScreenMuted)
-                    Text("$overallMasteryPercent٪", color = ScreenGold, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                    Text("متوسط الإتقان", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("$overallMasteryPercent٪", color = MaterialTheme.colorScheme.secondary, fontSize = 30.sp, fontWeight = FontWeight.Bold)
                     LinearProgressIndicator(progress = { overallMasteryPercent.coerceIn(0, 100) / 100f }, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = onStartNewMemorization) { Text("حفظ جديد") }
@@ -175,13 +170,13 @@ fun QuranHifzCenterScreen(
                 }
             }
         }
-        item { Text("المراجعات المستحقة", color = ScreenGold, fontWeight = FontWeight.Bold) }
+        item { Text("المراجعات المستحقة", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold) }
         items(dueReviews, key = { it.key }) { review ->
-            Card(colors = CardDefaults.cardColors(containerColor = ScreenPanel)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(review.referenceLabel, color = Color.White, fontWeight = FontWeight.SemiBold)
-                        Text("الإتقان ${review.masteryPercent}% • ${review.dueLabel}", color = ScreenMuted, fontSize = 10.sp)
+                        Text("الإتقان ${review.masteryPercent}% • ${review.dueLabel}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                     }
                     Button(onClick = { onStartReview(review.key) }) { Text("راجع") }
                 }
@@ -207,12 +202,12 @@ fun QuranTasmeeCenterScreen(
 ) {
     CenterScaffold("مركز التسميع", "تسجيل محلي خاص • تحليل صوتي على الجهاز بعد تثبيت حزمة المحرك", modifier) {
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = ScreenPanel)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         if (recognitionPackageInstalled) "محرك التسميع مثبت وجاهز للتحليل المحلي بعد حفظ التسجيل."
                         else "التسجيل متاح، لكن التحليل الصوتي يحتاج تنزيل حزمة المحرك من مركز التنزيل.",
-                        color = if (recognitionPackageInstalled) Color(0xFFB8D1A2) else ScreenGold,
+                        color = if (recognitionPackageInstalled) Color(0xFFB8D1A2) else MaterialTheme.colorScheme.secondary,
                         fontSize = 12.sp
                     )
                     statusMessage?.let {
@@ -232,11 +227,11 @@ fun QuranTasmeeCenterScreen(
             }
         }
         items(attempts, key = { it.id }) { attempt ->
-            Card(colors = CardDefaults.cardColors(containerColor = ScreenPanel)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(attempt.title, color = Color.White, fontWeight = FontWeight.Bold)
-                    Text("${attempt.dateLabel} • ${attempt.durationLabel} • ${attempt.mistakeCount} أخطاء", color = ScreenMuted, fontSize = 11.sp)
-                    Text("حالة المقارنة: ${attempt.comparisonStatusLabel}", color = ScreenGold, fontSize = 10.sp)
+                    Text("${attempt.dateLabel} • ${attempt.durationLabel} • ${attempt.mistakeCount} أخطاء", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                    Text("حالة المقارنة: ${attempt.comparisonStatusLabel}", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (attempt.hasPrivateRecording) OutlinedButton(onClick = { onReplay(attempt.id) }) { Text("استماع") }
                         if (onReview != null) OutlinedButton(onClick = { onReview(attempt.id) }) { Text("مراجعة") }
@@ -266,12 +261,12 @@ fun QuranContentCenterScreen(
     CenterScaffold(title, "المصدر والإصدار والتغطية والحجم وحالة التثبيت", modifier) {
         errorMessage?.let { message -> item { Text(message, color = Color(0xFFFF9B8E), fontSize = 11.sp) } }
         items(packages, key = { it.id }) { pack ->
-            Card(colors = CardDefaults.cardColors(containerColor = ScreenPanel)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(pack.title, color = Color.White, fontWeight = FontWeight.Bold)
-                    Text(pack.sourceEdition, color = ScreenGold, fontSize = 11.sp)
-                    Text("${pack.coverageLabel} • ${pack.sizeLabel}", color = ScreenMuted, fontSize = 10.sp)
-                    Text(pack.statusLabel, color = ScreenMuted, fontSize = 11.sp)
+                    Text(pack.sourceEdition, color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
+                    Text("${pack.coverageLabel} • ${pack.sizeLabel}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                    Text(pack.statusLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                     pack.progress?.let { LinearProgressIndicator(progress = { it }, modifier = Modifier.fillMaxWidth()) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (pack.canDownload) Button(onClick = { onDownload(pack.id) }) { Text("تنزيل / تحديث") }
@@ -315,12 +310,12 @@ fun QuranTopicsCenterScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = { onOpenTopic(topic.id) },
-                colors = CardDefaults.cardColors(containerColor = ScreenPanel)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(topic.title, color = Color.White, fontWeight = FontWeight.Bold)
-                    Text(topic.description, color = ScreenMuted, fontSize = 11.sp)
-                    Text("${topic.ayahCount} موضع • ${topic.sourceEdition}", color = ScreenGold, fontSize = 10.sp)
+                    Text(topic.description, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                    Text("${topic.ayahCount} موضع • ${topic.sourceEdition}", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
                 }
             }
         }
@@ -342,13 +337,13 @@ fun QuranRecitationCenterScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = { onOpenLibrary(item.code) },
-                colors = CardDefaults.cardColors(containerColor = ScreenPanel)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(item.reciter, color = Color.White, fontWeight = FontWeight.Bold)
-                    Text(item.riwayah, color = ScreenGold, fontSize = 11.sp)
-                    Text(item.coverageLabel, color = ScreenMuted, fontSize = 10.sp)
-                    Text("المحفوظ: ${item.downloadedCount} / ${item.totalAvailable}", color = ScreenMuted, fontSize = 10.sp)
+                    Text(item.riwayah, color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
+                    Text(item.coverageLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                    Text("المحفوظ: ${item.downloadedCount} / ${item.totalAvailable}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                 }
             }
         }
@@ -363,15 +358,15 @@ private fun CenterScaffold(
     modifier: Modifier,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit
 ) {
-    Surface(modifier = modifier, color = ScreenInk) {
+    Surface(modifier = modifier, color = MaterialTheme.colorScheme.onSurface) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(title, color = ScreenGold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                        Text(subtitle, color = ScreenMuted, fontSize = 11.sp)
+                        Text(title, color = MaterialTheme.colorScheme.secondary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                     }
                 }
                 content()
@@ -384,6 +379,6 @@ private fun CenterScaffold(
 private fun EmptyCenterState(title: String, description: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = 22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Text(title, color = Color.White, fontWeight = FontWeight.SemiBold)
-        Text(description, color = ScreenMuted, fontSize = 11.sp)
+        Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
     }
 }
