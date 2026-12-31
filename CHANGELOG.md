@@ -1,3 +1,7 @@
+## 2026-12-31 — [verify] Quran navigation icon migration
+- Migrated app-level return and calendar month navigation controls to the shared semantic vector icon renderer while retaining Arabic labels.
+- No APK, emulator, or merge to main. Exact-head verification required.
+
 ## 2026-12-31 — [verify] Quran semantic vector icon foundation
 - Replaced temporary glyph values with stable semantic IDs in the single `QuranIcons` catalog and added a theme-tinted Compose vector renderer without new dependencies.
 - Migrated home, center dashboard, and center overview icon artwork to the shared renderer; no duplicate icon source or new screen path was created.
