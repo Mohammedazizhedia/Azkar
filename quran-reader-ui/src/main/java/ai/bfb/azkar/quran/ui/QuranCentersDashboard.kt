@@ -83,10 +83,10 @@ private val centerSections = listOf(
     )
 )
 
-private val Ink = Color(0xFF101512)
-private val Gold = Color(0xFFC6A66A)
-private val Muted = Color(0xFF9A9B91)
-private val Panel = Color(0xFF1B211D)
+private val Ink get() = QuranVisualTokens.darkText
+private val Gold get() = QuranVisualTokens.goldMuted
+private val Muted get() = Color(0xFFB5BDB6)
+private val Panel get() = QuranVisualTokens.darkSurface
 
 /** Host-neutral entry point. Navigation, repositories and calendar/time are supplied by the host. */
 @Composable
@@ -228,7 +228,7 @@ private fun CenterCard(
         modifier = modifier.fillMaxWidth().aspectRatio(aspectRatio).clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = Panel),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             Modifier.fillMaxSize().padding(13.dp),
