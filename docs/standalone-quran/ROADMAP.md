@@ -638,3 +638,10 @@
 - [ ] Measure Normal/Expand/Focus page bounds, monotonic zoom, clipping and frame composition on Huawei MatePad in portrait and landscape.
 - [ ] Verify Uthmani package download/install/offline reading and Tasmee package installation, recording and local ONNX inference on device.
 - No emulator or merge to main.
+
+## Pass 103 — APK delivery (2026-12-31)
+- [x] Build standalone debug APK from verified branch head `03562c8911c0b427b8fb36dfda01b4c397f0faae`; workflow run [52963268222](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52963268222) succeeded.
+- [x] Confirm package identity, version/build metadata, v2 signature and artifact upload.
+- [x] Record APK SHA-256 `415718493eddf02a1dd5c386f96e9af57ea08f3d2b948cf6fa40953ff1871a60`.
+- [ ] User acceptance on Huawei MatePad: zoom levels, page bounds, portrait/landscape clipping, Uthmani download/install/offline use, and Tasmee local inference.
+- No emulator or merge to `main`.
