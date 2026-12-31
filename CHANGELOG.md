@@ -717,3 +717,8 @@
 ## 13.0.0 — 2026-12-31 widget group overlap correction
 - Widget adhkar counter cards now suppress duplicate canonical adhkar when selected saved groups overlap, while preserving each unique dhikr's own counter.
 - Added regression coverage for overlap and legacy blank identities. No APK/emulator.
+
+
+## 13.0.0 — 2026-12-31 Daily Plan saved-group reopen
+- Daily Plan edit now retains the linked saved-group identity and refreshes selected members from the unified group manager on reopen.
+- Added Compose instrumentation coverage for group membership edits and the reopened plan editor. No APK/emulator.
