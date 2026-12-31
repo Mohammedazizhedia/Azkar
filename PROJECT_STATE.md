@@ -13,6 +13,7 @@
 - The production Daily Plan save path uses `addRulesAndVerify`: it reloads persisted rules and checks group IDs, placement/schedule, and the saved adhkar payload before the UI treats linking as successful.
 - Widget counter cards persist multiple linked placement IDs while retaining the legacy single-placement field for old configurations. The repository encoder/decoder writes and reads the array, with a legacy fallback; round-trip regression coverage is included.
 - Widget Studio group selection deduplicates canonical adhkar across source placements. Preview and launcher rendering now use the app's actual light/dark mode whenever app-theme inheritance is enabled; independent widget themes remain opt-out.
+- Daily Plan failure cleanup now preserves a newly saved group if any plan rule already references it, preventing a post-persistence verification error from leaving orphaned rule-to-group references.
 - Run `52914968915` passed unit tests, Android test compilation, Kotlin debug/release compilation, and lint before the final theme/deduplication commits. A new `[verify]` run is required for the latest main head.
 - No APK, no emulator, and no claim of physical-device acceptance. Keep Build 48 as a non-acceptance build until the user's final widget and Daily Plan checks pass.
 
