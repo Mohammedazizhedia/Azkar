@@ -284,3 +284,5 @@
 - [verify] Run exact-head Kotlin, unit tests, Android-test compilation, Debug/Release compilation, and lint only. No APK or emulator.
 
 - [verify] Exact-head verification trigger for the shared Quran icon catalog/navigation and settings preview migration; no APK or emulator.
+
+- Verification passed on exact head `3e8effdff8a6df601ed785182299224388960a34`: Kotlin, unit tests, Android-test compilation, lint, Quran source/package validation, and stable Debug signing-key verification. APK and emulator jobs were skipped.
