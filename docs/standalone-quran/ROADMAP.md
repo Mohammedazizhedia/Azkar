@@ -628,3 +628,13 @@
 - [ ] Measure page bounds and monotonic zoom behavior for Normal/Expand/Focus on MatePad portrait/landscape. Expand and Focus currently share the same MAGNIFY zoom step; Focus only removes chrome/frame, and fill-height changes line leading rather than page width.
 - [ ] Complete actual device acceptance for Uthmani download/install/offline text and Tasmee package/recording/local inference.
 - No APK, emulator or main merge unless explicitly requested.
+
+## Pass 102 — zoom behavior and verification (2026-12-31)
+- [x] Switch the existing page surface to QVP STEPPED zoom and expose the printed/original level plus three additional levels.
+- [x] Persist and validate the four-level selection in the existing standalone reader settings path.
+- [x] Fix the final-step off-by-one by allowing step index zoomSteps.size because the printed level is separate from zoomSteps.
+- [x] Exact-head no-APK CI passed on commit 3aeed58d72493bed78148e3693a55b4c01c62b25, run [52959184894](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52959184894).
+- [ ] Build and verify the requested standalone debug APK from the documented build workflow.
+- [ ] Measure Normal/Expand/Focus page bounds, monotonic zoom, clipping and frame composition on Huawei MatePad in portrait and landscape.
+- [ ] Verify Uthmani package download/install/offline reading and Tasmee package installation, recording and local ONNX inference on device.
+- No emulator or merge to main.
