@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Looper
 import ai.bfb.azkar.data.widget.SharedPreferencesDashboardWidgetConfigRepository
+import ai.bfb.azkar.data.groups.SharedPreferencesUserDhikrGroupRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesWidgetDesignRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesPrayerDashboardRepository
 import ai.bfb.azkar.data.widget.SharedPreferencesWidgetContentLibrary
@@ -117,8 +118,18 @@ internal fun WidgetStudioScreen(
     val widgetTemplates = remember(context) { runCatching { WidgetTemplateCatalog.load(context) }.getOrDefault(emptyList()) }
     var selectedTemplateCategory by remember { mutableStateOf("all") }
     var selectedTemplateId by remember { mutableStateOf<String?>("today-board") }
-    val widgetThemeVariant = DashboardWidgetTheme.FOLLOW_APP
-    val independentWidgetPalette = remember(isDarkAppearance) { AzkarVisualTokens.paletteFor(ThemeId.OBSIDIAN_HALO, isDarkAppearance) }
+    val savedDhikrGroups = remember(context) { runCatching { SharedPreferencesUserDhikrGroupRepository(context.applicationContext).loadTree().groups }.getOrDefault(emptyList()) }
+    val independentThemeId = when (config?.theme) {
+        DashboardWidgetTheme.PEARL_SAGE -> ThemeId.PEARL_AND_SAGE
+        DashboardWidgetTheme.LIGHT, DashboardWidgetTheme.DARK, DashboardWidgetTheme.FOLLOW_APP, null -> ThemeId.OBSIDIAN_HALO
+        else -> runCatching { ThemeId.valueOf(requireNotNull(config).theme.name) }.getOrDefault(ThemeId.OBSIDIAN_HALO)
+    }
+    val independentThemeDark = when (config?.theme) {
+        DashboardWidgetTheme.LIGHT -> false
+        DashboardWidgetTheme.DARK -> true
+        else -> isDarkAppearance
+    }
+    val independentWidgetPalette = remember(independentThemeId, independentThemeDark) { AzkarVisualTokens.paletteFor(independentThemeId, independentThemeDark) }
     val prayerRepository = remember(context) { SharedPreferencesPrayerDashboardRepository(context.applicationContext) }
     val initialPrayerSettingsLoad = remember(prayerRepository) { runCatching { prayerRepository.load() } }
     val savedPrayerSettings = initialPrayerSettingsLoad.getOrNull()
@@ -726,6 +737,20 @@ internal fun WidgetStudioScreen(
                                 Text(if (config!!.followAppTheme) "مفعّل افتراضيًا: تتبع الويدجت الثيم وألوانه المخصصة." else "متوقف: تستخدم الويدجت ألوانها المستقلة مع بقاء تخصيصات عناصرها محفوظة.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                             }
                         }
+                        var showIndependentThemeMenu by remember(selectedWidgetId) { mutableStateOf(false) }
+                        if (!config!!.followAppTheme) {
+                            OutlinedButton(onClick = { showIndependentThemeMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                                Text("ثيم الويدجت المستقل: ${config!!.theme.name.replace('_', ' ')}")
+                            }
+                            DropdownMenu(expanded = showIndependentThemeMenu, onDismissRequest = { showIndependentThemeMenu = false }) {
+                                DashboardWidgetTheme.values().filterNot { it == DashboardWidgetTheme.FOLLOW_APP }.forEach { theme ->
+                                    DropdownMenuItem(text = { Text(theme.name.replace('_', ' ')) }, onClick = {
+                                        config = config!!.copy(theme = theme)
+                                        showIndependentThemeMenu = false
+                                    })
+                                }
+                            }
+                        }
                         Text("شفافية وخلفية الويدجت", color = muted, fontSize = 11.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             DashboardWidgetBackground.values().forEach { style ->
@@ -955,22 +980,43 @@ internal fun WidgetStudioScreen(
                                 }
                             }
                             if (selected.kind == WidgetCanvasElementKind.DHIKR_COUNTER) {
+                                val linkedIds = selected.linkedPlacementIds.ifEmpty { selected.linkedPlacementId?.let(::listOf).orEmpty() }
                                 Box {
                                     OutlinedButton(onClick = { showDhikrMenu = true }, modifier = Modifier.fillMaxWidth()) {
-                                        val chosen = adhkarOptions.firstOrNull { it.id == selected.linkedPlacementId }
-                                        Text("الذكر المرتبط: ${chosen?.title ?: "اختر ذكرًا"}", maxLines = 1)
+                                        Text("الأذكار/المجموعات المرتبطة: ${linkedIds.size}", maxLines = 1)
                                     }
                                     DropdownMenu(expanded = showDhikrMenu, onDismissRequest = { showDhikrMenu = false }) {
+                                        savedDhikrGroups.forEach { group ->
+                                            val groupPlacementIds = adhkarOptions.filter { it.canonicalDhikrId in group.dhikrIds }.map { it.id }.distinct()
+                                            DropdownMenuItem(
+                                                text = { Text("مجموعة: ${group.name} (${groupPlacementIds.size})") },
+                                                onClick = {
+                                                    val next = (linkedIds + groupPlacementIds).distinct().take(80)
+                                                    config = config!!.copy(canvasElements = config!!.canvasElements.map {
+                                                        if (it.id == selected.id) it.copy(linkedPlacementId = next.firstOrNull(), linkedPlacementIds = next) else it
+                                                    })
+                                                }
+                                            )
+                                        }
+                                        Divider()
                                         adhkarOptions.forEach { item ->
-                                            DropdownMenuItem(text = { Text(item.title) }, onClick = {
-                                                config = config!!.copy(canvasElements = config!!.canvasElements.map {
-                                                    if (it.id == selected.id) it.copy(linkedPlacementId = item.id) else it
-                                                })
-                                                showDhikrMenu = false
-                                            })
+                                            val checked = item.id in linkedIds
+                                            DropdownMenuItem(
+                                                text = { Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    Checkbox(checked = checked, onCheckedChange = null)
+                                                    Text(item.title, maxLines = 1)
+                                                } },
+                                                onClick = {
+                                                    val next = if (checked) linkedIds - item.id else (linkedIds + item.id).distinct().take(80)
+                                                    config = config!!.copy(canvasElements = config!!.canvasElements.map {
+                                                        if (it.id == selected.id) it.copy(linkedPlacementId = next.firstOrNull(), linkedPlacementIds = next) else it
+                                                    })
+                                                }
+                                            )
                                         }
                                     }
                                 }
+                                Text("كل ذكر يحتفظ بعدّاده المستقل؛ يمكنك إضافة مجموعة محفوظة أو اختيار أذكار متعددة.", color = muted, fontSize = 10.sp)
                             }
                             if (selected.kind == WidgetCanvasElementKind.DHIKR_ROTATING) {
                                 Text("مدة التبديل: ${selected.rotationIntervalSeconds / 60} دقيقة", color = muted, fontSize = 10.sp)
