@@ -428,3 +428,9 @@
 - Fixed the last-step off-by-one caused by QVP exposing additional zoom steps separately from the printed step.
 - Exact-head validation run 52959184894 passed source/package checks, unit tests, Android test compilation, Kotlin compilation and lint on commit 3aeed58d72493bed78148e3693a55b4c01c62b25.
 - Requested standalone debug APK build next. No emulator, physical-device acceptance or merge to main is claimed.
+
+## 2026-12-31 — Pass 103: standalone debug APK
+- Built and uploaded `Quran_Standalone_v13.0.0_build41_debug.apk` from `standalone-quran-app` head `03562c8911c0b427b8fb36dfda01b4c397f0faae`.
+- APK size 26,485,165 bytes; SHA-256 `415718493eddf02a1dd5c386f96e9af57ea08f3d2b948cf6fa40953ff1871a60`.
+- GitHub Actions confirmed package `ai.bfb.azkar.quran.standalone`, version `13.0.0`, build 41, and valid v2 debug signature. APK build workflow did not run tests or emulator; exact-head tests/lint passed in run 52959184894.
+- Physical-device acceptance remains open; no merge to main.
