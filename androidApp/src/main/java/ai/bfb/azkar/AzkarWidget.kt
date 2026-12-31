@@ -417,10 +417,14 @@ class AzkarWidget : GlanceAppWidget() {
             DashboardWidgetTheme.FOLLOW_APP, DashboardWidgetTheme.LIGHT, DashboardWidgetTheme.DARK -> ThemeId.OBSIDIAN_HALO
             else -> runCatching { ThemeId.valueOf(configuredWidgetTheme.name) }.getOrDefault(ThemeId.OBSIDIAN_HALO)
         }
-        val widgetIsDark = when (configuredWidgetTheme) {
-            DashboardWidgetTheme.LIGHT -> false
-            DashboardWidgetTheme.DARK -> true
-            else -> isDarkTheme
+        val widgetIsDark = if (followsApp) {
+            isDarkTheme
+        } else {
+            when (configuredWidgetTheme) {
+                DashboardWidgetTheme.LIGHT -> false
+                DashboardWidgetTheme.DARK -> true
+                else -> isDarkTheme
+            }
         }
         val appPalette = AzkarVisualTokens.paletteFor(
             selectedThemeId,
