@@ -1,3 +1,9 @@
+## Hidden adhkar restoration scope correction — 2026-12-31
+- [x] Keep hidden/dismissed placements in the canonical collection-scope membership set so restore/reset can resolve them.
+- [x] Apply the same complete membership set to completed-list eligibility and hidden-count display.
+- [ ] Exact-main unit tests, Android test compilation, Kotlin debug/release compilation, and lint.
+- [ ] Huawei MatePad/phone acceptance remains device-gated. No APK or emulator.
+
 ## Completed Adhkar re-entry verification — 2026-12-31
 - [x] Queue completed-list reset when the app process backgrounds while an ordinary Adhkar reader is open.
 - [x] Apply pending reset when the app returns to foreground without requiring a route or collection change.
