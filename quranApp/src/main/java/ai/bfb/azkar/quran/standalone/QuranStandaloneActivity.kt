@@ -521,7 +521,14 @@ class QuranStandaloneActivity : ComponentActivity() {
                     }
                 }
 
-                LaunchedEffect(selectedCenter, readerPageNumber, readerAppearance) {
+                // Only optional page assets require a data reload. Presentation, zoom, paper
+                // and marker changes are rendered in place by QuranReaderSurface.
+                LaunchedEffect(
+                    selectedCenter,
+                    readerPageNumber,
+                    readerAppearance.tajweedEnabled,
+                    readerAppearance.ornamentsEnabled
+                ) {
                     if (selectedCenter == QuranCenterDestination.MUSHAF) loadReaderPage(readerPageNumber)
                 }
                 BackHandler(enabled = editorKind != null) { editorKind = null }
