@@ -893,3 +893,9 @@
 - Legacy single-placement fallback is retained only for one-counter canvas configurations, preventing accidental inheritance by a second empty card.
 - Added domain regression tests and Android SharedPreferences round-trip coverage for multiple independent counter cards.
 - Exact-main CI is pending; Android instrumentation execution and physical launcher acceptance are not claimed. APK remains frozen.
+
+## Widget Studio native launcher pin flow — 2026-12-31
+- Added a direct native Android launcher pin request from the existing Widget Studio.
+- The action reports that the launcher request was sent, not that the user has accepted it; launchers without pin-request support retain the existing manual add-from-widget-list path.
+- The user returns to Widget Studio after launcher approval to configure the newly registered AppWidget instance. Per-instance persistence and selection remain unchanged.
+- Exact-main CI and real launcher acceptance pending. No APK built.
