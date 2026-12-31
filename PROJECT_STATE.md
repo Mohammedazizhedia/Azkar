@@ -1,10 +1,20 @@
-## Current verified state — 2026-12-31
-- Canonical source remains `main`; latest verified code commit: `56afdf9186c6233c8860236623aec2a2c768a4bf`.
-- GitHub Actions run `52844514031` passed unit tests, Android test compilation, Kotlin debug/release compilation, and debug/release lint. The APK and emulator jobs were intentionally skipped in that verification run.
+## Current project state — 2026-12-31
+- Canonical source remains `main`; latest code changes are on main. The latest completed full verification is run `52914968915` on commit `86702077d5de914f94833597cae61fa7d97f183c`: unit tests, Android test compilation, Kotlin debug/release compilation, and debug/release lint passed.
+- Changes after that verified commit (widget theme-follow correction, preview alignment, and canonical-adhkar deduplication) are committed on main but still require a fresh `[verify]` run.
+- APK build and emulator jobs remain intentionally skipped. No APK is to be issued until Widget Factory and Daily Plan group linking are closed and verified; physical Huawei MatePad/phone acceptance will follow the approved build.
 - Widget Factory uses the canvas editor and one active Glance receiver. The obsolete legacy editor panel is removed. Old saved-widget configuration decoding/rendering remains only as a compatibility migration fallback until a real installed-device upgrade is confirmed.
 - Widget capabilities include independent widget-instance configuration, app-theme inheritance by default with opt-out, system font-family presets for Arabic and Latin text, canonical installed-Hafs Quran verse references, and MET Norway weather with saved-location reuse, attribution, offline cache, and refresh policy.
 - The Home weather card now reads the same MET Norway repository/cache as the widget; no duplicate weather provider or GPS permission was introduced.
 - Build 48 (`13.0.0`, versionCode 48) is requested using the pinned debug signing certificate matching the installed Build 10 certificate. Emulator remains skipped. Physical Huawei MatePad/phone acceptance remains after APK delivery.
+
+ 
+## Daily Plan group linking + Widget Factory finalization — 2026-12-31
+- Daily Plan now exposes V13 source groups alongside saved user groups. Choosing a V13 source group resolves its canonical members and routes group creation through the existing unified group manager before plan linking; no parallel group store was introduced.
+- The production Daily Plan save path uses `addRulesAndVerify`: it reloads persisted rules and checks group IDs, placement/schedule, and the saved adhkar payload before the UI treats linking as successful.
+- Widget counter cards persist multiple linked placement IDs while retaining the legacy single-placement field for old configurations. The repository encoder/decoder writes and reads the array, with a legacy fallback; round-trip regression coverage is included.
+- Widget Studio group selection deduplicates canonical adhkar across source placements. Preview and launcher rendering now use the app's actual light/dark mode whenever app-theme inheritance is enabled; independent widget themes remain opt-out.
+- Run `52914968915` passed unit tests, Android test compilation, Kotlin debug/release compilation, and lint before the final theme/deduplication commits. A new `[verify]` run is required for the latest main head.
+- No APK, no emulator, and no claim of physical-device acceptance. Keep Build 48 as a non-acceptance build until the user's final widget and Daily Plan checks pass.
 
 ## Daily Plan saved-group linking correction — 2026-12-30
 - Fixed the V2 dashboard's cached user-group snapshot: successful Daily Plan mutations now invalidate the snapshot, so a newly created/linked group is reloaded from the single canonical group repository before rendering.
