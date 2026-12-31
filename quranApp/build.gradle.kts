@@ -49,8 +49,8 @@ val downloadTasmeeOrtAar = tasks.register("downloadPinnedTasmeeOrtAar") {
         connection.getInputStream().use { input ->
             temporary.outputStream().buffered().use { output -> input.copyTo(output) }
         }
-        val expectedSize = 2_014_268L
-        val expectedSha256 = "633b2d79bb7f55d06487bb46083057e23156078bd61d3d0bbe174bd7cb79ea99"
+        val expectedSize = 4_422_521L
+        val expectedSha256 = "959ead804315e79c63bd2fe85a832013dff0a858278c85e9bb0991f14c15edad"
         check(temporary.isFile && temporary.length() == expectedSize) {
             "Pinned ONNX Runtime AAR size mismatch."
         }
