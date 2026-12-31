@@ -34,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,11 +44,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val MaterialTheme.colorScheme.background = Color(0xFF101512)
-private val MaterialTheme.colorScheme.secondary = Color(0xFFC6A66A)
-private val MaterialTheme.colorScheme.surface = Color(0xFF1B241E)
-private val MaterialTheme.colorScheme.onSurface = Color(0xFFE7E0D1)
-private val MaterialTheme.colorScheme.onSurfaceVariant = Color(0xFF9A9B91)
 
 @Composable
 fun QuranEncTranslationsScreen(

@@ -1,3 +1,11 @@
+## Closed plan — full-screen Quran theme consistency
+- [x] One persisted app-level theme source with 16 families and System / Light / Dark modes.
+- [x] Apply shared palettes to home, center dashboards, reader chrome, settings, dialogs, calendar, plans, personal library, statistics, recitations, downloads, translation and study libraries.
+- [x] Remove fixed dark-screen backgrounds and fixed gold/cream foregrounds from app screens; use semantic Material color roles.
+- [x] Preserve Quran page artwork, Tajweed and difficult-word semantics, error/success states, and independent paper override.
+- [ ] Exact-head Kotlin, unit tests, Android-test compilation, and lint must pass.
+- No APK, emulator, or merge to main.
+
 ## Closed plan — standalone Quran multi-theme system
 - [x] Reuse one app-level theme source and persisted selection; do not create a second theme/settings implementation.
 - [x] Keep 16 theme families with coordinated Light / Dark palettes and System mode.

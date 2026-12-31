@@ -204,7 +204,7 @@ fun QuranStandaloneCalendarScreen(
             if (selectedItems.isEmpty()) {
                 item {
                     Column(Modifier.fillMaxWidth().padding(vertical = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("لا توجد أهداف مجدولة في هذا اليوم", color = Color.White, fontWeight = FontWeight.SemiBold)
+                        Text("لا توجد أهداف مجدولة في هذا اليوم", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                         Text("اختر يومًا آخر أو أنشئ خطة من مركز الأوراد أو الحفظ.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
                     }

@@ -1,3 +1,9 @@
+## 2026-12-31 — App-wide theme rollout
+- The selected 16-family theme palette now drives all standalone Quran application screens, including calendar, plan details, personal library, statistics, recitations, downloads, translation libraries, study libraries, search, bookmark/note dialogs, home, center dashboards, and reader chrome.
+- Fixed remaining screen-local dark backgrounds and foreground colors by routing them through MaterialTheme color roles; semantic error/success and Quran-specific Tajweed/page content colors remain semantic/content-owned.
+- The theme selector persists family and System / Light / Dark mode in the Quran-only preference namespace.
+- Exact-head verification is pending. No APK, emulator, or merge to main.
+
 ## 2026-12-31 — Multi-theme integration and compile repair
 - Confirmed the standalone Quran app already has one `QuranAppTheme` / `QuranThemePalette` source with 16 coordinated theme families and System / Light / Dark modes; no duplicate theme engine or parallel settings path was added.
 - Theme selection remains persisted in the standalone Quran preference namespace and is intended to apply across home, centers, dialogs, reader chrome, and study surfaces. Quran page paper and Tajweed/content colors remain independent.

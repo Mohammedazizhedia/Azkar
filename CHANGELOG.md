@@ -1,3 +1,9 @@
+## 2026-12-31 — [verify] Quran theme applied across standalone app
+- Migrated every standalone screen family from the old fixed dark palette to the shared app-level Material color scheme: calendar, plans, personal library, statistics, recitations, downloads, translation library, tafsir/word-meaning libraries, search, bookmark/note dialogs, home, dashboards, and reader chrome.
+- Preserved Quran page artwork and independent paper preference, Tajweed and difficult-word highlighting semantics, plus semantic error/success colors.
+- Removed invalid leftover theme-color constants from the translation screen and corrected calendar empty-state foreground contrast.
+- Exact-head Kotlin/tests/lint verification is requested. No APK, emulator, or merge to main.
+
 ## 2026-12-31 — [verify] Quran theme consistency and compile repair
 - Confirmed the existing standalone Quran theme architecture provides 16 coordinated theme families, each with System / Light / Dark mode support, through one persisted app-level theme source.
 - Kept Quran page-paper, Tajweed, and content-specific colors independent from application chrome.
