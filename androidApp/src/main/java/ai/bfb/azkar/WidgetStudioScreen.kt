@@ -218,6 +218,7 @@ internal fun WidgetStudioScreen(
         else -> isDarkAppearance
     }
     val independentWidgetPalette = remember(independentThemeId, independentThemeDark) { AzkarVisualTokens.paletteFor(independentThemeId, independentThemeDark) }
+    val widgetThemeVariant = config?.theme ?: DashboardWidgetTheme.FOLLOW_APP
     val previewWidgetPalette = if (config?.followAppTheme != false) themePalette else independentWidgetPalette
     var selectedCanvasElementId by remember(selectedWidgetId) { mutableStateOf<String?>(null) }
     var canvasTextColorDraft by remember(selectedCanvasElementId) { mutableStateOf("") }
