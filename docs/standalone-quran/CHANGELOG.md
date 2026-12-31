@@ -467,3 +467,9 @@
 - Added a direct Downloads action for missing Quranics V5 difficult-word data and retained the direct action for missing Tanzil Uthmani text.
 - Updated the ornament settings fallback copy after switching the outer frame to QVP-native page geometry.
 - Kept all optional content downloads manual and consent-gated. No APK or emulator run.
+
+
+## 2026-12-31 — Tajweed marks-only correction
+- QTD1 marks-only spans now style the exact QVP mark paths at their QPC offsets, including word-level marks, without recolouring the underlying letters.
+- Non-marks-only spans retain the existing exact QPC character-range behavior.
+- No APK or emulator run.
