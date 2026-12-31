@@ -995,3 +995,10 @@
 - [x] Keep legacy entries with blank canonical identity independent instead of accidentally collapsing them.
 - [x] Add a domain regression test for overlapping saved groups and multiple placements of the same canonical dhikr.
 - [ ] Exact-main verification pending. No APK or emulator.
+
+
+## Daily Plan saved-group edit/reopen correction — 2026-12-31
+- [x] Restore the saved group ID when reopening a plan rule whose selected members share that group identity.
+- [x] Rebuild selected members from the latest canonical group-manager membership on reopen, rather than the stale per-item selection snapshot.
+- [x] Add Compose instrumentation coverage: edit a linked group in the unified manager, reopen the Daily Plan editor, and assert the group identity and updated member set reach the save callback.
+- [ ] Exact-main verification pending. Physical instrumentation remains device-gated; no APK or emulator.
