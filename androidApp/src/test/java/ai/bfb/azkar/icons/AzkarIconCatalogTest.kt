@@ -31,6 +31,16 @@ class AzkarIconCatalogTest {
         ))
     }
 
+    @Test fun legacyAliasesAreUniqueAndAllCatalogEntriesHaveArabicAndEnglishNames() {
+        val aliases = AzkarIconCatalog.items.map { it.legacyDrawableName }
+        assertEquals(aliases.size, aliases.distinct().size)
+        AzkarIconCatalog.items.forEach { spec ->
+            org.junit.Assert.assertTrue(spec.nameAr.isNotBlank())
+            org.junit.Assert.assertTrue(spec.nameEn.isNotBlank())
+            org.junit.Assert.assertTrue(spec.recommendedSizeDp > 0)
+        }
+    }
+
     @Test fun eachIconHasThreeDistinctPackagedStyleResources() {
         AzkarIconCatalog.items.forEach { spec ->
             assertNotEquals("${spec.id}: line vs filled", spec.lineRes, spec.filledRes)
