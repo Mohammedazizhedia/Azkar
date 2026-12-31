@@ -1,3 +1,9 @@
+## 2026-12-31 — [verify] Unified Quran themes, semantic status colors, and icon tokens
+- Centralized success, warning, and danger status colors in the existing `QuranThemePalette`; Tasmee and reader completion states now follow the selected theme mode.
+- Bound remaining Tafsir and navigation glyphs to the stable `QuranIcons` catalog; removed obsolete local theme imports from the home screen.
+- Audited all standalone Quran application screens: app chrome follows the shared Material theme; Mushaf paper and Tajweed content colors remain independent.
+- Exact-head Kotlin/tests/lint verification requested. No APK, emulator, or merge to `main`.
+
 ## 2026-12-31 — [verify] Quran theme contrast and scaffold audit
 - Dark/light theme accent pairs were tuned so accent labels and links remain readable on light surfaces.
 - Fixed the shared center scaffold to use the app background color instead of the foreground text color.
