@@ -1,3 +1,8 @@
+## Unreleased — Atomic Daily Plan widget target guard
+- Moved the Daily Plan widget increment ceiling into the shared progress-store mutation lock, preventing concurrent widget taps from exceeding the planned target.
+- Removed unnecessary pre-reads from widget increment/decrement actions; decrement relies on the ledger's non-negative clamp.
+- Added a concurrent instrumentation regression test for target, contextual count, and cumulative count integrity. Exact-main verification pending; no APK or emulator.
+
 ## Unreleased — Widget Adhkar counter linked to Daily Plan V2
 - Reused the existing Widget Factory Adhkar counter card and added an opt-in Daily Plan source per card; existing manual/group selection remains unchanged.
 - Plan-backed cards read only today's OpenV2 Adhkar projection and the date-scoped ledger, preserving canonical dhikr identity and group progress context.
