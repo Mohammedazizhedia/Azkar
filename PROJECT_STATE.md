@@ -1,3 +1,9 @@
+## 2026-12-31 — Exact-head verification closure
+- Exact-head workflow `52896101957` passed on `40b1138a0051e69c1b81ef4bfc245ac8b79e652d`: pinned Quran source validation, QVP, Tajweed, Quranics word meanings, Tanzil offline package build/upload, unit tests, Android test compilation, Kotlin compilation, and lint all succeeded.
+- APK build, emulator instrumentation, and keystore verification were skipped; no device acceptance is claimed.
+- The Tasmee full-history count correction and deterministic Tanzil package validation are now CI-verified.
+- Remaining acceptance gates: phone/tablet portrait/landscape validation, on-device Tasmee inference/resource profiling, and documented redistribution rights before enabling recitation downloads. No merge to `main`.
+
 # Project State — 2026-12-28
 
 ## Source of truth
