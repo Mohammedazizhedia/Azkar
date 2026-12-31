@@ -899,3 +899,9 @@
 - The action reports that the launcher request was sent, not that the user has accepted it; launchers without pin-request support retain the existing manual add-from-widget-list path.
 - The user returns to Widget Studio after launcher approval to configure the newly registered AppWidget instance. Per-instance persistence and selection remain unchanged.
 - Exact-main CI and real launcher acceptance pending. No APK built.
+
+
+## Widget Studio duplicate launcher-action cleanup — 2026-12-31
+- Removed the duplicate launcher-pin button from the onboarding card; the existing direct pin action remains in the widget-instance settings flow, while onboarding retains manual add-widget guidance.
+- Confirmed the app minSdk is 26, matching the Android 8.0 pin-request API baseline.
+- Verification passed on the preceding renderer/pin commit (`d61aa90`); the UI cleanup commit (`420a8d5`) did not trigger the verification workflow, so exact-head verification is still pending. APK remains frozen; no emulator/device test.
