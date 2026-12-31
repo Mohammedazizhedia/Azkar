@@ -108,6 +108,38 @@ class SharedPreferencesDashboardWidgetConfigRepositoryTest {
         assertEquals(config, loaded)
     }
 
+    @Test fun multipleCounterCardsPersistIndependentSelections() {
+        val config = DashboardWidgetConfig(
+            appWidgetId = 809,
+            canvasCompositionEnabled = true,
+            canvasElements = listOf(
+                WidgetCanvasElement(
+                    id = "morning-counter",
+                    kind = WidgetCanvasElementKind.DHIKR_COUNTER,
+                    linkedPlacementIds = listOf("morning-a", "shared")
+                ),
+                WidgetCanvasElement(
+                    id = "evening-counter",
+                    kind = WidgetCanvasElementKind.DHIKR_COUNTER,
+                    linkedPlacementIds = listOf("evening-b", "shared")
+                )
+            )
+        )
+
+        repository.save(config)
+
+        val restored = requireNotNull(repository.load(809))
+        assertEquals(config, restored)
+        assertEquals(
+            listOf("morning-a", "shared"),
+            restored.canvasElements.first { it.id == "morning-counter" }.linkedPlacementIds
+        )
+        assertEquals(
+            listOf("evening-b", "shared"),
+            restored.canvasElements.first { it.id == "evening-counter" }.linkedPlacementIds
+        )
+    }
+
     @Test fun deletingOneInstanceDoesNotDeleteAnother() {
         repository.save(DashboardWidgetConfig(appWidgetId = 101))
         repository.save(DashboardWidgetConfig(appWidgetId = 202))
