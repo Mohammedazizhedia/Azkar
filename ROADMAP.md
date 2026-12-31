@@ -1025,3 +1025,12 @@
 - [x] Multi-member editor sessions refresh from the unified group manager and retain complete-membership validation.
 - [x] Add Compose instrumentation coverage for editing a changed linked group and verifying the saved row retains group ID, progress-context ID, name, and progress state.
 - [ ] Exact-main verification pending. No APK or emulator.
+
+
+## Widget Factory independent counter cards — 2026-12-31
+- [x] Resolve selected placement IDs separately for each visible canvas counter element.
+- [x] Keep canonical-dhikr deduplication scoped to its own card; two cards may intentionally show the same dhikr with independent placement counters.
+- [x] Restrict the legacy single-placement fallback to a canvas with exactly one counter, preventing an unconfigured second card from inheriting another card's selection.
+- [x] Add domain tests for multiple independent counters, overlapping placement selections, empty cards, and single-counter legacy fallback.
+- [ ] Exact-main CI: unit tests, Android test compilation, debug/release compilation, and lint.
+- [ ] Physical launcher acceptance and remaining Widget Factory closeout checks remain open. No APK or emulator.
