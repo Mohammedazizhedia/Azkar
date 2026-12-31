@@ -330,4 +330,108 @@ class DailyPlanAdhkarSaveButtonTest {
         }
     }
 
+
+    @Test
+    fun reopeningLinkedGroupForEditKeepsCanonicalGroupIdAndRefreshesMembers() {
+        val first = DhikrContent(
+            id = "v13:reopen-group-first",
+            titleAr = "الذكر الأول",
+            bodyAr = "نص الذكر الأول",
+            provenance = ContentProvenance(kind = ProvenanceKind.EDITORIAL_SOURCE, batchId = "reopen-group")
+        )
+        val second = DhikrContent(
+            id = "v13:reopen-group-second",
+            titleAr = "الذكر الثاني",
+            bodyAr = "نص الذكر الثاني",
+            provenance = ContentProvenance(kind = ProvenanceKind.EDITORIAL_SOURCE, batchId = "reopen-group")
+        )
+        fun placement(id: String, dhikrId: String, position: Int) = DhikrPlacement(
+            id = id,
+            dhikrId = dhikrId,
+            collection = DhikrCollection.GENERAL,
+            position = position,
+            repetition = RepetitionDefinition(defaultCount = 3, selectionPolicy = CountSelectionPolicy.FIXED),
+            sectionId = "reopen-group",
+            sectionTitleAr = "مجموعة الاختبار"
+        )
+        val firstPlacement = placement("reopen-first-placement", first.id, 1)
+        val secondPlacement = placement("reopen-second-placement", second.id, 2)
+        val source = ContentPackage(
+            schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION,
+            contentVersion = "test",
+            batch = ContentBatch(
+                id = "reopen-group",
+                revision = 1,
+                status = BatchStatus.APPROVED,
+                sourceDescription = "Daily Plan group edit refresh fixture"
+            ),
+            dhikr = listOf(first, second),
+            placements = listOf(firstPlacement, secondPlacement)
+        )
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val groupPreferences = context.getSharedPreferences(
+            SharedPreferencesUserDhikrGroupRepository.PREFERENCES_NAME,
+            Context.MODE_PRIVATE
+        )
+        val groupController = UserDhikrGroupManagementController(
+            SharedPreferencesUserDhikrGroupRepository(context)
+        )
+        groupController.saveGroup(
+            groupId = null,
+            newGroupId = "daily-plan-reopen-group",
+            name = "مجموعة يعاد فتحها",
+            description = "",
+            colorHex = "#2F8F78",
+            orderedDhikrIds = listOf(first.id),
+            directDhikrIds = listOf(first.id),
+            sourceSelections = emptyList(),
+            nowEpochMillis = 2L
+        )
+        try {
+            // The group is edited in the unified manager after its first plan link.
+            groupController.saveGroup(
+                groupId = "daily-plan-reopen-group",
+                newGroupId = "unused",
+                name = "مجموعة يعاد فتحها",
+                description = "تم تحديث العضوية",
+                colorHex = "#2F8F78",
+                orderedDhikrIds = listOf(first.id, second.id),
+                directDhikrIds = listOf(first.id, second.id),
+                sourceSelections = emptyList(),
+                nowEpochMillis = 3L
+            )
+            val initialSelection = listOf(
+                SelectedAdhkarPlacement(first, firstPlacement, 3, "daily-plan-reopen-group", "مجموعة يعاد فتحها")
+            )
+            var returnedGroupId: String? = null
+            var returnedIds: List<String> = emptyList()
+            composeRule.setContent {
+                MaterialTheme {
+                    DailyPlanAdhkarRuleEditorDialog(
+                        activeDate = LocalDate.of(2026, 12, 31),
+                        sourcePackage = source,
+                        initialSelection = initialSelection,
+                        initialRoutine = true,
+                        initialScheduledAt = "07:30",
+                        selectionSession = 91,
+                        onDismiss = {},
+                        onSave = { selections, _, _, _, _, _, _, _, selectedGroupId ->
+                            returnedGroupId = selectedGroupId
+                            returnedIds = selections.map { it.content.id }
+                            null
+                        }
+                    )
+                }
+            }
+
+            composeRule.onNodeWithText("ربط المجموعة بالخطة").performClick()
+            composeRule.runOnIdle {
+                assertEquals("daily-plan-reopen-group", returnedGroupId)
+                assertEquals(listOf(first.id, second.id), returnedIds)
+            }
+        } finally {
+            groupPreferences.edit().clear().commit()
+        }
+    }
+
 }
