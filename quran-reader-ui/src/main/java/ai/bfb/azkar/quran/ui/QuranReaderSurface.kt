@@ -324,7 +324,10 @@ private fun BoxedReaderPage(
             surahFramesEnabled = appearance.surahFramesEnabled,
             surahHeader3dEnabled = false,
             ornamentsBytes = page.ornamentsBytes,
-            ornamentsEnabled = appearance.ornamentsEnabled && page.ornamentsBytes != null
+            ornamentsEnabled = appearance.ornamentsEnabled && page.ornamentsBytes != null,
+            // The approved frame image is the single outer frame; QVO supplies only
+            // ayah markers and surah headers to avoid drawing a second misaligned frame.
+            ornamentPageFrameEnabled = false
         )
         if (showApprovedFrame) {
             Image(
