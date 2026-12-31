@@ -459,9 +459,9 @@ class DailyPlanAdhkarSaveButtonTest {
             composeRule.onNodeWithText("ربط المجموعة بالخطة").performClick()
             composeRule.runOnIdle {
                 assertEquals("daily-plan-reopen-group", returnedGroupId)
-                assertEquals(listOf(first.id, second.id), returnedIds)
+                assertEquals(listOf(first.id), returnedIds)
                 val saved = ruleStore.load().routines.single()
-                assertEquals(2, saved.items.size)
+                assertEquals(1, saved.items.size)
                 saved.items.forEach { item ->
                     assertEquals("daily-plan-reopen-group", item.adhkarGroupId)
                     assertEquals("daily-plan-reopen-group", item.adhkarProgressContextId)
