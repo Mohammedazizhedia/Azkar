@@ -167,6 +167,24 @@ class DashboardWidgetConfigTest {
         assertEquals(true, empty.canvasElements.isEmpty())
     }
 
+    @Test fun overlappingSavedGroupsRenderEachCanonicalDhikrOnlyOnce() {
+        data class LinkedDhikr(val placementId: String, val canonicalId: String)
+        val selected = listOf(
+            LinkedDhikr("morning-placement", "v13:shared"),
+            LinkedDhikr("evening-placement", "v13:shared"),
+            LinkedDhikr("general-placement", "v13:unique"),
+            LinkedDhikr("legacy-blank-a", ""),
+            LinkedDhikr("legacy-blank-b", " ")
+        )
+
+        val rendered = distinctWidgetDhikrItemsByCanonicalId(selected) { it.canonicalId }
+
+        assertEquals(
+            listOf("morning-placement", "general-placement", "legacy-blank-a", "legacy-blank-b"),
+            rendered.map { it.placementId }
+        )
+    }
+
 }
 
 
