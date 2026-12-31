@@ -599,3 +599,11 @@
 - Corrected the QVP step upper bound: zoomSteps excludes printed step zero, so the valid selectable range is zero through zoomSteps.size. This restores access to the final zoom level.
 - This is source and CI verification only. Visual page-width/height, text clipping, frame fit and mode ordering still require Huawei MatePad portrait/landscape acceptance. Uthmani package installation and Tasmee local inference also remain device acceptance items.
 - User requested an APK after the successful code gate. Build the standalone debug APK from this branch; do not run an emulator or merge to main.
+
+## Pass 103 — standalone APK artifact verified (2026-12-31)
+- Build workflow run [52963268222](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52963268222) completed successfully on branch `standalone-quran-app`, exact head `03562c8911c0b427b8fb36dfda01b4c397f0faae`.
+- Artifact: `quran-standalone-debug-apk-2` (artifact ID `18329116571`); contained `Quran_Standalone_v13.0.0_build41_debug.apk`, 26,485,165 bytes.
+- APK SHA-256: `415718493eddf02a1dd5c386f96e9af57ea08f3d2b948cf6fa40953ff1871a60`. Artifact ZIP SHA-256: `3145392f2a4156e8ac2b826e6c82a25ca71d5739001a2e7b207a0506dddb2517`.
+- Build report identifies applicationId `ai.bfb.azkar.quran.standalone`, version `13.0.0`, build `41`, debug variant. Workflow signature verification succeeded: APK Signature Scheme v2, one Android Debug signer.
+- APK workflow did not execute tests or emulator. Tests/lint are covered by preceding exact-head verification run `52959184894`; no physical-device acceptance is claimed. Huawei MatePad visual zoom/layout, Uthmani package install/offline reading, and local Tasmee inference remain to be checked by the user.
+- No merge to `main`; current working branch remains `standalone-quran-app`.
