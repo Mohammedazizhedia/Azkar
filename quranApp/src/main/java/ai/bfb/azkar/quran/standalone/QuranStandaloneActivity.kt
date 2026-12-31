@@ -517,6 +517,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     onOpenRecitations = { selectedCenter = QuranCenterDestination.RECITATIONS },
                                     onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS },
                                     onOpenTasmee = { selectedCenter = QuranCenterDestination.TASMEE },
+                                    onRequestOrnamentsDownload = { pendingOptionalAsset = "ornaments" },
                                     onSaveNote = {
                                         scope.launch {
                                             runCatching {
