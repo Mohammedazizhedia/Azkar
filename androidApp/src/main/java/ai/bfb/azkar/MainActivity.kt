@@ -25,6 +25,7 @@ import ai.bfb.azkar.domain.experience.AdhkarCurtainPreferences
 import ai.bfb.azkar.domain.experience.DrawerPresentation
 import ai.bfb.azkar.domain.experience.CurtainOrder
 import ai.bfb.azkar.domain.experience.HiddenAdhkarRestorationPreferences
+import ai.bfb.azkar.domain.experience.HiddenAdhkarRestorationPolicy
 import ai.bfb.azkar.domain.experience.BubbleDhikrCandidate
 import ai.bfb.azkar.domain.experience.BubbleDhikrSelector
 import ai.bfb.azkar.domain.settings.AppSettings
@@ -107,6 +108,9 @@ import java.time.LocalTime
 import java.util.Locale
 import java.time.ZoneId
 import androidx.activity.ComponentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -1483,11 +1487,7 @@ private fun AzkarApp(
         if (subgroupId == null) "collection::$collectionId" else "subgroup::$collectionId::$subgroupId"
 
     fun queueCompletedListResetOnExit() {
-        if (adhkarBrowseLevel != 2 || !restorationPreferences.resetCompletedListOnReentry ||
-            dailyPlanSessionDhikrIds != null || prayerSessionDhikrIds != null ||
-            selectedCollection == "favorites" ||
-            placementIdsForCollection(selectedCollection, selectedSubgroupId).isEmpty()
-        ) return
+        if (adhkarBrowseLevel != 2 || selectedCollection == "favorites") return
 
         val subgroupOnly = restorationPreferences.resetScope ==
             ai.bfb.azkar.domain.experience.AdhkarCompletedListResetScope.SUBGROUPS_ONLY
@@ -1496,11 +1496,20 @@ private fun AzkarApp(
 
         val memberIds = placementIdsForCollection(selectedCollection, subgroupId)
         val members = allAdhkar.filter { it.id in memberIds }
-        val complete = members.isNotEmpty() && members.all { item ->
-            (progress[item.id] ?: counterProgressRepository.load(item.id)) >=
+        // The repository is the source of truth here: progress state may be stale if the
+        // process was backgrounded while another counter action was being persisted.
+        val completedMemberCount = members.count { item ->
+            counterProgressRepository.load(item.id) >=
                 (targets[item.id] ?: effectiveDefaultTarget(item)).coerceAtLeast(1)
         }
-        if (!complete) return
+        if (!HiddenAdhkarRestorationPolicy.shouldQueueCompletedListResetOnExit(
+                preferences = restorationPreferences,
+                isReaderOpen = adhkarBrowseLevel == 2,
+                isSpecialSession = dailyPlanSessionDhikrIds != null || prayerSessionDhikrIds != null,
+                memberCount = members.size,
+                completedMemberCount = completedMemberCount
+            )
+        ) return
 
         val pending = prefs.getStringSet(completedListResetPendingPreferenceKey, emptySet()).orEmpty().toMutableSet()
         pending += completedListResetKey(selectedCollection, subgroupId)
@@ -1861,6 +1870,27 @@ private fun AzkarApp(
         if (isAdhkarExperienceRoute && adhkarBrowseLevel == 2) {
             applyPendingCompletedListResetOnEntry()
         }
+    }
+
+    // Process-level lifecycle closes the gap left by navigation-only reset hooks:
+    // pressing Android Home/backgrounding the app must queue a completed reader too,
+    // and returning to the foreground must apply that queued reset even if the route
+    // and selected collection never changed while the process was stopped.
+    val queueCompletedResetLatest by rememberUpdatedState(newValue = { queueCompletedListResetOnExit() })
+    val applyCompletedResetLatest by rememberUpdatedState(newValue = {
+        if (isAdhkarExperienceRoute && adhkarBrowseLevel == 2) applyPendingCompletedListResetOnEntry()
+    })
+    DisposableEffect(Unit) {
+        val processLifecycle = ProcessLifecycleOwner.get().lifecycle
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_STOP -> queueCompletedResetLatest()
+                Lifecycle.Event.ON_START -> applyCompletedResetLatest()
+                else -> Unit
+            }
+        }
+        processLifecycle.addObserver(observer)
+        onDispose { processLifecycle.removeObserver(observer) }
     }
 
     fun undoLastDhikrCompletion(expectedEventId: String? = null): Boolean {
