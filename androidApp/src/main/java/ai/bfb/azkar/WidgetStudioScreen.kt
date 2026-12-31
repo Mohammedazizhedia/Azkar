@@ -333,24 +333,12 @@ internal fun WidgetStudioScreen(
                         Text("٤", color = accent, fontWeight = FontWeight.Bold)
                         Text("ارجع إلى هذا الاستوديو لاختيار القالب والمحتوى وتنسيق الأداة.", color = text, fontSize = 11.sp)
                     }
-                    Button(
-                        onClick = {
-                            val manager = AppWidgetManager.getInstance(context)
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.isRequestPinAppWidgetSupported) {
-                                val requested = manager.requestPinAppWidget(
-                                    ComponentName(context, AzkarWidgetReceiver::class.java), null, null
-                                )
-                                message = if (requested) "أكمل خطوة الإضافة من نافذة الشاشة الرئيسية." else "اضغط مطولًا على الشاشة الرئيسية ثم اختر الأدوات."
-                            } else {
-                                message = "اضغط مطولًا على الشاشة الرئيسية ثم اختر الأدوات وابحث عن أذكار."
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = null)
-                        Spacer(Modifier.width(7.dp))
-                        Text("إضافة الويدجت إلى الشاشة الرئيسية")
-                    }
+                    Text(
+                        "يمكنك الإضافة يدويًا من قائمة الأدوات في الشاشة الرئيسية، أو استخدام زر الإضافة المباشرة داخل إعدادات النسخة.",
+                        color = muted,
+                        fontSize = 10.sp,
+                        lineHeight = 15.sp
+                    )
                 }
             }
             item {
