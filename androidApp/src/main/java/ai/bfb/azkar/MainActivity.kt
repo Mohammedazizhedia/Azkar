@@ -6982,6 +6982,7 @@ private fun SettingsDialog(
                 if (selectedSection == "prayer") {
                     PrayerSettingsSection(
                         palette = palette,
+                        iconStyle = iconStyle,
                         prayerSettings = prayerState.settings,
                         prayerToday = prayerState.today,
                         prayerSettingsError = prayerState.error,
