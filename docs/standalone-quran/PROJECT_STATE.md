@@ -559,3 +559,5 @@
 - Verification request: run exact-head no-APK CI for Pass 98 on this branch; do not build an APK or start an emulator.
 
 - Tasmee follow-up: the center now shows an in-progress state during on-device recognition and prevents starting a second recording until analysis finishes. This is UI feedback only; actual recognition still requires a valid installed package and device microphone/audio acceptance.
+
+- Added a direct reader-settings action to download the optional QVO ornament set, making the decorative surah headers available without toggling the ornament setting off and on. The approved outer frame is bundled from the existing approved artwork; QVO remains a user-initiated optional download.
