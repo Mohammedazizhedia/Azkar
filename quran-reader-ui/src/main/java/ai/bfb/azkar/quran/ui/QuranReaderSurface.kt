@@ -127,7 +127,13 @@ fun QuranReaderSurface(
                             Text("القرآن الكريم", color = Color(0xFFC6A66A), fontSize = 9.sp)
                             Text(page.surahName, color = Color(0xFFFFF9F0), fontSize = if (appearance.presentationStage == 1) 12.sp else 15.sp)
                             Text(
-                                if (page.juzNumber != null && page.hizbNumber != null) "الجزء ${page.juzNumber} • الحزب ${page.hizbNumber}" else "رواية حفص • مصحف المدينة",
+                                when {
+                                    page.juzNumber != null && page.hizbNumber != null ->
+                                        "الجزء ${page.juzNumber} • الحزب ${page.hizbNumber}"
+                                    page.juzNumber != null -> "الجزء ${page.juzNumber} • رواية حفص"
+                                    page.hizbNumber != null -> "الحزب ${page.hizbNumber} • رواية حفص"
+                                    else -> "رواية حفص • مصحف المدينة"
+                                },
                                 color = Color(0xFFB7B7A9), fontSize = 8.sp
                             )
                         }
