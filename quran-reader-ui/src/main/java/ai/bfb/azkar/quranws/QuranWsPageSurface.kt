@@ -94,8 +94,9 @@ fun QuranWsPageSurface(
                 // The QVP words sidecar supplies rasm_uthmani/qpc text forms used by
                 // word highlighting and text lookup. Attach it before the letter layer.
                 if (wordSidecarBytes != null) {
-                    check(decoded.attachWords(wordSidecarBytes) >= 0) {
-                        "Mushaf word sidecar could not be attached."
+                    val attachedWords = decoded.attachWords(wordSidecarBytes)
+                    check(attachedWords == decoded.words.size) {
+                        "Mushaf word sidecar is incomplete or could not be attached."
                     }
                 }
                 if (letterLayerBytes != null) {
