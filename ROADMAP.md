@@ -1,3 +1,10 @@
+## 2026-12-31 — Navigation icon migration
+- [x] Use shared vector artwork for app-level back navigation and calendar month previous/next controls.
+- [x] Preserve Arabic labels beside navigation icons; no icon-only controls introduced.
+- [ ] Run exact-head Kotlin, unit tests, Android test compilation, and lint after all icon migration changes.
+- [ ] Continue remaining screen-level icon audit only where a meaningful visual action exists.
+- No APK, emulator, or merge to `main`.
+
 ## 2026-12-31 — Quran vector icon foundation
 - [x] Keep one semantic `QuranIcons` catalog with stable IDs; artwork is centralized in one Compose vector renderer.
 - [x] Migrate home, center dashboard, and center overview icons to theme-tinted vector artwork without adding dependencies.
