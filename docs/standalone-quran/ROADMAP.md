@@ -649,6 +649,7 @@
 ## Pass 104 — reader reliability closure gates
 
 - [x] Keep QVP's native surah frames when optional QVO dressing does not succeed.
+- [x] Use the approved static page frame as the only outer frame; disable the overlapping QVO page-frame ornament.
 - [x] Preserve the approved ornamental frame's aspect ratio.
 - [x] Match Tajweed QTD1 spans through canonical QVP word identity.
 - [x] Make Quranics V5 word-meaning package independently visible/downloadable beside the base Uthmani text entry.
@@ -657,7 +658,7 @@
 - [ ] Complete the full ONNX-loader ARM64 runtime build and verify its exact AAR size/SHA.
 - [ ] Update the app's pinned runtime AAR only after the new build artifact is verified.
 - [ ] Run Kotlin unit tests, Android test compilation, Kotlin compilation and lint on this pass.
-- [ ] Confirm the Uthmani text report: download/install failure versus a requested text-reading mode.
+- [ ] Confirm whether a separate text-only Uthmani reading mode is required; the QVP page now attaches its verified Uthmani/QPC word sidecar.
 - [ ] Device-check ornaments, Tajweed colors, difficult-word colors and ASR session creation on the Huawei MatePad after a new APK is explicitly requested.
 
 No APK, emulator, or device acceptance is part of this pass.
