@@ -230,3 +230,16 @@
 - [x] Restore the original package ID in the standalone Quran build configuration.
 - [x] Make the Quran APK workflow require the matching QURAN_DEBUG_KEYSTORE secrets and verify the certificate before build.
 - [ ] Recover/provide the original private keystore. If unavailable, request explicit approval for a one-time migration; do not silently switch signing keys.
+
+
+## Standalone Quran — visual identity and settings architecture (2026-12-31)
+- [x] Establish one shared Quran palette/token source for emerald, matte gold, paper, ink, and dark surfaces.
+- [x] Align Material light/dark schemes with the approved warm-paper / obsidian direction.
+- [x] Apply theme-aware colors to the home screen, dashboard, study-center cards, and Mushaf reader chrome.
+- [x] Remove elevation from the refreshed home/dashboard cards; retain flat, readable surfaces.
+- [x] Reorganize settings into reading experience, page appearance, Mushaf markers/ornaments, and reminders/plans.
+- [x] Preserve the existing persisted reader settings and standalone storage namespace.
+- [ ] Exact-head Kotlin, unit tests, Android-test compilation, Debug/Release compilation, and lint.
+- [ ] Review all centers and dialogs for remaining hard-coded colors and complete token adoption without changing their behavior.
+- [ ] Device review on phone and Huawei MatePad in portrait/landscape, light/dark, and high text scale.
+- No APK, emulator, or merge to `main`; Quran signing recovery/migration gate remains independent and unchanged.
