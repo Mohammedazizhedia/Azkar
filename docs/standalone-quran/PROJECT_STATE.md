@@ -555,3 +555,5 @@
 - Text package diagnostics: the reader now explicitly reports when the Tanzil Uthmani package is not installed. Quran text download/install failures are returned through WorkManager output data and shown in the download center instead of a generic silent failure.
 - Tasmee: the center now distinguishes recording availability from local recognition-engine installation, provides a direct download action when needed, and explains that recognition runs locally after a recording is saved.
 - Verification boundary: source changes only at this point. Exact-head CI and compile checks are pending; no APK, emulator or device acceptance has been run. No merge to main.
+
+- Verification request: run exact-head no-APK CI for Pass 98 on this branch; do not build an APK or start an emulator.
