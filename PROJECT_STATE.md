@@ -291,3 +291,11 @@
 - Replaced literal icon glyphs in the home-center model and centers dashboard with `QuranIcons.*` references, including shared Mushaf decorative marks.
 - Future icon redesigns should replace the asset value in the catalog while keeping the semantic token name stable; screens must not introduce inline icon literals.
 - This is the first centralized icon-binding pass for the current home/dashboard icon inventory. Remaining screen/dialog icon usage is to be audited before calling the migration complete. No APK or emulator.
+
+
+## 2026-12-31 — Quran icon catalog expansion and standalone navigation audit
+- Extended the existing semantic catalog with a reusable `QuranBackAction` and a vector `Check` token; all artwork remains centralized in `QuranIcons.kt`.
+- Replaced text-only Back controls across standalone calendar, downloads, both plans views, statistics, personal library, recitations, and settings with the shared catalog action.
+- Replaced the settings theme-preview bullet/check characters with real circular palette swatches and the catalog Check vector.
+- Audited the remaining standalone UI/dialog files: no emoji icon set or duplicate icon library was introduced. Plain-text action labels remain text controls, not substitute icon assets. The older embedded Azkar-hosted `androidApp/QuranReaderScreen.kt` is outside the standalone Quran module and was deliberately left unchanged.
+- Exact-head verification is now required for these changes. No APK, emulator, or merge to `main`.
