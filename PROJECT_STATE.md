@@ -299,3 +299,8 @@
 - Replaced the settings theme-preview bullet/check characters with real circular palette swatches and the catalog Check vector.
 - Audited the remaining standalone UI/dialog files: no emoji icon set or duplicate icon library was introduced. Plain-text action labels remain text controls, not substitute icon assets. The older embedded Azkar-hosted `androidApp/QuranReaderScreen.kt` is outside the standalone Quran module and was deliberately left unchanged.
 - Exact-head verification is now required for these changes. No APK, emulator, or merge to `main`.
+
+## Verification update — 2026-12-31
+- Exact-head CI for commit `3e8effdff8a6df601ed785182299224388960a34` passed: stable Debug keystore/certificate verification, Kotlin compilation, unit tests, Android-test compilation, lint, and Quran content/package validations.
+- Emulator instrumentation and APK jobs were skipped as intended. No APK was built and no emulator was run.
+- Follow-up source audit covered all Kotlin UI sources in `quran-reader-ui` and `quranApp`: no additional emoji/icon library or duplicate icon catalog was found. The left arrow in the Tasmee mistake row is a text comparison separator and remains text.
