@@ -1,5 +1,5 @@
 name: Build standalone Quran APK
-# User-triggered build only. Always preserve the canonical Debug signing identity.
+# Debug updates must retain the certificate of the previously installed standalone Quran app.
 
 on:
   push:
@@ -17,67 +17,90 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  verify-quran-debug-signing-key:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[quran-apk]') || contains(github.event.head_commit.message, '[verify]')
+    name: Verify existing standalone Quran Debug signing identity (no APK)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      QURAN_DEBUG_KEYSTORE_BASE64: ${{ secrets.QURAN_DEBUG_KEYSTORE_BASE64 }}
+      QURAN_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.QURAN_DEBUG_KEYSTORE_PASSWORD }}
+      QURAN_DEBUG_KEY_ALIAS: ${{ secrets.QURAN_DEBUG_KEY_ALIAS }}
+      QURAN_DEBUG_KEY_PASSWORD: ${{ secrets.QURAN_DEBUG_KEY_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Verify original installed Quran certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in QURAN_DEBUG_KEYSTORE_BASE64 QURAN_DEBUG_KEYSTORE_PASSWORD QURAN_DEBUG_KEY_ALIAS QURAN_DEBUG_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing original standalone Quran signing secret: $name. Do not replace it with the Azkar key; that would break updates."
+              exit 1
+            fi
+          done
+          KEYSTORE_PATH="$RUNNER_TEMP/quran-stable-debug.jks"
+          printf '%s' "$QURAN_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          keytool -list -v -keystore "$KEYSTORE_PATH" \
+            -storepass "$QURAN_DEBUG_KEYSTORE_PASSWORD" \
+            -alias "$QURAN_DEBUG_KEY_ALIAS" > "$RUNNER_TEMP/quran-key-info.txt"
+          ACTUAL="$(sed -n 's/^[[:space:]]*SHA256: //p' "$RUNNER_TEMP/quran-key-info.txt" | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
+          EXPECTED="$(tr -d '\r\n' < docs/QURAN_DEBUG_SIGNING_CERT_SHA256 | tr '[:upper:]' '[:lower:]')"
+          INSTALLED="$(tr -d '\r\n' < docs/QURAN_INSTALLED_DEBUG_CERT_SHA256 | tr '[:upper:]' '[:lower:]')"
+          if [[ ! "$EXPECTED" =~ ^[0-9a-f]{64}$ || "$ACTUAL" != "$EXPECTED" || "$ACTUAL" != "$INSTALLED" ]]; then
+            echo "::error::Quran signing key does not match the installed Build 41 certificate. Refusing to package an incompatible APK."
+            exit 1
+          fi
+          echo "Original standalone Quran signing certificate verified: $ACTUAL"
+
   build-standalone-quran:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[quran-apk]')
+    needs: verify-quran-debug-signing-key
+    name: Build update-compatible standalone Quran Debug APK
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
-      AZKAR_DEBUG_KEYSTORE_BASE64: ${{ secrets.AZKAR_KEYSTORE_BASE64 }}
-      AZKAR_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.AZKAR_KEYSTORE_PASSWORD }}
-      AZKAR_DEBUG_KEY_ALIAS: ${{ secrets.AZKAR_KEY_ALIAS }}
-      AZKAR_DEBUG_KEY_PASSWORD: ${{ secrets.AZKAR_KEY_PASSWORD }}
+      QURAN_DEBUG_KEYSTORE_BASE64: ${{ secrets.QURAN_DEBUG_KEYSTORE_BASE64 }}
+      QURAN_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.QURAN_DEBUG_KEYSTORE_PASSWORD }}
+      QURAN_DEBUG_KEY_ALIAS: ${{ secrets.QURAN_DEBUG_KEY_ALIAS }}
+      QURAN_DEBUG_KEY_PASSWORD: ${{ secrets.QURAN_DEBUG_KEY_PASSWORD }}
 
     steps:
       - name: Checkout exact standalone Quran branch
         uses: actions/checkout@v4
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
           packages: "platform-tools"
 
-      - name: Configure and verify the canonical installed-app Debug key
+      - name: Configure original standalone Quran signing key
         shell: bash
         run: |
           set -euo pipefail
-          for name in AZKAR_DEBUG_KEYSTORE_BASE64 AZKAR_DEBUG_KEYSTORE_PASSWORD AZKAR_DEBUG_KEY_ALIAS AZKAR_DEBUG_KEY_PASSWORD; do
-            if [[ -z "${!name}" ]]; then
-              echo "::error::Required stable signing secret is missing: $name. Refusing to generate an ephemeral key."
-              exit 1
-            fi
-          done
-          KEYSTORE_PATH="$RUNNER_TEMP/azkar-stable-debug.jks"
-          printf '%s' "$AZKAR_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          KEYSTORE_PATH="$RUNNER_TEMP/quran-stable-debug.jks"
+          printf '%s' "$QURAN_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           chmod 600 "$KEYSTORE_PATH"
-          keytool -list -v -keystore "$KEYSTORE_PATH" \
-            -storepass "$AZKAR_DEBUG_KEYSTORE_PASSWORD" \
-            -alias "$AZKAR_DEBUG_KEY_ALIAS" > "$RUNNER_TEMP/debug-key-info.txt"
-          ACTUAL_CERT_SHA256="$(sed -n 's/^[[:space:]]*SHA256: //p' "$RUNNER_TEMP/debug-key-info.txt" | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
-          EXPECTED_CERT_SHA256="$(tr -d '\r\n' < docs/DEBUG_SIGNING_CERT_SHA256 | tr '[:upper:]' '[:lower:]')"
-          INSTALLED_CERT_SHA256="$(tr -d '\r\n' < docs/INSTALLED_DEBUG_CERT_SHA256 | tr '[:upper:]' '[:lower:]')"
-          if [[ ! "$EXPECTED_CERT_SHA256" =~ ^[0-9a-f]{64}$ || "$ACTUAL_CERT_SHA256" != "$EXPECTED_CERT_SHA256" || "$ACTUAL_CERT_SHA256" != "$INSTALLED_CERT_SHA256" ]]; then
-            echo "::error::Configured signing key does not match the canonical installed-app certificate. Refusing to build an APK that requires uninstall."
-            exit 1
-          fi
-          echo "AZKAR_DEBUG_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
-          echo "AZKAR_DEBUG_EXPECTED_CERT_SHA256=$EXPECTED_CERT_SHA256" >> "$GITHUB_ENV"
-          echo "Canonical Debug signing certificate verified."
+          EXPECTED="$(tr -d '\r\n' < docs/QURAN_DEBUG_SIGNING_CERT_SHA256 | tr '[:upper:]' '[:lower:]')"
+          ACTUAL="$(keytool -list -v -keystore "$KEYSTORE_PATH" -storepass "$QURAN_DEBUG_KEYSTORE_PASSWORD" -alias "$QURAN_DEBUG_KEY_ALIAS" | sed -n 's/^[[:space:]]*SHA256: //p' | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
+          test "$ACTUAL" = "$EXPECTED"
+          echo "QURAN_DEBUG_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "QURAN_DEBUG_EXPECTED_CERT_SHA256=$EXPECTED" >> "$GITHUB_ENV"
 
       - name: Assemble standalone Quran Debug APK
         run: gradle --no-daemon --console=plain --stacktrace --no-parallel --max-workers=2 :quranApp:assembleDebug
 
-      - name: Verify standalone package identity, version, and APK signature
+      - name: Verify original package identity, version, and signing certificate
         shell: bash
         run: |
           set -euo pipefail
@@ -87,21 +110,21 @@ jobs:
           AAPT="$(dirname "$APKSIGNER")/aapt"
           SIGNATURE_INFO="$("$APKSIGNER" verify --verbose --print-certs "$APK_SOURCE")"
           printf '%s\n' "$SIGNATURE_INFO"
-          ACTUAL_CERT_SHA256="$(printf '%s\n' "$SIGNATURE_INFO" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
-          test "$ACTUAL_CERT_SHA256" = "$AZKAR_DEBUG_EXPECTED_CERT_SHA256"
+          ACTUAL="$(printf '%s\n' "$SIGNATURE_INFO" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
+          test "$ACTUAL" = "$QURAN_DEBUG_EXPECTED_CERT_SHA256"
           VERSION="$(tr -d '\r\n' < VERSION)"
           BUILD_NUMBER="$(tr -d '\r\n' < BUILD_NUMBER)"
-          "$AAPT" dump badging "$APK_SOURCE" | grep -F "package: name='ai.bfb.azkar.quran.standalone.debug' versionCode='$BUILD_NUMBER' versionName='${VERSION}-debug'"
+          "$AAPT" dump badging "$APK_SOURCE" | grep -F "package: name='ai.bfb.azkar.quran.standalone' versionCode='$BUILD_NUMBER' versionName='$VERSION'"
           mkdir -p dist
           APK_NAME="Quran_Standalone_v${VERSION}_build${BUILD_NUMBER}_debug.apk"
           cp "$APK_SOURCE" "dist/$APK_NAME"
           printf '%s\n' "$SIGNATURE_INFO" > dist/SIGNATURE-INFO.txt
           sha256sum "dist/$APK_NAME" > dist/SHA256SUMS.txt
           {
-            echo "Application ID: ai.bfb.azkar.quran.standalone.debug"
+            echo "Application ID: ai.bfb.azkar.quran.standalone"
             echo "Version: $VERSION"
             echo "Build number: $BUILD_NUMBER"
-            echo "Signing certificate SHA-256: $ACTUAL_CERT_SHA256"
+            echo "Signing certificate SHA-256: $ACTUAL"
             echo "Variant: debug"
             echo "APK: $APK_NAME"
             echo "SHA-256: $(cut -d ' ' -f1 dist/SHA256SUMS.txt)"
