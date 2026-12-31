@@ -84,12 +84,21 @@ class DailyPlanRuleAuthoringRepository(
                 check(persistedRule.placement == draft.placement) {
                     "تم حفظ المجموعة بموعد مختلف عن الموعد المحدد."
                 }
+                check(persistedRule.recurrence == PlanRecurrence.Once(date)) {
+                    "تاريخ ربط المجموعة لم يُحفظ كما هو محدد."
+                }
                 persistedRule.items
             } else {
                 val persistedRule = saved.routines.singleOrNull { it.id == draft.ruleId }
                     ?: error("لم يظهر رابط المجموعة المتكررة بعد إعادة قراءة التخزين.")
                 check(persistedRule.placement == draft.placement) {
                     "تم حفظ المجموعة بموعد مختلف عن الموعد المحدد."
+                }
+                check(persistedRule.activeFrom == date && persistedRule.activeUntil == draft.activeUntil) {
+                    "فترة ربط المجموعة لم تُحفظ كما هي محددة."
+                }
+                check(persistedRule.recurrence == draft.recurrence) {
+                    "تكرار ربط المجموعة لم يُحفظ كما هو محدد."
                 }
                 persistedRule.items
             }
