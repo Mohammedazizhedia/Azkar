@@ -82,19 +82,18 @@ fun QuranWsPageSurface(
     ornamentSurahHeaderEnabled: Boolean = true,
     ornamentPageFrameEnabled: Boolean = true
 ) {
-    val showNativeSurahFrames = surahFramesEnabled &&
-        !(ornamentsEnabled && ornamentsBytes != null && ornamentSurahHeaderEnabled)
-    val page = remember(
+    val decodedPage = remember(
         pageBytes, letterLayerBytes, ornamentsBytes, ornamentsEnabled, ornamentStyle,
         ornamentAyahMarksEnabled, ornamentSurahHeaderEnabled, ornamentPageFrameEnabled
     ) {
         runCatching {
-            QvpPage(pageBytes).also { decoded ->
+            val decoded = QvpPage(pageBytes)
+            try {
                 if (letterLayerBytes != null) decoded.attachLetters(letterLayerBytes)
-                if (ornamentsEnabled && ornamentsBytes != null) {
+                val ornamentsApplied = if (ornamentsEnabled && ornamentsBytes != null) {
                     runCatching {
                         QvpOrnaments(ornamentsBytes).use { set ->
-                            val dress = decoded.dress(
+                            decoded.dress(
                                 set,
                                 QvpDressSpec(
                                     style = ornamentStyle,
@@ -102,14 +101,22 @@ fun QuranWsPageSurface(
                                     surahHeader = if (ornamentSurahHeaderEnabled) null else QvpOrnamentRef.None,
                                     pageFrame = if (ornamentPageFrameEnabled) null else QvpOrnamentRef.None
                                 )
-                            )
-                            if (dress == null) decoded.undress()
+                            ) != null
                         }
-                    }
-                }
+                    }.getOrDefault(false)
+                } else false
+                decoded to ornamentsApplied
+            } catch (failure: Throwable) {
+                decoded.close()
+                throw failure
             }
         }.getOrNull()
     }
+    val page = decodedPage?.first
+    val ornamentsApplied = decodedPage?.second == true
+    // Never suppress QVP's original surah frames unless the optional QVO dress succeeded.
+    val showNativeSurahFrames = surahFramesEnabled &&
+        !(ornamentsApplied && ornamentSurahHeaderEnabled)
     if (page == null) {
         androidx.compose.material3.Text(
             text = "تعذر فك صفحة المصحف. أعد تحميل الصفحة أو أعد تثبيت حزمة الصفحات المعتمدة.",
