@@ -817,3 +817,10 @@
 - The post-cleanup exact-main verification run `52838477245` passed unit tests, Android test compilation, Kotlin debug/release compilation, and lint on the revision containing the cleanup and saved-group persistence regression.
 - This run did not execute Android instrumentation on a device/emulator. Physical launcher acceptance on Huawei MatePad/HarmonyOS and a phone remains open.
 - Build 48/APK remains frozen; do not invoke `[build]` or emulator workflows without the user's later approval.
+
+
+## User-reported acceptance blockers — 2026-12-31
+- Fixed V13 collection routing: each displayed placement now retains its top-level collection (`morning`, `evening`, `after_prayer`, `general`) separately from its section/category ID. Home shortcuts and category-scoped flows match either identity, preventing V13 sections from appearing empty when opened from Home.
+- Extended the completed-list reset queue/consumer to resolve membership through the canonical collection resolver, including saved user groups. Existing reset preferences still govern when a completed group is reset; counter targets remain unchanged.
+- Regression coverage added for V13 section-to-home collection routing.
+- Remaining acceptance blockers: inspect and repair the Daily Plan group-linking lifecycle end-to-end; complete Widget Studio configuration settings; support multiple groups/members in a single adhkar widget card; verify group exit/re-entry restoration and reset behavior against intended settings. No new APK until these blockers are closed and exact-main verification passes.
