@@ -28,6 +28,11 @@ class QuranWsHafsTextSourceTest {
         assertEquals(1, QuranWsHafsTextSource.juzNumberForPage(1))
         assertEquals(2, QuranWsHafsTextSource.juzNumberForPage(22))
         assertEquals(30, QuranWsHafsTextSource.juzNumberForPage(582))
+        assertEquals(1, QuranWsHafsTextSource.surahStartPage(1))
+        assertEquals(50, QuranWsHafsTextSource.surahStartPage(3))
+        assertEquals(604, QuranWsHafsTextSource.surahStartPage(114))
+        assertEquals(1, QuranWsHafsTextSource.juzStartPage(1))
+        assertEquals(582, QuranWsHafsTextSource.juzStartPage(30))
     }
 
     @Test(expected = IllegalArgumentException::class)
