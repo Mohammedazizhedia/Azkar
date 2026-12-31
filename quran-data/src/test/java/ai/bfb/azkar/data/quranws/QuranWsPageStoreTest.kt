@@ -50,7 +50,7 @@ class QuranWsPageStoreTest {
         ByteArray(size).apply {
             magic.toByteArray(Charsets.US_ASCII).copyInto(this)
             ByteBuffer.wrap(this).order(ByteOrder.LITTLE_ENDIAN).apply {
-                putShort(4, 1)
+                putShort(4, 1.toShort())
                 putShort(8, pageNumber.toShort())
             }
         }
