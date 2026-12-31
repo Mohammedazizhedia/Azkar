@@ -104,7 +104,7 @@ fun QuranCentersDashboard(
     }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.onSurface) {
+    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             // One-column cards on phones prevent titles/subtitles from being clipped;
             // wider layouts progressively use two and three columns.
@@ -165,11 +165,11 @@ fun QuranCentersDashboard(
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             Box(
-                                Modifier.size(64.dp).background(Color(0xFF242C25), RoundedCornerShape(18.dp)),
+                                Modifier.size(64.dp).background(QuranVisualTokens.emeraldDeep, RoundedCornerShape(18.dp)),
                                 contentAlignment = Alignment.Center
                             ) { Text("۞", color = MaterialTheme.colorScheme.secondary, fontSize = 36.sp) }
                             Column(Modifier.weight(1f)) {
-                                Text("متابعة القراءة", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                Text("متابعة القراءة", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                 Text("افتح المصحف من آخر موضع وصلت إليه", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                             }
                             Text("‹", color = MaterialTheme.colorScheme.secondary, fontSize = 28.sp)
@@ -197,7 +197,7 @@ fun QuranCentersDashboard(
                 }
             }
             if (visibleSections.isEmpty()) {
-                item { Text("لا توجد مراكز مطابقة لبحثك.", color = Color.White, modifier = Modifier.fillMaxWidth().padding(24.dp), textAlign = TextAlign.Center) }
+                item { Text("لا توجد مراكز مطابقة لبحثك.", color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.fillMaxWidth().padding(24.dp), textAlign = TextAlign.Center) }
             }
             item {
                 Text(
@@ -231,7 +231,7 @@ private fun CenterCard(
         ) {
             Text(item.symbol, color = MaterialTheme.colorScheme.secondary, fontSize = 27.sp)
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(item.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(item.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Text(item.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, lineHeight = 13.sp)
             }
         }
