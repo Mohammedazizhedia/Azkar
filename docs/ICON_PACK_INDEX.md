@@ -1,3 +1,9 @@
+## Repository coverage audit — 2026-12-31
+- The 23-entry semantic VectorDrawable catalog is the canonical artwork registry; do not create another icon catalog for screen-specific needs.
+- V13 content already provides source glyph metadata for 29 top-level groups and their subgroups. The Adhkar landing collection/subgroup models consume this metadata, and the navigation drawer now renders the same metadata for group tiles and subgroup rows, with the existing Material glyph retained as a fallback.
+- A source audit also found remaining Material icon consumers in Quran reader, prayer dashboard/settings, Widget Studio, settings surfaces, and common actions. These are still open migration targets; the 23-vector pack is not yet a claim of full-app icon coverage.
+- Keep source glyph metadata separate from the three artwork variants: content-defined glyphs are per-group/per-subgroup, while catalog IDs are stable application-level semantic assets.
+
 # Azkar icon pack — semantic index
 
 This is the replacement contract for the app's temporary icon artwork. Keep semantic IDs stable when the final design pack is delivered.
