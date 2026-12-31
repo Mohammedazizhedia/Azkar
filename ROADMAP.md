@@ -3,7 +3,7 @@
 - [x] Apply pending reset when the app returns to foreground without requiring a route or collection change.
 - [x] Determine completion from persisted counter values; keep incomplete groups and special sessions unchanged.
 - [x] Add domain tests for reset eligibility and preference opt-out.
-- [ ] Run exact-main unit tests, Android test compilation, Kotlin debug/release compilation, and lint.
+- [x] Run exact-main unit tests, Android test compilation, Kotlin debug/release compilation, and lint — GitHub Actions run `52921092719` passed on `2aca728fdf9ba3cebe0e92a1beceb6c5b4011f77`.
 - [ ] Verify on Huawei MatePad/phone that completed content returns with zeroed session counters while incomplete content resumes its previous counts.
 
 ## Final verification gate — Daily Plan + Widget Factory — 2026-12-31
@@ -14,7 +14,7 @@
 - [x] Align Widget Studio preview and launcher dark mode with the app whenever follow-app-theme is enabled.
 - [x] Render inherited widget backgrounds from the app theme rather than a stale per-widget preset.
 - [x] Prevent Daily Plan failure cleanup from deleting a group after plan rules have already persisted references to it.
-- [ ] Run exact-main `[verify]` after the latest theme and selection changes: unit tests, Android test compilation, Kotlin debug/release compilation, and lint.
+- [x] Run exact-main `[verify]` after the latest theme and selection changes: unit tests, Android test compilation, Kotlin debug/release compilation, and lint — run `52921092719` passed.
 - [ ] Close any remaining Daily Plan link edge cases and confirm a saved V13 group appears correctly in the plan after reopening.
 - [ ] Review widget multi-item counter layout, independent counters, theme inheritance/opt-out, and legacy config migration on the Huawei MatePad/phone.
 - [ ] Build a new update-compatible APK only after the widget and Daily Plan gates above are closed; no emulator unless explicitly requested.
