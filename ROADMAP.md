@@ -1053,3 +1053,10 @@
 - [ ] Exact-main verification and launcher acceptance pending. No APK or emulator.
 
 - [verify] Exact-main gate for independent counter-card rendering/persistence and native launcher pin request; no APK or emulator.
+
+
+## Widget Studio duplicate launcher-action cleanup — 2026-12-31
+- [x] Remove the duplicate onboarding pin button; keep the single direct pin action in the existing widget-instance settings flow.
+- [x] Preserve manual launcher instructions in onboarding for launchers without pin support.
+- [x] Confirm Android minSdk is 26, matching the native pin API baseline.
+- [ ] Exact-main verification for this UI cleanup pending; physical launcher acceptance and remaining Widget Factory closeout remain open. No APK or emulator.
