@@ -901,6 +901,33 @@ internal fun WidgetStudioScreen(
                                 canvasTextColorDraft = ""
                                 canvasBackgroundColorDraft = ""
                             }) { Text("استعادة ألوان الثيم") }
+                            Text("خطوط العنصر المحدد", color = text, fontWeight = FontWeight.SemiBold)
+                            Text("يمكنك تخصيص الخط لهذا العنصر فقط، أو تركه يتبع خطوط الويدجت العامة.", color = muted, fontSize = 10.sp)
+                            WidgetFontSelector(
+                                "الخط العربي للعنصر",
+                                selected.arabicFontFamily ?: config!!.arabicFontFamily ?: WidgetFontPreset.ARABIC_KUFI,
+                                arabicWidgetFontOptions,
+                                true
+                            ) { preset ->
+                                config = config!!.copy(canvasElements = config!!.canvasElements.map {
+                                    if (it.id == selected.id) it.copy(arabicFontFamily = preset) else it
+                                })
+                            }
+                            WidgetFontSelector(
+                                "الخط الإنجليزي للعنصر",
+                                selected.latinFontFamily ?: config!!.latinFontFamily ?: WidgetFontPreset.LATIN_SANS,
+                                latinWidgetFontOptions,
+                                false
+                            ) { preset ->
+                                config = config!!.copy(canvasElements = config!!.canvasElements.map {
+                                    if (it.id == selected.id) it.copy(latinFontFamily = preset) else it
+                                })
+                            }
+                            TextButton(onClick = {
+                                config = config!!.copy(canvasElements = config!!.canvasElements.map {
+                                    if (it.id == selected.id) it.copy(arabicFontFamily = null, latinFontFamily = null) else it
+                                })
+                            }) { Text("استخدام خطوط الويدجت العامة") }
                             if (selected.kind == WidgetCanvasElementKind.FREE_TEXT) {
                                 OutlinedTextField(
                                     value = selected.text.orEmpty(),
