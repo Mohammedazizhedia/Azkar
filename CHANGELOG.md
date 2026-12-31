@@ -231,3 +231,5 @@
 - Home-center definitions and the centers dashboard now reference catalog tokens instead of embedding icon glyphs. Replacing the artwork in one file updates all bound locations.
 - Remaining screens/dialogs and replacement of temporary glyphs with vector assets remain in the icon audit roadmap.
 - [verify] Verify the icon catalog and all call sites on the exact branch head. Kotlin/tests/lint only; no APK or emulator.
+
+- [verify] Run exact-head source validation for centralized Quran icon bindings and visual/settings updates; no APK or emulator.
