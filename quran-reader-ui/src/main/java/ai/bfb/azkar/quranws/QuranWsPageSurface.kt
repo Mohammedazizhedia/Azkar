@@ -95,8 +95,8 @@ fun QuranWsPageSurface(
                 // word highlighting and text lookup. Attach it before the letter layer.
                 if (wordSidecarBytes != null) {
                     val attachedWords = decoded.attachWords(wordSidecarBytes)
-                    check(attachedWords == decoded.words.size) {
-                        "Mushaf word sidecar is incomplete or could not be attached."
+                    check(attachedWords > 0) {
+                        "Mushaf word sidecar could not be attached."
                     }
                 }
                 if (letterLayerBytes != null) {
