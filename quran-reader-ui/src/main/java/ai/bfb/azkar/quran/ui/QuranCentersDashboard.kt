@@ -167,12 +167,12 @@ fun QuranCentersDashboard(
                             Box(
                                 Modifier.size(64.dp).background(QuranVisualTokens.emeraldDeep, RoundedCornerShape(18.dp)),
                                 contentAlignment = Alignment.Center
-                            ) { Text(QuranIcons.Mushaf, color = MaterialTheme.colorScheme.secondary, fontSize = 36.sp) }
+                            ) { QuranVectorIcon(QuranIcons.Mushaf, tint = MaterialTheme.colorScheme.secondary, size = 38.dp) }
                             Column(Modifier.weight(1f)) {
                                 Text("متابعة القراءة", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                 Text("افتح المصحف من آخر موضع وصلت إليه", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                             }
-                            Text(QuranIcons.Next, color = MaterialTheme.colorScheme.secondary, fontSize = 28.sp)
+                            QuranVectorIcon(QuranIcons.Next, tint = MaterialTheme.colorScheme.secondary, size = 24.dp)
                         }
                     }
                 }
@@ -229,7 +229,7 @@ private fun CenterCard(
             Modifier.fillMaxSize().padding(13.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(item.symbol, color = MaterialTheme.colorScheme.secondary, fontSize = 27.sp)
+            QuranVectorIcon(item.symbol, tint = MaterialTheme.colorScheme.secondary, size = 30.dp)
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(item.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Text(item.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, lineHeight = 13.sp)
