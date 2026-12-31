@@ -274,3 +274,11 @@
 - [verify] Verify the icon catalog and all call sites on the exact branch head. Kotlin/tests/lint only; no APK or emulator.
 
 - [verify] Run exact-head source validation for centralized Quran icon bindings and visual/settings updates; no APK or emulator.
+
+
+## 2026-12-31 — Quran icon catalog: shared navigation and settings previews
+- Added the semantic `Check` vector and reusable `QuranBackAction` to the existing `QuranIcons.kt` source; no second icon source or dependency was added.
+- Migrated standalone Back controls in calendar, downloads, plans, statistics, personal library, recitations, and settings to the shared vector action.
+- Replaced settings theme-preview bullet/check glyphs with actual circular palette swatches and the semantic Check vector.
+- Audited the remaining standalone UI/dialog files for emoji icon sets and duplicate icon libraries. The legacy Azkar-hosted reader is outside this standalone module and was not modified.
+- [verify] Run exact-head Kotlin, unit tests, Android-test compilation, Debug/Release compilation, and lint only. No APK or emulator.
