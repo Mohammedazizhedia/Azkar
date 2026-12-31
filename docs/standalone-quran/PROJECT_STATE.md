@@ -546,3 +546,12 @@
 - Important: release is not enabled in the app. Package contract remains deliberately unpinned (0 bytes / empty SHA) because it contains executable runtime files loaded dynamically from downloaded app-private storage. This delivery method is not accepted.
 - Next: bundle the reduced runtime as part of the signed app installation/build dependency, keep only model/text assets optional, migrate runner to the packaged ONNX API, then run exact-head no-APK verification. Device inference and held-out recitation acceptance remain open.
 - No APK, emulator or device test; no merge to main.
+
+
+## Pass 98 — device feedback: reader, text package and Tasmee access (2026-12-31)
+- Captured the MatePad acceptance findings: Uthmani text package was not present/visible as installed; Focus rendered smaller than Expand; 3D ayah/header treatment was rejected; approved outer frame/header styling was absent; Tasmee entry was not discoverable from the reader.
+- Reader: both Expand and Focus now use QVP viewport-aware fill-height layout. Focus removes the frame and chrome, so it receives the larger usable viewport. Replaced the generic border with the already-approved Mushaf frame artwork, sourced from the existing Azkar resource rather than duplicating artwork.
+- Reader visual treatment: disabled raised 3D markers/header effects and removed their controls; old persisted 3D preferences are migrated to flat rendering. Added a direct reader-toolbar route to the Tasmee center.
+- Text package diagnostics: the reader now explicitly reports when the Tanzil Uthmani package is not installed. Quran text download/install failures are returned through WorkManager output data and shown in the download center instead of a generic silent failure.
+- Tasmee: the center now distinguishes recording availability from local recognition-engine installation, provides a direct download action when needed, and explains that recognition runs locally after a recording is saved.
+- Verification boundary: source changes only at this point. Exact-head CI and compile checks are pending; no APK, emulator or device acceptance has been run. No merge to main.
