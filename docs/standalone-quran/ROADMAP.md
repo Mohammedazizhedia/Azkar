@@ -703,3 +703,12 @@ No APK, emulator, or device acceptance is part of this pass.
 - [ ] Verify exact-head Kotlin tests, Android test compilation, Kotlin compilation and lint.
 - [ ] Complete and verify the full ONNX-loader ARM64 runtime AAR; update the app pin only after exact artifact verification.
 - [ ] Build and device-test a new APK only after explicit request.
+
+
+## Exact-head verification and next closed work slice — 2027-01-01
+- [x] Exact-head CI run `53044324629` passed on `5ec09f11e8a7dc3f4e823b851518924bb11e41e9`: Kotlin, unit tests, Android-test compilation, lint, Quran package/content checks and stable Debug certificate verification.
+- [ ] Physical-device functional acceptance remains open; CI did not run emulator instrumentation or produce an APK.
+- [ ] Next P0 slice: verify Uthmani page/word data, Tajweed scheme application and Mushaf viewport/gesture geometry against existing package contracts; change existing implementation only where a reproducible source defect is found.
+- [ ] Tasmee remains source-integrated but not device-accepted. Validate model/session compatibility and inference on supported ARM64 hardware before claiming the reported ONNX issue is fixed.
+- [ ] Recover the original Quran Build 41 keystore or obtain explicit approval for one-time signing migration before APK packaging.
+- No branch change, no merge to `main`, no APK and no emulator.
