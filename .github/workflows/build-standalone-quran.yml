@@ -1,5 +1,5 @@
 name: Build standalone Quran APK
-# Pushes to this workflow file can request a build with [quran-apk] in the commit message.
+# User-triggered build only. Always preserve the canonical Debug signing identity.
 
 on:
   push:
@@ -21,6 +21,12 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[quran-apk]')
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    env:
+      AZKAR_DEBUG_KEYSTORE_BASE64: ${{ secrets.AZKAR_KEYSTORE_BASE64 }}
+      AZKAR_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.AZKAR_KEYSTORE_PASSWORD }}
+      AZKAR_DEBUG_KEY_ALIAS: ${{ secrets.AZKAR_KEY_ALIAS }}
+      AZKAR_DEBUG_KEY_PASSWORD: ${{ secrets.AZKAR_KEY_PASSWORD }}
+
     steps:
       - name: Checkout exact standalone Quran branch
         uses: actions/checkout@v4
@@ -41,10 +47,37 @@ jobs:
         with:
           packages: "platform-tools"
 
+      - name: Configure and verify the canonical installed-app Debug key
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in AZKAR_DEBUG_KEYSTORE_BASE64 AZKAR_DEBUG_KEYSTORE_PASSWORD AZKAR_DEBUG_KEY_ALIAS AZKAR_DEBUG_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Required stable signing secret is missing: $name. Refusing to generate an ephemeral key."
+              exit 1
+            fi
+          done
+          KEYSTORE_PATH="$RUNNER_TEMP/azkar-stable-debug.jks"
+          printf '%s' "$AZKAR_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          keytool -list -v -keystore "$KEYSTORE_PATH" \
+            -storepass "$AZKAR_DEBUG_KEYSTORE_PASSWORD" \
+            -alias "$AZKAR_DEBUG_KEY_ALIAS" > "$RUNNER_TEMP/debug-key-info.txt"
+          ACTUAL_CERT_SHA256="$(sed -n 's/^[[:space:]]*SHA256: //p' "$RUNNER_TEMP/debug-key-info.txt" | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
+          EXPECTED_CERT_SHA256="$(tr -d '\r\n' < docs/DEBUG_SIGNING_CERT_SHA256 | tr '[:upper:]' '[:lower:]')"
+          INSTALLED_CERT_SHA256="$(tr -d '\r\n' < docs/INSTALLED_DEBUG_CERT_SHA256 | tr '[:upper:]' '[:lower:]')"
+          if [[ ! "$EXPECTED_CERT_SHA256" =~ ^[0-9a-f]{64}$ || "$ACTUAL_CERT_SHA256" != "$EXPECTED_CERT_SHA256" || "$ACTUAL_CERT_SHA256" != "$INSTALLED_CERT_SHA256" ]]; then
+            echo "::error::Configured signing key does not match the canonical installed-app certificate. Refusing to build an APK that requires uninstall."
+            exit 1
+          fi
+          echo "AZKAR_DEBUG_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "AZKAR_DEBUG_EXPECTED_CERT_SHA256=$EXPECTED_CERT_SHA256" >> "$GITHUB_ENV"
+          echo "Canonical Debug signing certificate verified."
+
       - name: Assemble standalone Quran Debug APK
         run: gradle --no-daemon --console=plain --stacktrace --no-parallel --max-workers=2 :quranApp:assembleDebug
 
-      - name: Verify standalone package identity and APK signature
+      - name: Verify standalone package identity, version, and APK signature
         shell: bash
         run: |
           set -euo pipefail
@@ -53,20 +86,22 @@ jobs:
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           AAPT="$(dirname "$APKSIGNER")/aapt"
           SIGNATURE_INFO="$("$APKSIGNER" verify --verbose --print-certs "$APK_SOURCE")"
-          printf '%s\\n' "$SIGNATURE_INFO"
-          "$AAPT" dump badging "$APK_SOURCE" | grep -F "package: name='ai.bfb.azkar.quran.standalone'"
-          VERSION="$(tr -d '\\r\\n' < VERSION)"
-          BUILD_NUMBER="$(tr -d '\\r\\n' < BUILD_NUMBER)"
-          "$AAPT" dump badging "$APK_SOURCE" | grep -F "versionCode='$BUILD_NUMBER' versionName='$VERSION'"
+          printf '%s\n' "$SIGNATURE_INFO"
+          ACTUAL_CERT_SHA256="$(printf '%s\n' "$SIGNATURE_INFO" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
+          test "$ACTUAL_CERT_SHA256" = "$AZKAR_DEBUG_EXPECTED_CERT_SHA256"
+          VERSION="$(tr -d '\r\n' < VERSION)"
+          BUILD_NUMBER="$(tr -d '\r\n' < BUILD_NUMBER)"
+          "$AAPT" dump badging "$APK_SOURCE" | grep -F "package: name='ai.bfb.azkar.quran.standalone.debug' versionCode='$BUILD_NUMBER' versionName='${VERSION}-debug'"
           mkdir -p dist
           APK_NAME="Quran_Standalone_v${VERSION}_build${BUILD_NUMBER}_debug.apk"
           cp "$APK_SOURCE" "dist/$APK_NAME"
-          printf '%s\\n' "$SIGNATURE_INFO" > dist/SIGNATURE-INFO.txt
+          printf '%s\n' "$SIGNATURE_INFO" > dist/SIGNATURE-INFO.txt
           sha256sum "dist/$APK_NAME" > dist/SHA256SUMS.txt
           {
-            echo "Application ID: ai.bfb.azkar.quran.standalone"
+            echo "Application ID: ai.bfb.azkar.quran.standalone.debug"
             echo "Version: $VERSION"
             echo "Build number: $BUILD_NUMBER"
+            echo "Signing certificate SHA-256: $ACTUAL_CERT_SHA256"
             echo "Variant: debug"
             echo "APK: $APK_NAME"
             echo "SHA-256: $(cut -d ' ' -f1 dist/SHA256SUMS.txt)"
