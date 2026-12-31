@@ -6709,14 +6709,14 @@ private fun SettingsDialog(
                             sectionRow.forEach { (key, label) ->
                                 val selected = selectedSection == key
                                 val sectionIconId = when (key) {
-                                    "general" -> "ic_settings_general"
-                                    "day" -> "ic_daily_plan"
-                                    "quran" -> "ic_quran_mushaf"
-                                    "experience" -> "ic_settings_accessibility"
-                                    "prayer" -> "ic_prayer_times"
-                                    "sources" -> "ic_settings_privacy"
-                                    "groups" -> "ic_adhkar_daily_awraad"
-                                    else -> "ic_adhkar_morning"
+                                    "general" -> AzkarIconTokens.SETTINGS_GENERAL
+                                    "day" -> AzkarIconTokens.DAILY_PLAN
+                                    "quran" -> AzkarIconTokens.QURAN_MUSHAF
+                                    "experience" -> AzkarIconTokens.SETTINGS_ACCESSIBILITY
+                                    "prayer" -> AzkarIconTokens.PRAYER_TIMES
+                                    "sources" -> AzkarIconTokens.SETTINGS_PRIVACY
+                                    "groups" -> AzkarIconTokens.ADHKAR_DAILY_AWRAAD
+                                    else -> AzkarIconTokens.ADHKAR_MORNING
                                 }
                                 val iconRes = resolveAzkarIconDrawable(sectionIconId, iconStyle)
                                 Surface(
