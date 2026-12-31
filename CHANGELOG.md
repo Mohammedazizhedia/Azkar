@@ -205,3 +205,14 @@
 ## 2026-12-31 — Quran signing key recovery gate confirmed
 - CI confirmed the original Quran debug keystore secret is absent. The standalone Quran APK workflow now fails closed before packaging, and no incompatible APK is emitted.
 - The Build 41 certificate fingerprint is preserved as the compatibility pin. Recovery of its private keystore or explicit approval for a one-time migration is required before another Quran APK can be built.
+
+
+## 2026-12-31 — Standalone Quran visual identity and settings refresh
+- Added a shared Quran visual-token palette and aligned the Material light/dark schemes with the Emerald Sanctuary direction: warm paper, emerald, matte gold, and coordinated obsidian surfaces.
+- Updated the home screen, centers dashboard, study-center cards, and Mushaf reader chrome to follow theme colors; refreshed dashboard card surfaces are flat with no added shadows.
+- Reorganized standalone settings into four focused sections while preserving the existing saved preferences and standalone storage boundary.
+- Exact-head verification is pending. No APK or emulator.
+
+## Signing clarification
+- The standalone Quran application ID remains `ai.bfb.azkar.quran.standalone`; the earlier accidental `.debug` suffix was reverted.
+- Azkar and Quran signing keys are separate today because their installed certificates differ. Do not use the Azkar key to sign a Quran update. Quran APK packaging stays blocked until its original Build 41 private keystore is recovered or a one-time migration is explicitly approved.
