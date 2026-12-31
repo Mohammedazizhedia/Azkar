@@ -652,7 +652,7 @@
 - [x] Use the approved static page frame as the only outer frame; disable the overlapping QVO page-frame ornament.
 - [x] Preserve the approved ornamental frame's aspect ratio.
 - [x] Match Tajweed QTD1 spans through canonical QVP word identity.
-- [x] Respect QTD1 marks-only records with QVP's mark-range selector instead of coloring the whole character range.
+- [x] Respect QTD1 marks-only records by selecting only QVP mark paths whose QPC offsets fall inside each record.
 - [x] Make Quranics V5 word-meaning package independently visible/downloadable beside the base Uthmani text entry.
 - [x] Allow explicitly requested small Uthmani text and word-meaning downloads over any connected network; retain unmetered-only defaults for large page and ASR assets.
 - [x] Normalize optional Arabic marks for difficult-word overlay matching while retaining canonical word identity.
