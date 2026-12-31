@@ -4,6 +4,35 @@ package ai.bfb.azkar.domain.quran
  * A licensed, source-attributed word-level meaning attached to an exact Quran verse.
  * Offsets are Kotlin String (UTF-16) offsets into the unchanged source ayah text.
  */
+/**
+ * Compares a verified source word with the same QVP word identity across Quranic editions.
+ * Only optional combining marks, tatweel and alif-wasla spelling are normalized; base letters
+ * remain significant so a mismatched word is never highlighted.
+ */
+fun quranWordTextEquivalent(sourceWord: String, displayedWord: String): Boolean =
+    normalizeQuranWordText(sourceWord) == normalizeQuranWordText(displayedWord)
+
+private fun normalizeQuranWordText(value: String): String {
+    val normalized = java.text.Normalizer.normalize(value.trim(), java.text.Normalizer.Form.NFC)
+    val result = StringBuilder(normalized.length)
+    var offset = 0
+    while (offset < normalized.length) {
+        val codePoint = normalized.codePointAt(offset)
+        offset += Character.charCount(codePoint)
+        if (codePoint == 0x0640 || codePoint == 0x200C || codePoint == 0x200D || codePoint == 0xFEFF) {
+            continue
+        }
+        when (Character.getType(codePoint)) {
+            Character.NON_SPACING_MARK,
+            Character.COMBINING_SPACING_MARK,
+            Character.ENCLOSING_MARK,
+            Character.FORMAT -> continue
+        }
+        result.appendCodePoint(if (codePoint == 0x0671) 0x0627 else codePoint)
+    }
+    return result.toString()
+}
+
 data class QuranWordMeaning(
     val surahNumber: Int,
     val ayahNumber: Int,
