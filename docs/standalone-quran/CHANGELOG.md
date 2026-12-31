@@ -393,3 +393,5 @@
 - Added a direct Tasmee entry from the reader and explicit recognition-package readiness/download guidance in the Tasmee center.
 - Added missing Uthmani text-package diagnostics and actionable WorkManager failure messages in the download center.
 - Exact-head CI and physical-device verification are pending. No APK/emulator; no merge to main.
+
+- Added visible local ASR processing feedback after recording save and disabled overlapping recording starts while analysis is running.
