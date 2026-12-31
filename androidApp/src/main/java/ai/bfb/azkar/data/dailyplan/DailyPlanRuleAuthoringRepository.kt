@@ -78,15 +78,22 @@ class DailyPlanRuleAuthoringRepository(
         addRules(date, drafts)
         val saved = ruleStore.load()
         drafts.forEach { draft ->
-            val persistedRule = if (draft.recurrence == null || draft.recurrence is PlanRecurrence.Once) {
-                saved.scheduledRules.singleOrNull { it.id == draft.ruleId }
+            val persistedItems = if (draft.recurrence == null || draft.recurrence is PlanRecurrence.Once) {
+                val persistedRule = saved.scheduledRules.singleOrNull { it.id == draft.ruleId }
+                    ?: error("لم يظهر رابط المجموعة بعد إعادة قراءة التخزين.")
+                check(persistedRule.placement == draft.placement) {
+                    "تم حفظ المجموعة بموعد مختلف عن الموعد المحدد."
+                }
+                persistedRule.items
             } else {
-                saved.routines.singleOrNull { it.id == draft.ruleId }
-            } ?: error("لم يظهر رابط المجموعة بعد إعادة قراءة التخزين.")
-            check(persistedRule.placement == draft.placement) {
-                "تم حفظ المجموعة بموعد مختلف عن الموعد المحدد."
+                val persistedRule = saved.routines.singleOrNull { it.id == draft.ruleId }
+                    ?: error("لم يظهر رابط المجموعة المتكررة بعد إعادة قراءة التخزين.")
+                check(persistedRule.placement == draft.placement) {
+                    "تم حفظ المجموعة بموعد مختلف عن الموعد المحدد."
+                }
+                persistedRule.items
             }
-            check(persistedRule.items.singleOrNull() == draft.item.copy(completed = 0)) {
+            check(persistedItems.singleOrNull() == draft.item.copy(completed = 0)) {
                 "بيانات أحد أذكار المجموعة لم تُحفظ كاملة."
             }
         }
