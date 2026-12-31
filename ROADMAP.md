@@ -1,3 +1,13 @@
+## Closed plan — standalone Quran multi-theme system
+- [x] Reuse one app-level theme source and persisted selection; do not create a second theme/settings implementation.
+- [x] Keep 16 theme families with coordinated Light / Dark palettes and System mode.
+- [x] Apply the active theme through MaterialTheme/shared tokens across the home, centers, reader chrome, dialogs, and study surfaces.
+- [x] Preserve separate Quran page-paper and Tajweed/content colors.
+- [x] Repair missing MaterialTheme imports in center and Hifz practice screens.
+- [ ] Pass exact-head Kotlin, unit tests, Android-test compilation, and lint after the import repair.
+- [ ] Finish source audit of remaining hard-coded application-chrome colors and icon catalog adoption.
+- No APK, emulator, or merge to main.
+
 ## Closed plan — unified standalone Quran themes
 - [x] Establish one app-level theme controller and shared palette.
 - [x] Add 16 theme families with Light / Dark / System modes and persisted selection.
