@@ -442,4 +442,5 @@
 - Aligned Tajweed spans using canonical QVP word identities.
 - Exposed the Quranics V5 word-meaning package as a separate download row despite its shared archive ID with the Uthmani text package.
 - Normalized optional Arabic marks for difficult-word overlay matching without weakening canonical word identity checks.
+- Loaded and attached the verified QVP word-form sidecar for every page before attaching its letter layer; the reader now has the Uthmani/QPC text forms required by word coloring and Tajweed character selectors.
 - No APK or emulator run.
