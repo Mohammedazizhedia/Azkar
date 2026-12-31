@@ -619,3 +619,12 @@
 - Download network policy: the small user-requested Tanzil text archive (308 KB) and Quranics word-meaning archive (under 1 MB) now use any connected network, avoiding an unmetered-only queue. Large Mushaf page and ASR downloads remain unmetered by default; no download is automatic.
 - Uthmani text integration: each QVP page's verified .words.json sidecar now attaches before its letter layer, exposing rasm_uthmani and qpc forms to the reader. The separate Tanzil archive supplies the offline ayah corpus, metadata and Quranics word meanings. A text-only reader mode is not currently present; confirm whether that is what the user expects.
 - Verification state: source changes are committed to standalone-quran-app; Kotlin/tests/lint CI is pending. No APK was built, no emulator was run, and no device acceptance is claimed.
+
+
+## Pass 105 — reader presentation and optional-data diagnostics (2026-12-31)
+- Replaced the viewport-sized approved bitmap frame overlay with the existing QVP-native QVO page frame. The page border, surah header and ayah ornaments now share the engine's printed-page geometry; Focus mode still suppresses the outer page frame.
+- Preserved the approved source page artwork and QVP-native surah-frame fallback when the optional ornament set is absent or rejected.
+- Made the missing Quranics V5 dependency explicit in the reader status when the active Tanzil package has no difficult-word records, with the exact download package name so the user can install it from Downloads.
+- Clarified the missing Uthmani corpus message when the page archive is present but the Tanzil text package is not installed.
+- ASR: the old 2,014,268-byte minimal AAR remains the app's current pin and is not accepted as the fixed runtime. The audit workflow now triggers on ASR app integration changes and is being rerun to build the full ONNX loader with model-reduced ARM64 kernels. Do not update the app pin until the new AAR artifact's exact size, SHA-256 and contents are verified.
+- CI for the reader/UI changes is requested on exact HEAD. No APK, emulator, or device acceptance is claimed.
