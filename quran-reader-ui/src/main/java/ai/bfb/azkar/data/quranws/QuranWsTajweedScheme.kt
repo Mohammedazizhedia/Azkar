@@ -55,8 +55,13 @@ class QuranWsTajweedScheme private constructor(
             val draws = drawsForAyah(identity.first, identity.second)
             draws.forEach { draw ->
                 if (draw.word == identity.third) {
+                    val selector = if (draw.marksOnly) {
+                        Selector.wordCharMarks(pageWord.index, draw.first, draw.last)
+                    } else {
+                        Selector.wordChars(pageWord.index, draw.first, draw.last)
+                    }
                     val handle = page.style(
-                        Selector.wordChars(pageWord.index, draw.first, draw.last),
+                        selector,
                         draw.colorRgba,
                         transitionMs = 0,
                         layer = QvpLayer.THEME
