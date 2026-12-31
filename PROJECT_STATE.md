@@ -1,3 +1,6 @@
+## Verification trigger — atomic Daily Plan widget target guard — 2026-12-31
+- Trigger exact-main CI for the atomic counter ceiling and concurrent instrumentation regression test. Verify only; no APK and no emulator.
+
 ## Widget counter atomic target protection — 2026-12-31
 - Replaced the widget's separate Daily Plan count-check/write sequence with an atomic `maxCount` guard inside `DailyPlanDhikrProgressStore.apply`, protected by the shared mutation lock.
 - Widget decrement now delegates the zero floor to the same atomic store operation rather than performing a stale pre-read.
