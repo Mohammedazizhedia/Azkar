@@ -303,12 +303,17 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         .map { placement -> placement.copy(dhikrId = canonicalIdFor(placement.dhikrId)) }
         .filter { it.dhikrId in canonical }
         .sortedWith(compareBy({ it.sectionTitleAr.orEmpty() }, { it.subgroupTitleAr.orEmpty() }, { it.position }))
-    // When an existing linked group is edited, refresh its selected members from
-    // the canonical manager instead of reopening a stale per-item snapshot.
+    // Existing plan rows are edited one dhikr at a time; preserve that row's
+    // selection while retaining its group identity. Multi-member editor sessions
+    // refresh from the canonical manager so group-level edits never use stale members.
     val selected = remember(selectionSession, initialSelection, linkedGroup?.dhikrIds) {
         mutableStateMapOf<String, Boolean>().apply {
-            val memberIds = linkedGroup?.dhikrIds?.map(::canonicalIdFor)?.toSet()
-                ?: initialSelection.map { it.content.id }.toSet()
+            val refreshGroupMembers = initialSelection.size > 1 && linkedGroup != null
+            val memberIds = if (refreshGroupMembers) {
+                linkedGroup!!.dhikrIds.map(::canonicalIdFor).toSet()
+            } else {
+                initialSelection.map { it.content.id }.toSet()
+            }
             placements.filter { it.dhikrId in memberIds }.forEach { put(it.id, true) }
         }
     }
