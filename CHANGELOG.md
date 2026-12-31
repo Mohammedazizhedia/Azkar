@@ -192,3 +192,11 @@
 - Added a dedicated `.debug` application ID suffix for standalone Quran and CI guards that reject APK packaging without complete stable signing credentials.
 - Rebuilt and validated the ONNX Runtime v1.28.0 ARM64 AAR (4,422,521 bytes; SHA-256 `959ead804315e79c63bd2fe85a832013dff0a858278c85e9bb0991f14c15edad`) and updated the Gradle pin.
 - Exact-head verification and runtime audit are pending; no APK or emulator.
+
+
+## 2026-12-31 — Preserve the installed standalone Quran signing identity
+- Inspected the actual Build 41 APK artifact and recovered its exact package ID and signing certificate fingerprint.
+- Reverted the .debug suffix to preserve package ID ai.bfb.azkar.quran.standalone.
+- Added Quran-specific signing secret names and a no-APK verification gate pinned to the installed Build 41 certificate. The workflow refuses to package if the original key is missing or mismatched.
+- Confirmed Azkar's existing stable Debug key separately matches its installed certificate. The two apps cannot safely share a new signing key without migrating the Quran installation once.
+- No APK or emulator.
