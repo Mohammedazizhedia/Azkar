@@ -57,7 +57,7 @@ fun OfflineTafsirContent(commentary: String, editionLabel: String, surface: Colo
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.width(4.dp).height(30.dp).clip(RoundedCornerShape(4.dp)).background(accent))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("التفسير", color = Color(0xFFD1AE63), fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text("التفسير", color = accent, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Text("$editionLabel • دون إنترنت", color = muted, fontSize = 10.sp)
                 }
             }
@@ -106,11 +106,11 @@ fun QuranReaderMediaPlayer(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(timeLabel(positionMs), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
                 Spacer(Modifier.weight(1f))
-                Text(timeLabel(safeDuration), color = Color(0xFF52645B), fontSize = 9.sp)
+                Text(timeLabel(safeDuration), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { onVolumeChange((volume - 0.1f).coerceAtLeast(0f)) }) { Text("−", color = accent, fontSize = 17.sp) }
-                Text("الصوت", color = Color(0xFF52645B), fontSize = 10.sp)
+                Text("الصوت", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                 Slider(value = volume.coerceIn(0f, 1f), onValueChange = onVolumeChange, modifier = Modifier.weight(1f).height(22.dp))
                 TextButton(onClick = { onVolumeChange((volume + 0.1f).coerceAtMost(1f)) }) { Text("+", color = accent, fontSize = 17.sp) }
                 Button(onClick = onPlayPause, enabled = !isStarting) {
@@ -118,7 +118,7 @@ fun QuranReaderMediaPlayer(
                 }
                 TextButton(onClick = onStop, enabled = isPlaying || isStarting || positionMs > 0) { Text("إيقاف", color = accent, fontSize = 10.sp) }
             }
-            if (error != null) Text(error, color = Color(0xFFB3261E), fontSize = 10.sp)
+            if (error != null) Text(error, color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
         }
     }
 }
