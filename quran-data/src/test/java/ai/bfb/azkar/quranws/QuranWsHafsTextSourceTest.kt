@@ -35,6 +35,24 @@ class QuranWsHafsTextSourceTest {
         assertEquals(582, QuranWsHafsTextSource.juzStartPage(30))
     }
 
+    @Test
+    fun everyMadinahSurahAndJuzStartPageRoundTripsToItsNumber() {
+        for (surah in 1..QuranWsHafsTextSource.SURAH_COUNT) {
+            assertEquals(
+                "Surah $surah start page",
+                surah,
+                QuranWsHafsTextSource.surahNumberForPage(QuranWsHafsTextSource.surahStartPage(surah))
+            )
+        }
+        for (juz in 1..30) {
+            assertEquals(
+                "Juz $juz start page",
+                juz,
+                QuranWsHafsTextSource.juzNumberForPage(QuranWsHafsTextSource.juzStartPage(juz))
+            )
+        }
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun rejectsInvalidSurahForMadinahHeader() {
         QuranWsHafsTextSource.surahArabicName(115)
