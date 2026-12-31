@@ -76,7 +76,7 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp)) {
-            TextButton(onClick = onBack) { Text("رجوع", color = MaterialTheme.colorScheme.secondary) }
+            ai.bfb.azkar.quran.ui.QuranBackAction(onClick = onBack, tint = MaterialTheme.colorScheme.secondary)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
             OutlinedTextField(
                 value = searchQuery,
