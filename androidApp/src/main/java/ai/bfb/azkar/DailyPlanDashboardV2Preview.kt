@@ -2796,7 +2796,7 @@ internal fun DailyPlanDashboardV2Content(
                                                         activeUntil = activeUntil
                                                     )
                                                 }
-                                                adhkarAuthoringRepository.addRules(presentation.date, drafts)
+                                                adhkarAuthoringRepository.addRulesAndVerify(presentation.date, drafts)
                                             } catch (failure: Throwable) {
                                                 if (createdGroup) runCatching { groupController.delete(groupId) }
                                                 throw failure
