@@ -139,6 +139,7 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                             .put("visible", element.visible).put("zIndex", element.zIndex)
                             .put("text", element.text ?: JSONObject.NULL).put("contentId", element.contentId ?: JSONObject.NULL)
                             .put("linkedPlacementId", element.linkedPlacementId ?: JSONObject.NULL)
+                            .put("linkedPlacementIds", JSONArray(element.linkedPlacementIds))
                             .put("arabicFontFamily", element.arabicFontFamily ?: JSONObject.NULL)
                             .put("latinFontFamily", element.latinFontFamily ?: JSONObject.NULL)
                             .put("fontSizeSp", element.fontSizeSp)
