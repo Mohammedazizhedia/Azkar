@@ -572,3 +572,15 @@
 - [ ] Move the reduced runtime into the signed application installation/build dependency; split the model and text-side assets into a separate optional user-initiated package.
 - [ ] Migrate the runner to the packaged ONNX Runtime API, verify package lifecycle and exact-head no-APK CI, then validate inference against held-out recitations and supported devices.
 - No APK, emulator or main merge.
+
+
+## Device acceptance follow-up — 2026-12-31
+- [x] Make Focus use viewport-aware line leading like Expand; Focus now has additional usable height because it removes chrome and the outer frame.
+- [x] Replace the generic reader border with the existing approved ornamental frame asset; keep the Quran page source and glyphs untouched.
+- [x] Disable rejected 3D ayah/header effects and migrate persisted reader preferences to flat markers.
+- [x] Add a direct Tasmee route from the reader; show whether the local recognition package is installed and link to its download center entry.
+- [x] Surface missing Uthmani text-package state in the reader and expose text-package installation errors in download status.
+- [ ] Run exact-head CI and fix any compile/test regressions.
+- [ ] Confirm the Tanzil package is actually installed and its text/metadata can be read offline on the Huawei device.
+- [ ] Recheck frame/header composition, all three page sizes and Tasmee recording-to-local-recognition on the Huawei device.
+- No APK or emulator until the source gate is green and a new test build is explicitly requested.
