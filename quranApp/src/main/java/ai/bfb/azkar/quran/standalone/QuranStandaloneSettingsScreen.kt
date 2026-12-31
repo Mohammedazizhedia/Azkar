@@ -79,7 +79,7 @@ fun QuranStandaloneSettingsScreen(
                     Text("إعدادات المصحف", color = MaterialTheme.colorScheme.primary, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                     Text("تحكم منظم في القراءة والصفحة والمحتوى والتنبيهات", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                 }
-                TextButton(onClick = onBack) { Text("رجوع") }
+                ai.bfb.azkar.quran.ui.QuranBackAction(onClick = onBack, tint = MaterialTheme.colorScheme.secondary)
             }
 
             SettingsSection("المظهر العام للتطبيق", "اختَر عائلة تصميم واحدة ووضع العرض؛ الاختيار يطبّق على الرئيسية والمراكز والحوار والقارئ والإعدادات.") {
@@ -101,11 +101,26 @@ fun QuranStandaloneSettingsScreen(
                                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                             ) {
                                 Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                        Text("●", color = preview.primary, fontSize = 18.sp)
-                                        Text("●", color = preview.accent, fontSize = 18.sp)
-                                        Text(if (themeController.selection.family == family) "✓" else "",
-                                            color = preview.accent, fontWeight = FontWeight.Bold)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Surface(
+                                            modifier = Modifier.size(12.dp),
+                                            shape = androidx.compose.foundation.shape.CircleShape,
+                                            color = preview.primary
+                                        ) {}
+                                        Surface(
+                                            modifier = Modifier.size(12.dp),
+                                            shape = androidx.compose.foundation.shape.CircleShape,
+                                            color = preview.accent
+                                        ) {}
+                                        if (themeController.selection.family == family) {
+                                            ai.bfb.azkar.quran.ui.QuranVectorIcon(
+                                                ai.bfb.azkar.quran.ui.QuranIcons.Check,
+                                                tint = preview.accent,
+                                                size = 14.dp
+                                            )
+                                        } else {
+                                            androidx.compose.foundation.layout.Spacer(Modifier.size(14.dp))
+                                        }
                                     }
                                     Text(family.title, color = preview.onSurface, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                                     Text("لوحة متكاملة فاتحة وداكنة", color = preview.onSurfaceVariant, fontSize = 9.sp)
