@@ -739,3 +739,10 @@
 - Deduplication remains card-local, preserving independent counter state across separate cards.
 - Legacy single-counter configurations retain their fallback without leaking it into additional unconfigured cards.
 - Added domain regression coverage; exact-main CI pending. No APK built.
+
+
+### Fixed — independent Widget Factory counter cards (2026-12-31)
+- Counter cards no longer reuse the first card's selected adhkar list.
+- Each card resolves and deduplicates its own placements, preserving separate counter state.
+- Added resolver unit tests and persistence instrumentation coverage for multiple cards.
+- Exact-main verification pending; no APK built.
