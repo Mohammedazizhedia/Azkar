@@ -239,3 +239,5 @@
 - Settings now use the active app theme rather than a hard-coded dark screen. Existing paper presets remain white, ivory, and dark; presentation stage, zoom, tajweed, ornaments, Surah frame, and notification permission remain available.
 - Source edits are committed on `standalone-quran-app`; exact-head Kotlin/tests/lint verification is pending. No APK, emulator, or merge to `main`.
 - Signing gate is unchanged: Azkar and Quran retain their installed certificate identities; Quran packaging remains blocked until the original Build 41 keystore is recovered or the user explicitly approves one-time migration.
+
+- Extended shared-theme adoption to memorization practice and tafsir/translation/audio study panels; legacy fixed color blocks and depth effects were removed from these refreshed surfaces.
