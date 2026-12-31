@@ -1,3 +1,10 @@
+## 2026-12-31 — Unified multi-theme and semantic UI pass
+- Confirmed one persisted `QuranAppTheme` / `QuranThemePalette` governs the standalone Quran app: 16 theme families, each with System / Light / Dark modes.
+- Added centralized semantic success, warning, and danger colors to the shared palette; Tasmee status and reader completion states now follow the selected light/dark contrast instead of fixed hex colors.
+- Completed the remaining center-dashboard icon bindings: Tafsir and navigation arrows now use stable `QuranIcons` tokens. Removed obsolete local theme imports from the home screen; `QuranStandaloneActivity` remains the single app-level `QuranAppTheme` entry point.
+- Audited standalone home, dashboard, reader, dialogs, calendar, downloads, plans, recitations, library, statistics, and settings: application chrome uses `MaterialTheme` / shared palette. Mushaf page-paper and Tajweed content colors remain deliberately independent.
+- CI before this final pass passed Kotlin, unit tests, Android test compilation, and lint on commit `a398898bd5e33d3f4adde24b368cbc5cc30b0154`; exact-head verification for this pass is pending. No APK, emulator, or merge to `main`.
+
 ## 2026-12-31 — Theme contrast and scaffold audit
 - Completed the source audit of standalone Quran UI colors and replaced remaining application-chrome colors with shared Material roles.
 - Dark and light palette accents were adjusted for readable text contrast while retaining each theme's intended color identity.
