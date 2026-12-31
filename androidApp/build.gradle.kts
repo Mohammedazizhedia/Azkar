@@ -12,6 +12,10 @@ val appBuildNumber = rootProject.file("BUILD_NUMBER").readText().trim().toInt()
 // Never reuse this key for a production/release build.
 val debugKeystorePath = System.getenv("AZKAR_DEBUG_KEYSTORE_PATH")
 val debugSigningEnabled = !debugKeystorePath.isNullOrBlank()
+val debugSigningConfigured = debugSigningEnabled &&
+    !System.getenv("AZKAR_DEBUG_KEYSTORE_PASSWORD").isNullOrBlank() &&
+    !System.getenv("AZKAR_DEBUG_KEY_ALIAS").isNullOrBlank() &&
+    !System.getenv("AZKAR_DEBUG_KEY_PASSWORD").isNullOrBlank()
 val releaseKeystorePath = System.getenv("AZKAR_KEYSTORE_PATH")
 val releaseSigningConfigured = !releaseKeystorePath.isNullOrBlank() &&
     !System.getenv("AZKAR_KEYSTORE_PASSWORD").isNullOrBlank() &&
@@ -26,7 +30,7 @@ val requestsDebugPackage = requestedTasks.any {
 val requestsReleasePackage = requestedTasks.any {
     it.contains("assemblerelease") || it.contains("packagerelease") || it.contains("bundlerelease")
 }
-if (isCiBuild && requestsDebugPackage && !debugSigningEnabled) {
+if (isCiBuild && requestsDebugPackage && !debugSigningConfigured) {
     throw GradleException("Refusing to publish a Debug APK without the repository's stable AZKAR_DEBUG_KEYSTORE_* signing secret.")
 }
 if (isCiBuild && requestsReleasePackage && !releaseSigningConfigured) {
