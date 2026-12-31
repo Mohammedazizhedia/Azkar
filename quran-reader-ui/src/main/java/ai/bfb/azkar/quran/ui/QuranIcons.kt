@@ -65,11 +65,13 @@ fun QuranVectorIcon(
         fun rect(l: Float, t: Float, r: Float, b: Float) {
             drawRect(tint, topLeft = pt(l, t), size = Size(w * (r-l), h * (b-t)), style = Stroke(sw))
         }
-        fun path(vararg points: Pair<Float, Float>, close: Boolean = false) {
+        fun path(vararg coordinates: Float, close: Boolean = false) {
             val p = Path().apply {
-                points.forEachIndexed { index, v ->
-                    if (index == 0) moveTo(w * v.first, h * v.second)
-                    else lineTo(w * v.first, h * v.second)
+                coordinates.toList().chunked(2).forEachIndexed { index, v ->
+                    if (v.size == 2) {
+                        if (index == 0) moveTo(w * v[0], h * v[1])
+                        else lineTo(w * v[0], h * v[1])
+                    }
                 }
                 if (close) this.close()
             }
