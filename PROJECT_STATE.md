@@ -845,3 +845,10 @@
 - Extended the completed-list reset queue/consumer to resolve membership through the canonical collection resolver, including saved user groups. Existing reset preferences still govern when a completed group is reset; counter targets remain unchanged.
 - Regression coverage added for V13 section-to-home collection routing.
 - Remaining acceptance blockers: inspect and repair the Daily Plan group-linking lifecycle end-to-end; complete Widget Studio configuration settings; support multiple groups/members in a single adhkar widget card; verify group exit/re-entry restoration and reset behavior against intended settings. No new APK until these blockers are closed and exact-main verification passes.
+
+
+## Daily Plan group-link integrity follow-up — 2026-12-31
+- The existing V2 authoring repository now verifies the exact persisted schedule after a fresh store read: one-time date, recurring active range, and recurrence pattern, in addition to group membership payload and placement.
+- Added Android instrumentation coverage for one-time and weekly links within the same saved group, including schedule time, group ID, and zeroed initial session progress.
+- This closes a readback assertion gap only; the wider saved/edited membership, reopen, and progress-context lifecycle remains open pending end-to-end verification.
+- Exact-main CI is pending. No APK or emulator was built or run.
