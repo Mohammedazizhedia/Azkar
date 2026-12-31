@@ -15,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -44,12 +43,11 @@ fun TafsirEditionSelector(selectedId: String, onSelect: (String) -> Unit, accent
 /** Host passes commentary only after verifying the installed offline edition. */
 @Composable
 fun OfflineTafsirContent(commentary: String, editionLabel: String, surface: Color, text: Color, accent: Color, muted: Color) {
-    val darkSurface = surface.luminance() < .5f
     Card(
-        colors = CardDefaults.cardColors(containerColor = if (darkSurface) Color(0xFF102F29) else Color(0xFFF2F7F3)),
+        colors = CardDefaults.cardColors(containerColor = surface),
         shape = RoundedCornerShape(22.dp),
-        border = BorderStroke(1.dp, Color(0xFFC5A45D).copy(alpha = .72f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        border = BorderStroke(1.dp, accent.copy(alpha = .45f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -57,16 +55,16 @@ fun OfflineTafsirContent(commentary: String, editionLabel: String, surface: Colo
             verticalArrangement = Arrangement.spacedBy(11.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.width(4.dp).height(30.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFFD1AE63)))
+                Box(Modifier.width(4.dp).height(30.dp).clip(RoundedCornerShape(4.dp)).background(accent))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("التفسير", color = Color(0xFFD1AE63), fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Text("$editionLabel • دون إنترنت", color = muted, fontSize = 10.sp)
                 }
             }
-            HorizontalDivider(color = Color(0xFFC5A45D).copy(alpha = .35f))
+            HorizontalDivider(color = accent.copy(alpha = .35f))
             Text(
                 Html.fromHtml(commentary, Html.FROM_HTML_MODE_COMPACT).toString(),
-                color = if (darkSurface) Color(0xFFE7F1EC) else Color(0xFF24483D),
+                color = text,
                 fontSize = 14.sp, lineHeight = 25.sp,
                 style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Rtl)
             )
@@ -91,22 +89,22 @@ fun QuranReaderMediaPlayer(
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFFAF8F1)),
-        border = BorderStroke(1.dp, Color(0xFFC7A45D).copy(alpha = .75f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = (3f * depthMultiplier.coerceIn(0.5f, 1.8f)).dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, accent.copy(alpha = .45f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("مشغل القرآن", color = Color(0xFF76551D), fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                    Text(if (recitationName.isBlank()) reciterName else "$reciterName • $recitationName", color = Color(0xFF33483F), fontSize = 10.sp, maxLines = 1)
+                    Text("مشغل القرآن", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text(if (recitationName.isBlank()) reciterName else "$reciterName • $recitationName", color = MaterialTheme.colorScheme.onSurface, fontSize = 10.sp, maxLines = 1)
                 }
                 TextButton(onClick = onChooseReciter) { Text("القارئ", color = accent, fontSize = 11.sp) }
                 TextButton(onClick = onOpenLibrary) { Text("التنزيلات", color = accent, fontSize = 11.sp) }
             }
             Slider(value = progress, onValueChange = { if (safeDuration > 0) onSeek((it * safeDuration).toInt()) }, enabled = safeDuration > 0, modifier = Modifier.fillMaxWidth().height(18.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(timeLabel(positionMs), color = Color(0xFF52645B), fontSize = 9.sp)
+                Text(timeLabel(positionMs), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
                 Spacer(Modifier.weight(1f))
                 Text(timeLabel(safeDuration), color = Color(0xFF52645B), fontSize = 9.sp)
             }
