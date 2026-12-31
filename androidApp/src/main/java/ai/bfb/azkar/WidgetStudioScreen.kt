@@ -1028,8 +1028,22 @@ internal fun WidgetStudioScreen(
                                 }
                             }
                             if (selected.kind == WidgetCanvasElementKind.DHIKR_COUNTER) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(
+                                        checked = selected.useDailyPlanAdhkar,
+                                        onCheckedChange = { enabled ->
+                                            config = config!!.copy(canvasElements = config!!.canvasElements.map {
+                                                if (it.id == selected.id) it.copy(useDailyPlanAdhkar = enabled) else it
+                                            })
+                                        }
+                                    )
+                                    Column(Modifier.weight(1f)) {
+                                        Text("ربط تلقائي بالخطة اليومية", color = text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("يقرأ أذكار اليوم ويحدّث سجل الخطة نفسه.", color = muted, fontSize = 10.sp)
+                                    }
+                                }
                                 val linkedIds = selected.linkedPlacementIds.ifEmpty { selected.linkedPlacementId?.let(::listOf).orEmpty() }
-                                Box {
+                                if (!selected.useDailyPlanAdhkar) Box {
                                     OutlinedButton(onClick = { showDhikrMenu = true }, modifier = Modifier.fillMaxWidth()) {
                                         Text("الأذكار/المجموعات المرتبطة: ${linkedIds.size}", maxLines = 1)
                                     }
@@ -1068,7 +1082,11 @@ internal fun WidgetStudioScreen(
                                         }
                                     }
                                 }
-                                Text("كل ذكر يحتفظ بعدّاده المستقل؛ يمكنك إضافة مجموعة محفوظة أو اختيار أذكار متعددة.", color = muted, fontSize = 10.sp)
+                                if (!selected.useDailyPlanAdhkar) {
+                                    Text("كل ذكر يحتفظ بعدّاده المستقل؛ يمكنك إضافة مجموعة محفوظة أو اختيار أذكار متعددة.", color = muted, fontSize = 10.sp)
+                                } else {
+                                    Text("يستخدم إسقاط V2 لليوم التشغيلي وسجل التكرارات المؤرخ مع سياق المجموعة.", color = accent, fontSize = 10.sp)
+                                }
                             }
                             if (selected.kind == WidgetCanvasElementKind.DHIKR_ROTATING) {
                                 Text("مدة التبديل: ${selected.rotationIntervalSeconds / 60} دقيقة", color = muted, fontSize = 10.sp)

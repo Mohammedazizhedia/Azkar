@@ -86,6 +86,7 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                                     linkedPlacementId = item.optString("linkedPlacementId").takeIf { it.isNotBlank() && it != "null" },
                                     linkedPlacementIds = item.optJSONArray("linkedPlacementIds")?.let { ids -> (0 until ids.length()).map { ids.getString(it) } }
                                         ?: item.optString("linkedPlacementId").takeIf { it.isNotBlank() && it != "null" }?.let(::listOf).orEmpty(),
+                                    useDailyPlanAdhkar = item.optBoolean("useDailyPlanAdhkar", false),
                                     arabicFontFamily = item.optString("arabicFontFamily").takeIf { it.isNotBlank() && it != "null" },
                                     latinFontFamily = item.optString("latinFontFamily").takeIf { it.isNotBlank() && it != "null" },
                                     fontSizeSp = item.optInt("fontSizeSp", 16),
@@ -142,6 +143,7 @@ class SharedPreferencesDashboardWidgetConfigRepository(
                             .put("text", element.text ?: JSONObject.NULL).put("contentId", element.contentId ?: JSONObject.NULL)
                             .put("linkedPlacementId", element.linkedPlacementId ?: JSONObject.NULL)
                             .put("linkedPlacementIds", JSONArray(element.linkedPlacementIds))
+                            .put("useDailyPlanAdhkar", element.useDailyPlanAdhkar)
                             .put("arabicFontFamily", element.arabicFontFamily ?: JSONObject.NULL)
                             .put("latinFontFamily", element.latinFontFamily ?: JSONObject.NULL)
                             .put("fontSizeSp", element.fontSizeSp)

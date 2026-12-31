@@ -42,3 +42,28 @@ internal fun quranWirdWidgetItems(
             )
         }
     }
+
+
+internal data class AdhkarWirdWidgetItem(
+    val projectionId: String,
+    val placementId: String,
+    val canonicalDhikrId: String,
+    val progressContextId: String?,
+    val title: String,
+    val target: Int
+)
+
+internal fun adhkarWirdWidgetItems(items: List<ProjectedPlanItem>): List<AdhkarWirdWidgetItem> =
+    items.asSequence()
+        .filter { it.item.axis == PlanAxis.ADHKAR }
+        .mapNotNull { projected ->
+            val placementId = projected.item.sourcePlacementId ?: return@mapNotNull null
+            val canonicalId = projected.item.canonicalContentId ?: return@mapNotNull null
+            AdhkarWirdWidgetItem(
+                projected.projectionId, placementId, canonicalId,
+                projected.item.adhkarProgressContextId, projected.item.title,
+                projected.item.target.coerceAtLeast(1)
+            )
+        }
+        .distinctBy { it.canonicalDhikrId + "|" + it.progressContextId.orEmpty() }
+        .toList()

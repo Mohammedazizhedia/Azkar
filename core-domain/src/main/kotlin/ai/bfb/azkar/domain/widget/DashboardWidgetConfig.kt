@@ -97,6 +97,8 @@ data class WidgetCanvasElement(
     val linkedPlacementId: String? = null,
     /** Multiple independent adhkar counters may be attached to one widget card. */
     val linkedPlacementIds: List<String> = linkedPlacementId?.let(::listOf).orEmpty(),
+    /** Opt this existing counter card into today's Daily Plan V2 Adhkar ledger. */
+    val useDailyPlanAdhkar: Boolean = false,
     val arabicFontFamily: String? = null,
     val latinFontFamily: String? = null,
     val fontSizeSp: Int = 16,

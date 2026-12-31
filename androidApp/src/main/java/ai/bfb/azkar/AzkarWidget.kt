@@ -215,6 +215,13 @@ private data class LinkedDhikrWidgetData(
     val canonicalDhikrId: String
 )
 
+private data class WidgetCounterRow(
+    val dhikr: LinkedDhikrWidgetData,
+    val planDate: LocalDate? = null,
+    val canonicalId: String? = null,
+    val progressContextId: String? = null
+)
+
 private fun loadLinkedDhikrWidgetData(context: Context, placementId: String?): LinkedDhikrWidgetData? {
     if (placementId.isNullOrBlank()) return null
     val packageValue = runCatching { LocalContentRepository(context).current() }.getOrNull()
@@ -245,6 +252,9 @@ private fun loadLinkedDhikrWidgetData(context: Context, placementId: String?): L
 
 private val linkedPlacementKey = ActionParameters.Key<String>("placementId")
 private val linkedTargetKey = ActionParameters.Key<Int>("target")
+private val linkedPlanDateKey = ActionParameters.Key<String>("planDate")
+private val linkedCanonicalIdKey = ActionParameters.Key<String>("canonicalId")
+private val linkedPlanContextKey = ActionParameters.Key<String>("planContext")
 
 /** Widget taps use the same event identity and persistent aggregates as in-app counters. */
 private suspend fun recordLinkedWidgetCounterEvent(
@@ -293,6 +303,22 @@ class IncrementLinkedWidgetCounterAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val placementId = parameters[linkedPlacementKey] ?: return
         val target = parameters[linkedTargetKey] ?: 1
+        val planDate = parameters[linkedPlanDateKey]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        if (planDate != null) {
+            val canonicalId = parameters[linkedCanonicalIdKey] ?: return
+            val contextId = parameters[linkedPlanContextKey]?.takeIf { it.isNotBlank() }
+            val store = ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore(context.applicationContext)
+            val current = store.load(planDate).count(canonicalId, contextId)
+            if (current < target.coerceAtLeast(1)) {
+                store.apply(
+                    date = planDate, dhikrId = canonicalId, eventId = UUID.randomUUID().toString(),
+                    action = ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore.Action.INCREMENT,
+                    contextId = contextId
+                )
+            }
+            updateAllAzkarWidgets(context)
+            return
+        }
         val repository = SharedPreferencesCounterProgressRepository(context)
         val current = repository.load(placementId)
         val next = CounterProgress(current, target.coerceAtLeast(1)).increment().completed
@@ -309,6 +335,22 @@ class DecrementLinkedWidgetCounterAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val placementId = parameters[linkedPlacementKey] ?: return
         val target = parameters[linkedTargetKey] ?: 1
+        val planDate = parameters[linkedPlanDateKey]?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        if (planDate != null) {
+            val canonicalId = parameters[linkedCanonicalIdKey] ?: return
+            val contextId = parameters[linkedPlanContextKey]?.takeIf { it.isNotBlank() }
+            val store = ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore(context.applicationContext)
+            val current = store.load(planDate).count(canonicalId, contextId)
+            if (current > 0) {
+                store.apply(
+                    date = planDate, dhikrId = canonicalId, eventId = UUID.randomUUID().toString(),
+                    action = ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore.Action.DECREMENT,
+                    contextId = contextId
+                )
+            }
+            updateAllAzkarWidgets(context)
+            return
+        }
         val repository = SharedPreferencesCounterProgressRepository(context)
         val current = repository.load(placementId)
         val next = CounterProgress(current, target.coerceAtLeast(1)).decrement().completed
@@ -517,16 +559,48 @@ class AzkarWidget : GlanceAppWidget() {
                 config?.linkedDhikrPlacementId
             )
         } else emptyMap()
-        val canvasCounterDhikrsByElementId = canvasCounterPlacementIdsByElementId.mapValues { (_, placementIds) ->
-            distinctWidgetDhikrItemsByCanonicalId(
+        val planDateForAdhkar = runCatching { currentDailyPlanOperationalDate(context, Instant.now()) }
+            .getOrDefault(LocalDate.now(ZoneId.systemDefault()))
+        val planAdhkarRows = if (canvasElements.any { it.kind == WidgetCanvasElementKind.DHIKR_COUNTER && it.useDailyPlanAdhkar }) {
+            runCatching {
+                val closureStore = ai.bfb.azkar.data.dailyplan.DailyPlanClosureStore(context.applicationContext)
+                val resolver = ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSourceResolver(
+                    ai.bfb.azkar.data.dailyplan.DailyPlanProjectionCoordinator(
+                        ai.bfb.azkar.data.dailyplan.DailyPlanRuleStore(context.applicationContext),
+                        closureStore,
+                        ai.bfb.azkar.data.dailyplan.DailyPlanVerifiedMigrationReader(context.applicationContext)
+                    )
+                )
+                val source = resolver.resolve(planDateForAdhkar) as? ai.bfb.azkar.data.dailyplan.DailyPlanDashboardSource.OpenV2
+                    ?: return@runCatching emptyList<WidgetCounterRow>()
+                val progress = ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore(
+                    context.applicationContext, closureStore = closureStore
+                ).load(planDateForAdhkar)
+                adhkarWirdWidgetItems(source.projection.items).mapNotNull { planItem ->
+                    val loaded = loadLinkedDhikrWidgetData(context, planItem.placementId) ?: return@mapNotNull null
+                    if (loaded.canonicalDhikrId != planItem.canonicalDhikrId) return@mapNotNull null
+                    WidgetCounterRow(
+                        loaded.copy(
+                            count = progress.count(planItem.canonicalDhikrId, planItem.progressContextId),
+                            target = planItem.target
+                        ),
+                        planDateForAdhkar, planItem.canonicalDhikrId, planItem.progressContextId
+                    )
+                }
+            }.getOrDefault(emptyList())
+        } else emptyList()
+        val canvasCounterDhikrsByElementId = canvasCounterPlacementIdsByElementId.mapValues { (elementId, placementIds) ->
+            val element = canvasElements.firstOrNull { it.id == elementId }
+            if (element?.useDailyPlanAdhkar == true) planAdhkarRows
+            else distinctWidgetDhikrItemsByCanonicalId(
                 placementIds.mapNotNull { loadLinkedDhikrWidgetData(context, it) }
-            ) { it.canonicalDhikrId }
+            ) { it.canonicalDhikrId }.map { WidgetCounterRow(it) }
         }
         val linkedDhikrs = if (!hasCanvasComposition && DashboardWidgetElement.LINKED_COUNTER in elementsSafe(config)) {
             distinctWidgetDhikrItemsByCanonicalId(
                 listOfNotNull(config?.linkedDhikrPlacementId)
                     .mapNotNull { loadLinkedDhikrWidgetData(context, it) }
-            ) { it.canonicalDhikrId }
+            ) { it.canonicalDhikrId }.map { WidgetCounterRow(it) }
         } else emptyList()
         val renderItems: List<Pair<DashboardWidgetElement, WidgetCanvasElement?>> =
             if (hasCanvasComposition) canvasElements.map { canvas ->
@@ -782,9 +856,14 @@ class AzkarWidget : GlanceAppWidget() {
                                 canvasElement?.id?.let(canvasCounterDhikrsByElementId::get).orEmpty()
                             } else linkedDhikrs
                             if (counterItems.isEmpty()) {
-                                Text("اختر مجموعة أو ذكرًا من إعدادات الويدجت", style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp))
+                                Text(
+                                    if (canvasElement?.useDailyPlanAdhkar == true) "لا توجد أذكار مستحقة في الخطة اليومية لهذا اليوم"
+                                    else "اختر مجموعة أو ذكرًا من إعدادات الويدجت",
+                                    style = TextStyle(color = ColorProvider(elementMuted), fontSize = elementFontSize.sp)
+                                )
                             } else {
-                                counterItems.forEach { dhikr ->
+                                counterItems.forEach { row ->
+                                    val dhikr = row.dhikr
                                     Text(dhikr.title, style = TextStyle(color = ColorProvider(elementAccent), fontSize = elementFontSize.sp))
                                     Text(dhikr.text, style = TextStyle(color = ColorProvider(elementForeground), fontSize = (elementFontSize + 1).sp))
                                     if (dhikr.isUnverified) Text("محتوى غير معتمد — راجع المصدر", style = TextStyle(color = ColorProvider(elementMuted), fontSize = 8.sp))
@@ -792,16 +871,20 @@ class AzkarWidget : GlanceAppWidget() {
                                         "${dhikr.count} / ${dhikr.target}".withArabicDigits(useArabicDigits),
                                         style = TextStyle(color = ColorProvider(elementForeground), fontSize = (elementFontSize + 2).sp)
                                     )
+                                    val params = if (row.planDate != null && row.canonicalId != null) {
+                                        actionParametersOf(
+                                            linkedPlacementKey to dhikr.placementId, linkedTargetKey to dhikr.target,
+                                            linkedPlanDateKey to row.planDate.toString(),
+                                            linkedCanonicalIdKey to row.canonicalId,
+                                            linkedPlanContextKey to row.progressContextId.orEmpty()
+                                        )
+                                    } else actionParametersOf(linkedPlacementKey to dhikr.placementId, linkedTargetKey to dhikr.target)
                                     Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                         Text("−", modifier = GlanceModifier.padding(horizontal = 12.dp).clickable(
-                                            actionRunCallback<DecrementLinkedWidgetCounterAction>(
-                                                actionParametersOf(linkedPlacementKey to dhikr.placementId, linkedTargetKey to dhikr.target)
-                                            )
+                                            actionRunCallback<DecrementLinkedWidgetCounterAction>(params)
                                         ), style = TextStyle(color = ColorProvider(elementAccent), fontSize = (elementFontSize + 4).sp))
                                         Text("+", modifier = GlanceModifier.padding(horizontal = 12.dp).clickable(
-                                            actionRunCallback<IncrementLinkedWidgetCounterAction>(
-                                                actionParametersOf(linkedPlacementKey to dhikr.placementId, linkedTargetKey to dhikr.target)
-                                            )
+                                            actionRunCallback<IncrementLinkedWidgetCounterAction>(params)
                                         ), style = TextStyle(color = ColorProvider(elementAccent), fontSize = (elementFontSize + 4).sp))
                                     }
                                 }

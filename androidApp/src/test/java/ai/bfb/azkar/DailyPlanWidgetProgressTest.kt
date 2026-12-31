@@ -68,6 +68,26 @@ class DailyPlanWidgetProgressTest {
         assertEquals(false, rows.single().manuallyMarkedComplete)
     }
 
+    @Test fun adhkarWidgetRowsKeepDistinctGroupContextsAndRejectUnmappedItems() {
+        fun adhkar(id: String, canonical: String?, placement: String?, context: String?) =
+            ProjectedPlanItem(
+                "projection-$id",
+                PlanItem(id, PlanAxis.ADHKAR, "ذكر $id", canonicalContentId = canonical,
+                    sourcePlacementId = placement, adhkarProgressContextId = context, target = 33),
+                PlanPlacement.MORNING, PlanRuleOrigin.SCHEDULED, "rule-$id"
+            )
+        val rows = adhkarWirdWidgetItems(listOf(
+            adhkar("one", "canonical", "placement-one", "group-a"),
+            adhkar("duplicate", "canonical", "placement-two", "group-a"),
+            adhkar("other-context", "canonical", "placement-three", "group-b"),
+            adhkar("missing-canonical", null, "placement-four", "group-a"),
+            quran("quran", "ورد القرآن", QuranPlanTargetKind.PAGES, "1-2")
+        ))
+        assertEquals(listOf("canonical|group-a", "canonical|group-b"),
+            rows.map { it.canonicalDhikrId + "|" + it.progressContextId })
+        assertEquals(listOf("placement-one", "placement-three"), rows.map { it.placementId })
+    }
+
     @Test fun manualCompletionDoesNotImplyQuranReadingCompletion() {
         val item = quran("quran-manual", "سورة", QuranPlanTargetKind.SURAH, "2")
         val row = quranWirdWidgetItems(listOf(item), emptyMap()).single()
