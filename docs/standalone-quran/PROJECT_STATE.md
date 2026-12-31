@@ -652,3 +652,11 @@
 - Missing/corrupt QVP page data now reports a specific recovery message and retains the existing page-package download screen.
 - Tanzil Uthmani text remains a separate optional corpus from the QVP printed-page archive; the reader surfaces a direct download action when that corpus is absent.
 - Exact-head CI is pending; no APK, emulator, or device acceptance is claimed.
+
+
+## Exact-head verification — 2027-01-01
+- Verified branch head `5ec09f11e8a7dc3f4e823b851518924bb11e41e9` with workflow run `53044324629`.
+- Kotlin compilation, unit tests, Android test compilation, lint, Quran package/content validation, and stable Debug signing-certificate verification all passed.
+- Emulator instrumentation and APK packaging were skipped. This confirms source/build health only; it does not prove ONNX inference, Mushaf viewport fit, gestures, or content rendering on a physical device.
+- Functional review resumed from the existing Tasmee ONNX runner and package contract; no duplicate runtime or model path was introduced.
+- Signing gate remains open: the original Quran Build 41 private keystore is not configured/recovered. Do not build an update-compatible APK until it is recovered or the user explicitly approves a one-time signing-key migration.
