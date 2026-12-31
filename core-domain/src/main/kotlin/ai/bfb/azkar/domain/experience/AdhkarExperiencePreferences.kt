@@ -154,6 +154,15 @@ data class HiddenAdhkarRestorationPreferences(
  * the visibility-history use case, not by this pure policy helper.
  */
 object HiddenAdhkarRestorationPolicy {
+    fun shouldQueueCompletedListResetOnExit(
+        preferences: HiddenAdhkarRestorationPreferences,
+        isReaderOpen: Boolean,
+        isSpecialSession: Boolean,
+        memberCount: Int,
+        completedMemberCount: Int
+    ): Boolean = preferences.resetCompletedListOnReentry &&
+        isReaderOpen && !isSpecialSession && memberCount > 0 && completedMemberCount == memberCount
+
     fun shouldRestoreOnExit(
         preferences: HiddenAdhkarRestorationPreferences,
         categoryWasCompleted: Boolean
