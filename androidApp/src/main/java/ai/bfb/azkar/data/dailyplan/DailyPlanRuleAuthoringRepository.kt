@@ -59,6 +59,39 @@ class DailyPlanRuleAuthoringRepository(
         }
     }
 
+    /**
+     * Persists a complete adhkar-group link and verifies the exact rules and item
+     * payloads after a fresh store read. The caller must not dismiss the editor
+     * unless this method returns successfully.
+     */
+    fun addRulesAndVerify(date: LocalDate, drafts: List<DailyPlanRuleDraft>) {
+        require(drafts.isNotEmpty()) { "المجموعة لا تحتوي على أذكار قابلة للربط." }
+        require(drafts.all { it.item.axis == PlanAxis.ADHKAR && !it.item.adhkarGroupId.isNullOrBlank() }) {
+            "كل عناصر ربط المجموعة يجب أن تحمل معرّف المجموعة."
+        }
+        require(drafts.map { it.item.adhkarGroupId }.distinct().size == 1) {
+            "لا يمكن ربط أكثر من مجموعة في عملية حفظ واحدة."
+        }
+        require(drafts.map { it.item.canonicalContentId }.distinct().size == drafts.size) {
+            "توجد أذكار مكررة داخل المجموعة المختارة."
+        }
+        addRules(date, drafts)
+        val saved = ruleStore.load()
+        drafts.forEach { draft ->
+            val persistedRule = if (draft.recurrence == null || draft.recurrence is PlanRecurrence.Once) {
+                saved.scheduledRules.singleOrNull { it.id == draft.ruleId }
+            } else {
+                saved.routines.singleOrNull { it.id == draft.ruleId }
+            } ?: error("لم يظهر رابط المجموعة بعد إعادة قراءة التخزين.")
+            check(persistedRule.placement == draft.placement) {
+                "تم حفظ المجموعة بموعد مختلف عن الموعد المحدد."
+            }
+            check(persistedRule.items.singleOrNull() == draft.item.copy(completed = 0)) {
+                "بيانات أحد أذكار المجموعة لم تُحفظ كاملة."
+            }
+        }
+    }
+
     fun addOneTimeRule(
         date: LocalDate,
         ruleId: String,
