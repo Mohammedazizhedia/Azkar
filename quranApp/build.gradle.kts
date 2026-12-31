@@ -12,6 +12,11 @@ plugins {
 val appVersion = rootProject.file("VERSION").readText().trim()
 val appBuildNumber = rootProject.file("BUILD_NUMBER").readText().trim().toInt()
 
+// Match the host app's signing identity sources. Debug and release remain separate
+// install tracks, but each track keeps one stable certificate across updates.
+val debugKeystorePath = System.getenv("AZKAR_DEBUG_KEYSTORE_PATH")
+val debugSigningEnabled = !debugKeystorePath.isNullOrBlank()
+
 android {
     namespace = "ai.bfb.azkar.quran.standalone"
     compileSdk = 35
@@ -23,6 +28,35 @@ android {
         versionCode = appBuildNumber
         versionName = appVersion
     }
+    signingConfigs {
+        if (debugSigningEnabled) {
+            create("debugStable") {
+                storeFile = file(requireNotNull(debugKeystorePath))
+                storePassword = System.getenv("AZKAR_DEBUG_KEYSTORE_PASSWORD") ?: ""
+                keyAlias = System.getenv("AZKAR_DEBUG_KEY_ALIAS") ?: ""
+                keyPassword = System.getenv("AZKAR_DEBUG_KEY_PASSWORD") ?: ""
+            }
+        }
+        create("release") {
+            storeFile = rootProject.file(System.getenv("AZKAR_KEYSTORE_PATH") ?: "azkar-release.jks")
+            storePassword = System.getenv("AZKAR_KEYSTORE_PASSWORD") ?: ""
+            keyAlias = System.getenv("AZKAR_KEY_ALIAS") ?: ""
+            keyPassword = System.getenv("AZKAR_KEY_PASSWORD") ?: ""
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            if (debugSigningEnabled) signingConfig = signingConfigs.getByName("debugStable")
+        }
+        release {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
