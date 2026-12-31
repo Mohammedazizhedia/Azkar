@@ -1,3 +1,11 @@
+## Widget Daily Plan counter — concurrent target protection — 2026-12-31
+- [x] Move the target ceiling into the Daily Plan ledger mutation so concurrent launcher taps cannot race between a pre-read and increment.
+- [x] Route decrement through the ledger's atomic zero-floor behavior.
+- [x] Add a 40-concurrent-action instrumentation regression test for date/context-scoped active and cumulative counts.
+- [ ] Exact-main unit tests, Android test compilation, Kotlin compilation, and lint.
+- [ ] Huawei MatePad/phone acceptance for bidirectional plan progress and launcher refresh.
+- No APK or emulator.
+
 ## Widget counter — Daily Plan V2 Adhkar integration — 2026-12-31
 - [x] Reuse the existing counter card; do not add a second counter element.
 - [x] Add a backward-compatible per-card opt-in for automatic Daily Plan Adhkar source.
