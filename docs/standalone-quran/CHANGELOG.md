@@ -420,3 +420,5 @@
 - Corrected the surah-start-page round-trip test for short surahs sharing a printed page.
 - Removed stale 3D toggles and depth slider from standalone settings because flat rendering is intentionally enforced; this avoids exposing controls that have no effect.
 - Follow-up CI for the settings cleanup is required. Reader scale, frame/header composition, Uthmani package installation and Tasmee inference remain physical-device acceptance items. No APK/emulator.
+
+- Exact-head no-APK verification requested for Pass 101 flat-settings cleanup; APK and emulator jobs remain intentionally disabled.
