@@ -39,7 +39,9 @@ data class QuranStandaloneDownloadEntry(
     val downloading: Boolean,
     val canDownload: Boolean,
     val canRemove: Boolean,
-    val pinned: Boolean
+    val pinned: Boolean,
+    /** Actual repository package ID; id remains unique for the visible row. */
+    val packageId: String = id
 )
 
 @Composable
