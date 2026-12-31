@@ -20,7 +20,7 @@ permissions:
 
 concurrency:
   group: tasmee-asr-runtime-audit-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   ORT_VERSION: "1.28.0"
@@ -53,7 +53,7 @@ jobs:
     name: Build ONNX-capable reduced-operator ARM64 runtime AAR
     needs: inspect-model
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - name: Checkout application scripts
         uses: actions/checkout@v4
