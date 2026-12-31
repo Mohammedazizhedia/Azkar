@@ -284,6 +284,16 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         }
     }
     fun canonicalIdFor(value: String): String = canonicalIdAliases[value] ?: value
+    val sourceGroups = remember(sourcePackage, canonicalIdAliases) {
+        sourcePackage?.toAdhkarSourceGroupOptions().orEmpty().map { group ->
+            group.copy(
+                itemIds = group.itemIds.map(::canonicalIdFor).distinct(),
+                subgroups = group.subgroups.map { subgroup ->
+                    subgroup.copy(itemIds = subgroup.itemIds.map(::canonicalIdFor).distinct())
+                }
+            )
+        }
+    }
     val personalPlacements = personalDhikrOptions.mapIndexed { index, item ->
         personalDhikrPlacement(item, index + 1)
     }
@@ -332,22 +342,46 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (creating && !nameAccepted) {
                     if (showSavedGroups) {
-                        Text("اختر مجموعة محفوظة لربطها بالخطة دون نسخ محتوياتها.")
-                        if (savedUserGroups.isEmpty()) Text("لا توجد مجموعات محفوظة حاليًا.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("اختر مجموعة محفوظة أو مجموعة من موسوعة V13.")
                         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 260.dp)) {
-                            items(savedUserGroups, key = { it.id }) { group ->
-                                TextButton(onClick = {
-                                    linkedGroupId = group.id
-                                    groupName = group.name
-                                    selected.clear()
-                                    val ids = group.dhikrIds.map(::canonicalIdFor).toSet()
-                                    placements.filter { it.dhikrId in ids }.forEach { selected[it.id] = true }
-                                    nameAccepted = true
-                                    showSavedGroups = false
-                                }, modifier = Modifier.fillMaxWidth()) {
-                                    Column(Modifier.fillMaxWidth()) {
-                                        Text(group.name, color = MaterialTheme.colorScheme.onSurface)
-                                        Text("${group.dhikrIds.size} ذكر • ربط مباشر بنفس المجموعة", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                            if (savedUserGroups.isEmpty() && sourceGroups.isEmpty()) {
+                                item { Text("لا توجد مجموعات متاحة حاليًا.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            }
+                            if (savedUserGroups.isNotEmpty()) {
+                                item { Text("مجموعاتك المحفوظة", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge) }
+                                items(savedUserGroups, key = { "saved:${it.id}" }) { group ->
+                                    TextButton(onClick = {
+                                        linkedGroupId = group.id
+                                        groupName = group.name
+                                        selected.clear()
+                                        val ids = group.dhikrIds.map(::canonicalIdFor).toSet()
+                                        placements.filter { it.dhikrId in ids }.forEach { selected[it.id] = true }
+                                        nameAccepted = true
+                                        showSavedGroups = false
+                                    }, modifier = Modifier.fillMaxWidth()) {
+                                        Column(Modifier.fillMaxWidth()) {
+                                            Text(group.name, color = MaterialTheme.colorScheme.onSurface)
+                                            Text("${group.dhikrIds.size} ذكر • ربط مباشر بنفس المجموعة", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                                        }
+                                    }
+                                }
+                            }
+                            if (sourceGroups.isNotEmpty()) {
+                                item { Text("مجموعات موسوعة V13", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge) }
+                                items(sourceGroups, key = { "source:${it.id}" }) { group ->
+                                    TextButton(onClick = {
+                                        linkedGroupId = null
+                                        groupName = group.name
+                                        selected.clear()
+                                        val ids = group.itemIds.toSet()
+                                        placements.filter { it.dhikrId in ids }.forEach { selected[it.id] = true }
+                                        nameAccepted = true
+                                        showSavedGroups = false
+                                    }, modifier = Modifier.fillMaxWidth()) {
+                                        Column(Modifier.fillMaxWidth()) {
+                                            Text(group.name, color = MaterialTheme.colorScheme.onSurface)
+                                            Text("${group.itemIds.size} ذكر • يُضاف لمدير المجموعات ثم يُربط بالخطة", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                                        }
                                     }
                                 }
                             }
