@@ -1,3 +1,11 @@
+## Unreleased — Daily Plan group linking and Widget Factory hardening
+- Added V13 source groups to the Daily Plan group picker, saving new groups through the unified group manager before linking them.
+- Added post-save persistence verification for group rules, scheduled placement, and canonical adhkar payloads.
+- Added multi-placement persistence to widget counter cards with legacy single-placement compatibility.
+- Deduplicated canonical adhkar when combining saved groups and individual selections in a widget counter.
+- Fixed app-theme inheritance so the widget preview and launcher use the app's real light/dark appearance while inheritance is enabled.
+- Latest full verification passed on the earlier daily-plan commit; the current main head requires a fresh exact-main verification. No APK or emulator.
+
 ## 2026-12-31 — Widget Factory closeout and Build 48 request
 - Confirmed the canvas-based Widget Studio is the active editor and removed the obsolete legacy editor panel; retained old saved-config decoding/rendering only for safe migration of existing widgets.
 - Verified the latest exact-main code in GitHub Actions run `52844514031`: unit tests, Android instrumentation test compilation, Kotlin debug/release compilation, and lint all passed on `56afdf9186c6233c8860236623aec2a2c768a4bf`.
