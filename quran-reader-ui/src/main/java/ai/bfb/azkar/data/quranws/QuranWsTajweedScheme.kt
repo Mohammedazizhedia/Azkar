@@ -7,6 +7,16 @@ import ws.quran.qvp.Selector
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
+/** Parse QVP's canonical one-based surah:ayah:word identity. */
+internal fun parseQvpWordIdentity(wordKey: String): Triple<Int, Int, Int>? {
+    val parts = wordKey.split(':')
+    if (parts.size != 3) return null
+    val surah = parts[0].toIntOrNull() ?: return null
+    val ayah = parts[1].toIntOrNull() ?: return null
+    val word = parts[2].toIntOrNull() ?: return null
+    return if (surah in 1..114 && ayah > 0 && word > 0) Triple(surah, ayah, word) else null
+}
+
 /**
  * Verified QTD1 Tajweed spans, decoded without depending on unreleased QVP SDK APIs.
  *
@@ -39,9 +49,12 @@ class QuranWsTajweedScheme private constructor(
         if (!page.hasLetters()) return emptyList()
         val handles = ArrayList<Int>()
         page.words.forEach { pageWord ->
-            val draws = drawsForAyah(pageWord.surah, pageWord.ayah)
+            // QTD1 uses a one-based word number. Match the same canonical identity
+            // used by the word-meaning overlay instead of relying on QVP's display index.
+            val identity = parseQvpWordIdentity(pageWord.wordKey) ?: return@forEach
+            val draws = drawsForAyah(identity.first, identity.second)
             draws.forEach { draw ->
-                if (draw.word == pageWord.word) {
+                if (draw.word == identity.third) {
                     val handle = page.style(
                         Selector.wordChars(pageWord.index, draw.first, draw.last),
                         draw.colorRgba,
