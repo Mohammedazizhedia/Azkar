@@ -215,10 +215,18 @@
 
 ## Unified Android version and signing identity (2026-12-31)
 - [x] Keep `VERSION` and `BUILD_NUMBER` as the single source of truth for both Android modules.
-- [x] Align standalone Quran signing configuration with the main app's shared stable Debug/Release secret names.
-- [x] Separate Debug package identity with the `.debug` suffix so Debug and Release can coexist without overwriting one another.
+- [x] Keep the installed Azkar and standalone Quran signing identities separate where their existing certificates differ.
+- [x] Preserve the standalone Quran's existing Debug application ID; do not change its package identity.
 - [x] Block CI APK packaging when the corresponding stable signing credentials are missing.
 - [x] Pin the rebuilt and validated ONNX Runtime v1.28.0 ARM64 AAR by exact size and SHA-256.
-- [ ] Verify the GitHub signing secret certificate fingerprint against the previously installed APK certificate; secret values are not readable through repository source.
+- [x] Verify Azkar's stable Debug key against its installed certificate (run `52992563286`).
+- [ ] Supply/recover the standalone Quran Build 41 private keystore matching certificate `0ae696bef549744e0d515346c18b358f9a7ae064d5476ff9b987430850b2b2fa`; until then, block Quran APK packaging rather than signing with a different key.
 - [ ] Await exact-head CI runs `52992305980` and `52992306016`.
 - No APK, emulator, or merge to `main`.
+
+
+## Standalone Quran signing-key recovery gate (2026-12-31)
+- [x] Inspect Build 41 APK artifact and pin its exact package ID and certificate SHA-256.
+- [x] Restore the original package ID in the standalone Quran build configuration.
+- [x] Make the Quran APK workflow require the matching QURAN_DEBUG_KEYSTORE secrets and verify the certificate before build.
+- [ ] Recover/provide the original private keystore. If unavailable, request explicit approval for a one-time migration; do not silently switch signing keys.
