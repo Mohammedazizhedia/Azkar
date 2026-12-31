@@ -22,11 +22,23 @@ object AzkarIconCatalog {
         AzkarIconSpec("ic_widgets_gallery", "مركز التحكم بالودجت", "Widgets Control Center", AzkarIconDomain.WIDGET, "ic_widget_old", IconStyleOption.FILLED),
         AzkarIconSpec("ic_settings_downloads", "التحميلات وإدارة المساحة", "Downloads & Storage", AzkarIconDomain.SETTINGS_CATEGORY, "ic_downloads_old", IconStyleOption.REFINED_LINE),
         AzkarIconSpec("ic_prayer_fajr", "الفجر", "Fajr", AzkarIconDomain.PRAYER, "ic_fajr_old", IconStyleOption.REFINED_LINE),
+        AzkarIconSpec("ic_prayer_dhuhr", "الظهر", "Dhuhr", AzkarIconDomain.PRAYER, "ic_dhuhr_old", IconStyleOption.REFINED_LINE),
+        AzkarIconSpec("ic_prayer_asr", "العصر", "Asr", AzkarIconDomain.PRAYER, "ic_asr_old", IconStyleOption.REFINED_LINE),
         AzkarIconSpec("ic_prayer_maghrib", "المغرب", "Maghrib", AzkarIconDomain.PRAYER, "ic_maghrib_old", IconStyleOption.REFINED_LINE),
         AzkarIconSpec("ic_prayer_isha", "العشاء", "Isha", AzkarIconDomain.PRAYER, "ic_isha_old", IconStyleOption.REFINED_LINE),
+        AzkarIconSpec("ic_prayer_sunnah", "السنن وقيام الليل", "Sunnah & Qiyam", AzkarIconDomain.PRAYER, "ic_sunnah_old", IconStyleOption.SUBTLE_3D),
+        AzkarIconSpec("ic_plan_completed", "مهام مكتملة", "Completed Tasks", AzkarIconDomain.DAILY_PLAN, "ic_done_old", IconStyleOption.FILLED),
+        AzkarIconSpec("ic_plan_progress", "تقدم الخطة", "Plan Progress", AzkarIconDomain.DAILY_PLAN, "ic_progress_old", IconStyleOption.REFINED_LINE),
+        AzkarIconSpec("ic_settings_general", "عام", "General", AzkarIconDomain.SETTINGS_CATEGORY, "ic_set_general_old", IconStyleOption.REFINED_LINE),
+        AzkarIconSpec("ic_settings_appearance", "المظهر والألوان", "Appearance", AzkarIconDomain.SETTINGS_CATEGORY, "ic_set_theme_old", IconStyleOption.REFINED_LINE),
+        AzkarIconSpec("ic_settings_privacy", "الخصوصية والنسخ الاحتياطي", "Privacy & Backup", AzkarIconDomain.SETTINGS_CATEGORY, "ic_set_privacy_old", IconStyleOption.REFINED_LINE),
+        AzkarIconSpec("ic_settings_accessibility", "سهولة الاستخدام", "Accessibility", AzkarIconDomain.SETTINGS_CATEGORY, "ic_set_a11y_old", IconStyleOption.REFINED_LINE),
         AzkarIconSpec("ic_action_search", "بحث", "Search", AzkarIconDomain.ACTION, "ic_search_old", IconStyleOption.REFINED_LINE, allowsScopeOverride = false),
-        AzkarIconSpec("ic_action_share", "مشاركة", "Share", AzkarIconDomain.ACTION, "ic_share_old", IconStyleOption.REFINED_LINE, allowsScopeOverride = false)
+        AzkarIconSpec("ic_action_share", "مشاركة", "Share", AzkarIconDomain.ACTION, "ic_share_old", IconStyleOption.REFINED_LINE, allowsScopeOverride = false),
+        AzkarIconSpec("ic_action_download", "تحميل", "Download", AzkarIconDomain.ACTION, "ic_dl_old", IconStyleOption.REFINED_LINE, allowsScopeOverride = false)
     )
     private val byId = items.associateBy { it.id }
+    private val byLegacyName = items.associateBy { it.legacyDrawableName }
     fun findById(id: String): AzkarIconSpec? = byId[id]
+    fun resolveLegacyName(legacyName: String): AzkarIconSpec? = byLegacyName[legacyName]
 }
