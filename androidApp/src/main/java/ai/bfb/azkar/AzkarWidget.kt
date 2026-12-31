@@ -412,6 +412,7 @@ class AzkarWidget : GlanceAppWidget() {
         }
         val followsApp = config?.followAppTheme != false
         val configuredWidgetTheme = config?.theme ?: DashboardWidgetTheme.FOLLOW_APP
+        val effectiveWidgetTheme = if (followsApp) DashboardWidgetTheme.FOLLOW_APP else configuredWidgetTheme
         val selectedThemeId = if (followsApp) appSettings?.themeId ?: ThemeId.OBSIDIAN_HALO else when (configuredWidgetTheme) {
             DashboardWidgetTheme.PEARL_SAGE -> ThemeId.PEARL_AND_SAGE
             DashboardWidgetTheme.FOLLOW_APP, DashboardWidgetTheme.LIGHT, DashboardWidgetTheme.DARK -> ThemeId.OBSIDIAN_HALO
@@ -469,7 +470,7 @@ class AzkarWidget : GlanceAppWidget() {
             val density = context.resources.displayMetrics.density
             runCatching {
                 WidgetTemplateCanvasRenderer.renderBackground(
-                    configuredWidgetTheme, widgetIsDark,
+                    effectiveWidgetTheme, widgetIsDark,
                     (widgetSizeDp * density).toInt(),
                     (widgetHeightDp * density).toInt(),
                     backgroundAlpha,
