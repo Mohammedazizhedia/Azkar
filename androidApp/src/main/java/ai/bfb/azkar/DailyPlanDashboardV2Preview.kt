@@ -78,6 +78,7 @@ import ai.bfb.azkar.data.dailyplan.DailyPlanRuleAuthoringRepository
 import ai.bfb.azkar.data.dailyplan.DailyPlanRuleDraft
 import ai.bfb.azkar.data.dailyplan.AdhkarPlanItemFactory
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
+import ai.bfb.azkar.quranws.QuranWsHafsTextSource
 import ai.bfb.azkar.domain.content.AzkarEncyclopediaJsonImporter
 import ai.bfb.azkar.domain.content.ContentPackage
 import ai.bfb.azkar.domain.content.LocalContentRepository
@@ -505,7 +506,7 @@ internal fun DailyPlanDashboardV2Content(
             runCatching { QuranOfflinePackageRepository(context.applicationContext).load() }.getOrNull()
         }
         installedSurahNames = (1..114).associateWith { number ->
-            installedQuran?.surahArabicNames?.get(number)?.takeIf(String::isNotBlank) ?: madinahSurahNames[number]
+            installedQuran?.surahArabicNames?.get(number)?.takeIf(String::isNotBlank) ?: QuranWsHafsTextSource.surahArabicName(number)
         }
         installedJuzLabels = installedQuran?.let { pkg ->
             val firstAyahByJuz = pkg.ayahs
