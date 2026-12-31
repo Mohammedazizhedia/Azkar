@@ -480,3 +480,10 @@
 - Missing or damaged page data produces a specific recovery message and keeps the existing page-package download path available.
 - Uthmani Tanzil text remains separately reported and downloadable from the QVP printed-page archive.
 - No APK or emulator run.
+
+
+## 2027-01-01 — resumed functional review
+- Confirmed exact-head workflow run `53044324629` passed Kotlin compilation, unit tests, Android-test compilation, lint, Quran package/content validation and stable Debug certificate verification for `5ec09f11e8a7dc3f4e823b851518924bb11e41e9`.
+- Reviewed the current Tasmee ONNX runner, ASR package contract/store and recognition service. The app packages a pinned ARM64 ONNX Runtime at build time and downloads only the model/text data; the current code does not dynamically load executable code from the optional package.
+- Important evidence boundary: this source/CI review does not establish successful inference on Huawei HarmonyOS or any physical device. Keep the reported ONNX compatibility issue open until an actual model session and recognition pass are verified.
+- Next bounded review: existing Uthmani/QVP word-sidecar and Tajweed rendering path, followed by reader viewport/gesture acceptance. No APK, emulator or merge to `main`.
