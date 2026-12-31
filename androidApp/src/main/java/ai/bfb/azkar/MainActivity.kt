@@ -1485,8 +1485,8 @@ private fun AzkarApp(
     fun queueCompletedListResetOnExit() {
         if (adhkarBrowseLevel != 2 || !restorationPreferences.resetCompletedListOnReentry ||
             dailyPlanSessionDhikrIds != null || prayerSessionDhikrIds != null ||
-            selectedCollection == "favorites" || selectedCollection.startsWith("usergroup:") ||
-            allAdhkar.none { it.belongsToCollection(selectedCollection) }
+            selectedCollection == "favorites" ||
+            placementIdsForCollection(selectedCollection, selectedSubgroupId).isEmpty()
         ) return
 
         val subgroupOnly = restorationPreferences.resetScope ==
@@ -1494,11 +1494,8 @@ private fun AzkarApp(
         val subgroupId = if (subgroupOnly) selectedSubgroupId else null
         if (subgroupOnly && subgroupId == null) return
 
-        val members = allAdhkar.filter { item ->
-            item.belongsToCollection(selectedCollection) &&
-                (subgroupId == null || item.belongsToSubgroup(subgroupId)) &&
-                item.id !in hiddenDhikrIds
-        }
+        val memberIds = placementIdsForCollection(selectedCollection, subgroupId)
+        val members = allAdhkar.filter { it.id in memberIds }
         val complete = members.isNotEmpty() && members.all { item ->
             (progress[item.id] ?: counterProgressRepository.load(item.id)) >=
                 (targets[item.id] ?: effectiveDefaultTarget(item)).coerceAtLeast(1)
@@ -1788,7 +1785,7 @@ private fun AzkarApp(
     fun applyPendingCompletedListResetOnEntry() {
         if (!restorationPreferences.resetCompletedListOnReentry ||
             dailyPlanSessionDhikrIds != null || prayerSessionDhikrIds != null ||
-            selectedCollection == "favorites" || selectedCollection.startsWith("usergroup:")
+            selectedCollection == "favorites"
         ) return
 
         val pending = prefs.getStringSet(completedListResetPendingPreferenceKey, emptySet()).orEmpty()
@@ -1803,13 +1800,8 @@ private fun AzkarApp(
         // so changing settings before returning does not strand or broaden an existing reset.
         val subgroupId = if (resetKey == collectionResetKey) null else selectedSubgroupId
 
-        val members = allAdhkar.filter { item ->
-            item.belongsToCollection(selectedCollection) &&
-                (subgroupId == null || item.belongsToSubgroup(subgroupId)) &&
-                item.id !in hiddenDhikrIds
-        }
-        if (members.isEmpty()) return
-        val ids = members.map { it.id }.toSet()
+        val ids = placementIdsForCollection(selectedCollection, subgroupId)
+        if (ids.isEmpty()) return
         val restoredHidden = hiddenCompletedIds - ids
         val restoredDismissed = dismissedCompletedIds - ids
         val remainingPending = pending.filterNot { key ->
