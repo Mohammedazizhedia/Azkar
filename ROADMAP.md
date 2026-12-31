@@ -1,3 +1,14 @@
+## Active closeout — full settings and icon replacement — 2026-12-31
+- [x] Verify Build 49 on exact main: unit tests, Android test compilation, Kotlin compilation, lint, signing-key check, APK identity/version/certificate check.
+- [x] Produce update-compatible Build 49 APK artifact: `azkar-debug-apk-9147`.
+- [ ] Replace the active SettingsDialog/AppearanceSheet UI with the complete Emerald Sanctuary settings hub, preserving every current setting and action.
+- [ ] Audit every app and widget icon consumer; route active consumers through the semantic catalog and ensure the selected style resolves to genuinely distinct assets where specified.
+- [ ] Add complete settings backup/import round-trip and malformed-input coverage.
+- [ ] Design and test lossless persistence migration before changing the active settings repository.
+- [ ] Remove obsolete settings UI and obsolete icon implementations only after all references, migration behavior, and regression tests are verified.
+- [ ] Re-run exact-main CI and build a new update-compatible APK after this phase.
+- Build 49 is a candidate for interim testing, not proof that the full settings/icon replacement is complete. Emulator and physical-device acceptance remain separate.
+
 ## Emerald Sanctuary settings/icon pack integration — 2026-12-31
 - [x] Compare the supplied pack with the current settings, downloads, widget, icon, and resource architecture before adding code.
 - [x] Confirm global appearance, icon style, theme palettes, accessibility/typography, and home appearance already live in AppSettings and the existing settings repository.

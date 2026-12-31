@@ -1,3 +1,9 @@
+## 2026-12-31 — Build 49 verified candidate
+- Produced update-compatible Debug APK artifact `azkar-debug-apk-9147` from main commit `f107078f8c8d77fc1d29b8e74ac401b0371a6372` (version 13.0.0, build 49).
+- Stable signing-key verification, unit tests, Android test compilation, Kotlin compilation, lint, APK identity/version verification, and signing-certificate verification passed in Actions run `52978556732`.
+- Emulator instrumentation was skipped. Physical-device acceptance remains pending.
+- The full settings hub replacement, complete icon-consumer migration, and safe persistence/backup migration remain open; Build 49 is not represented as final completion of those items.
+
 ## Unreleased — Emerald Sanctuary pack audit and Home icon-style compile fix
 - Audited the supplied settings/icons pack against the existing AppSettings, SharedPreferences repository, Quran download workers, widget provider, icon catalog, and drawable resources.
 - Avoided introducing duplicate settings models, an unconnected settings screen, synthetic download progress, or a second widget-sync store.
