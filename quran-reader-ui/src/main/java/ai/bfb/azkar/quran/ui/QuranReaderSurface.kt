@@ -48,7 +48,8 @@ data class QuranReaderSurfacePage(
     val ornamentsBytes: ByteArray? = null,
     val selectedAyahs: Set<Pair<Int, Int>> = emptySet(),
     val highlightWordKeys: Set<String> = emptySet(),
-    val highlightWordTextByKey: Map<String, String> = emptyMap()
+    val highlightWordTextByKey: Map<String, String> = emptyMap(),
+    val wordSidecarBytes: ByteArray? = null
 ) {
     init {
         require(pageNumber in 1..604 && surahName.isNotBlank())
@@ -298,6 +299,7 @@ private fun BoxedReaderPage(
         QuranWsPageSurface(
             pageBytes = page.pageBytes,
             letterLayerBytes = page.letterLayerBytes,
+            wordSidecarBytes = page.wordSidecarBytes,
             tajweedSchemeBytes = page.tajweedSchemeBytes,
             tajweedEnabled = appearance.tajweedEnabled && page.tajweedSchemeBytes != null,
             paperColorArgb = appearance.paperColorArgb,
