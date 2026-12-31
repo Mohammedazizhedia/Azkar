@@ -1,3 +1,8 @@
+## Unreleased — V13 source icons in Adhkar navigation drawer
+- Reused the V13 source icon metadata already loaded by the app to render group and subgroup glyphs in the Adhkar navigation drawer.
+- Kept existing Material category/folder icons as fallback when source metadata is missing. No duplicate catalog or icon resources were introduced.
+- Previous icon catalog CI run `53010571856` passed. Verification for this drawer update is pending. No APK or emulator.
+
 ## 2026-12-31 — Build 49 verified candidate
 - Produced update-compatible Debug APK artifact `azkar-debug-apk-9147` from main commit `f107078f8c8d77fc1d29b8e74ac401b0371a6372` (version 13.0.0, build 49).
 - Stable signing-key verification, unit tests, Android test compilation, Kotlin compilation, lint, APK identity/version verification, and signing-certificate verification passed in Actions run `52978556732`.
