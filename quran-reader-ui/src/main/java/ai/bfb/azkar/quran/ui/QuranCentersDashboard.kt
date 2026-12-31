@@ -57,7 +57,7 @@ private data class CenterItem(
 private val centerSections = listOf(
     "القراءة والدراسة" to listOf(
         CenterItem(QuranCenterDestination.MUSHAF, "المصحف", "قراءة وتصفح وتدبر", QuranIcons.Mushaf),
-        CenterItem(QuranCenterDestination.TAFSIR, "التفسير", "تفاسير مثبتة مع المصدر والطبعة", "ت"),
+        CenterItem(QuranCenterDestination.TAFSIR, "التفسير", "تفاسير مثبتة مع المصدر والطبعة", QuranIcons.Tafsir),
         CenterItem(QuranCenterDestination.TRANSLATIONS, "الترجمات", "حزم مرخصة تُعرض بعد التثبيت", QuranIcons.Translations),
         CenterItem(QuranCenterDestination.WORD_MEANINGS, "معاني الكلمات", "المفردات والجذور", QuranIcons.WordMeanings),
         CenterItem(QuranCenterDestination.TOPICS, "موضوعات القرآن", "فهرسة موضوعية للآيات", QuranIcons.Topics)
@@ -172,7 +172,7 @@ fun QuranCentersDashboard(
                                 Text("متابعة القراءة", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                 Text("افتح المصحف من آخر موضع وصلت إليه", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                             }
-                            Text("‹", color = MaterialTheme.colorScheme.secondary, fontSize = 28.sp)
+                            Text(QuranIcons.Next, color = MaterialTheme.colorScheme.secondary, fontSize = 28.sp)
                         }
                     }
                 }
