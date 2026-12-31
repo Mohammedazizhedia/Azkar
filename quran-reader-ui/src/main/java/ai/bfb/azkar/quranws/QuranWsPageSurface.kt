@@ -217,9 +217,10 @@ fun QuranWsPageSurface(
 
                             override fun onScale(detector: ScaleGestureDetector): Boolean {
                                 if (!presentationPinchHandled && presentationPinchAtFit) {
+                                    // Pinch outward to expand the presentation; pinch inward to return.
                                     val direction = when {
-                                        detector.scaleFactor < 0.995f -> 1
-                                        detector.scaleFactor > 1.005f -> -1
+                                        detector.scaleFactor > 1.005f -> 1
+                                        detector.scaleFactor < 0.995f -> -1
                                         else -> 0
                                     }
                                     if (direction != 0) {
