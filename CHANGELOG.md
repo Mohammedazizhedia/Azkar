@@ -706,3 +706,9 @@
 ## 13.0.0 — 2026-12-31 hidden-content restoration correction
 - Fixed collection membership resolution to include hidden and dismissed adhkar, allowing restore/reset actions and completed-list reset detection to operate on the full group instead of an already-filtered visible subset.
 - Exact-main verification is pending; no APK or emulator.
+
+
+## 13.0.0 — 2026-12-31 Daily Plan schedule readback guard
+- Daily Plan group-link saves now verify the persisted one-time date or recurring active range and recurrence pattern after reloading storage.
+- Added instrumentation coverage for one-time and weekly links with group identity, selected placement/time, and initial progress state.
+- Broader group edit/reopen/progress acceptance remains open. No APK or emulator.
