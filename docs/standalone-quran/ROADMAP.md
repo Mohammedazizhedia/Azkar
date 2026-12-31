@@ -653,6 +653,7 @@
 - [x] Preserve the approved ornamental frame's aspect ratio.
 - [x] Match Tajweed QTD1 spans through canonical QVP word identity.
 - [x] Make Quranics V5 word-meaning package independently visible/downloadable beside the base Uthmani text entry.
+- [x] Allow explicitly requested small Uthmani text and word-meaning downloads over any connected network; retain unmetered-only defaults for large page and ASR assets.
 - [x] Normalize optional Arabic marks for difficult-word overlay matching while retaining canonical word identity.
 - [x] Read and verify the QVP .words.json sidecar for each page; attach Uthmani/QPC word forms before the letter layer so Tajweed and word highlights can resolve character offsets.
 - [ ] Complete the full ONNX-loader ARM64 runtime build and verify its exact AAR size/SHA.
