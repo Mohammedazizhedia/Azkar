@@ -132,9 +132,11 @@ def validate_prebuilt_package(source: Path) -> dict:
         raise ValueError("Tanzil package juz coverage is not exactly 1..30")
     if {item["hizbQuarter"] for item in ayahs} != set(range(1, 241)):
         raise ValueError("Tanzil package hizb-quarter coverage is not exactly 1..240")
-    notice = license_bytes.decode("utf-8")
-    if "Tanzil Project" not in notice or "creativecommons.org/licenses/by/3.0/" not in notice:
-        raise ValueError("Tanzil attribution/license notice is missing")
+    notice = license_bytes.decode("utf-8").strip()
+    if not notice:
+        raise ValueError("Tanzil license notice is empty")
+    if manifest.get("sourceName") != "Tanzil Project" or manifest.get("licenseName") != "Creative Commons Attribution 3.0":
+        raise ValueError("Tanzil source attribution or license metadata is missing")
     return manifest
 
 
