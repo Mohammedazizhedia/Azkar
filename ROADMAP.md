@@ -1009,3 +1009,11 @@
 - [x] Add an explicit reset action so an element can inherit the widget-wide font settings again.
 - [x] Renderer already consumes per-element font overrides; this change exposes the persisted model capability in the editor.
 - [ ] Exact-main verification pending. No APK or emulator.
+
+
+## Daily Plan saved-group edit/reopen correction — 2026-12-31
+- [x] Restore the canonical saved-group ID when editing a plan row whose item belongs to that group.
+- [x] Keep single-row edits scoped to that one dhikr even if the saved group's current membership changed; preserve its group/progress context without incorrectly requiring the entire group to be selected.
+- [x] Multi-member editor sessions refresh from the unified group manager and retain complete-membership validation.
+- [x] Add Compose instrumentation coverage for editing a changed linked group and verifying the saved row retains group ID, progress-context ID, name, and progress state.
+- [ ] Exact-main verification pending. No APK or emulator.
