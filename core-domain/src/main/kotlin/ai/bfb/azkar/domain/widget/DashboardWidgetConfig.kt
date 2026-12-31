@@ -8,6 +8,21 @@ enum class DashboardWidgetLayout { COMPACT, STANDARD, EXPANDED }
 enum class DashboardWidgetBackground { SOLID, GLASS, TRANSPARENT }
 
 /** SMART_GRID keeps elements aligned; FREEFORM stores normalized free-position coordinates. */
+/**
+ * Keeps the first selected placement for each canonical dhikr when saved groups overlap.
+ * Blank identities are retained independently rather than collapsing unrelated items.
+ */
+fun <T> distinctWidgetDhikrItemsByCanonicalId(
+    items: List<T>,
+    canonicalDhikrId: (T) -> String
+): List<T> {
+    val seen = HashSet<String>()
+    return items.filter { item ->
+        val canonicalId = canonicalDhikrId(item).trim()
+        canonicalId.isEmpty() || seen.add(canonicalId)
+    }
+}
+
 enum class WidgetCanvasLayoutMode { SMART_GRID, FREEFORM }
 
 enum class WidgetCanvasElementKind {
