@@ -5572,7 +5572,7 @@ private fun AppearanceSheet(
                             onClick = { onIconStyle(style) },
                             label = { Text(label, fontSize = 10.sp) },
                             leadingIcon = {
-                                resolveAzkarIconDrawable("ic_adhkar_morning", style)?.let { iconRes ->
+                                resolveAzkarIconDrawable(AzkarIconTokens.ADHKAR_MORNING, style)?.let { iconRes ->
                                     Icon(painter = painterResource(iconRes), contentDescription = null,
                                         tint = if (style == IconStyleOption.SUBTLE_3D) Color.Unspecified else palette.accent,
                                         modifier = Modifier.size(16.dp))
@@ -9828,6 +9828,9 @@ private fun HomeDashboardSemanticIcon(icon: AzkarIconKind, tint: Color, family: 
         AzkarIconKind.QURAN -> AzkarIconTokens.QURAN_MUSHAF
         AzkarIconKind.SETTINGS -> AzkarIconTokens.SETTINGS_GENERAL
         AzkarIconKind.COLLECTIONS -> AzkarIconTokens.ADHKAR_DAILY_AWRAAD
+        AzkarIconKind.FAVORITES -> AzkarIconTokens.ADHKAR_FAVORITES
+        AzkarIconKind.TASBIH -> AzkarIconTokens.ADHKAR_TASBIH
+        AzkarIconKind.QIBLA -> AzkarIconTokens.PRAYER_QIBLA
         else -> null
     }
     val catalogDrawable = catalogId?.let { resolveAzkarIconDrawable(it, iconStyle) }

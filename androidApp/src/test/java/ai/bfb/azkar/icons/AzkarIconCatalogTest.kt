@@ -17,7 +17,8 @@ class AzkarIconCatalogTest {
         })
         assertEquals(ids.toSet(), setOf(
             AzkarIconTokens.ADHKAR_MORNING, AzkarIconTokens.ADHKAR_EVENING,
-            AzkarIconTokens.ADHKAR_DAILY_AWRAAD, AzkarIconTokens.QURAN_MUSHAF,
+            AzkarIconTokens.ADHKAR_DAILY_AWRAAD, AzkarIconTokens.ADHKAR_FAVORITES,
+            AzkarIconTokens.ADHKAR_TASBIH, AzkarIconTokens.PRAYER_QIBLA, AzkarIconTokens.QURAN_MUSHAF,
             AzkarIconTokens.PRAYER_TIMES, AzkarIconTokens.DAILY_PLAN,
             AzkarIconTokens.WIDGETS_GALLERY, AzkarIconTokens.SETTINGS_DOWNLOADS,
             AzkarIconTokens.PRAYER_FAJR, AzkarIconTokens.PRAYER_DHUHR,

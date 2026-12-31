@@ -1,5 +1,5 @@
 ## Repository coverage audit — 2026-12-31
-- The 23-entry semantic VectorDrawable catalog is the canonical artwork registry; do not create another icon catalog for screen-specific needs.
+- The 26-entry semantic VectorDrawable catalog is the canonical artwork registry; do not create another icon catalog for screen-specific needs.
 - V13 content already provides source glyph metadata for 29 top-level groups and their subgroups. The Adhkar landing collection/subgroup models consume this metadata, and the navigation drawer now renders the same metadata for group tiles and subgroup rows, with the existing Material glyph retained as a fallback.
 - A source audit also found remaining Material icon consumers in Quran reader, prayer dashboard/settings, Widget Studio, settings surfaces, and common actions. These are still open migration targets; the 23-vector pack is not yet a claim of full-app icon coverage.
 - Keep source glyph metadata separate from the three artwork variants: content-defined glyphs are per-group/per-subgroup, while catalog IDs are stable application-level semantic assets.
@@ -23,6 +23,9 @@ This is the replacement contract for the app's temporary icon artwork. Keep sema
 | `AzkarIconTokens.ADHKAR_MORNING` | `ic_adhkar_morning` | أذكار الصباح | `azkar_adhkar_morning_line` | `azkar_adhkar_morning_filled` | `azkar_adhkar_morning_3d` |
 | `AzkarIconTokens.ADHKAR_EVENING` | `ic_adhkar_evening` | أذكار المساء | `azkar_adhkar_evening_line` | `azkar_adhkar_evening_filled` | `azkar_adhkar_evening_3d` |
 | `AzkarIconTokens.ADHKAR_DAILY_AWRAAD` | `ic_adhkar_daily_awraad` | الأوراد اليومية | `azkar_adhkar_daily_awraad_line` | `azkar_adhkar_daily_awraad_filled` | `azkar_adhkar_daily_awraad_3d` |
+| `AzkarIconTokens.ADHKAR_FAVORITES` | `ic_adhkar_favorites` | المفضلة | `azkar_adhkar_favorites_line` | `azkar_adhkar_favorites_filled` | `azkar_adhkar_favorites_3d` |
+| `AzkarIconTokens.ADHKAR_TASBIH` | `ic_adhkar_tasbih` | التسبيح | `azkar_adhkar_tasbih_line` | `azkar_adhkar_tasbih_filled` | `azkar_adhkar_tasbih_3d` |
+| `AzkarIconTokens.PRAYER_QIBLA` | `ic_prayer_qibla` | القبلة | `azkar_prayer_qibla_line` | `azkar_prayer_qibla_filled` | `azkar_prayer_qibla_3d` |
 | `AzkarIconTokens.QURAN_MUSHAF` | `ic_quran_mushaf` | المصحف الشريف | `azkar_quran_mushaf_line` | `azkar_quran_mushaf_filled` | `azkar_quran_mushaf_3d` |
 | `AzkarIconTokens.PRAYER_TIMES` | `ic_prayer_times` | مواقيت الصلاة | `azkar_prayer_times_line` | `azkar_prayer_times_filled` | `azkar_prayer_times_3d` |
 | `AzkarIconTokens.DAILY_PLAN` | `ic_daily_plan` | الخطة اليومية | `azkar_daily_plan_line` | `azkar_daily_plan_filled` | `azkar_daily_plan_3d` |
@@ -62,4 +65,4 @@ This is the replacement contract for the app's temporary icon artwork. Keep sema
 
 ## Current scope
 
-23 semantic icons across Adhkar, Quran, prayer, daily plan, widgets, settings, and common actions. This is the first stable base pack; later icon batches should extend this catalog rather than create parallel registries.
+26 semantic icons across Adhkar, Quran, prayer, daily plan, widgets, settings, and common actions. This is the first stable base pack; later icon batches should extend this catalog rather than create parallel registries.
