@@ -31,6 +31,28 @@ class QuranWsWordAlignmentTest {
         assertEquals(emptySet<String>(), verified)
     }
 
+    @Test
+    fun usesAttachedUthmaniFormInsteadOfStaleGeometryWordText() {
+        val words = listOf(qvpWord(0, 1, 1, 1, "نص هندسي غير مكتمل"))
+        val verified = exactQvpWordKeys(
+            pageWords = words,
+            expectedTextByKey = mapOf("1:1:1" to "الرحمن"),
+            displayedTextByKey = mapOf("1:1:1" to "ٱلرَّحْمَٰنِ")
+        )
+        assertEquals(setOf("1:1:1"), verified)
+    }
+
+    @Test
+    fun doesNotHighlightWhenAttachedUthmaniFormIsMissing() {
+        val words = listOf(qvpWord(0, 1, 1, 1, ""))
+        val verified = exactQvpWordKeys(
+            pageWords = words,
+            expectedTextByKey = mapOf("1:1:1" to "الرحمن"),
+            displayedTextByKey = emptyMap()
+        )
+        assertEquals(emptySet<String>(), verified)
+    }
+
     private fun qvpWord(index: Int, surah: Int, ayah: Int, word: Int, text: String) =
         QvpWord(index, surah, ayah, word, 0, 0, 0, 0f, 0f, 1f, 1f, text, 0, 1)
 }
