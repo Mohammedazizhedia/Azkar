@@ -16,6 +16,26 @@ val appBuildNumber = rootProject.file("BUILD_NUMBER").readText().trim().toInt()
 // install tracks, but each track keeps one stable certificate across updates.
 val debugKeystorePath = System.getenv("AZKAR_DEBUG_KEYSTORE_PATH")
 val debugSigningEnabled = !debugKeystorePath.isNullOrBlank()
+val releaseKeystorePath = System.getenv("AZKAR_KEYSTORE_PATH")
+val releaseSigningConfigured = !releaseKeystorePath.isNullOrBlank() &&
+    !System.getenv("AZKAR_KEYSTORE_PASSWORD").isNullOrBlank() &&
+    !System.getenv("AZKAR_KEY_ALIAS").isNullOrBlank() &&
+    !System.getenv("AZKAR_KEY_PASSWORD").isNullOrBlank()
+val requestedTasks = gradle.startParameter.taskNames.map { it.lowercase() }
+val isCiBuild = System.getenv("CI").equals("true", ignoreCase = true) ||
+    System.getenv("GITHUB_ACTIONS").equals("true", ignoreCase = true)
+val requestsDebugPackage = requestedTasks.any {
+    it.contains("assembledebug") || it.contains("packagedebug") || it.contains("bundledebug")
+}
+val requestsReleasePackage = requestedTasks.any {
+    it.contains("assemblerelease") || it.contains("packagerelease") || it.contains("bundlerelease")
+}
+if (isCiBuild && requestsDebugPackage && !debugSigningEnabled) {
+    throw GradleException("Refusing to publish a Debug APK without the repository's stable AZKAR_DEBUG_KEYSTORE_* signing secret.")
+}
+if (isCiBuild && requestsReleasePackage && !releaseSigningConfigured) {
+    throw GradleException("Refusing to publish a Release APK without the repository's stable AZKAR_KEYSTORE_* signing secret.")
+}
 
 android {
     namespace = "ai.bfb.azkar.quran.standalone"
