@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -86,19 +85,7 @@ fun QuranStandaloneSettingsScreen(
             SettingSwitch("إطار اسم السورة", appearance.surahFramesEnabled) {
                 update(appearance.copy(surahFramesEnabled = it))
             }
-            SettingSwitch("تأثير ثلاثي الأبعاد لعنوان السورة", appearance.surahHeader3dEnabled) {
-                update(appearance.copy(surahHeader3dEnabled = it))
-            }
-            SettingSwitch("علامات ثلاثية الأبعاد", appearance.marker3dEnabled) {
-                update(appearance.copy(marker3dEnabled = it))
-            }
-            Text("عمق التأثير: ${"%.1f".format(appearance.marker3dDepth)}", color = Color(0xFFE7E0D1), fontSize = 12.sp)
-            Slider(
-                value = appearance.marker3dDepth,
-                onValueChange = { update(appearance.copy(marker3dDepth = it)) },
-                valueRange = 0.5f..1.8f,
-                steps = 12
-            )
+            Text("عرض مسطح هادئ: تم إيقاف المؤثرات ثلاثية الأبعاد للعلامات وعناوين السور.", color = Color(0xFFB8B7AB), fontSize = 11.sp)
             Text("لون خلفية الصفحة", color = Color(0xFFE7E0D1), fontSize = 14.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(
