@@ -308,14 +308,12 @@ class IncrementLinkedWidgetCounterAction : ActionCallback {
             val canonicalId = parameters[linkedCanonicalIdKey] ?: return
             val contextId = parameters[linkedPlanContextKey]?.takeIf { it.isNotBlank() }
             val store = ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore(context.applicationContext)
-            val current = store.load(planDate).count(canonicalId, contextId)
-            if (current < target.coerceAtLeast(1)) {
-                store.apply(
-                    date = planDate, dhikrId = canonicalId, eventId = UUID.randomUUID().toString(),
-                    action = ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore.Action.INCREMENT,
-                    contextId = contextId
-                )
-            }
+            store.apply(
+                date = planDate, dhikrId = canonicalId, eventId = UUID.randomUUID().toString(),
+                action = ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore.Action.INCREMENT,
+                contextId = contextId,
+                maxCount = target.coerceAtLeast(1)
+            )
             updateAllAzkarWidgets(context)
             return
         }
@@ -340,14 +338,11 @@ class DecrementLinkedWidgetCounterAction : ActionCallback {
             val canonicalId = parameters[linkedCanonicalIdKey] ?: return
             val contextId = parameters[linkedPlanContextKey]?.takeIf { it.isNotBlank() }
             val store = ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore(context.applicationContext)
-            val current = store.load(planDate).count(canonicalId, contextId)
-            if (current > 0) {
-                store.apply(
-                    date = planDate, dhikrId = canonicalId, eventId = UUID.randomUUID().toString(),
-                    action = ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore.Action.DECREMENT,
-                    contextId = contextId
-                )
-            }
+            store.apply(
+                date = planDate, dhikrId = canonicalId, eventId = UUID.randomUUID().toString(),
+                action = ai.bfb.azkar.data.dailyplan.DailyPlanDhikrProgressStore.Action.DECREMENT,
+                contextId = contextId
+            )
             updateAllAzkarWidgets(context)
             return
         }
