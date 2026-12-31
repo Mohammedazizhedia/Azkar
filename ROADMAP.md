@@ -1,3 +1,11 @@
+## Closed plan — unified standalone Quran themes
+- [x] Establish one app-level theme controller and shared palette.
+- [x] Add 16 theme families with Light / Dark / System modes and persisted selection.
+- [x] Expose shared composable visual tokens for the reader and center screens.
+- [ ] Audit all remaining hard-coded UI colors and migrate only application chrome; preserve Quran page artwork, Tajweed colors, and content-specific status colors.
+- [ ] Pass exact-head Kotlin, unit tests, Android-test compilation, and lint.
+- No APK, emulator, or merge to main.
+
 ## 2026-12-31 — Verification closure
 - [x] Exact-head workflow `52896101957` passed on `40b1138a0051e69c1b81ef4bfc245ac8b79e652d` (Quran source packages, unit tests, Android test compilation, Kotlin compilation, lint).
 - [x] Close deterministic Tanzil CI source pin and full-history Tasmee statistics verification gates.

@@ -1,11 +1,16 @@
 package ai.bfb.azkar.quran.standalone
 
+import ai.bfb.azkar.quran.ui.LocalQuranThemeController
+import ai.bfb.azkar.quran.ui.QuranThemeFamily
+import ai.bfb.azkar.quran.ui.QuranThemeMode
+import ai.bfb.azkar.quran.ui.QuranThemePalette
 import ai.bfb.azkar.quran.ui.QuranReaderAppearance
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,6 +47,7 @@ fun QuranStandaloneSettingsScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val themeController = LocalQuranThemeController.current
     var appearance by remember { mutableStateOf(store.load()) }
     var notificationsAllowed by remember {
         mutableStateOf(
@@ -74,6 +80,41 @@ fun QuranStandaloneSettingsScreen(
                     Text("تحكم منظم في القراءة والصفحة والمحتوى والتنبيهات", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                 }
                 TextButton(onClick = onBack) { Text("رجوع") }
+            }
+
+            SettingsSection("المظهر العام للتطبيق", "اختَر عائلة تصميم واحدة ووضع العرض؛ الاختيار يطبّق على الرئيسية والمراكز والحوار والقارئ والإعدادات.") {
+                SettingsChoiceRow(
+                    labels = QuranThemeMode.entries.map { it.title },
+                    selected = themeController.selection.mode.ordinal,
+                    onSelect = { themeController.select(themeController.selection.copy(mode = QuranThemeMode.entries[it])) }
+                )
+                QuranThemeFamily.entries.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        pair.forEach { family ->
+                            val preview = QuranThemePalette.forFamily(family, themeController.isDark)
+                            Card(
+                                modifier = Modifier.weight(1f).clickable {
+                                    themeController.select(themeController.selection.copy(family = family))
+                                },
+                                shape = RoundedCornerShape(13.dp),
+                                colors = CardDefaults.cardColors(containerColor = preview.surface),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        Text("●", color = preview.primary, fontSize = 18.sp)
+                                        Text("●", color = preview.accent, fontSize = 18.sp)
+                                        Text(if (themeController.selection.family == family) "✓" else "",
+                                            color = preview.accent, fontWeight = FontWeight.Bold)
+                                    }
+                                    Text(family.title, color = preview.onSurface, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("لوحة متكاملة فاتحة وداكنة", color = preview.onSurfaceVariant, fontSize = 9.sp)
+                                }
+                            }
+                        }
+                        if (pair.size == 1) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                    }
+                }
             }
 
             SettingsSection("١. تجربة القراءة", "اختَر مساحة العرض المناسبة، ويمكن تغييرها أثناء القراءة.") {

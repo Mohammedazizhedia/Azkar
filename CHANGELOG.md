@@ -1,3 +1,10 @@
+## 2026-12-31 — Unified Quran theme system
+- Added one persisted theme controller and palette source for the standalone Quran app; the selected family and light/dark/system mode are shared by every Compose screen and reader chrome.
+- Added 16 distinct theme families, each with coordinated light and dark palettes; Emerald Sanctuary and Deep Obsidian Matte remain first-class presets.
+- Replaced the former screen-local fixed visual token source with composable tokens backed by the active palette. Reader paper/content data remains independent from app chrome preferences.
+- Theme choice is stored in the standalone Quran preferences namespace and does not touch Azkar settings or reader progress.
+- Exact-head Kotlin/tests/lint verification is required. No APK, emulator, or merge to main.
+
 ## 2026-12-31 — [verify] Quran exact-head CI passed
 - Exact-head workflow `52896101957` passed on `40b1138a0051e69c1b81ef4bfc245ac8b79e652d`.
 - Pinned Quran source validation, QVP, Tajweed, Quranics V5 word meanings, deterministic Tanzil package build/upload, unit tests, Android test compilation, Kotlin compilation, and lint all passed.

@@ -1,3 +1,9 @@
+## Active visual system — 2026-12-31
+- A single QuranAppTheme / QuranThemePalette source owns app-wide colors and selected theme state.
+- 16 theme families each support System, Light, and Dark mode; selection persists in quran_standalone_theme_v1.
+- All screens, dialogs, center cards, and reader chrome consume MaterialTheme or shared composable visual tokens. Quran page paper override remains a separate reader-content preference.
+- Current work is on standalone-quran-app; no APK, emulator, or merge to main.
+
 ## 2026-12-31 — Exact-head verification closure
 - Exact-head workflow `52896101957` passed on `40b1138a0051e69c1b81ef4bfc245ac8b79e652d`: pinned Quran source validation, QVP, Tajweed, Quranics word meanings, Tanzil offline package build/upload, unit tests, Android test compilation, Kotlin compilation, and lint all succeeded.
 - APK build, emulator instrumentation, and keystore verification were skipped; no device acceptance is claimed.
