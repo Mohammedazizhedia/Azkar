@@ -1,4 +1,5 @@
 import java.io.File
+import org.gradle.api.tasks.Copy
 import java.net.URL
 import java.security.MessageDigest
 
@@ -43,16 +44,25 @@ val downloadQvpAar by tasks.registering {
 }
 val qvpAarDependency = files(qvpAarFile).builtBy(downloadQvpAar)
 
+// Reuse the approved Mushaf frame artwork already maintained by the Azkar host.
+val copyApprovedMushafFrame by tasks.registering(Copy::class) {
+    from(rootProject.file("androidApp/src/main/res/drawable-nodpi/quran_ornamental_frame_approved.webp"))
+    into(layout.buildDirectory.dir("generated/res/quranApprovedFrame/drawable-nodpi"))
+}
+
 android {
     namespace = "ai.bfb.azkar.quran.ui"
     compileSdk = 35
     defaultConfig { minSdk = 26 }
     buildFeatures { compose = true }
+    sourceSets.getByName("main").res.srcDir(layout.buildDirectory.dir("generated/res/quranApprovedFrame"))
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+tasks.named("preBuild").configure { dependsOn(copyApprovedMushafFrame) }
 
 kotlin { jvmToolchain(17) }
 
