@@ -243,3 +243,6 @@
 - [ ] Review all centers and dialogs for remaining hard-coded colors and complete token adoption without changing their behavior.
 - [ ] Device review on phone and Huawei MatePad in portrait/landscape, light/dark, and high text scale.
 - No APK, emulator, or merge to `main`; Quran signing recovery/migration gate remains independent and unchanged.
+
+- [x] Extend theme-aware colors to memorization practice and tafsir/translation/audio study panels.
+- [ ] Finish the remaining dialog and status-state color audit; retain semantic warning/error colors where appropriate.
