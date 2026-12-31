@@ -3,11 +3,10 @@
 - Added process lifecycle handling: queue a reset on process `ON_STOP` and apply it on `ON_START` when the same Adhkar reader is still active. Navigation-based reset hooks remain intact.
 - Completion detection now reads each counter from the persisted counter repository instead of preferring a potentially stale in-memory progress map.
 - Reset is gated to non-empty, fully completed ordinary Adhkar readers; incomplete lists retain their counts, and Daily Plan/prayer sessions are excluded.
-- Added domain policy tests for complete/incomplete lists, special sessions, empty lists, and the preference opt-out. Latest changes still require a fresh GitHub verification run; no APK or device acceptance yet.
+- Added domain policy tests for complete/incomplete lists, special sessions, empty lists, and the preference opt-out. Exact-main GitHub Actions run `52921092719` passed unit tests, Android test compilation, Kotlin debug/release compilation, and lint. No APK or device acceptance yet.
 
 ## Current project state — 2026-12-31
-- Canonical source remains `main`; latest code changes are on main. The latest completed full verification is run `52914968915` on commit `86702077d5de914f94833597cae61fa7d97f183c`: unit tests, Android test compilation, Kotlin debug/release compilation, and debug/release lint passed.
-- Changes after that verified commit (widget theme-follow correction, preview alignment, and canonical-adhkar deduplication) are committed on main but still require a fresh `[verify]` run.
+- Canonical source remains `main`; latest code changes are on main. The latest completed full verification is run `52921092719` on commit `2aca728fdf9ba3cebe0e92a1beceb6c5b4011f77`: unit tests, Android test compilation, Kotlin debug/release compilation, and lint passed. The workflow also skipped APK and emulator jobs as requested.
 - APK build and emulator jobs remain intentionally skipped. No APK is to be issued until Widget Factory and Daily Plan group linking are closed and verified; physical Huawei MatePad/phone acceptance will follow the approved build.
 - Widget Factory uses the canvas editor and one active Glance receiver. The obsolete legacy editor panel is removed. Old saved-widget configuration decoding/rendering remains only as a compatibility migration fallback until a real installed-device upgrade is confirmed.
 - Widget capabilities include independent widget-instance configuration, app-theme inheritance by default with opt-out, system font-family presets for Arabic and Latin text, canonical installed-Hafs Quran verse references, and MET Norway weather with saved-location reuse, attribution, offline cache, and refresh policy.
@@ -44,7 +43,7 @@
 - Package loading runs on IO and uses a process cache invalidated by installed package file metadata. Missing packages/references produce an explicit prompt.
 - Per-AppWidget-ID settings are independently persisted and canvas elements are consumed by the launcher renderer. Removed the stale development warning that contradicted this behavior.
 - Weather is now provided by MET Norway using the saved prayer-dashboard location, with an offline cache and no new location permission. CI verification is being repeated after correcting the deterministic weather fixture and Compose instrumentation assertions.
-- This implementation is committed pending exact-main CI verification. No APK or emulator.
+- This implementation is committed; exact-main CI run `52921092719` passed. No APK or emulator.
 
 ## Optional per-widget app-theme inheritance — 2026-12-30
 - Each widget instance follows the app's selected theme and its saved palette customization by default.
