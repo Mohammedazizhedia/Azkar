@@ -702,6 +702,36 @@ internal fun WidgetStudioScreen(
                         }
                         Text("كل نسخة لها إعداداتها وتجميعتها الخاصة.", color = muted, fontSize = 11.sp)
                     }
+                    OutlinedButton(
+                        onClick = {
+                            val manager = AppWidgetManager.getInstance(context)
+                            val accepted = runCatching {
+                                manager.requestPinAppWidget(
+                                    ComponentName(context, AzkarWidgetReceiver::class.java),
+                                    null,
+                                    null
+                                )
+                            }.getOrElse {
+                                message = "تعذر إرسال طلب إضافة الويدجت: ${it.message ?: "خطأ غير معروف"}"
+                                false
+                            }
+                            if (accepted) {
+                                message = "أُرسل طلب إضافة نسخة إلى مشغّل الشاشة. أكمل الموافقة هناك، ثم أعد فتح الاستوديو لتخصيص النسخة الجديدة."
+                            } else if (message == null) {
+                                message = "لم يقبل مشغّل الشاشة طلب الإضافة. يمكنك إضافة الويدجت من قائمة الويدجت يدويًا."
+                            }
+                        },
+                        enabled = AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("إضافة نسخة جديدة للشاشة الرئيسية")
+                    }
+                    if (!AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported) {
+                        Text(
+                            "مشغّل الشاشة لا يدعم طلب الإضافة المباشر؛ استخدم قائمة الويدجت في المشغّل.",
+                            color = muted, fontSize = 10.sp
+                        )
+                    }
                 }
             }
             if (configError != null) {
