@@ -644,3 +644,11 @@
 - Ordinary QTD1 records continue to use inclusive QPC character-range selectors.
 - This closes the previously incomplete mark-only path in the existing Tajweed renderer; exact-head CI is required before calling the code change verified.
 - No APK, emulator, or device acceptance is claimed.
+
+
+## Pass 108 — offline Mushaf page loading (2026-12-31)
+- Removed the live signed-catalog dependency from loading an already-installed QVP page archive. The reader resolves its directory from the existing pinned Quran.ws page version, so a temporary catalog/network failure no longer blocks local reading.
+- The reader-page effect no longer waits for a non-empty catalog; returning from Downloads reloads from local storage.
+- Missing/corrupt QVP page data now reports a specific recovery message and retains the existing page-package download screen.
+- Tanzil Uthmani text remains a separate optional corpus from the QVP printed-page archive; the reader surfaces a direct download action when that corpus is absent.
+- Exact-head CI is pending; no APK, emulator, or device acceptance is claimed.
