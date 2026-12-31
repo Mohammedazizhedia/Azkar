@@ -69,7 +69,7 @@ data class QuranReaderAppearance(
     val ornamentStyle: String = "mushaf-hafs-madinah-kabir"
 ) {
     init {
-        require(presentationStage in 0..2 && zoomStep in 0..4)
+        require(presentationStage in 0..2 && zoomStep in 0..3)
         require(marker3dDepth in 0.5f..1.8f)
     }
 }
