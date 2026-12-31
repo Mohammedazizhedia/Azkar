@@ -487,3 +487,5 @@
 - Reviewed the current Tasmee ONNX runner, ASR package contract/store and recognition service. The app packages a pinned ARM64 ONNX Runtime at build time and downloads only the model/text data; the current code does not dynamically load executable code from the optional package.
 - Important evidence boundary: this source/CI review does not establish successful inference on Huawei HarmonyOS or any physical device. Keep the reported ONNX compatibility issue open until an actual model session and recognition pass are verified.
 - Next bounded review: existing Uthmani/QVP word-sidecar and Tajweed rendering path, followed by reader viewport/gesture acceptance. No APK, emulator or merge to `main`.
+
+[verify] ci(quran): verify functional review checkpoint and documentation on exact HEAD; no APK or emulator.
