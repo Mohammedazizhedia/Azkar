@@ -9,6 +9,7 @@ import ai.bfb.azkar.data.quranws.QuranWsPageStore
 import ai.bfb.azkar.data.quranws.QuranWsOrnamentsRepository
 import ai.bfb.azkar.data.quranws.QuranWsTajweedSchemeStore
 import ai.bfb.azkar.quranws.QuranWsPageSurface
+import ai.bfb.azkar.quranws.QuranWsHafsTextSource
 import ai.bfb.azkar.data.quran.QuranReaderLibraryStore
 import ai.bfb.azkar.data.quran.SharedPreferencesQuranAyahReflectionRepository
 import ai.bfb.azkar.domain.quran.QuranAyahDisplay
@@ -120,16 +121,6 @@ private fun tajweedRuleColor(rule: TajweedRule): Color = when (rule) {
     TajweedRule.OTHER -> Color(0xFF526D87)
 }
 
-
-internal val madinahSurahNames = listOf("", "الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس")
-private val madinahSurahStartPages = intArrayOf(1, 2, 50, 77, 106, 128, 151, 177, 187, 208, 221, 235, 249, 255, 262, 267, 282, 293, 305, 312, 322, 332, 342, 350, 359, 367, 377, 385, 396, 404, 411, 415, 418, 428, 434, 440, 446, 453, 458, 467, 477, 483, 489, 496, 499, 502, 507, 511, 515, 518, 520, 523, 526, 528, 531, 534, 537, 542, 545, 549, 551, 553, 554, 556, 558, 560, 562, 564, 566, 568, 570, 572, 574, 575, 577, 578, 580, 582, 583, 585, 586, 587, 587, 589, 590, 591, 591, 592, 593, 594, 595, 595, 596, 596, 597, 597, 598, 598, 599, 599, 600, 600, 601, 601, 601, 602, 602, 602, 603, 603, 603, 604, 604, 604)
-private val madinahJuzStartPages = intArrayOf(1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582)
-
-private fun madinahSurahNumberForPage(pageNumber: Int): Int =
-    madinahSurahStartPages.indexOfLast { it <= pageNumber.coerceIn(1, 604) }.plus(1).coerceIn(1, 114)
-
-private fun madinahJuzNumberForPage(pageNumber: Int): Int =
-    madinahJuzStartPages.indexOfLast { it <= pageNumber.coerceIn(1, 604) }.plus(1).coerceIn(1, 30)
 
 private data class DifficultWordColor(val label: String, val value: Color)
 private data class AyahMarkerColor(val label: String, val value: Color)
@@ -935,8 +926,8 @@ internal fun QuranReaderScreen(
                     backgroundColor = Color.Transparent
                 ) {
             Column(Modifier.fillMaxSize()) {
-        val currentSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber ?: madinahSurahNumberForPage(selectedPage)
-        val currentJuzNumber = displayedPage.firstOrNull()?.ayah?.juzNumber ?: madinahJuzNumberForPage(selectedPage)
+        val currentSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber ?: QuranWsHafsTextSource.surahNumberForPage(selectedPage)
+        val currentJuzNumber = displayedPage.firstOrNull()?.ayah?.juzNumber ?: QuranWsHafsTextSource.juzNumberForPage(selectedPage)
         if (isFocusMode) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = { isFocusMode = false; readerChromeVisible = true }) {
@@ -1023,7 +1014,7 @@ internal fun QuranReaderScreen(
                 elevation = CardDefaults.cardElevation(defaultElevation = if (surahCard3dEnabled) (6f * effective3dDepth).dp else 0.dp)
             ) {
                 Text(
-                    "سورة ${madinahSurahNames[currentSurahNumber]}",
+                    "سورة ${QuranWsHafsTextSource.surahArabicName(currentSurahNumber)}",
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
                     color = if (surahCard3dEnabled) Color(0xFF123D32) else text,
                     fontWeight = FontWeight.SemiBold,
@@ -1164,9 +1155,9 @@ internal fun QuranReaderScreen(
 }
         if (madinahPageBytes != null && quranContentMode == "pages") {
             val framedSurahNumber = nativeDisplayedPage.firstOrNull()?.ayah?.surahNumber
-                ?: madinahSurahNumberForPage(nativeRenderedPageNumber)
+                ?: QuranWsHafsTextSource.surahNumberForPage(nativeRenderedPageNumber)
             val framedJuzNumber = nativeDisplayedPage.firstOrNull()?.ayah?.juzNumber
-                ?: madinahJuzNumberForPage(nativeRenderedPageNumber)
+                ?: QuranWsHafsTextSource.juzNumberForPage(nativeRenderedPageNumber)
             Box(
                 Modifier.weight(if (showStudyPane) 0.36f else 1f).fillMaxHeight()
             ) {
@@ -1414,7 +1405,7 @@ internal fun QuranReaderScreen(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
-                                            "سورة ${madinahSurahNames[framedSurahNumber]}",
+                                            "سورة ${QuranWsHafsTextSource.surahArabicName(framedSurahNumber)}",
                                             color = Color(0xFF123D32),
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
@@ -1958,11 +1949,11 @@ internal fun QuranReaderScreen(
     if (showSurahPicker && (activePackage != null || madinahPagesInstalled)) {
         val surahEntries = (1..114).map { number ->
             number to (activePackage?.surahArabicNames?.get(number)?.takeIf(String::isNotBlank)
-                ?: madinahSurahNames[number])
+                ?: QuranWsHafsTextSource.surahArabicName(number))
         }.filter { (number, name) ->
             surahSearchQuery.isBlank() || number.toString().contains(surahSearchQuery.trim()) || name.contains(surahSearchQuery.trim(), ignoreCase = true)
         }
-        val highlightedSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber ?: madinahSurahNumberForPage(selectedPage)
+        val highlightedSurahNumber = displayedPage.firstOrNull()?.ayah?.surahNumber ?: QuranWsHafsTextSource.surahNumberForPage(selectedPage)
         AlertDialog(
             onDismissRequest = { showSurahPicker = false },
             title = { Text("اختيار السورة", color = text) },
@@ -1995,7 +1986,7 @@ internal fun QuranReaderScreen(
                     items(surahEntries, key = { it.first }) { (number, name) ->
                         val destinationPage = activePackage?.ayahs
                             ?.firstOrNull { it.surahNumber == number }
-                            ?.pageNumber ?: madinahSurahStartPages[number - 1]
+                            ?.pageNumber ?: QuranWsHafsTextSource.surahStartPage(number)
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
                                 .background(if (number == highlightedSurahNumber) accent.copy(alpha = 0.16f) else Color.Transparent)
@@ -2034,7 +2025,7 @@ internal fun QuranReaderScreen(
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     items((1..30).toList(), key = { it }) { number ->
-                        val destinationPage = madinahJuzStartPages[number - 1]
+                        val destinationPage = QuranWsHafsTextSource.juzStartPage(number)
                         Column(Modifier.fillMaxWidth()) {
                             Row(
                                 Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp))
