@@ -694,3 +694,12 @@ No APK, emulator, or device acceptance is part of this pass.
 - [ ] Verify exact-head Kotlin tests, Android test compilation, Kotlin compilation and lint.
 - [ ] Finish and verify the full ONNX-loader ARM64 AAR; update the pinned Gradle dependency only after the artifact is verified.
 - [ ] Build and device-test a new APK only after explicit request.
+
+
+## Pass 108 — offline page archive resolution (2026-12-31)
+- [x] Load the installed QVP page archive by its pinned contract version rather than requiring a successful live catalog fetch.
+- [x] Attempt local reader loading without waiting for the catalog; keep the page download screen for missing/corrupt local assets.
+- [x] Separate the optional Tanzil Uthmani corpus state from the QVP printed-page archive state.
+- [ ] Verify exact-head Kotlin tests, Android test compilation, Kotlin compilation and lint.
+- [ ] Complete and verify the full ONNX-loader ARM64 runtime AAR; update the app pin only after exact artifact verification.
+- [ ] Build and device-test a new APK only after explicit request.
