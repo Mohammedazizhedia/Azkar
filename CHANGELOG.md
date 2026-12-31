@@ -173,3 +173,8 @@
 - Fixed the CI failure caused by an expired certificate on the live Tanzil endpoint. Verification now consumes the reviewed package pinned in the workflow's read-only source checkout and validates its exact content hashes and structural coverage before publishing it.
 - The optional live-source rebuild path remains available for deliberate source refreshes; routine CI no longer depends on external TLS availability.
 - Exact-head Kotlin/tests/lint verification is pending. No APK or emulator.
+
+
+## 2026-12-31 — Tanzil license notice validation
+- Adjusted the pinned package validator to avoid brittle wording assumptions in the license notice while still requiring the notice to be present and the manifest to declare the expected Tanzil source and CC BY 3.0 license.
+- Exact-head CI rerun requested; no APK or emulator.
