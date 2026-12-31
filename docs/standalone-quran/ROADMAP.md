@@ -618,3 +618,13 @@
 - [x] Add regression tests for canonical surah/juz names and start-page boundaries.
 - [ ] Run exact-head CI for the metadata extraction and all preceding reader/Tasmee changes.
 - [ ] Verify header labels, frame composition and all three reader sizes on the Huawei MatePad.
+
+
+## Pass 101 — verification and remaining reader acceptance (2026-12-31)
+- [x] Exact-head no-APK CI passed: run [52951223252](https://github.com/Mohammedazizhedia/Azkar/actions/runs/52951223252), including Quran source validation, unit tests, Android test compilation, Kotlin compilation and lint.
+- [x] Correct the shared-page metadata regression test for multiple surahs beginning on one printed page.
+- [x] Remove stale, nonfunctional 3D controls from standalone settings; keep flat marker/header rendering.
+- [ ] Verify the current flat-settings follow-up on exact-head CI.
+- [ ] Measure page bounds and monotonic zoom behavior for Normal/Expand/Focus on MatePad portrait/landscape. Expand and Focus currently share the same MAGNIFY zoom step; Focus only removes chrome/frame, and fill-height changes line leading rather than page width.
+- [ ] Complete actual device acceptance for Uthmani download/install/offline text and Tasmee package/recording/local inference.
+- No APK, emulator or main merge unless explicitly requested.
