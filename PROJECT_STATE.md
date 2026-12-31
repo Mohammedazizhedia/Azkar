@@ -241,3 +241,10 @@
 - Signing gate is unchanged: Azkar and Quran retain their installed certificate identities; Quran packaging remains blocked until the original Build 41 keystore is recovered or the user explicitly approves one-time migration.
 
 - Extended shared-theme adoption to memorization practice and tafsir/translation/audio study panels; legacy fixed color blocks and depth effects were removed from these refreshed surfaces.
+
+
+## 2026-12-31 — Central Quran icon catalog
+- Added `quran-reader-ui/.../QuranIcons.kt` as the single source for Quran UI icon/glyph assets. Stable semantic tokens cover core centers, content, navigation, and planning.
+- Replaced literal icon glyphs in the home-center model and centers dashboard with `QuranIcons.*` references, including shared Mushaf decorative marks.
+- Future icon redesigns should replace the asset value in the catalog while keeping the semantic token name stable; screens must not introduce inline icon literals.
+- This is the first centralized icon-binding pass for the current home/dashboard icon inventory. Remaining screen/dialog icon usage is to be audited before calling the migration complete. No APK or emulator.
