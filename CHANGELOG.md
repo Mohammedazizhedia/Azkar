@@ -224,3 +224,10 @@
 - [verify] Final exact-head verification for the complete Quran visual identity and settings pass. Kotlin, tests, Android-test compilation, Debug/Release compilation, and lint only; no APK or emulator.
 
 - [verify] Final exact-head verification after the settings-label and visual identity refinements. Kotlin/tests/lint only; no APK or emulator.
+
+
+## 2026-12-31 — Central Quran icon catalog
+- Added a dedicated `QuranIcons.kt` catalog with stable semantic names for Mushaf, centers, content, and planning icons.
+- Home-center definitions and the centers dashboard now reference catalog tokens instead of embedding icon glyphs. Replacing the artwork in one file updates all bound locations.
+- Remaining screens/dialogs and replacement of temporary glyphs with vector assets remain in the icon audit roadmap.
+- [verify] Verify the icon catalog and all call sites on the exact branch head. Kotlin/tests/lint only; no APK or emulator.
