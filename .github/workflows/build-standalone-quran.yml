@@ -1,4 +1,5 @@
 name: Build standalone Quran APK
+# Pushes to this workflow file can request a build with [quran-apk] in the commit message.
 
 on:
   push:
