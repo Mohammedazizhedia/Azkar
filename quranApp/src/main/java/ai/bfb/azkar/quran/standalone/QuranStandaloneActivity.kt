@@ -174,6 +174,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                 var showCalendar by remember { mutableStateOf(false) }
                 var showTasmeeRecorder by remember { mutableStateOf(false) }
                 var isRecording by remember { mutableStateOf(false) }
+                var isTasmeeRecognizing by remember { mutableStateOf(false) }
                 var pendingTasmeeReferences by remember { mutableStateOf<List<QuranAyahReference>>(emptyList()) }
                 var selectedTasmeeAttempt by remember { mutableStateOf<QuranTasmeeAttempt?>(null) }
                 val audioPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -924,6 +925,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 },
                                 onRecord = { showTasmeeRecorder = true },
                                 recognitionPackageInstalled = installedPackages[QuranTasmeeAsrPackageContract.PACKAGE_ID] == true,
+                                isRecognitionRunning = isTasmeeRecognizing,
                                 onOpenDownloads = { selectedCenter = QuranCenterDestination.DOWNLOADS },
                                 onReplay = { id ->
                                     attempts.firstOrNull { it.id == id }?.privateRecordingLocation?.let(::playTasmeeRecording)
@@ -1145,24 +1147,29 @@ class QuranStandaloneActivity : ComponentActivity() {
                                             downloadRepository.isTasmeeAsrInstalled()
                                         }
                                         if (asrInstalled) {
-                                            runCatching {
-                                                asrRecognitionService.recognize(file)
-                                            }.onSuccess { recognition ->
+                                            isTasmeeRecognizing = true
+                                            try {
                                                 runCatching {
-                                                    host.studyRepository.saveTasmeeAttempt(
-                                                        QuranTasmeeAttemptReviewMapper.apply(attempt, recognition)
-                                                    )
+                                                    asrRecognitionService.recognize(file)
+                                                }.onSuccess { recognition ->
+                                                    runCatching {
+                                                        host.studyRepository.saveTasmeeAttempt(
+                                                            QuranTasmeeAttemptReviewMapper.apply(attempt, recognition)
+                                                        )
+                                                    }.onFailure {
+                                                        host.studyRepository.saveTasmeeAttempt(
+                                                            attempt.copy(textComparisonStatus = TextComparisonStatus.UNAVAILABLE)
+                                                        )
+                                                    }
                                                 }.onFailure {
                                                     host.studyRepository.saveTasmeeAttempt(
                                                         attempt.copy(textComparisonStatus = TextComparisonStatus.UNAVAILABLE)
                                                     )
                                                 }
-                                            }.onFailure {
-                                                host.studyRepository.saveTasmeeAttempt(
-                                                    attempt.copy(textComparisonStatus = TextComparisonStatus.UNAVAILABLE)
-                                                )
+                                                refreshCenterData()
+                                            } finally {
+                                                isTasmeeRecognizing = false
                                             }
-                                            refreshCenterData()
                                         }
                                     }
                                 }
