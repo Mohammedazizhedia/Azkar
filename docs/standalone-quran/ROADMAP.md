@@ -676,3 +676,13 @@ No APK, emulator, or device acceptance is part of this pass.
 - [ ] Update the pinned runtime dependency only after the new AAR is published and verified.
 - [ ] Rebuild a standalone APK only when explicitly requested; then device-check the ornament alignment, Uthmani corpus, Tajweed and difficult-word colors on Huawei MatePad.
 - No emulator, APK, or merge to main.
+
+
+## Pass 106 — optional reader asset usability (2026-12-31)
+- [x] Add a direct retry action for installed-but-unreadable Tajweed data, reusing the existing consent-confirmed installer.
+- [x] Add a direct Downloads action for missing Quranics V5 difficult-word data and retain the existing missing-Uthmani download action.
+- [x] Keep Tajweed and ornament downloads manual and confirmation-gated.
+- [ ] Verify exact-head Kotlin tests, Android test compilation, Kotlin compilation and lint.
+- [ ] Complete and verify the full ONNX-loader ARM64 AAR, then update the Gradle size/SHA pin.
+- [ ] Build a new standalone APK only after explicit request; verify on Huawei MatePad.
+- No emulator, no merge to main.
