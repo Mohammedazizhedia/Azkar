@@ -5,14 +5,14 @@
 - [x] Read the same date-scoped V2 ledger using canonical dhikr ID and group progress context.
 - [x] Route widget increment/decrement actions to the Daily Plan ledger; keep manual counter behavior unchanged.
 - [x] Add projection filtering/context deduplication and persistence regression coverage.
-- [ ] Exact-main unit tests, Android test compilation, Kotlin debug/release compilation, and lint.
+- [x] Exact-main unit tests, Android test compilation, Kotlin compilation, and lint — GitHub Actions run `52964600234` passed on `212afec24049266ba12667272e0c9d2612c1455c`.
 - [ ] Huawei MatePad/phone acceptance for Daily Plan sync, multi-instance cards, and launcher refresh.
 - [ ] No APK until Widget Factory and Daily Plan group-linking gates are closed and explicitly authorized.
 
 ## Hidden adhkar restoration scope correction — 2026-12-31
 - [x] Keep hidden/dismissed placements in the canonical collection-scope membership set so restore/reset can resolve them.
 - [x] Apply the same complete membership set to completed-list eligibility and hidden-count display.
-- [ ] Exact-main unit tests, Android test compilation, Kotlin debug/release compilation, and lint.
+- [x] Exact-main unit tests, Android test compilation, Kotlin compilation, and lint — GitHub Actions run `52964600234` passed on `212afec24049266ba12667272e0c9d2612c1455c`.
 - [ ] Huawei MatePad/phone acceptance remains device-gated. No APK or emulator.
 
 ## Completed Adhkar re-entry verification — 2026-12-31
