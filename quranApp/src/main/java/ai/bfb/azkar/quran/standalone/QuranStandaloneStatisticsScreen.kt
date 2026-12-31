@@ -97,7 +97,7 @@ fun QuranStandaloneStatisticsScreen(
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().padding(12.dp)) {
-            TextButton(onClick = onBack) { Text("رجوع", color = MaterialTheme.colorScheme.secondary) }
+            ai.bfb.azkar.quran.ui.QuranBackAction(onClick = onBack, tint = MaterialTheme.colorScheme.secondary)
             Text("إحصاءات التقدم", color = MaterialTheme.colorScheme.secondary, fontSize = 22.sp)
             Text("ملخص محلي من سجل القراءة والخطط والحفظ والتسميع.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             if (loading) Text("جارٍ حساب الإحصاءات…", color = MaterialTheme.colorScheme.onSurface)
