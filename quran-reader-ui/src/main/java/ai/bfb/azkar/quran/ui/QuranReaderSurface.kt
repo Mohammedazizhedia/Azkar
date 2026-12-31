@@ -132,7 +132,7 @@ fun QuranReaderSurface(
                                     page.hizbNumber != null -> "الحزب ${page.hizbNumber} • رواية حفص"
                                     else -> "رواية حفص • مصحف المدينة"
                                 },
-                                color = Color(0xFFB7B7A9), fontSize = 8.sp
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 8.sp
                             )
                         }
                         if (appearance.presentationStage == 0) {
@@ -194,7 +194,7 @@ fun QuranReaderSurface(
                     modifier = Modifier.weight(1f).fillMaxWidth()
                 )
                 if (appearance.presentationStage < 2) {
-                    HorizontalDivider(color = Color(0xFF665638).copy(alpha = .6f))
+                    HorizontalDivider(color = QuranVisualTokens.goldMuted.copy(alpha = .6f))
                     Row(
                         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
                             .padding(horizontal = 8.dp, vertical = if (appearance.presentationStage == 1) 1.dp else 5.dp),
@@ -202,7 +202,7 @@ fun QuranReaderSurface(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         if (appearance.presentationStage == 0) {
-                            Text("مصحف المدينة • حفص", color = Color(0xFFB7B7A9), fontSize = 9.sp)
+                            Text("مصحف المدينة • حفص", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
                         }
                         TextButton(onClick = onOpenPagePicker) {
                             Text("صفحة ${page.pageNumber} / 604", color = QuranVisualTokens.goldMuted, fontSize = 10.sp)
@@ -226,7 +226,7 @@ fun QuranReaderSurface(
             if (appearance.presentationStage == 2) {
                 Row(
                     modifier = Modifier.align(Alignment.TopStart)
-                        .background(Color(0xDD171E19), RoundedCornerShape(bottomEnd = 12.dp))
+                        .background(QuranVisualTokens.emeraldDeep, RoundedCornerShape(bottomEnd = 12.dp))
                         .padding(horizontal = 3.dp, vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -298,7 +298,7 @@ private fun BoxedReaderPage(
 ) {
     Box(
         modifier = modifier
-            .background(Color(0xFFF4EBDD))
+            .background(QuranVisualTokens.paper)
             .padding(
                 horizontal = if (appearance.presentationStage == 0) 5.dp else 0.dp,
                 vertical = if (appearance.presentationStage == 0) 4.dp else 0.dp
