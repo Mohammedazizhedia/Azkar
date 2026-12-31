@@ -258,4 +258,76 @@ class DailyPlanAdhkarSaveButtonTest {
         groupPreferences.edit().clear().commit()
     }
 
+
+    @Test
+    fun existingV13SourceGroupCanBeSelectedAndSentToDailyPlanLinkAction() {
+        val dhikr = DhikrContent(
+            id = "v13:source-group-link-test",
+            titleAr = "ذكر اختبار مجموعة المصدر",
+            bodyAr = "نص ذكر لاختبار مجموعة المصدر",
+            provenance = ContentProvenance(
+                kind = ProvenanceKind.EDITORIAL_SOURCE,
+                batchId = "source-group-link-test"
+            )
+        )
+        val placement = DhikrPlacement(
+            id = "placement-source-group-link-test",
+            dhikrId = dhikr.id,
+            collection = DhikrCollection.GENERAL,
+            position = 1,
+            repetition = RepetitionDefinition(
+                defaultCount = 3,
+                selectionPolicy = CountSelectionPolicy.FIXED
+            ),
+            sectionId = "source-group-link-test",
+            sectionTitleAr = "مجموعة مصدر V13 للاختبار"
+        )
+        val source = ContentPackage(
+            schemaVersion = ContentPackage.CURRENT_SCHEMA_VERSION,
+            contentVersion = "test",
+            batch = ContentBatch(
+                id = "source-group-link-test",
+                revision = 1,
+                status = BatchStatus.APPROVED,
+                sourceDescription = "V13 source group linking fixture"
+            ),
+            dhikr = listOf(dhikr),
+            placements = listOf(placement)
+        )
+        var savedName: String? = null
+        var selectedCanonicalIds: List<String> = emptyList()
+        var sourceGroupIds: List<String> = emptyList()
+        var linkedGroupId: String? = "not-called"
+        composeRule.setContent {
+            MaterialTheme {
+                DailyPlanAdhkarRuleEditorDialog(
+                    activeDate = LocalDate.of(2026, 12, 30),
+                    sourcePackage = source,
+                    initialRoutine = true,
+                    initialScheduledAt = "07:30",
+                    selectionSession = 73,
+                    onDismiss = {},
+                    onSave = { selections, groupName, sourceSelections, _, _, _, _, _, selectedGroupId ->
+                        savedName = groupName
+                        selectedCanonicalIds = selections.map { it.content.id }
+                        sourceGroupIds = sourceSelections.map { it.groupId }
+                        linkedGroupId = selectedGroupId
+                        null
+                    }
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("أو اربط مجموعة محفوظة بالخطة").performClick()
+        composeRule.onNodeWithText("مجموعة مصدر V13 للاختبار").performClick()
+        composeRule.onNodeWithText("حفظ المجموعة").performClick()
+
+        composeRule.runOnIdle {
+            assertEquals("مجموعة مصدر V13 للاختبار", savedName)
+            assertEquals(listOf(dhikr.id), selectedCanonicalIds)
+            assertEquals(listOf("source-group-link-test"), sourceGroupIds)
+            assertEquals(null, linkedGroupId)
+        }
+    }
+
 }
