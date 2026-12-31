@@ -1,3 +1,8 @@
+## Latest Widget verification follow-up — 2026-12-31
+- Exact-main run `52968327053` failed at Kotlin compilation. Compiler output identified unrelated Home dashboard icon-style wiring: `appSettings` was referenced outside its scope, `DeepObsidianHomeActionCard` was passed an unsupported argument, and a local vector was referenced before declaration.
+- Corrected the Home dashboard parameter flow and action-card signature; moved semantic vector initialization before the local composable.
+- The Daily Plan atomic target-guard implementation and concurrency test remain in place. Exact-main re-verification is pending; no APK or emulator.
+
 ## Verification trigger — atomic Daily Plan widget target guard — 2026-12-31
 - Trigger exact-main CI for the atomic counter ceiling and concurrent instrumentation regression test. Verify only; no APK and no emulator.
 
