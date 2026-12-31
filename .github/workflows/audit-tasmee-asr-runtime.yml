@@ -9,6 +9,9 @@ on:
       - scripts/inspect_tilawi_asr_model.py
       - scripts/build_tasmee_asr_package.py
       - scripts/onnxruntime-tasmee-build-settings.json
+      - quranApp/build.gradle.kts
+      - quranApp/src/main/java/ai/bfb/azkar/quran/standalone/QuranTasmeeOnnxRunner.kt
+      - quranApp/src/main/java/ai/bfb/azkar/quran/standalone/QuranTasmeeAsrAssetLoader.kt
   workflow_dispatch:
 
 permissions:
