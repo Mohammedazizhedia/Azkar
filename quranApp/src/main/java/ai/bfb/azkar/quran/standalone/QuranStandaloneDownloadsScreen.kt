@@ -61,7 +61,7 @@ fun QuranStandaloneDownloadsScreen(
     var pendingRemoval by remember { mutableStateOf<QuranStandaloneDownloadEntry?>(null) }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)) {
-            TextButton(onClick = onBack) { Text("رجوع", color = MaterialTheme.colorScheme.secondary) }
+            ai.bfb.azkar.quran.ui.QuranBackAction(onClick = onBack, tint = MaterialTheme.colorScheme.secondary)
             Text("مركز التنزيل والمكتبات", color = MaterialTheme.colorScheme.secondary, fontSize = 22.sp)
             Text("المساحة المتاحة: $availableStorageLabel", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             Text("الحزم لا تُعتمد إلا بعد التحقق من المصدر والإصدار واكتمال المحتوى وشروط النشر.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
