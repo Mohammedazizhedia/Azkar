@@ -885,3 +885,11 @@
 - Legacy single-placement fallback is limited to configurations with exactly one visible canvas counter.
 - Domain regression tests cover two separately configured cards, overlapping placement IDs, an empty second card, and the single-card legacy fallback.
 - Exact-main CI and launcher/device acceptance are pending. APK remains frozen.
+
+
+## Widget Factory counter-card isolation — 2026-12-31
+- Fixed the renderer's shared-first-counter behavior: each visible canvas counter resolves its own linked placement list by stable canvas element ID.
+- Canonical dhikr deduplication remains scoped to each card; the same canonical dhikr can intentionally appear in separate cards with separate placement progress.
+- Legacy single-placement fallback is retained only for one-counter canvas configurations, preventing accidental inheritance by a second empty card.
+- Added domain regression tests and Android SharedPreferences round-trip coverage for multiple independent counter cards.
+- Exact-main CI is pending; Android instrumentation execution and physical launcher acceptance are not claimed. APK remains frozen.
