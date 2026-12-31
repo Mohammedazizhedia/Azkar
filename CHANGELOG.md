@@ -200,3 +200,8 @@
 - Added Quran-specific signing secret names and a no-APK verification gate pinned to the installed Build 41 certificate. The workflow refuses to package if the original key is missing or mismatched.
 - Confirmed Azkar's existing stable Debug key separately matches its installed certificate. The two apps cannot safely share a new signing key without migrating the Quran installation once.
 - No APK or emulator.
+
+
+## 2026-12-31 — Quran signing key recovery gate confirmed
+- CI confirmed the original Quran debug keystore secret is absent. The standalone Quran APK workflow now fails closed before packaging, and no incompatible APK is emitted.
+- The Build 41 certificate fingerprint is preserved as the compatibility pin. Recovery of its private keystore or explicit approval for a one-time migration is required before another Quran APK can be built.
