@@ -41,8 +41,20 @@ class SettingsFlowPolicyTest {
             importedUris = listOf("new-a", "new-b")
         )
         assertEquals((2..12).map { "old-$it" } + "new-a" + "new-b", plan.retainedUris)
-        assertEquals(setOf("old-1"), plan.rejectedImportedUris.intersect(setOf("old-1")))
+        assertFalse("old-1" in plan.retainedUris)
+        assertTrue(plan.rejectedImportedUris.isEmpty())
         assertEquals("new-b", plan.selectedUri)
+    }
+
+    @Test
+    fun imageImportMarksOnlyTrimmedNewFilesForDeletion() {
+        val plan = SettingsFlowPolicy.planHomeImageImport(
+            existingUris = (1..12).map { "old-$it" },
+            importedUris = (1..3).map { "new-$it" }
+        )
+        assertEquals(setOf("new-1"), plan.rejectedImportedUris)
+        assertEquals(12, plan.retainedUris.size)
+        assertEquals("new-3", plan.selectedUri)
     }
 
     @Test
