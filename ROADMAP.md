@@ -1197,3 +1197,12 @@
 
 - [x] Place the route-close helper after the Settings visibility state it updates; source-order verified in commit `81c42e61ff59d16fc372e3e4f86330692a5e1dee`.
 - [ ] Exact-main CI for the route-continuity change and source-order correction remains pending.
+
+
+## Unified Settings / Appearance integration — 2027-01-01 follow-up
+- [x] Re-audit the exact `main` AppearanceSheet and SettingsDialog boundaries before refactoring.
+- [x] Confirm the existing route-continuity change does not yet embed Appearance Studio in SettingsDialog.
+- [ ] Extract the existing Appearance Studio controls into one reusable content surface without duplicating state, repositories, image lifecycle, or callbacks.
+- [ ] Host that same content surface inside SettingsDialog and retain the standalone direct-entry wrapper.
+- [ ] Add regression coverage for theme/font/icon/glass/home-card edits, image import/apply/cancel cleanup, reset, and returning to the correct Settings section.
+- [ ] Run exact-head Kotlin/unit/Android-test-compilation/lint CI successfully before marking the integration complete. No APK or emulator.
