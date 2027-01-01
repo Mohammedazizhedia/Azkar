@@ -81,7 +81,8 @@ data class QuranTopicCardState(
     val title: String,
     val description: String,
     val ayahCount: Int,
-    val sourceEdition: String
+    val sourceEdition: String,
+    val tags: Set<String> = emptySet()
 ) {
     init { require(id.isNotBlank() && ayahCount >= 0) }
 }
@@ -291,7 +292,8 @@ fun QuranTopicsCenterScreen(
         searchQuery.isBlank() ||
             topic.title.contains(searchQuery.trim(), ignoreCase = true) ||
             topic.description.contains(searchQuery.trim(), ignoreCase = true) ||
-            topic.sourceEdition.contains(searchQuery.trim(), ignoreCase = true)
+            topic.sourceEdition.contains(searchQuery.trim(), ignoreCase = true) ||
+            topic.tags.any { it.contains(searchQuery.trim(), ignoreCase = true) }
     }
     CenterScaffold("موضوعات القرآن", "موضوعات موثقة مرتبطة بمواضع الآيات", modifier) {
         item {
