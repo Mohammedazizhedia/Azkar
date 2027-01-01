@@ -1,3 +1,9 @@
+## Settings hub navigation integration — 2027-01-01
+- [x] Add a dedicated Appearance Studio destination to settings navigation while keeping the existing complete AppearanceSheet implementation and its callback.
+- [x] Distinguish general settings from appearance settings in the navigation labels.
+- [ ] Exact-main CI verification of commit `b455b38ffd723f52b0fc0ae5879643528eb757ff`.
+- [ ] Continue integrating the AppearanceSheet into the same navigation shell only after all callbacks and state inputs can be passed losslessly; preserve its reset/apply/cancel behavior.
+
 ## Settings hub parity audit — 2027-01-01
 - [x] Inspect exact current `SettingsDialog`, `AppearanceSheet`, `AppSettings`, and `SharedPreferencesSettingsRepository` on `main`.
 - [x] Inventory all eight active settings sections and the complete appearance/home/typography/theme/icon/glass/accessibility controls before UI replacement.
