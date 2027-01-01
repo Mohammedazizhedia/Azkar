@@ -705,3 +705,5 @@
 
 
 - Pass 113 follow-up: topic search now includes saved tags; topic details now allow unlinking an individual ayah without deleting the topic, and the linked-ayah list scrolls within a bounded dialog.
+
+- Final Pass 113 source checkpoint: accessibility bridge invalidations now use the host helper; topic-tag search and per-ayah unlink are integrated. Verify this exact head before advancing to Hifz multi-mode work.
