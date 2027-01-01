@@ -765,7 +765,7 @@ No APK, emulator, or device acceptance is part of this pass.
 - [x] Downloads, personal library, calendar, statistics and unified theme/settings screens have active routes and local persistence/services.
 
 ### Remaining center work — ordered
-- [ ] P0: exact-head CI must pass after Pass 112 accessibility bridge compile repair; then add targeted tests for virtual-word labels, hit-area mapping, focus invalidation and action routing.
+- [ ] P0: exact-head CI must pass after Pass 114 removed the invalid Compose `weight` import; then add targeted tests for virtual-word labels, hit-area mapping, focus invalidation and action routing.
 - [ ] P1 Hifz/Murajaah: implement the domain's FULL_AYAH, SELECTED_WORDS, PROGRESSIVE, PAGE and SURAH mask modes in the UI; add session resume/next-ayah flow and explicit per-ayah mistake capture rather than only one-ayah reveal.
 - [ ] P1 Topics: allow unlinking/editing an individual ayah relation; include tags in screen search; add duplicate-link and empty-topic acceptance tests.
 - [ ] P1 Wird/Khatmah: acceptance-test progress for repeated schedules versus sequential allocations, plan edit, pause/resume reminders, missed-entry rescheduling and end-date behavior; expose per-plan completion and missed-day summaries clearly.
@@ -783,3 +783,5 @@ No APK, emulator, or device acceptance is part of this pass.
 
 
 - [x] Topics: include tags in center search and allow removing an individual ayah link while retaining the topic and its other links.
+
+- [x] Topics: fix the Compose `Modifier.weight` import compile error found by Pass 113 exact-head CI; re-run CI before closing the slice.
