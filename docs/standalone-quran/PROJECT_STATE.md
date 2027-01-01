@@ -702,3 +702,6 @@
 - Confirmed local foundations exist for plans/calendar/reminders, Hifz mastery and word reveal, private Tasmee recording/review, Tafsir and translation packages, word meanings, topic CRUD and ayah links, recitation streaming, downloads, personal library, statistics and global theme settings.
 - Remaining functional gaps are tracked in ROADMAP Pass 113. In particular: Hifz currently exposes a single-ayah progressive word reveal despite richer mask modes in the domain model; topic detail cannot remove an individual ayah link; recitation UI is streaming-first with offline downloads blocked pending recording-specific redistribution rights; Tasmee model inference and Arabic recognition accuracy remain unaccepted on a supported physical ARM64 device; and centre-to-centre progress/analytics need broader acceptance.
 - No APK, emulator or merge to main. Exact-head no-APK CI is required after the compile repair.
+
+
+- Pass 113 follow-up: topic search now includes saved tags; topic details now allow unlinking an individual ayah without deleting the topic, and the linked-ayah list scrolls within a bounded dialog.
