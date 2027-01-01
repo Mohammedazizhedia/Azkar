@@ -1031,3 +1031,11 @@
 - Audited the full integration boundary: the studio currently owns a large control tree plus 40+ callbacks, immediate canonical `AppSettings` writes, a staged HomeAppearance draft, image-import lifecycle/cleanup, reset confirmation, and an external home-preview context. A safe embed must preserve those behaviors and the independent direct-entry route; moving only the visible Column or changing the selected tab would break lifecycle or persistence semantics.
 - No partial/duplicate settings store or second Appearance UI was added. The next implementation slice is to extract the existing studio body into a reusable content surface, then host that same surface inside SettingsDialog while retaining the standalone sheet wrapper for direct entry. Only after parity tests should the old navigation route be retired.
 - Exact-main workflow runs for `81c42e61ff59d16fc372e3e4f86330692a5e1dee`: Android verification was cancelled; debug APK workflow was skipped. No successful verification is claimed. No APK or emulator.
+
+
+## Unified Settings / Appearance — implementation slice 1 (2027-01-01)
+- The existing Appearance Studio control tree is now rendered through one reusable composable content lambda. The same controls, state, callbacks, AppSettings persistence, HomeAppearance draft, image import cleanup, and reset confirmation are shared between the embedded Settings section and the standalone sheet entry.
+- SettingsDialog now opens the Appearance section in-place from its section tile and appearance shortcuts; it no longer navigates away to a second sheet. The standalone AppearanceSheet wrapper remains available for its independent direct-entry route.
+- Embedded rendering uses the parent SettingsDialog scroll container rather than adding a second nested vertical-scroll container. The standalone sheet retains its own scroll behavior.
+- No parallel preferences, settings repository, or duplicate appearance controls were introduced. The existing onOpenAppearance callback was removed from SettingsDialog after the in-place route replaced it.
+- Verification is pending: no successful GitHub Actions run is associated with the exact implementation head yet. No APK or emulator was used.
