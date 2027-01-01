@@ -1062,3 +1062,11 @@
 - Fixed on `main` in `6058e00` by moving the existing remembered state declaration above the callback; no duplicate state or behavior change.
 - Re-running the verification workflow on this exact source revision. APK and emulator remain disabled.
 - Gate status: pending CI result.
+
+
+## Unified Settings — single-shell verification closeout — 2027-01-01
+- Exact-main GitHub Actions run `53119790346` for commit `73e24488ae718cf74c6a6037f294a4346d9541c8` completed with `success`.
+- The required verification job passed unit tests, Android test compilation, Kotlin compilation, lint, icon asset verification, and Quran Tajweed payload verification. The workflow explicitly skipped APK assembly, signing-key verification, and emulator instrumentation execution; no APK or device acceptance is claimed.
+- The Appearance Studio is now reached inside the existing SettingsDialog shell. The obsolete standalone route was removed while preserving the current AppearanceSheet control content, `azkar_preferences` persistence, Home Appearance draft lifecycle, and temporary image cleanup.
+- Source-level test inventory found no dedicated Appearance/Settings navigation or draft lifecycle regression test in the current `androidApp/src/test` top-level suite. This remains an explicit follow-up rather than a claimed test.
+- Next closed slice: add focused testable routing/draft lifecycle coverage around the existing owners, then continue integrating remaining settings sections without migrating or duplicating their repositories.
