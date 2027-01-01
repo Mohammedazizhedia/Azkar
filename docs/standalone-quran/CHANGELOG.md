@@ -540,3 +540,4 @@
 - Kept all progress in the existing `QuranMemorizationSession` / `QuranWordMask` persistence path.
 - Added a round-trip serialization test for every mask mode. PAGE and SURAH multi-ayah flows remain explicitly pending.
 
+[verify] ci(quran): verify pass 115 Hifz modes and serialization coverage on exact HEAD; no APK or emulator.
