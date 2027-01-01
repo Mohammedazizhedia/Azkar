@@ -495,3 +495,10 @@
 - Corrected pinch direction for presentation stages and returned boundary gestures to native QVP zoom.
 - Limited reader page reloads to Tajweed/ornament data toggles; ordinary appearance changes now update the existing page view.
 - Exact-head no-APK CI verification requested with the `[verify]` marker. No APK or emulator run.
+
+
+## 2027-01-01 — Pass 110: exact-head CI and Tasmee contract audit
+- Exact-head no-APK CI run `53095211263` passed on `8135b7c9d88a4f5de9fb73676acb9fc4ada9d0cd`, including Kotlin tests, Android-test compilation, lint and Quran source/package validation.
+- Read the official ONNX audit artifact and confirmed the model expects raw float audio shaped `[batch,time]`, length `[batch]`, and emits 1,025-class log probabilities. The app's current tensor contract matches; do not change it as a speculative fix.
+- Verified the published 4,422,521-byte ARM64 ONNX Runtime v1.28.0 AAR and its exact SHA-256 against the Gradle pin. A subsequent release update attempt was blocked by GitHub integration permissions; the existing published, pinned artifact is verified and unchanged.
+- Physical ARM64/HarmonyOS session creation and inference remain the required acceptance test. No APK or emulator run.
