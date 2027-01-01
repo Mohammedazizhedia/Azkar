@@ -664,11 +664,6 @@ private fun AzkarApp(
     var missedDhikrRemindersEnabled by remember { mutableStateOf(prefs.getBoolean("missed_dhikr_reminders_enabled", false)) }
     var showAppearance by remember { mutableStateOf(false) }
     var returnToSettingsAfterAppearance by remember { mutableStateOf(false) }
-    fun closeAppearanceRoute() {
-        showAppearance = false
-        if (returnToSettingsAfterAppearance) showSettings = true
-        returnToSettingsAfterAppearance = false
-    }
     var homeAppearanceDraft by remember(showAppearance) { mutableStateOf(appSettings.homeAppearance) }
     var homeImageImportStatus by remember { mutableStateOf<String?>(null) }
     var homeImageImportGeneration by remember { mutableIntStateOf(0) }
@@ -696,6 +691,11 @@ private fun AzkarApp(
         }
     }
     var showSettings by remember { mutableStateOf(false) }
+    fun closeAppearanceRoute() {
+        showAppearance = false
+        if (returnToSettingsAfterAppearance) showSettings = true
+        returnToSettingsAfterAppearance = false
+    }
     var settingsInitialSection by remember { mutableStateOf("general") }
     val openPlanFromNotification = openDailyPlan
     var showDailyPlanV2 by remember { mutableStateOf(openPlanFromNotification) }
