@@ -707,3 +707,9 @@
 - Pass 113 follow-up: topic search now includes saved tags; topic details now allow unlinking an individual ayah without deleting the topic, and the linked-ayah list scrolls within a bounded dialog.
 
 - Final Pass 113 source checkpoint: accessibility bridge invalidations now use the host helper; topic-tag search and per-ayah unlink are integrated. Verify this exact head before advancing to Hifz multi-mode work.
+
+
+## Pass 114 — Compose import correction (2027-01-01)
+- Pass 113 exact-head CI exposed one remaining compile error in `QuranTopicDialogs.kt`: an invalid explicit import of the internal `RowColumnParentData.weight` property. Removed that import; `Modifier.weight` resolves through the Compose layout scope receiver.
+- No functional behavior or storage schema changed. Topic tag search and per-ayah unlink remain intact.
+- Exact-head no-APK CI is required again. No APK, emulator, device test or merge to `main`.
