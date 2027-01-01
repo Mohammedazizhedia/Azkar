@@ -630,7 +630,7 @@ private fun AzkarApp(
                 appSettingsLoadError = it.message ?: "تعذر قراءة إعدادات التطبيق"
             }
     }
-    fun persistAppSettings(settings: AppSettings) {
+    fun persistAppSettings(settings: AppSettings, refreshWidgets: Boolean = false) {
         // Block writes only while the initial settings snapshot is unavailable. A transient
         // save failure must not permanently disable subsequent retry attempts.
         if (initialAppSettingsLoad.isFailure && appSettingsLoadError != null) return
@@ -644,6 +644,7 @@ private fun AzkarApp(
                     }
                 }.onSuccess {
                     appSettingsLoadError = null
+                    if (refreshWidgets) WidgetRefreshWorker.requestRefresh(context)
                 }.onFailure {
                     appSettingsLoadError = it.message ?: "تعذر حفظ إعدادات التطبيق"
                 }
@@ -4564,6 +4565,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                             homeImageImportGeneration += 1
                             appSettings = nextSettings
                             appSettingsLoadError = null
+                            WidgetRefreshWorker.requestRefresh(context)
                          }
                         .onFailure { appSettingsLoadError = it.message ?: "تعذر حفظ إعدادات الصفحة الرئيسية" }
                 },
@@ -4581,47 +4583,47 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                 onHomeFontFamily = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(fontFamily = value) },
                 onGlassEnabled = { enabled ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(glassEnabled = enabled))
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onGlassOpacity = { value ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(glassOpacity = value))
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onGlassGlow = { value ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(glassGlow = value))
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onGlassIconScale = { value ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(glassIconScale = value))
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onGlassMaterial = { value ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(glassMaterial = value))
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onReduceMotion = { enabled ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(reduceMotion = enabled))
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onHaptics = { enabled ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(hapticsEnabled = enabled))
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onSound = { enabled ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(soundEnabled = enabled))
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onIconStyle = { style ->
                     appSettings = appSettings.copy(iconStyle = style)
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onAppearanceMode = { mode ->
                     appSettings = appSettings.copy(appearanceMode = mode)
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onThemeId = { theme ->
                     appSettings = appSettings.copy(themeId = theme)
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 isDarkAppearance = isDarkAppearance,
                 themePaletteCustomizations = appSettings.themePaletteCustomizations,
@@ -4630,42 +4632,42 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                         if (customization == null) remove(theme) else put(theme, customization)
                     }
                     appSettings = appSettings.copy(themePaletteCustomizations = updated)
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onQuranFont = { value ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(quranFontScale = value))
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onFontFamily = { choice ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(fontFamily = choice))
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onAdhkarFontFamily = { choice ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(adhkarFontFamily = choice))
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onAdhkarLetterSpacing = { value ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(adhkarLetterSpacing = value))
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onLineSpacing = { value ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(lineSpacing = value))
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onCardCornerRadius = { value ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(cardCornerRadius = value))
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onAdhkarCardDesign = { value ->
                     appSettings = appSettings.copy(accessibility = appSettings.accessibility.copy(adhkarCardDesign = value))
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onFont = {
                     fontScale = it
                     appSettings = appSettings.copy(
                         accessibility = appSettings.accessibility.copy(fontScale = it)
                     )
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onResetAppearance = {
                     fontScale = AccessibilitySettings().fontScale
@@ -4675,7 +4677,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                         themePaletteCustomizations = emptyMap(),
                         accessibility = AccessibilitySettings()
                     )
-                    persistAppSettings(appSettings)
+                    persistAppSettings(appSettings, refreshWidgets = true)
                 },
                 onDismiss = { discardPendingHomeAppearanceDraft() },
                 embedded = embedded
