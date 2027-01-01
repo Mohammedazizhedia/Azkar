@@ -1,3 +1,12 @@
+## Appearance Studio single-shell routing — 2027-01-01
+- Moved the Adhkar reader's «تخصيص المظهر» entry point into the existing SettingsDialog by selecting its appearance destination; Appearance Studio now opens inside the same settings shell rather than as a second modal surface.
+- Removed the obsolete standalone showAppearance route and its return-to-settings flag. The same AppearanceSheet content and controls remain embedded through the existing renderer.
+- The Home appearance draft now follows the SettingsDialog open/close lifecycle. Import completion is accepted only while Settings is open; cancelled/late imports are still cleaned up.
+- Apply continues to persist through the existing SharedPreferencesSettingsRepository / azkar_preferences; cancel/dismiss discards pending imported images and restores the persisted Home appearance. No new store, settings model, or parallel UI was introduced.
+- Code commit: 2b590697ffebdb059cd9d1757080de7f374631a8.
+- Exact-main verification is pending. No APK, no emulator, and no device acceptance.
+- Remaining in this closed settings phase: add targeted navigation/draft lifecycle regression coverage, then continue parity integration for the remaining settings owners without changing their repositories.
+
 ## Settings navigation first integration slice — 2027-01-01
 - Added a dedicated `استوديو المظهر` destination to the existing settings navigation grid, separating the former `المظهر` label for general settings into `عام`.
 - The new destination routes to the already-active, full AppearanceSheet via the existing `onOpenAppearance` callback. No appearance controls, persistence keys, repositories, or reset/apply semantics were moved or rewritten.
