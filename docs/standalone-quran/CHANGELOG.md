@@ -533,3 +533,10 @@
 
 [verify] ci(quran): verify pass 114 Compose compile correction and center audit on exact HEAD; no APK or emulator.
 - Verification trigger is attached to the commit title so the no-APK workflow does not skip this exact-head check.
+
+
+## 2027-01-01 — Pass 115: Hifz mask modes
+- Added three working single-ayah practice modes to the existing Hifz screen: progressive reveal, full-ayah reveal, and selected-word hide/reveal.
+- Kept all progress in the existing `QuranMemorizationSession` / `QuranWordMask` persistence path.
+- Added a round-trip serialization test for every mask mode. PAGE and SURAH multi-ayah flows remain explicitly pending.
+
