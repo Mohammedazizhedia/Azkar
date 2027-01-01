@@ -1216,3 +1216,11 @@
 - [ ] Verify Kotlin compilation, unit tests, Android test compilation, and lint on the exact main head; workflow evidence is not yet available.
 - [ ] Follow-up regression review: confirm all appearance section shortcuts select the in-dialog section and that home image cancellation cleans pending imports.
 - APK and emulator remain out of scope.
+
+## Appearance Studio embedded lifecycle review — 2027-01-01
+- [x] Recheck exact-main image-import generation handling: imports completing after cancellation or leaving both Appearance Studio and Settings are deleted instead of being attached to a stale draft.
+- [x] Centralize pending Home Appearance draft discard; invoke it for cancel, sheet dismissal, Settings dismissal, and every route that leaves Settings.
+- [x] Confirm embedded Appearance Studio uses the SettingsDialog's single outer scroll container; standalone mode retains its own sheet scroll and dismissal wrapper.
+- [x] Confirm Apply persists the draft before replacing live AppSettings, then removes superseded and unselected imported image files; failed saves retain the draft for retry.
+- [x] Confirm reset confirmation and all existing Appearance Studio controls remain shared in embedded and standalone modes.
+- [ ] Exact-head verification required: Kotlin compilation, unit tests, Android test compilation, and lint. No APK and no emulator.
