@@ -686,3 +686,11 @@
 - Pinch stage switching now recognizes the active presentation baseline, so pinch-in returns Focus → Expanded → Natural and pinch-out advances in the opposite direction; pinches above the selected baseline remain native QVP zoom.
 - Added focused unit tests for stage floors, manual-zoom precedence and invalid values.
 - Exact-head no-APK CI is pending. No APK, emulator, merge to main or device acceptance is claimed.
+
+
+## Pass 112 — QVP word accessibility bridge (2027-01-01)
+- Confirmed the app pins Quran.ws QVP Android 0.11.0; that exact API exposes QvpPage.wordLabel(index) and viewport-space hitAreasView(), so accessibility can reuse canonical word identities, spoken labels and hit geometry.
+- Added QuranWsAccessiblePageView using AndroidX ExploreByTouchHelper to expose each visible QVP word as a focusable/clickable virtual descendant. Accessibility activation forwards to the existing QVP word-tap callback; the Quran text remains rendered only by QVP.
+- Replaced the reader's native view instance with the accessible subclass and invalidated the virtual tree on reader layout/touch/zoom updates. Added the AndroidX customview dependency.
+- This is source integration only. TalkBack traversal, Arabic pronunciation quality, focus order and activation still require physical-device acceptance; CI cannot prove spoken behavior. No APK, emulator, or merge to main.
+- Exact-head no-APK verification requested after these changes.
