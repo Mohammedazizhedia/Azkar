@@ -1187,3 +1187,10 @@
 - [x] Preserve the existing AppearanceSheet route and canonical settings callbacks/repositories.
 - [ ] Exact-main Kotlin/unit/Android-test-compilation/lint verification remains pending; the preceding workflow runs were skipped and this commit has no reported push run yet.
 - [ ] Continue the full AppearanceSheet-to-unified-hub integration only after its complete control/callback parity is preserved. No APK or emulator.
+
+## Appearance Studio route continuity — 2027-01-01
+- [x] Return to the Settings dialog after closing/cancelling/applying Appearance Studio when it was opened from Settings.
+- [x] Keep direct Appearance Studio entry from adhkar tools independent of Settings.
+- [x] Preserve image import cleanup and home-appearance draft apply/cancel behavior.
+- [ ] Full in-dialog Appearance Studio content integration and control-parity regression coverage remain open.
+- [ ] Exact-main CI verification for code commit `32710e2d5052257cfd15796f5f05df089f7aac2b` remains pending. No APK or emulator.
