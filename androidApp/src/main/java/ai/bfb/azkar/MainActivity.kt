@@ -6576,7 +6576,7 @@ private fun SettingsDialog(
         installedTafsirEdition = quranStatus.second
     }
     val prayerState = rememberPrayerSettingsUiState(context)
-    val settingsSections = listOf("general" to "المظهر", "day" to "بداية اليوم", "quran" to "المصحف", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "sources" to "المصادر", "groups" to "المجموعات", "items" to "كل ذكر")
+    val settingsSections = listOf("general" to "عام", "appearance" to "استوديو المظهر", "day" to "بداية اليوم", "quran" to "المصحف", "experience" to "الفقاعة والستارة", "prayer" to "الصلاة", "sources" to "المصادر", "groups" to "المجموعات", "items" to "كل ذكر")
     AlertDialog(
         modifier = Modifier.fillMaxWidth().widthIn(max = AzkarVisualTokens.CONTENT_MAX_WIDTH_DP.dp)
             .fillMaxHeight(0.94f),
@@ -6623,7 +6623,7 @@ private fun SettingsDialog(
                         border = palette.matteGoldBorderStroke()
                     ) {
                         Column(Modifier.padding(horizontal = 10.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text("الرئيسية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("استوديو المظهر", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             Text("لون وخلفية وبطاقات مستقلة", color = palette.muted, fontSize = 9.sp, lineHeight = 13.sp)
                         }
                     }
@@ -6721,7 +6721,7 @@ private fun SettingsDialog(
                                 }
                                 val iconRes = resolveAzkarIconDrawable(sectionIconId, iconStyle)
                                 Surface(
-                                    onClick = { selectedSection = key },
+                                    onClick = { if (key == "appearance") onOpenAppearance() else selectedSection = key },
                                     modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(13.dp),
                                     color = if (selected) palette.accent.copy(alpha = .16f) else Color.Transparent,
