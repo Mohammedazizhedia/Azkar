@@ -669,6 +669,7 @@ private fun AzkarApp(
     var homeImageImportGeneration by remember { mutableIntStateOf(0) }
     var homePendingImportedImages by remember { mutableStateOf<Set<String>>(emptySet()) }
     val homeImageImportScope = rememberCoroutineScope()
+    var showSettings by remember { mutableStateOf(false) }
     val homeImagePickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) {
             val requestGeneration = homeImageImportGeneration
@@ -690,7 +691,6 @@ private fun AzkarApp(
             }
         }
     }
-    var showSettings by remember { mutableStateOf(false) }
     fun discardPendingHomeAppearanceDraft() {
         homeImageImportGeneration += 1
         homePendingImportedImages.forEach { deleteHomeBackgroundImage(context, it) }
