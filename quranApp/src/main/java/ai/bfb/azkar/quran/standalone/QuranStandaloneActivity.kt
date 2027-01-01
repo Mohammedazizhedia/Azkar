@@ -576,8 +576,8 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         if (missingAsset != null) {
                                             pendingOptionalAsset = missingAsset
                                         } else {
-                                            // readerAppearance is a key of the existing reader-page LaunchedEffect,
-                                            // so changing either optional layer reloads the current page and its bytes.
+                                            // Only the Tajweed/ornament asset toggles are page-load keys.
+                                            // Other appearance changes update the current QVP view in place.
                                             readerAppearance = updated
                                             readerSettingsStore.save(updated)
                                         }
