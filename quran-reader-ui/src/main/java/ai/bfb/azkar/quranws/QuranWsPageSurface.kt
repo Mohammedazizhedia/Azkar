@@ -307,7 +307,7 @@ fun QuranWsPageSurface(
                                 view.requestLayout()
                                 view.postInvalidateOnAnimation()
                                 markerOverlayRef.value?.invalidate()
-                                view.invalidateWordAccessibility()
+                                wordAccessibilityRef.value?.refresh()
                             }
                         }
                         // QVP may receive its page before AndroidView is attached.
@@ -324,13 +324,13 @@ fun QuranWsPageSurface(
                                 } else if (view.zoomSteps.isNotEmpty()) {
                                     val targetStep = latestRequestedZoomStep.value.coerceIn(0, view.zoomSteps.size)
                                     view.zoomToStep(targetStep)
-                                    view.invalidateWordAccessibility()
+                                    wordAccessibilityRef.value?.refresh()
                                     appliedZoomStep = targetStep
                                 }
                             }
                             view.invalidate()
                             markerOverlayRef.value?.invalidate()
-                            view.invalidateWordAccessibility()
+                            wordAccessibilityRef.value?.refresh()
                         }
                     }
                 }.onFailure {
@@ -370,7 +370,7 @@ fun QuranWsPageSurface(
                         appliedZoomStep = Int.MIN_VALUE
                     }
                     view.requestLayout()
-                    view.invalidateWordAccessibility()
+                    wordAccessibilityRef.value?.refresh()
                     if (appliedZoomStep != requestedZoomStep) {
                         view.post {
                             if (view.page === page &&
@@ -384,7 +384,7 @@ fun QuranWsPageSurface(
                                 } else if (view.zoomSteps.isNotEmpty()) {
                                     val targetStep = latestRequestedZoomStep.value.coerceIn(0, view.zoomSteps.size)
                                     view.zoomToStep(targetStep)
-                                    view.invalidateWordAccessibility()
+                                    wordAccessibilityRef.value?.refresh()
                                     appliedZoomStep = targetStep
                                 }
                             }
