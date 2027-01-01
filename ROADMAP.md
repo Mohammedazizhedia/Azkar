@@ -1253,5 +1253,6 @@
 - [x] Guard asynchronous Home image imports against stale generations and closed Settings sessions.
 - [x] Add JVM tests for all nine destinations, invalid fallback, and import session acceptance.
 - [ ] Confirm exact-main CI for code commit `8640f19dc1eb56bdc73c59b2a914b3b441738857`.
+- Verification trigger: `[verify] docs: verify settings regression guard`.
 - [ ] Add coverage for complete Home appearance draft apply/cancel and temporary-file cleanup; current tests cover the async acceptance guard only.
 - [ ] Continue settings-owner parity integration without creating a second persistence store.
