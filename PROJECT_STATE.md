@@ -1070,3 +1070,11 @@
 - The Appearance Studio is now reached inside the existing SettingsDialog shell. The obsolete standalone route was removed while preserving the current AppearanceSheet control content, `azkar_preferences` persistence, Home Appearance draft lifecycle, and temporary image cleanup.
 - Source-level test inventory found no dedicated Appearance/Settings navigation or draft lifecycle regression test in the current `androidApp/src/test` top-level suite. This remains an explicit follow-up rather than a claimed test.
 - Next closed slice: add focused testable routing/draft lifecycle coverage around the existing owners, then continue integrating remaining settings sections without migrating or duplicating their repositories.
+
+
+## Settings regression guard — 2027-01-01
+- Added a pure settings-flow policy used by the live SettingsDialog: unknown initial destinations now safely fall back to `general`; all nine current destinations, including `appearance`, are explicitly supported.
+- Routed asynchronous Home background imports through a generation/session guard. Results from an earlier settings session or after Settings closes are rejected and continue through the existing temporary-file cleanup path.
+- Added JVM regression tests for all destination values, invalid destination fallback, and current/stale/closed-session import acceptance.
+- Code commit: `8640f19dc1eb56bdc73c59b2a914b3b441738857`.
+- Exact-main CI is pending at the time of this update. This does not yet prove full draft apply/cancel persistence or Android device behavior.
