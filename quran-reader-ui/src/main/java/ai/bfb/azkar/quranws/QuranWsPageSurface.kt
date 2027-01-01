@@ -160,7 +160,9 @@ fun QuranWsPageSurface(
     // Focus/expanded stages gain viewport space by removing reader chrome, not by
     // silently replacing the user's saved zoom step with a fixed magnification.
     val requestedZoomMode = QvpZoomMode.STEPPED
-    val requestedZoomStep = zoomStep.coerceIn(0, 3)
+    // Expanded and Focus are real readable-size stages: each raises the minimum QVP reflow step.
+    // A manually selected larger zoom remains in force when it exceeds the presentation floor.
+    val requestedZoomStep = quranPresentationZoomStep(presentationStage, zoomStep)
     val latestRequestedZoomMode = rememberUpdatedState(requestedZoomMode)
     val latestRequestedZoomStep = rememberUpdatedState(requestedZoomStep)
     val latestOnWordTap = rememberUpdatedState(onWordTap)
@@ -206,17 +208,21 @@ fun QuranWsPageSurface(
                         var touchStartX = 0f
                         var touchStartY = 0f
                         var touchHadMultiplePointers = false
-                        var presentationPinchAtFit = false
+                        var presentationPinchAtStageBase = false
                         var presentationPinchHandled = false
                         val presentationScaleDetector = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
                             override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
-                                presentationPinchAtFit = view.zoom.step == 0 && view.zoom.zoom <= 1.01f
+                                val availableSteps = view.zoomSteps.size
+                                val selectedStep = requestedZoomStep.coerceIn(0, availableSteps)
+                                val stageBaseStep = presentationStage.coerceIn(0, availableSteps)
+                                presentationPinchAtStageBase = selectedStep == stageBaseStep &&
+                                    view.zoom.step == selectedStep
                                 presentationPinchHandled = false
                                 return true
                             }
 
                             override fun onScale(detector: ScaleGestureDetector): Boolean {
-                                if (!presentationPinchHandled && presentationPinchAtFit) {
+                                if (!presentationPinchHandled && presentationPinchAtStageBase) {
                                     // Pinch outward to expand the presentation; pinch inward to return.
                                     val direction = when {
                                         detector.scaleFactor > 1.005f -> 1
@@ -237,7 +243,7 @@ fun QuranWsPageSurface(
 
                             override fun onScaleEnd(detector: ScaleGestureDetector) {
                                 view.zoomEnabled = true
-                                presentationPinchAtFit = false
+                                presentationPinchAtStageBase = false
                                 presentationPinchHandled = false
                             }
                         })
@@ -500,6 +506,12 @@ fun QuranWsPageSurface(
     }
 }
 
+/** Minimum QVP stepped zoom required by the selected presentation stage. */
+internal fun quranPresentationZoomStep(presentationStage: Int, manualZoomStep: Int): Int {
+    require(presentationStage in 0..2)
+    require(manualZoomStep in 0..3)
+    return maxOf(presentationStage, manualZoomStep)
+}
 
 /**
  * Optional raised ayah-number medallions. Positions come from QVP's canonical ayah-mark
