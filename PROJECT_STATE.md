@@ -1016,3 +1016,9 @@
 - This is a presentation-only correction; navigation still opens the existing AppearanceSheet and all settings repositories/callbacks remain unchanged.
 - Commit: `2af497e4d382363573a6c6bf5918bc073599bcd2`.
 - Exact-main CI has not yet reported a run for this commit; do not treat it as compiled/tested. No APK or emulator.
+
+## Appearance route return behavior — 2027-01-01
+- Added an explicit one-shot return route when Appearance Studio is opened from Settings: closing, cancelling, or successfully applying the home-appearance draft returns to the Settings dialog instead of leaving the user at the underlying screen.
+- Appearance opened from the adhkar tools menu remains a standalone entry and does not unexpectedly open Settings on close.
+- The existing apply/cancel image cleanup, draft reset, and canonical `AppSettings` persistence callbacks are preserved.
+- Code commit: `32710e2d5052257cfd15796f5f05df089f7aac2b`. Exact-main CI has not reported a run; compilation/tests remain unverified. No APK or emulator.
