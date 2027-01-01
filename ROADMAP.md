@@ -28,6 +28,7 @@
 - [x] Verify Build 49 on exact main: unit tests, Android test compilation, Kotlin compilation, lint, signing-key check, APK identity/version/certificate check.
 - [x] Produce update-compatible Build 49 APK artifact: `azkar-debug-apk-9147`.
 - [ ] Replace the active SettingsDialog/AppearanceSheet UI with the complete Emerald Sanctuary settings hub, preserving every current setting and action.
+- [ ] Settings hub parity gate: preserve all eight current SettingsDialog sections (`general`, `day`, `experience`, `prayer`, `sources`, `quran`, `groups`, `items`) and the full separate AppearanceSheet controls before replacing either surface; do not adopt the supplied five-category reduced model.
 - [ ] Audit every app and widget icon consumer; route active consumers through the semantic catalog and ensure the selected style resolves to genuinely distinct assets where specified.
 - [ ] Add complete settings backup/import round-trip and malformed-input coverage.
 - [ ] Design and test lossless persistence migration before changing the active settings repository.
