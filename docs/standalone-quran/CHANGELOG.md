@@ -502,3 +502,9 @@
 - Read the official ONNX audit artifact and confirmed the model expects raw float audio shaped `[batch,time]`, length `[batch]`, and emits 1,025-class log probabilities. The app's current tensor contract matches; do not change it as a speculative fix.
 - Verified the published 4,422,521-byte ARM64 ONNX Runtime v1.28.0 AAR and its exact SHA-256 against the Gradle pin. A subsequent release update attempt was blocked by GitHub integration permissions; the existing published, pinned artifact is verified and unchanged.
 - Physical ARM64/HarmonyOS session creation and inference remain the required acceptance test. No APK or emulator run.
+
+## 2027-01-01 — Pass 111: readable presentation zoom
+- Expanded and Focus now move to progressively larger QVP reflow steps instead of changing only line spacing; Natural keeps the printed-page size.
+- Manual zoom remains authoritative when it is above the presentation stage's minimum.
+- Pinch gestures now switch presentation stages at their current baseline and hand off to native QVP zoom when the page is already zoomed beyond it.
+- Added unit tests for the stage-to-zoom policy. Exact-head CI pending; no APK or emulator run.
