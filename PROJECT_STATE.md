@@ -987,3 +987,9 @@
 - Confirmed `QuranReaderScreen` accepts `IconStyleOption`, resolves the Mushaf hero glyph through `AzkarIconTokens.QURAN_MUSHAF`, and receives the persisted `appSettings.iconStyle` at its `MainActivity` call site.
 - Stable signing verification, emulator instrumentation, and APK assembly were skipped by workflow configuration. No APK or emulator was used.
 - Next: continue migrating remaining genuine product-level icon consumers to the canonical catalog; retain contextual Material action icons and avoid duplicate catalogs.
+
+## Settings hub parity audit — 2027-01-01
+- Current `SettingsDialog` has eight live sections: `general`, `day`, `experience`, `prayer`, `sources`, `quran`, `groups`, and `items`; `AppearanceSheet` is a separate active surface with theme, typography, icon style, glass, home-card, image, accessibility, and reset controls.
+- `AppSettings` already persists appearance mode, global icon style, theme and palette customizations, time format, accessibility/typography, repetition defaults, completion behavior, focus-screen behavior, and home appearance. `SharedPreferencesSettingsRepository` remains the persistence boundary.
+- The supplied five-category sample UI is not a replacement: it omits current live sections and many persisted controls. Any new hub must preserve all eight sections and the full AppearanceSheet feature set, plus the separate experience/settings repositories and operational-day settings.
+- No new settings model/store, widget settings channel, or migration was added. This is a parity audit only; implementation must be staged behind feature-parity and regression tests before retiring current surfaces.
