@@ -508,3 +508,10 @@
 - Manual zoom remains authoritative when it is above the presentation stage's minimum.
 - Pinch gestures now switch presentation stages at their current baseline and hand off to native QVP zoom when the page is already zoomed beyond it.
 - Added unit tests for the stage-to-zoom policy. Exact-head CI pending; no APK or emulator run.
+
+
+## 2027-01-01 — Pass 112: QVP word accessibility
+- Added Android virtual accessibility descendants for visible QVP words using the pinned engine's Arabic word labels and live hit areas.
+- Accessibility activation reuses the existing word-tap callback; no duplicate Quran text layer or alternate renderer was introduced.
+- Added the AndroidX customview dependency and connected accessibility invalidation to reader layout and zoom changes.
+- TalkBack behavior remains pending physical-device acceptance. No APK or emulator run.
