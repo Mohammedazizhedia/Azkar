@@ -29,6 +29,7 @@ import ai.bfb.azkar.domain.experience.HiddenAdhkarRestorationPolicy
 import ai.bfb.azkar.domain.experience.BubbleDhikrCandidate
 import ai.bfb.azkar.domain.experience.BubbleDhikrSelector
 import ai.bfb.azkar.domain.settings.AppSettings
+import ai.bfb.azkar.settings.SettingsFlowPolicy
 import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
 import ai.bfb.azkar.domain.settings.IconStyleOption
@@ -673,7 +674,7 @@ private fun AzkarApp(
             val requestGeneration = homeImageImportGeneration
             homeImageImportScope.launch {
                 val imported = withContext(Dispatchers.IO) { uris.mapNotNull { importHomeBackgroundImage(context.applicationContext, it) } }
-                if (requestGeneration != homeImageImportGeneration || !showSettings) {
+                if (!SettingsFlowPolicy.shouldAcceptHomeImageImport(requestGeneration, homeImageImportGeneration, showSettings)) {
                     imported.forEach { deleteHomeBackgroundImage(context, it) }
                     return@launch
                 }
@@ -6565,7 +6566,7 @@ private fun SettingsDialog(
     onDismiss: () -> Unit
 ) {
     var globalText by remember(globalTarget) { mutableStateOf(globalTarget.toString()) }
-    var selectedSection by remember(initialSection) { mutableStateOf(initialSection) }
+    var selectedSection by remember(initialSection) { mutableStateOf(SettingsFlowPolicy.normalizeDestination(initialSection)) }
     var dashboardGroupOrderMenuId by remember { mutableStateOf<String?>(null) }
     var itemSearch by remember { mutableStateOf("") }
     val context = LocalContext.current
