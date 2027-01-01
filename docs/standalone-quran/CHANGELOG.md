@@ -524,3 +524,11 @@
 
 
 - Topic search now includes tags; topic detail supports unlinking individual ayah references and scrolling long link lists.
+
+
+## 2027-01-01 — Pass 114: Compose compile correction
+- Removed the invalid explicit `androidx.compose.foundation.layout.weight` import from the topic detail dialog. The `Modifier.weight` call is valid inside the Row scope without that import.
+- Pass 113 CI failed only at this Kotlin compilation point after the previous accessibility reference errors were repaired.
+- Exact-head no-APK CI requested after this correction; no APK or emulator run.
+
+[verify] ci(quran): verify pass 114 Compose compile correction and center audit on exact HEAD; no APK or emulator.
