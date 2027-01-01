@@ -1238,3 +1238,11 @@
 - Fixed on `main` in `6058e00` by moving the existing remembered state declaration above the callback; no duplicate state or behavior change.
 - Re-running the verification workflow on this exact source revision. APK and emulator remain disabled.
 - Gate status: pending CI result.
+
+
+## Unified Settings verification closeout — 2027-01-01
+- [x] Verify the in-dialog Appearance Studio integration on exact `main` commit `73e24488ae718cf74c6a6037f294a4346d9541c8`.
+- [x] GitHub Actions run `53119790346` passed unit tests, Android test compilation, Kotlin compilation, lint, icon asset verification, and Quran Tajweed payload verification.
+- [x] Keep APK assembly, signing-key verification, and emulator instrumentation skipped for this verification-only slice.
+- [ ] Add focused regression coverage for Settings destination routing and Home Appearance draft/image-import lifecycle; no dedicated test currently exists in the top-level settings test inventory.
+- [ ] Continue parity integration of remaining settings owners while preserving their current repositories and persistence semantics.
