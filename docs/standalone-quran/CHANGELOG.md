@@ -532,3 +532,4 @@
 - Exact-head no-APK CI requested after this correction; no APK or emulator run.
 
 [verify] ci(quran): verify pass 114 Compose compile correction and center audit on exact HEAD; no APK or emulator.
+- Verification trigger is attached to the commit title so the no-APK workflow does not skip this exact-head check.
