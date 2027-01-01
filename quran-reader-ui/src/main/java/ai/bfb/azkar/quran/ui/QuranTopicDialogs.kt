@@ -5,6 +5,9 @@ import ai.bfb.azkar.domain.quran.QuranTopic
 import ai.bfb.azkar.domain.quran.QuranTopicAyahLink
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -17,6 +20,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -98,19 +105,30 @@ fun QuranTopicDetailDialog(
     onDismiss: () -> Unit,
     onAddAyah: () -> Unit,
     onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onRemoveAyah: (QuranAyahReference) -> Unit = {}
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(topic.title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
                 Text(topic.description)
                 Text("المصدر: ${topic.sourceName} • ${topic.edition}", fontSize = 11.sp)
                 Text(topic.sourceUrl, fontSize = 10.sp)
                 Text("مواضع الآيات: ${links.size}", fontSize = 12.sp)
                 links.forEach { link ->
-                    Text("سورة ${link.reference.surah} • آية ${link.reference.ayah}${link.relation.takeIf(String::isNotBlank)?.let { " — $it" }.orEmpty()}")
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Text(
+                            "سورة ${link.reference.surah} • آية ${link.reference.ayah}${link.relation.takeIf(String::isNotBlank)?.let { " — $it" }.orEmpty()}",
+                            modifier = Modifier.weight(1f),
+                            fontSize = 11.sp
+                        )
+                        TextButton(onClick = { onRemoveAyah(link.reference) }) { Text("فك الربط") }
+                    }
                 }
                 if (links.isEmpty()) Text("لم تُربط آيات بهذا الموضوع بعد.")
             }
