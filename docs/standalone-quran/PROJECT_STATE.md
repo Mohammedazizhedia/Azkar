@@ -679,3 +679,10 @@
 - A later rebuild produced a different deterministic-package digest and could not update the existing release because the GitHub integration lacked release-update permission; the already published AAR remains the exact verified AAR pinned by the app. No dependency pin was changed.
 - Remaining Tasmee gate: actual session creation and inference on a supported ARM64 device, especially Huawei HarmonyOS. Do not claim the reported issue fixed until that test passes.
 - No APK, emulator, merge to `main`, or signing-key migration.
+
+## Pass 111 — presentation zoom stages (2027-01-01)
+- Expanded and Focus now raise the minimum QVP stepped zoom to stage 1 and stage 2 respectively; Natural remains at the printed-page step.
+- A manually selected zoom step above the presentation floor is preserved rather than reduced.
+- Pinch stage switching now recognizes the active presentation baseline, so pinch-in returns Focus → Expanded → Natural and pinch-out advances in the opposite direction; pinches above the selected baseline remain native QVP zoom.
+- Added focused unit tests for stage floors, manual-zoom precedence and invalid values.
+- Exact-head no-APK CI is pending. No APK, emulator, merge to main or device acceptance is claimed.
