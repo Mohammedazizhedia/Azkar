@@ -521,3 +521,6 @@
 - Replaced all stale `invalidateWordAccessibility()` calls with the host-level virtual-word accessibility bridge refresh; these were the exact five Kotlin unresolved-reference errors reported by Pass 112 CI.
 - Audited all 16 center routes and documented the implemented foundations and remaining closure tasks.
 - No APK, emulator or merge to main.
+
+
+- Topic search now includes tags; topic detail supports unlinking individual ayah references and scrolling long link lists.
