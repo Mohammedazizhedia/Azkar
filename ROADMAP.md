@@ -1194,3 +1194,6 @@
 - [x] Preserve image import cleanup and home-appearance draft apply/cancel behavior.
 - [ ] Full in-dialog Appearance Studio content integration and control-parity regression coverage remain open.
 - [ ] Exact-main CI verification for code commit `32710e2d5052257cfd15796f5f05df089f7aac2b` remains pending. No APK or emulator.
+
+- [x] Place the route-close helper after the Settings visibility state it updates; source-order verified in commit `81c42e61ff59d16fc372e3e4f86330692a5e1dee`.
+- [ ] Exact-main CI for the route-continuity change and source-order correction remains pending.
