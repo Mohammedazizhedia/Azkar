@@ -23,6 +23,41 @@ class SettingsFlowPolicyTest {
     }
 
     @Test
+    fun imageImportKeepsNewestTwelveAndRejectsOnlyUnusedNewImports() {
+        val plan = SettingsFlowPolicy.planHomeImageImport(
+            existingUris = (1..11).map { "old-$it" },
+            importedUris = listOf("new-a", "new-b", "new-c")
+        )
+        assertEquals(12, plan.retainedUris.size)
+        assertEquals(listOf("old-11", "new-a", "new-b", "new-c"), plan.retainedUris.takeLast(4))
+        assertTrue(plan.rejectedImportedUris.isEmpty())
+        assertEquals("new-c", plan.selectedUri)
+    }
+
+    @Test
+    fun imageImportRejectsOnlyNewImagesTrimmedByLimit() {
+        val plan = SettingsFlowPolicy.planHomeImageImport(
+            existingUris = (1..12).map { "old-$it" },
+            importedUris = listOf("new-a", "new-b")
+        )
+        assertEquals((2..12).map { "old-$it" } + "new-a" + "new-b", plan.retainedUris)
+        assertEquals(setOf("old-1"), plan.rejectedImportedUris.intersect(setOf("old-1")))
+        assertEquals("new-b", plan.selectedUri)
+    }
+
+    @Test
+    fun applyDeletesRemovedPersistedAndUnselectedPendingImagesOnly() {
+        assertEquals(
+            setOf("old-removed", "pending-unused"),
+            SettingsFlowPolicy.homeImageUrisToDeleteAfterApply(
+                previousUris = setOf("old-kept", "old-removed"),
+                nextUris = setOf("old-kept", "pending-kept"),
+                pendingUris = setOf("pending-kept", "pending-unused")
+            )
+        )
+    }
+
+    @Test
     fun acceptsImageImportOnlyForCurrentOpenSettingsSession() {
         assertTrue(SettingsFlowPolicy.shouldAcceptHomeImageImport(4, 4, true))
         assertFalse(SettingsFlowPolicy.shouldAcceptHomeImageImport(3, 4, true))
