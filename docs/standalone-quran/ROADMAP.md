@@ -780,3 +780,6 @@ No APK, emulator, or device acceptance is part of this pass.
 ### Closed-scope rule
 - Do not create parallel centers or duplicate repositories. Extend the existing standalone routes, shared domain models and host-owned services.
 - No APK, emulator, branch change or merge to main until separately authorized.
+
+
+- [x] Topics: include tags in center search and allow removing an individual ayah link while retaining the topic and its other links.
