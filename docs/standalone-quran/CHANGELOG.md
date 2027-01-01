@@ -515,3 +515,9 @@
 - Accessibility activation reuses the existing word-tap callback; no duplicate Quran text layer or alternate renderer was introduced.
 - Added the AndroidX customview dependency and connected accessibility invalidation to reader layout and zoom changes.
 - TalkBack behavior remains pending physical-device acceptance. No APK or emulator run.
+
+
+## 2027-01-01 — Pass 113: center audit and accessibility compile repair
+- Replaced all stale `invalidateWordAccessibility()` calls with the host-level virtual-word accessibility bridge refresh; these were the exact five Kotlin unresolved-reference errors reported by Pass 112 CI.
+- Audited all 16 center routes and documented the implemented foundations and remaining closure tasks.
+- No APK, emulator or merge to main.
