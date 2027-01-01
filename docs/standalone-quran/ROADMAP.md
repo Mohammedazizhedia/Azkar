@@ -712,3 +712,13 @@ No APK, emulator, or device acceptance is part of this pass.
 - [ ] Tasmee remains source-integrated but not device-accepted. Validate model/session compatibility and inference on supported ARM64 hardware before claiming the reported ONNX issue is fixed.
 - [ ] Recover the original Quran Build 41 keystore or obtain explicit approval for one-time signing migration before APK packaging.
 - No branch change, no merge to `main`, no APK and no emulator.
+
+
+## Pass 109 — reader gesture and page lifecycle
+- [x] Correct pinch direction: pinch-out expands the presentation; pinch-in returns.
+- [x] Preserve QVP native pinch zoom when presentation-stage changes are already at their boundaries.
+- [x] Prevent page-data reloads for presentation, zoom, paper and marker-only changes; retain reloads for Tajweed/ornament asset toggles.
+- [ ] Run exact-head Kotlin tests, Android test compilation, Kotlin compilation, lint and Quran package/content checks.
+- [ ] Validate presentation pinch and native zoom behavior on Huawei MatePad; source review is not device acceptance.
+- [ ] Keep Tasmee ONNX inference/device compatibility and original signing-key recovery as separate open gates.
+- No APK, emulator, or merge to `main`.
