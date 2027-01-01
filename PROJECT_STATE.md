@@ -1022,3 +1022,5 @@
 - Appearance opened from the adhkar tools menu remains a standalone entry and does not unexpectedly open Settings on close.
 - The existing apply/cancel image cleanup, draft reset, and canonical `AppSettings` persistence callbacks are preserved.
 - Code commit: `32710e2d5052257cfd15796f5f05df089f7aac2b`. Exact-main CI has not reported a run; compilation/tests remain unverified. No APK or emulator.
+
+- Follow-up source-order correction: `closeAppearanceRoute()` is declared after the `showSettings` state it updates (`81c42e61ff59d16fc372e3e4f86330692a5e1dee`). The latest source was re-fetched and the declaration order verified. CI for this follow-up has not yet reported a run.
