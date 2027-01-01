@@ -146,7 +146,7 @@ fun QuranWsPageSurface(
     val tajweedStyleHandles = remember(page) { mutableStateOf(emptyList<Int>()) }
     val difficultWordStyleHandles = remember(page) { mutableStateOf(emptyList<Int>()) }
     val selectedAyahStyleHandles = remember(page) { mutableStateOf(emptyList<Int>()) }
-    val viewRef = remember { mutableStateOf<QvpPageView?>(null) }
+    val viewRef = remember { mutableStateOf<QuranWsAccessiblePageView?>(null) }
     val markerOverlayRef = remember { mutableStateOf<AyahMarker3dOverlay?>(null) }
     val latestMarker3dEnabled = rememberUpdatedState(ayahMarker3dEnabled)
     val latestMarker3dDepth = rememberUpdatedState(ayahMarker3dDepth)
@@ -184,7 +184,7 @@ fun QuranWsPageSurface(
             FrameLayout(context).apply {
                 setBackgroundColor(paperColorArgb)
                 runCatching {
-                    QvpPageView(context).also { view ->
+                    QuranWsAccessiblePageView(context).also { view ->
                         viewRef.value = view
                         view.paperColor = paperColorArgb
                         view.surahFrames = showNativeSurahFrames
@@ -253,6 +253,7 @@ fun QuranWsPageSurface(
                             }
                             presentationScaleDetector.onTouchEvent(event)
                             markerOverlayRef.value?.invalidate()
+                            view.invalidateWordAccessibility()
                             when (event.actionMasked) {
                                 android.view.MotionEvent.ACTION_DOWN -> {
                                     touchStartX = event.x
@@ -304,6 +305,7 @@ fun QuranWsPageSurface(
                                 view.requestLayout()
                                 view.postInvalidateOnAnimation()
                                 markerOverlayRef.value?.invalidate()
+                                view.invalidateWordAccessibility()
                             }
                         }
                         // QVP may receive its page before AndroidView is attached.
@@ -320,11 +322,13 @@ fun QuranWsPageSurface(
                                 } else if (view.zoomSteps.isNotEmpty()) {
                                     val targetStep = latestRequestedZoomStep.value.coerceIn(0, view.zoomSteps.size)
                                     view.zoomToStep(targetStep)
+                                    view.invalidateWordAccessibility()
                                     appliedZoomStep = targetStep
                                 }
                             }
                             view.invalidate()
                             markerOverlayRef.value?.invalidate()
+                            view.invalidateWordAccessibility()
                         }
                     }
                 }.onFailure {
@@ -364,6 +368,7 @@ fun QuranWsPageSurface(
                         appliedZoomStep = Int.MIN_VALUE
                     }
                     view.requestLayout()
+                    view.invalidateWordAccessibility()
                     if (appliedZoomStep != requestedZoomStep) {
                         view.post {
                             if (view.page === page &&
@@ -377,6 +382,7 @@ fun QuranWsPageSurface(
                                 } else if (view.zoomSteps.isNotEmpty()) {
                                     val targetStep = latestRequestedZoomStep.value.coerceIn(0, view.zoomSteps.size)
                                     view.zoomToStep(targetStep)
+                                    view.invalidateWordAccessibility()
                                     appliedZoomStep = targetStep
                                 }
                             }
