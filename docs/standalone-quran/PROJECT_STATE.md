@@ -660,3 +660,12 @@
 - Emulator instrumentation and APK packaging were skipped. This confirms source/build health only; it does not prove ONNX inference, Mushaf viewport fit, gestures, or content rendering on a physical device.
 - Functional review resumed from the existing Tasmee ONNX runner and package contract; no duplicate runtime or model path was introduced.
 - Signing gate remains open: the original Quran Build 41 private keystore is not configured/recovered. Do not build an update-compatible APK until it is recovered or the user explicitly approves a one-time signing-key migration.
+
+
+## Pass 109 — reader gesture and reload-path correction (2027-01-01)
+- Corrected pinch direction at the fitted QVP page: pinch-out advances the existing presentation stage and pinch-in returns one stage.
+- At either presentation boundary, the gesture is handed back to QVP native zoom instead of being consumed as a no-op.
+- Narrowed the reader-page reload effect to the two optional data layers that actually require bytes to be re-read: Tajweed scheme and QVO ornaments. Presentation stage, zoom, paper and marker changes update the existing QVP view without discarding the loaded page.
+- Corrected the adjacent settings comment to reflect the new effect keys.
+- The first push was skipped by CI because its commit message did not include the repository's required `[verify]` marker; this pass explicitly requests exact-head no-APK verification.
+- No APK, emulator, merge to `main`, or physical-device acceptance is claimed.
