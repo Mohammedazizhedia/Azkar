@@ -1085,3 +1085,8 @@
 - Wired MainActivity's existing import and apply paths to the pure policy; persistence remains in the existing AppSettings/settingsRepository flow.
 - Regression tests cover nine settings destinations, invalid fallback, stale/closed-session import rejection, 12-image retention, trimming, and apply cleanup.
 - Code head: `5d230813bda8cbe5ec93c41d94122ba1c98c95f6`. CI run 9380 is pending; no test success is claimed yet.
+
+## Latest implementation update — 2027-01-01
+- Settings image-import compile issue fixed in `MainActivity.kt`; CI for the first corrected commit was subsequently superseded while verification was running.
+- Follow-app widget refresh is now requested after successful global appearance persistence and successful home-appearance apply, using the existing `WidgetRefreshWorker`.
+- The current verification run must complete before treating Kotlin compilation, tests, or lint as passed. No APK was produced.
