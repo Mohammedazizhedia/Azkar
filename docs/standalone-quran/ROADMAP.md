@@ -785,3 +785,7 @@ No APK, emulator, or device acceptance is part of this pass.
 - [x] Topics: include tags in center search and allow removing an individual ayah link while retaining the topic and its other links.
 
 - [x] Topics: fix the Compose `Modifier.weight` import compile error found by Pass 113 exact-head CI; re-run CI before closing the slice.
+
+- [x] Hifz single-ayah screen: wire progressive, full-ayah, and selected-word mask modes to the persisted session.
+- [ ] Hifz multi-ayah: implement PAGE and SURAH mask sessions with page/surah reference resolution and session-wide progress.
+- [ ] Hifz UI acceptance: verify mode switching, reset/reveal, process-death restoration and TalkBack labels on physical devices.
