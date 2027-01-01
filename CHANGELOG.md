@@ -819,3 +819,8 @@
 - Expanded the canonical icon registry to 26 stable semantic IDs, adding Favorites, Tasbih, and Qibla with line, filled, and subtle-3D temporary artwork.
 - Connected the new IDs to the existing home semantic-icon renderer and replaced a raw morning icon ID with its token constant.
 - Updated catalog regression tests and the icon-pack index. Exact-head CI is pending; no APK built.
+
+### Verification — 2027-01-01
+- Re-run full Kotlin compilation, unit tests, Android test compilation, and lint against the current `main` head after the settings import fix and follow-app widget refresh integration.
+- Widget refresh is requested only after successful settings persistence; independent widget themes remain opt-out and retain per-widget configuration.
+- No APK is requested or produced by this verification commit.
