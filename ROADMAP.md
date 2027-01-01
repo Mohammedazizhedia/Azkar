@@ -1,3 +1,11 @@
+## Settings hub parity audit — 2027-01-01
+- [x] Inspect exact current `SettingsDialog`, `AppearanceSheet`, `AppSettings`, and `SharedPreferencesSettingsRepository` on `main`.
+- [x] Inventory all eight active settings sections and the complete appearance/home/typography/theme/icon/glass/accessibility controls before UI replacement.
+- [x] Confirm the canonical settings contract is intentionally partial and other settings remain owned by their existing repositories/preferences; preserve these owners and their persistence semantics.
+- [ ] Design the unified navigation shell around the existing settings owners without changing storage or dropping features.
+- [ ] Add parity/source regression coverage for all eight sections, AppearanceSheet controls, save/apply/reset behavior, and settings entry-point navigation.
+- [ ] Only after parity tests pass, migrate users to the unified shell and retire old surfaces. Exact-main verification required; no APK or emulator.
+
 ## Mushaf semantic icon integration — 2027-01-01
 - [x] Replace the Mushaf identity/hero book glyph with the stable `QURAN_MUSHAF` semantic token.
 - [x] Pass the existing persisted global `AppSettings.iconStyle` into the reader; line, filled, and subtle-3D artwork now follow the app-wide icon preference.
