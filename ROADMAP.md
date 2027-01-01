@@ -1206,3 +1206,13 @@
 - [ ] Host that same content surface inside SettingsDialog and retain the standalone direct-entry wrapper.
 - [ ] Add regression coverage for theme/font/icon/glass/home-card edits, image import/apply/cancel cleanup, reset, and returning to the correct Settings section.
 - [ ] Run exact-head Kotlin/unit/Android-test-compilation/lint CI successfully before marking the integration complete. No APK or emulator.
+
+
+## Closed slice: embed Appearance Studio in Settings — 2027-01-01
+- [x] Reuse the current Appearance Studio content in both embedded and standalone presentation modes.
+- [x] Render the Appearance section inside SettingsDialog without navigating to a separate sheet.
+- [x] Preserve existing AppSettings persistence, HomeAppearance draft/apply/cancel, image import cleanup, reset confirmation, and standalone direct entry.
+- [x] Remove the obsolete SettingsDialog navigation callback after the in-place section became authoritative.
+- [ ] Verify Kotlin compilation, unit tests, Android test compilation, and lint on the exact main head; workflow evidence is not yet available.
+- [ ] Follow-up regression review: confirm all appearance section shortcuts select the in-dialog section and that home image cancellation cleans pending imports.
+- APK and emulator remain out of scope.
