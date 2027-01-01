@@ -1010,3 +1010,9 @@
 - `AppSettings` already persists appearance mode, global icon style, theme and palette customizations, time format, accessibility/typography, repetition defaults, completion behavior, focus-screen behavior, and home appearance. `SharedPreferencesSettingsRepository` remains the persistence boundary.
 - The supplied five-category sample UI is not a replacement: it omits current live sections and many persisted controls. Any new hub must preserve all eight sections and the full AppearanceSheet feature set, plus the separate experience/settings repositories and operational-day settings.
 - No new settings model/store, widget settings channel, or migration was added. This is a parity audit only; implementation must be staged behind feature-parity and regression tests before retiring current surfaces.
+
+## Settings navigation icon follow-up — 2027-01-01
+- Added the dedicated `SETTINGS_APPEARANCE` semantic icon mapping to the Appearance Studio entry in the existing settings section grid.
+- This is a presentation-only correction; navigation still opens the existing AppearanceSheet and all settings repositories/callbacks remain unchanged.
+- Commit: `2af497e4d382363573a6c6bf5918bc073599bcd2`.
+- Exact-main CI has not yet reported a run for this commit; do not treat it as compiled/tested. No APK or emulator.
