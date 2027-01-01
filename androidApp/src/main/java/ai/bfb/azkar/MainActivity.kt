@@ -686,7 +686,7 @@ private fun AzkarApp(
                         backgroundImageUris = importPlan.retainedUris,
                         selectedBackgroundImageUri = importPlan.selectedUri.orEmpty()
                     )
-                    homeImageImportStatus = if (imported.size < uris.size) "تمت إضافة الصور المتاحة؛ تعذر استيراد بعض الصور أو تجاوزت الحد." else "أصبحت المكتبة تحتوي على ${merged.size} صور."
+                    homeImageImportStatus = if (imported.size < uris.size) "تمت إضافة الصور المتاحة؛ تعذر استيراد بعض الصور أو تجاوزت الحد." else "أصبحت المكتبة تحتوي على ${importPlan.retainedUris.size} صور."
                 } else homeImageImportStatus = "تعذر استيراد الصور. جرّب صورًا أصغر من 20 ميجابايت."
             }
         }
