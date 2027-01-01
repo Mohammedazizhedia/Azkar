@@ -1047,3 +1047,9 @@
 - [x] Confirm Apply persists the draft before replacing live AppSettings, then removes superseded and unselected imported image files; failed saves retain the draft for retry.
 - [x] Confirm reset confirmation and all existing Appearance Studio controls remain shared in embedded and standalone modes.
 - [ ] Exact-head verification required: Kotlin compilation, unit tests, Android test compilation, and lint. No APK and no emulator.
+
+## Appearance Studio compile gate — 2027-01-01
+- CI run `53101235862` exposed one Kotlin compile error: the image-picker callback referenced `showSettings` before its declaration.
+- Fixed on `main` in `6058e00` by moving the existing remembered state declaration above the callback; no duplicate state or behavior change.
+- Re-running the verification workflow on this exact source revision. APK and emulator remain disabled.
+- Gate status: pending CI result.
