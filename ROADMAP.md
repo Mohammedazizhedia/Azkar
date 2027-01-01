@@ -1256,3 +1256,10 @@
 - Verification trigger: `[verify] docs: verify settings regression guard`.
 - [ ] Add coverage for complete Home appearance draft apply/cancel and temporary-file cleanup; current tests cover the async acceptance guard only.
 - [ ] Continue settings-owner parity integration without creating a second persistence store.
+
+## Home appearance image lifecycle guard — 2027-01-01
+- [x] Extract pure image import retention and apply-cleanup policy.
+- [x] Wire the existing MainActivity image import/apply flows to that policy without adding a store.
+- [x] Add regression tests for newest-12 retention, trimmed-import cleanup, persisted-image removal, and pending-image retention.
+- [ ] Confirm CI run 9380 for code head `5d230813bda8cbe5ec93c41d94122ba1c98c95f6`.
+- [ ] Add UI-level coverage for apply/cancel interaction and verify Android document-picker behavior on device.
