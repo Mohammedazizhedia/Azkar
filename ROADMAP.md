@@ -2,7 +2,7 @@
 - [x] Replace the Mushaf identity/hero book glyph with the stable `QURAN_MUSHAF` semantic token.
 - [x] Pass the existing persisted global `AppSettings.iconStyle` into the reader; line, filled, and subtle-3D artwork now follow the app-wide icon preference.
 - [x] Keep contextual reader controls (menu, paging, play/stop, download, search, share, back) as action icons rather than creating redundant semantic tokens.
-- [ ] Verify latest main Kotlin compilation, unit tests, Android test compilation, and lint. APK and emulator remain disabled.
+- [x] Verify exact main commit `65ff6c272cd7bff0f5f6833c88d7d309d0577c7c`: Kotlin compilation, unit tests, Android test compilation, and lint passed in Actions run `53052395319`. APK and emulator remained skipped.
 
 ## Icon system follow-up — 2027-01-01
 - [x] Keep settings navigation on stable semantic tokens; no raw icon-ID strings in its section mapping.
