@@ -713,3 +713,11 @@
 - Pass 113 exact-head CI exposed one remaining compile error in `QuranTopicDialogs.kt`: an invalid explicit import of the internal `RowColumnParentData.weight` property. Removed that import; `Modifier.weight` resolves through the Compose layout scope receiver.
 - No functional behavior or storage schema changed. Topic tag search and per-ayah unlink remain intact.
 - Exact-head no-APK CI is required again. No APK, emulator, device test or merge to `main`.
+
+
+## Pass 115 — Hifz single-ayah mask modes
+- Activated three modes in the existing Hifz practice screen: progressive word reveal, full-ayah hide/reveal, and selected-word hide/reveal.
+- Mode changes initialize a safe mask for the active ayah and persist the selected mode plus word-mask state through the existing session callback. No new storage or alternate screen was introduced.
+- Added serialization coverage across all `QuranMaskMode` enum values.
+- PAGE and SURAH enum values remain reserved for multi-ayah sessions; this pass does not claim those flows are implemented.
+- Exact-head CI required. No APK, emulator or merge to `main`.
