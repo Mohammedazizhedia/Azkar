@@ -662,20 +662,18 @@ private fun AzkarApp(
     var showCompletedDhikr by remember { mutableStateOf(prefs.getBoolean("show_completed_dhikr", false)) }
     var dailyPlanRemindersEnabled by remember { mutableStateOf(prefs.getBoolean("daily_plan_reminders_enabled", true)) }
     var missedDhikrRemindersEnabled by remember { mutableStateOf(prefs.getBoolean("missed_dhikr_reminders_enabled", false)) }
-    var showAppearance by remember { mutableStateOf(false) }
-    var returnToSettingsAfterAppearance by remember { mutableStateOf(false) }
-    var homeAppearanceDraft by remember(showAppearance) { mutableStateOf(appSettings.homeAppearance) }
+    var showSettings by remember { mutableStateOf(false) }
+    var homeAppearanceDraft by remember(showSettings) { mutableStateOf(appSettings.homeAppearance) }
     var homeImageImportStatus by remember { mutableStateOf<String?>(null) }
     var homeImageImportGeneration by remember { mutableIntStateOf(0) }
     var homePendingImportedImages by remember { mutableStateOf<Set<String>>(emptySet()) }
     val homeImageImportScope = rememberCoroutineScope()
-    var showSettings by remember { mutableStateOf(false) }
     val homeImagePickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) {
             val requestGeneration = homeImageImportGeneration
             homeImageImportScope.launch {
                 val imported = withContext(Dispatchers.IO) { uris.mapNotNull { importHomeBackgroundImage(context.applicationContext, it) } }
-                if (requestGeneration != homeImageImportGeneration || !(showAppearance || showSettings)) {
+                if (requestGeneration != homeImageImportGeneration || !showSettings) {
                     imported.forEach { deleteHomeBackgroundImage(context, it) }
                     return@launch
                 }
@@ -696,11 +694,6 @@ private fun AzkarApp(
         homePendingImportedImages.forEach { deleteHomeBackgroundImage(context, it) }
         homePendingImportedImages = emptySet()
         homeAppearanceDraft = appSettings.homeAppearance
-    }
-    fun closeAppearanceRoute() {
-        showAppearance = false
-        if (returnToSettingsAfterAppearance) showSettings = true
-        returnToSettingsAfterAppearance = false
     }
     var settingsInitialSection by remember { mutableStateOf("general") }
     val openPlanFromNotification = openDailyPlan
@@ -1652,7 +1645,7 @@ private fun AzkarApp(
     }
     val isAdhkarExperienceRoute = !showHomeDashboard && !showPrayerDashboard && !showQuranReader &&
         !showSettings && !showWidgetStudio && !showContentManagement && !showDailyEncyclopediaManager && !showAzkarManagementCenter && !showHijriOccasions && !showIjtihadiCountRules && !showDailyPlanV2 &&
-        !showAppearance && !showFocusMode
+        !showFocusMode
     LaunchedEffect(isAdhkarExperienceRoute, showHomeDashboard, showPrayerDashboard, showQuranReader, showAzkarManagementCenter, showHijriOccasions, showIjtihadiCountRules) {
         if (!isAdhkarExperienceRoute) {
             if (showSettings) drawerState.snapTo(DrawerValue.Closed) else drawerState.close()
@@ -2928,7 +2921,12 @@ private fun AzkarApp(
                             DropdownMenuItem(
                                 text = { Text("تخصيص المظهر") },
                                 leadingIcon = { Icon(Icons.Default.Palette, contentDescription = null) },
-                                onClick = { showDhikrToolsMenu = false; returnToSettingsAfterAppearance = false; showAppearance = true }
+                                onClick = {
+                                    showDhikrToolsMenu = false
+                                    settingsInitialSection = "appearance"
+                                    homeAppearanceDraft = appSettings.homeAppearance
+                                    showSettings = true
+                                }
                             )
                             DropdownMenuItem(
                                 text = { Text(if (focusMode) "إنهاء وضع التركيز" else "وضع التركيز") },
@@ -4561,11 +4559,10 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                             homeImageImportGeneration += 1
                             appSettings = nextSettings
                             appSettingsLoadError = null
-                            closeAppearanceRoute()
-                        }
+                         }
                         .onFailure { appSettingsLoadError = it.message ?: "تعذر حفظ إعدادات الصفحة الرئيسية" }
                 },
-                onHomeCancel = { discardPendingHomeAppearanceDraft(); closeAppearanceRoute() },
+                onHomeCancel = { discardPendingHomeAppearanceDraft() },
                 onHomeCardStyle = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(cardStyle = value) },
                 onHomeCardOpacity = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(cardOpacity = value) },
                 onHomeCardRadius = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(cardCornerRadius = value) },
@@ -4675,15 +4672,11 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                     )
                     persistAppSettings(appSettings)
                 },
-                onDismiss = { discardPendingHomeAppearanceDraft(); closeAppearanceRoute() },
+                onDismiss = { discardPendingHomeAppearanceDraft() },
                 embedded = embedded
             )
             }
         }
-        if (showAppearance && !showContentManagement && !showWidgetStudio && !showQuranReader && !showPrayerDashboard) {
-            renderAppearanceStudio(false)
-        }
-
         if (showFocusMode && focusSession != null && !showContentManagement && !showWidgetStudio) {
             val session = focusSession!!
             val sessionItems = if (session.collectionId == "favorites") {
