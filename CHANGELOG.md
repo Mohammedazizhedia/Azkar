@@ -1,3 +1,8 @@
+## Unreleased — Mushaf semantic icon verified
+- Confirmed the Mushaf reader's identity glyph resolves through the canonical `QURAN_MUSHAF` token and follows the persisted global icon style.
+- Exact-main Actions run `53052395319` passed Kotlin compilation, unit tests, Android test compilation, and lint on commit `65ff6c272cd7bff0f5f6833c88d7d309d0577c7c`.
+- APK assembly, signing-key verification, and emulator instrumentation were skipped. No APK or emulator.
+
 ## Unreleased — V13 source icons in Adhkar navigation drawer
 - Exact-main verification trigger for V13 drawer icons and Home semantic-catalog routing; no APK or emulator.
 - Exact-main verification trigger for the category and subgroup drawer integration; no APK or emulator.
