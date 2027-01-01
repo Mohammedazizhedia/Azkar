@@ -146,7 +146,8 @@ fun QuranWsPageSurface(
     val tajweedStyleHandles = remember(page) { mutableStateOf(emptyList<Int>()) }
     val difficultWordStyleHandles = remember(page) { mutableStateOf(emptyList<Int>()) }
     val selectedAyahStyleHandles = remember(page) { mutableStateOf(emptyList<Int>()) }
-    val viewRef = remember { mutableStateOf<QuranWsAccessiblePageView?>(null) }
+    val viewRef = remember { mutableStateOf<QvpPageView?>(null) }
+    val wordAccessibilityRef = remember { mutableStateOf<QuranWsWordAccessibility?>(null) }
     val markerOverlayRef = remember { mutableStateOf<AyahMarker3dOverlay?>(null) }
     val latestMarker3dEnabled = rememberUpdatedState(ayahMarker3dEnabled)
     val latestMarker3dDepth = rememberUpdatedState(ayahMarker3dDepth)
@@ -184,7 +185,8 @@ fun QuranWsPageSurface(
             FrameLayout(context).apply {
                 setBackgroundColor(paperColorArgb)
                 runCatching {
-                    QuranWsAccessiblePageView(context).also { view ->
+                    QvpPageView(context).also { view ->
+                        wordAccessibilityRef.value = QuranWsWordAccessibility(this@apply, view)
                         viewRef.value = view
                         view.paperColor = paperColorArgb
                         view.surahFrames = showNativeSurahFrames
@@ -253,7 +255,7 @@ fun QuranWsPageSurface(
                             }
                             presentationScaleDetector.onTouchEvent(event)
                             markerOverlayRef.value?.invalidate()
-                            view.invalidateWordAccessibility()
+                            wordAccessibilityRef.value?.refresh()
                             when (event.actionMasked) {
                                 android.view.MotionEvent.ACTION_DOWN -> {
                                     touchStartX = event.x
