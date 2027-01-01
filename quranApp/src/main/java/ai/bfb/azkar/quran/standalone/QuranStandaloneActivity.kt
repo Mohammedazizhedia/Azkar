@@ -1054,7 +1054,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                         QuranCenterDestination.TOPICS -> {
                             QuranTopicsCenterScreen(
                                 topics = topics.map { topic ->
-                                    QuranTopicCardState(topic.id, topic.title, topic.description, topicLinkCounts[topic.id] ?: 0, topic.edition)
+                                    QuranTopicCardState(topic.id, topic.title, topic.description, topicLinkCounts[topic.id] ?: 0, topic.edition, topic.tags)
                                 },
                                 onOpenTopic = { id ->
                                     scope.launch {
@@ -1306,6 +1306,14 @@ class QuranStandaloneActivity : ComponentActivity() {
                                 host.studyRepository.deleteTopic(topic.id)
                                 selectedTopic = null
                                 selectedTopicLinks = emptyList()
+                                refreshCenterData()
+                            }
+                        },
+                        onRemoveAyah = { reference ->
+                            scope.launch {
+                                val updated = selectedTopicLinks.filterNot { it.reference == reference }
+                                host.studyRepository.replaceTopicLinks(topic.id, updated)
+                                selectedTopicLinks = updated
                                 refreshCenterData()
                             }
                         }
