@@ -679,12 +679,13 @@ private fun AzkarApp(
                     return@launch
                 }
                 if (imported.isNotEmpty()) {
-                    val candidates = (homeAppearanceDraft.backgroundImageUris + imported).distinct()
-                    val merged = candidates.takeLast(12)
-                    (candidates - merged.toSet()).filter { it in imported }.forEach { deleteHomeBackgroundImage(context, it) }
-                    val selected = imported.last().takeIf { it in merged } ?: merged.last()
-                    homePendingImportedImages = homePendingImportedImages + imported.filter { it in merged }
-                    homeAppearanceDraft = homeAppearanceDraft.copy(backgroundImageUris = merged, selectedBackgroundImageUri = selected)
+                    val importPlan = SettingsFlowPolicy.planHomeImageImport(homeAppearanceDraft.backgroundImageUris, imported)
+                    importPlan.rejectedImportedUris.forEach { deleteHomeBackgroundImage(context, it) }
+                    homePendingImportedImages = homePendingImportedImages + imported.filter { it in importPlan.retainedUris }
+                    homeAppearanceDraft = homeAppearanceDraft.copy(
+                        backgroundImageUris = importPlan.retainedUris,
+                        selectedBackgroundImageUri = importPlan.selectedUri.orEmpty()
+                    )
                     homeImageImportStatus = if (imported.size < uris.size) "تمت إضافة الصور المتاحة؛ تعذر استيراد بعض الصور أو تجاوزت الحد." else "أصبحت المكتبة تحتوي على ${merged.size} صور."
                 } else homeImageImportStatus = "تعذر استيراد الصور. جرّب صورًا أصغر من 20 ميجابايت."
             }
@@ -4554,8 +4555,11 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                     val nextSettings = appSettings.copy(homeAppearance = homeAppearanceDraft)
                     runCatching { settingsRepository.save(nextSettings) }
                         .onSuccess {
-                            (appSettings.homeAppearance.backgroundImageUris - homeAppearanceDraft.backgroundImageUris).forEach { deleteHomeBackgroundImage(context, it) }
-                            (homePendingImportedImages - homeAppearanceDraft.backgroundImageUris.toSet()).forEach { deleteHomeBackgroundImage(context, it) }
+                            SettingsFlowPolicy.homeImageUrisToDeleteAfterApply(
+                                previousUris = appSettings.homeAppearance.backgroundImageUris.toSet(),
+                                nextUris = homeAppearanceDraft.backgroundImageUris.toSet(),
+                                pendingUris = homePendingImportedImages
+                            ).forEach { deleteHomeBackgroundImage(context, it) }
                             homePendingImportedImages = emptySet()
                             homeImageImportGeneration += 1
                             appSettings = nextSettings
