@@ -1263,3 +1263,8 @@
 - [x] Add regression tests for newest-12 retention, trimmed-import cleanup, persisted-image removal, and pending-image retention.
 - [ ] Confirm CI run 9380 for code head `5d230813bda8cbe5ec93c41d94122ba1c98c95f6`.
 - [ ] Add UI-level coverage for apply/cancel interaction and verify Android document-picker behavior on device.
+
+## 2027-01-01 — Settings image-import compile gate
+- Fixed the unresolved `merged` reference in `MainActivity.kt`; the image-library status now reports `importPlan.retainedUris.size`, matching the policy result and the 12-image cap.
+- The previous verification run failed at Kotlin compilation before unit tests could execute. A fresh `[verify]` run is required to confirm compilation, tests, and lint.
+- No APK was requested or produced by this work.
