@@ -750,3 +750,33 @@ No APK, emulator, or device acceptance is part of this pass.
 - [ ] Verify TalkBack Arabic labels, per-word traversal/focus order, activation, and long-page scrolling on the Huawei MatePad and a phone.
 - [ ] Run exact-head Kotlin tests, Android-test compilation, Kotlin compilation, lint and Quran package/content validation.
 - No APK, emulator or merge to main.
+
+
+## Pass 113 — center coverage and closure plan (2027-01-01)
+
+### Verified implemented foundations
+- [x] 16 center destinations are routed in the standalone activity.
+- [x] Wird/Khatmah: local plan persistence, recurrence materialization, sequential/fixed allocation, reminders, pause/resume, rescheduling and calendar.
+- [x] Hifz/Murajaah: persisted sessions, progressive per-word reveal for a selected ayah, mastery and due-review scheduling.
+- [x] Tasmee: private local recording, playback, deletion, optional on-device ASR package, transcript/word feedback review workflow.
+- [x] Tafsir, translation and word-meaning package/catalog/install foundations and reader integration.
+- [x] Topics: local topic create/edit/delete and ayah linking.
+- [x] Recitations: searchable reciter catalog and streaming playback; offline downloads remain blocked until each recording's redistribution rights are verified.
+- [x] Downloads, personal library, calendar, statistics and unified theme/settings screens have active routes and local persistence/services.
+
+### Remaining center work — ordered
+- [ ] P0: exact-head CI must pass after Pass 112 accessibility bridge compile repair; then add targeted tests for virtual-word labels, hit-area mapping, focus invalidation and action routing.
+- [ ] P1 Hifz/Murajaah: implement the domain's FULL_AYAH, SELECTED_WORDS, PROGRESSIVE, PAGE and SURAH mask modes in the UI; add session resume/next-ayah flow and explicit per-ayah mistake capture rather than only one-ayah reveal.
+- [ ] P1 Topics: allow unlinking/editing an individual ayah relation; include tags in screen search; add duplicate-link and empty-topic acceptance tests.
+- [ ] P1 Wird/Khatmah: acceptance-test progress for repeated schedules versus sequential allocations, plan edit, pause/resume reminders, missed-entry rescheduling and end-date behavior; expose per-plan completion and missed-day summaries clearly.
+- [ ] P1 Tasmee: verify package/model session creation and inference on physical ARM64; test recording lifecycle, permission denial, app interruption, playback and delete; keep machine output assistive-only and never silently mark a memorization attempt correct.
+- [ ] P2 Recitations: add persistent player controls/queue and clear current-playing state across app navigation; keep offline download disabled until recording-specific rights are documented.
+- [ ] P2 Downloads/content: audit every package's provenance, license, edition, coverage, integrity, update/rollback and uninstall behavior; translations must not appear as installed until their payload is verified and selected.
+- [ ] P2 Personal library: acceptance-test bookmark/note edit/delete, duplicate prevention, stable page/ayah navigation and backup/export policy.
+- [ ] P2 Statistics: reconcile unique ayah counts, repeated plan occurrences, review outcomes and Tasmee attempts; add period filters and drill-down before calling the dashboard complete.
+- [ ] P2 Calendar/settings: test time-zone/day-boundary and reminder rescheduling; verify theme and appearance changes on every standalone screen, dialog, page and widget surface.
+- [ ] P3 Physical acceptance: TalkBack word traversal, phone/tablet portrait/landscape, process death, offline cold start, low-storage and interrupted downloads.
+
+### Closed-scope rule
+- Do not create parallel centers or duplicate repositories. Extend the existing standalone routes, shared domain models and host-owned services.
+- No APK, emulator, branch change or merge to main until separately authorized.
