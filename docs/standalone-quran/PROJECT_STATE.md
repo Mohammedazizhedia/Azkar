@@ -669,3 +669,13 @@
 - Corrected the adjacent settings comment to reflect the new effect keys.
 - The first push was skipped by CI because its commit message did not include the repository's required `[verify]` marker; this pass explicitly requests exact-head no-APK verification.
 - No APK, emulator, merge to `main`, or physical-device acceptance is claimed.
+
+
+## Pass 110 — exact-head verification and Tasmee model contract audit (2027-01-01)
+- Exact-head no-APK workflow run [53095211263](https://github.com/Mohammedazizhedia/Azkar/actions/runs/53095211263) passed on commit `8135b7c9d88a4f5de9fb73676acb9fc4ada9d0cd`: Kotlin compilation, unit tests, Android test compilation, lint, Quran package/content validation and stable Debug signing-certificate verification.
+- Emulator instrumentation and APK packaging were skipped by design. No device acceptance is claimed.
+- Inspected the official pinned Tilawi model audit artifact: ONNX IR v8; opsets ai.onnx 17 and com.microsoft 1; inputs are `audio_signal: FLOAT[batch,time]` and `length: INT64[batch]`; output is `log_probs: FLOAT[batch,frames,1025]`. The app's current input tensor ranks, names and output vocabulary size match this audited contract. Input tensor shape is not the cause of the reported ONNX issue.
+- Independently inspected the released ARM64 ONNX Runtime AAR: v1.28.0, full ONNX loader with model-derived reduced operator kernels, ARM64 native libraries and JNI classes. Its 4,422,521-byte size and SHA-256 `959ead804315e79c63bd2fe85a832013dff0a858278c85e9bb0991f14c15edad` match the app's Gradle pin.
+- A later rebuild produced a different deterministic-package digest and could not update the existing release because the GitHub integration lacked release-update permission; the already published AAR remains the exact verified AAR pinned by the app. No dependency pin was changed.
+- Remaining Tasmee gate: actual session creation and inference on a supported ARM64 device, especially Huawei HarmonyOS. Do not claim the reported issue fixed until that test passes.
+- No APK, emulator, merge to `main`, or signing-key migration.
