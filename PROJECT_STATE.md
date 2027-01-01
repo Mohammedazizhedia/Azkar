@@ -1024,3 +1024,10 @@
 - Code commit: `32710e2d5052257cfd15796f5f05df089f7aac2b`. Exact-main CI has not reported a run; compilation/tests remain unverified. No APK or emulator.
 
 - Follow-up source-order correction: `closeAppearanceRoute()` is declared after the `showSettings` state it updates (`81c42e61ff59d16fc372e3e4f86330692a5e1dee`). The latest source was re-fetched and the declaration order verified. CI for this follow-up has not yet reported a run.
+
+
+## Appearance Studio integration audit — 2027-01-01
+- Re-verified current `main`: Appearance Studio is still a separate `ModalBottomSheet`; SettingsDialog only exposes navigation entries that route out to that sheet. The return-route fix improves continuity but is not an embedded unified settings surface.
+- Audited the full integration boundary: the studio currently owns a large control tree plus 40+ callbacks, immediate canonical `AppSettings` writes, a staged HomeAppearance draft, image-import lifecycle/cleanup, reset confirmation, and an external home-preview context. A safe embed must preserve those behaviors and the independent direct-entry route; moving only the visible Column or changing the selected tab would break lifecycle or persistence semantics.
+- No partial/duplicate settings store or second Appearance UI was added. The next implementation slice is to extract the existing studio body into a reusable content surface, then host that same surface inside SettingsDialog while retaining the standalone sheet wrapper for direct entry. Only after parity tests should the old navigation route be retired.
+- Exact-main workflow runs for `81c42e61ff59d16fc372e3e4f86330692a5e1dee`: Android verification was cancelled; debug APK workflow was skipped. No successful verification is claimed. No APK or emulator.
