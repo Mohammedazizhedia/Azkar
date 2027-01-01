@@ -694,3 +694,11 @@
 - Replaced the reader's native view instance with the accessible subclass and invalidated the virtual tree on reader layout/touch/zoom updates. Added the AndroidX customview dependency.
 - This is source integration only. TalkBack traversal, Arabic pronunciation quality, focus order and activation still require physical-device acceptance; CI cannot prove spoken behavior. No APK, emulator, or merge to main.
 - Exact-head no-APK verification requested after these changes.
+
+
+## Pass 113 — center coverage audit and accessibility compile repair (2027-01-01)
+- Repaired the Pass 112 compile failure by routing every page-layout and zoom invalidation through the host-owned `QuranWsWordAccessibility.refresh()` bridge. The previous source still contained five stale calls to the removed QVP subclass method; CI identified those exact unresolved references.
+- Audited the 16 standalone center destinations against their Compose routes, repositories and current workflows.
+- Confirmed local foundations exist for plans/calendar/reminders, Hifz mastery and word reveal, private Tasmee recording/review, Tafsir and translation packages, word meanings, topic CRUD and ayah links, recitation streaming, downloads, personal library, statistics and global theme settings.
+- Remaining functional gaps are tracked in ROADMAP Pass 113. In particular: Hifz currently exposes a single-ayah progressive word reveal despite richer mask modes in the domain model; topic detail cannot remove an individual ayah link; recitation UI is streaming-first with offline downloads blocked pending recording-specific redistribution rights; Tasmee model inference and Arabic recognition accuracy remain unaccepted on a supported physical ARM64 device; and centre-to-centre progress/analytics need broader acceptance.
+- No APK, emulator or merge to main. Exact-head no-APK CI is required after the compile repair.
