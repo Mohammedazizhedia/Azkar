@@ -1268,3 +1268,8 @@
 - Fixed the unresolved `merged` reference in `MainActivity.kt`; the image-library status now reports `importPlan.retainedUris.size`, matching the policy result and the 12-image cap.
 - The previous verification run failed at Kotlin compilation before unit tests could execute. A fresh `[verify]` run is required to confirm compilation, tests, and lint.
 - No APK was requested or produced by this work.
+
+## 2027-01-01 — Widget appearance propagation
+- Follow-app widgets now receive an explicit refresh after a successful global appearance save (theme, palette, typography/accessibility appearance controls) and after the home-appearance draft is successfully applied.
+- Refresh is requested only after persistence succeeds; failed saves do not trigger a widget refresh. The existing WidgetRefreshWorker and existing settings repository remain the only paths.
+- Verification for the change is pending on GitHub Actions. No APK was built.
