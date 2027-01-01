@@ -5332,12 +5332,6 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                     ai.bfb.azkar.domain.groups.UserDhikrGroupTreeValidator.ordered(it.groups)
                 }.orEmpty(),
                 onUserGroupTreeChanged = { userGroupTreeRevision++ },
-                onOpenAppearance = {
-                    returnToManagementCenterAfterSettings = false
-                    returnToSettingsAfterAppearance = true
-                    showSettings = false
-                    showAppearance = true
-                },
                 appearanceContent = { renderAppearanceStudio(true) },
                 onOpenDailyEncyclopediaManager = {
                     returnToManagementCenterAfterSettings = false
@@ -6552,7 +6546,6 @@ private fun SettingsDialog(
     onResetAdhkarSubgroup: (String, String) -> Unit,
     userDhikrGroups: List<ai.bfb.azkar.domain.groups.UserDhikrGroup>,
     onUserGroupTreeChanged: () -> Unit,
-    onOpenAppearance: () -> Unit,
     appearanceContent: @Composable () -> Unit,
     onOpenDailyEncyclopediaManager: () -> Unit,
     onOpenContentManagement: () -> Unit,
