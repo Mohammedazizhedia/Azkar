@@ -1,3 +1,10 @@
+## Settings navigation first integration slice — 2027-01-01
+- Added a dedicated `استوديو المظهر` destination to the existing settings navigation grid, separating the former `المظهر` label for general settings into `عام`.
+- The new destination routes to the already-active, full AppearanceSheet via the existing `onOpenAppearance` callback. No appearance controls, persistence keys, repositories, or reset/apply semantics were moved or rewritten.
+- This is a navigation integration slice only, not completion of the unified settings hub. The current AppearanceSheet remains a separate surface until all of its inputs and actions can be hosted without losing parity.
+- Code commit: `b455b38ffd723f52b0fc0ae5879643528eb757ff`.
+- Exact-main verification is required for this code change. No APK and no emulator.
+
 ## Settings hub parity audit — 2027-01-01
 
 - Re-read the exact current `main` implementations in `MainActivity.kt`, `AppSettings.kt`, and `SharedPreferencesSettingsRepository.kt` before planning any UI replacement.
