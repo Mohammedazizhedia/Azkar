@@ -4,6 +4,7 @@
 - [x] Bind Home appearance draft lifetime to Settings open/close; retain image import cleanup and existing apply/cancel persistence behavior.
 - [ ] Add targeted regression coverage for entry-point routing and draft/import lifecycle.
 - [ ] Run exact-main verification (unit tests, Android test compilation, Kotlin compilation, lint); no APK or emulator.
+- Verification trigger: [verify] docs commit after code commit 2b590697ffebdb059cd9d1757080de7f374631a8.
 
 ## Settings hub navigation integration — 2027-01-01
 - [x] Add a dedicated Appearance Studio destination to settings navigation while keeping the existing complete AppearanceSheet implementation and its callback.
