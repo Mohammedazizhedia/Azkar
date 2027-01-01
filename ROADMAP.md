@@ -1181,3 +1181,9 @@
 - [x] Update catalog regression coverage and the icon-pack index.
 - [ ] Exact-main CI for commit 2783e8b must pass before this slice is marked verified.
 - [ ] Continue the repository-wide audit/migration of Quran, prayer, Widget Studio, settings, and common actions; preserve V13 group/subgroup glyph metadata and existing settings/widget behavior.
+
+## Appearance Studio navigation polish — 2027-01-01
+- [x] Map the Appearance Studio navigation entry to the existing `SETTINGS_APPEARANCE` semantic icon token.
+- [x] Preserve the existing AppearanceSheet route and canonical settings callbacks/repositories.
+- [ ] Exact-main Kotlin/unit/Android-test-compilation/lint verification remains pending; the preceding workflow runs were skipped and this commit has no reported push run yet.
+- [ ] Continue the full AppearanceSheet-to-unified-hub integration only after its complete control/callback parity is preserved. No APK or emulator.
