@@ -722,3 +722,13 @@ No APK, emulator, or device acceptance is part of this pass.
 - [ ] Validate presentation pinch and native zoom behavior on Huawei MatePad; source review is not device acceptance.
 - [ ] Keep Tasmee ONNX inference/device compatibility and original signing-key recovery as separate open gates.
 - No APK, emulator, or merge to `main`.
+
+
+## Pass 110 — verification and ASR contract audit (2027-01-01)
+- [x] Pass 109 exact-head CI: run `53095211263` succeeded on `8135b7c9d88a4f5de9fb73676acb9fc4ada9d0cd` (Kotlin, unit tests, Android-test compilation, lint, Quran package/content checks and stable Debug certificate verification).
+- [x] Audit the pinned ONNX model's actual input/output contract and confirm the runner's tensor ranks/names and vocabulary dimension match.
+- [x] Verify the published ARM64 ONNX Runtime AAR size, SHA-256, JNI/native library presence and Gradle pin.
+- [ ] Reproduce session creation and one real recognition pass on supported ARM64 hardware; HarmonyOS acceptance remains open.
+- [ ] Continue existing Mushaf viewport and optional Uthmani/Tajweed visual acceptance; source CI is not device rendering proof.
+- [ ] Recover the original Quran Build 41 signing key before producing an update-compatible APK, unless the user explicitly authorizes a one-time migration.
+- No APK, emulator, branch change or merge to `main`.
