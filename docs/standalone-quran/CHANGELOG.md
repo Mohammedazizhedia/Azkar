@@ -489,3 +489,9 @@
 - Next bounded review: existing Uthmani/QVP word-sidecar and Tajweed rendering path, followed by reader viewport/gesture acceptance. No APK, emulator or merge to `main`.
 
 [verify] ci(quran): verify functional review checkpoint and documentation on exact HEAD; no APK or emulator.
+
+
+## 2027-01-01 — Pass 109: reader gesture and reload lifecycle
+- Corrected pinch direction for presentation stages and returned boundary gestures to native QVP zoom.
+- Limited reader page reloads to Tajweed/ornament data toggles; ordinary appearance changes now update the existing page view.
+- Exact-head no-APK CI verification requested with the `[verify]` marker. No APK or emulator run.
