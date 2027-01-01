@@ -663,6 +663,12 @@ private fun AzkarApp(
     var dailyPlanRemindersEnabled by remember { mutableStateOf(prefs.getBoolean("daily_plan_reminders_enabled", true)) }
     var missedDhikrRemindersEnabled by remember { mutableStateOf(prefs.getBoolean("missed_dhikr_reminders_enabled", false)) }
     var showAppearance by remember { mutableStateOf(false) }
+    var returnToSettingsAfterAppearance by remember { mutableStateOf(false) }
+    fun closeAppearanceRoute() {
+        showAppearance = false
+        if (returnToSettingsAfterAppearance) showSettings = true
+        returnToSettingsAfterAppearance = false
+    }
     var homeAppearanceDraft by remember(showAppearance) { mutableStateOf(appSettings.homeAppearance) }
     var homeImageImportStatus by remember { mutableStateOf<String?>(null) }
     var homeImageImportGeneration by remember { mutableIntStateOf(0) }
@@ -2916,7 +2922,7 @@ private fun AzkarApp(
                             DropdownMenuItem(
                                 text = { Text("تخصيص المظهر") },
                                 leadingIcon = { Icon(Icons.Default.Palette, contentDescription = null) },
-                                onClick = { showDhikrToolsMenu = false; showAppearance = true }
+                                onClick = { showDhikrToolsMenu = false; returnToSettingsAfterAppearance = false; showAppearance = true }
                             )
                             DropdownMenuItem(
                                 text = { Text(if (focusMode) "إنهاء وضع التركيز" else "وضع التركيز") },
@@ -4549,11 +4555,11 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                             homeImageImportGeneration += 1
                             appSettings = nextSettings
                             appSettingsLoadError = null
-                            showAppearance = false
+                            closeAppearanceRoute()
                         }
                         .onFailure { appSettingsLoadError = it.message ?: "تعذر حفظ إعدادات الصفحة الرئيسية" }
                 },
-                onHomeCancel = { homeImageImportGeneration += 1; homePendingImportedImages.forEach { deleteHomeBackgroundImage(context, it) }; homePendingImportedImages = emptySet(); homeAppearanceDraft = appSettings.homeAppearance; showAppearance = false },
+                onHomeCancel = { homeImageImportGeneration += 1; homePendingImportedImages.forEach { deleteHomeBackgroundImage(context, it) }; homePendingImportedImages = emptySet(); homeAppearanceDraft = appSettings.homeAppearance; closeAppearanceRoute() },
                 onHomeCardStyle = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(cardStyle = value) },
                 onHomeCardOpacity = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(cardOpacity = value) },
                 onHomeCardRadius = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(cardCornerRadius = value) },
@@ -4663,7 +4669,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                     )
                     persistAppSettings(appSettings)
                 },
-                onDismiss = { homeImageImportGeneration += 1; homePendingImportedImages.forEach { deleteHomeBackgroundImage(context, it) }; homePendingImportedImages = emptySet(); homeAppearanceDraft = appSettings.homeAppearance; showAppearance = false }
+                onDismiss = { homeImageImportGeneration += 1; homePendingImportedImages.forEach { deleteHomeBackgroundImage(context, it) }; homePendingImportedImages = emptySet(); homeAppearanceDraft = appSettings.homeAppearance; closeAppearanceRoute() }
             )
             }
         }
@@ -5324,6 +5330,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                 onUserGroupTreeChanged = { userGroupTreeRevision++ },
                 onOpenAppearance = {
                     returnToManagementCenterAfterSettings = false
+                    returnToSettingsAfterAppearance = true
                     showSettings = false
                     showAppearance = true
                 },
