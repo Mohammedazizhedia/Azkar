@@ -83,10 +83,31 @@ fun QuranHifzPracticeScreen(
     modifier: Modifier = Modifier
 ) {
     val words = remember(ayahText) { ayahText.trim().split(Regex("\\s+")).filter(String::isNotBlank) }
-    val currentMask = session.wordMasks.firstOrNull { it.reference == reference }
-        ?: QuranWordMask(reference, words.indices.toSet())
+    val storedMask = session.wordMasks.firstOrNull { it.reference == reference }
+    val currentMask = storedMask ?: when (session.mode) {
+        QuranMaskMode.SELECTED_WORDS -> QuranWordMask(reference, emptySet())
+        else -> QuranWordMask(reference, words.indices.toSet())
+    }
     var showExitConfirmation by remember { mutableStateOf(false) }
     val revealedCount = currentMask.revealedWordIndexes.size
+    val hiddenCount = currentMask.hiddenWordIndexes.size
+    fun saveMask(mask: QuranWordMask, mode: QuranMaskMode = session.mode) {
+        onSessionChange(
+            session.copy(
+                mode = mode,
+                wordMasks = session.wordMasks.filterNot { it.reference == reference } + mask
+            )
+        )
+    }
+    fun changeMode(mode: QuranMaskMode) {
+        val mask = when (mode) {
+            QuranMaskMode.SELECTED_WORDS -> QuranWordMask(reference, emptySet())
+            QuranMaskMode.FULL_AYAH, QuranMaskMode.PROGRESSIVE ->
+                QuranWordMask(reference, words.indices.toSet())
+            QuranMaskMode.PAGE, QuranMaskMode.SURAH -> currentMask
+        }
+        saveMask(mask, mode)
+    }
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -95,7 +116,21 @@ fun QuranHifzPracticeScreen(
                     Text("جلسة الحفظ", color = MaterialTheme.colorScheme.primary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     Text("سورة ${reference.surah} • آية ${reference.ayah}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 }
-                Text("${revealedCount}/${currentMask.hiddenWordIndexes.size}", color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
+                Text("${revealedCount}/${hiddenCount}", color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
+            }
+            Text("طريقة التسميع", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                listOf(
+                    QuranMaskMode.PROGRESSIVE to "تدريجي",
+                    QuranMaskMode.FULL_AYAH to "الآية كاملة",
+                    QuranMaskMode.SELECTED_WORDS to "كلمات مختارة"
+                ).forEach { (mode, label) ->
+                    if (session.mode == mode) {
+                        Button(onClick = { }, enabled = false, modifier = Modifier.weight(1f)) { Text(label, fontSize = 10.sp) }
+                    } else {
+                        OutlinedButton(onClick = { changeMode(mode) }, modifier = Modifier.weight(1f)) { Text(label, fontSize = 10.sp) }
+                    }
+                }
             }
             Card(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -106,24 +141,49 @@ fun QuranHifzPracticeScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        "اضغط على كل موضع لإظهار الكلمة تدريجيًا.",
+                        when (session.mode) {
+                            QuranMaskMode.PROGRESSIVE -> "اضغط على الكلمة لإظهارها تدريجيًا."
+                            QuranMaskMode.FULL_AYAH -> "الآية مخفية بالكامل. استخدم زر إظهار الآية أو إخفائها."
+                            QuranMaskMode.SELECTED_WORDS -> "اضغط على الكلمات التي تريد إخفاءها، واضغط مجددًا لإظهارها."
+                            QuranMaskMode.PAGE, QuranMaskMode.SURAH -> "هذا الوضع متعدد الآيات وسيتم تفعيله في جلسات الصفحة والسورة."
+                        },
                         color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp,
                         modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center
                     )
-                    words.forEachIndexed { index, word ->
-                        val isHidden = index in currentMask.hiddenWordIndexes && index !in currentMask.revealedWordIndexes
-                        TextButton(
-                            onClick = {
-                                val nextMask = currentMask.copy(revealedWordIndexes = currentMask.revealedWordIndexes + index)
-                                onSessionChange(session.copy(wordMasks = session.wordMasks.filterNot { it.reference == reference } + nextMask))
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                if (isHidden) "ـــــــــ" else word,
-                                color = if (isHidden) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
-                                fontSize = 22.sp, textAlign = TextAlign.Center
-                            )
+                    if (session.mode == QuranMaskMode.FULL_AYAH) {
+                        Text(
+                            if (currentMask.revealedWordIndexes.containsAll(currentMask.hiddenWordIndexes)) words.joinToString(" ") else "ــــــــــــــــــــــــــــــــــــــــ",
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontSize = 24.sp, textAlign = TextAlign.Center
+                        )
+                    } else {
+                        words.forEachIndexed { index, word ->
+                            val isHidden = index in currentMask.hiddenWordIndexes && index !in currentMask.revealedWordIndexes
+                            TextButton(
+                                onClick = {
+                                    when (session.mode) {
+                                        QuranMaskMode.PROGRESSIVE -> {
+                                            val next = currentMask.copy(revealedWordIndexes = currentMask.revealedWordIndexes + index)
+                                            saveMask(next)
+                                        }
+                                        QuranMaskMode.SELECTED_WORDS -> {
+                                            val nextHidden = if (index in currentMask.hiddenWordIndexes) currentMask.hiddenWordIndexes - index else currentMask.hiddenWordIndexes + index
+                                            val nextRevealed = currentMask.revealedWordIndexes - index
+                                            saveMask(currentMask.copy(hiddenWordIndexes = nextHidden, revealedWordIndexes = nextRevealed))
+                                        }
+                                        else -> Unit
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                enabled = session.mode != QuranMaskMode.PAGE && session.mode != QuranMaskMode.SURAH
+                            ) {
+                                Text(
+                                    if (isHidden) "ـــــــــ" else word,
+                                    color = if (isHidden) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
+                                    fontSize = 22.sp, textAlign = TextAlign.Center
+                                )
+                            }
                         }
                     }
                 }
@@ -131,18 +191,21 @@ fun QuranHifzPracticeScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(
                     onClick = {
-                        val reset = currentMask.copy(revealedWordIndexes = emptySet())
-                        onSessionChange(session.copy(wordMasks = session.wordMasks.filterNot { it.reference == reference } + reset))
+                        val reset = when (session.mode) {
+                            QuranMaskMode.SELECTED_WORDS -> currentMask.copy(hiddenWordIndexes = emptySet(), revealedWordIndexes = emptySet())
+                            else -> currentMask.copy(revealedWordIndexes = emptySet())
+                        }
+                        saveMask(reset)
                     },
                     modifier = Modifier.weight(1f)
-                ) { Text("إخفاء الكل") }
+                ) { Text(if (session.mode == QuranMaskMode.SELECTED_WORDS) "إظهار الكلمات" else "إخفاء الكل") }
                 Button(
                     onClick = {
                         val reveal = currentMask.copy(revealedWordIndexes = currentMask.hiddenWordIndexes)
-                        onSessionChange(session.copy(wordMasks = session.wordMasks.filterNot { it.reference == reference } + reveal))
+                        saveMask(reveal)
                     },
                     modifier = Modifier.weight(1f)
-                ) { Text("إظهار الكل") }
+                ) { Text(if (session.mode == QuranMaskMode.FULL_AYAH) "إظهار الآية" else "إظهار الكل") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(onClick = { onMarkResult(false) }, modifier = Modifier.weight(1f)) { Text("أحتاج مراجعة") }
