@@ -1078,3 +1078,10 @@
 - Added JVM regression tests for all destination values, invalid destination fallback, and current/stale/closed-session import acceptance.
 - Code commit: `8640f19dc1eb56bdc73c59b2a914b3b441738857`.
 - Exact-main CI is pending at the time of this update. This does not yet prove full draft apply/cancel persistence or Android device behavior.
+
+## Home appearance image lifecycle guard — 2027-01-01
+- Added tested import planning: keep the newest 12 image URIs, select the newest retained import, and mark only newly imported files trimmed by the cap for deletion.
+- Added tested apply cleanup planning: delete removed persisted images and unused pending imports while retaining selected/kept images.
+- Wired MainActivity's existing import and apply paths to the pure policy; persistence remains in the existing AppSettings/settingsRepository flow.
+- Regression tests cover nine settings destinations, invalid fallback, stale/closed-session import rejection, 12-image retention, trimming, and apply cleanup.
+- Code head: `5d230813bda8cbe5ec93c41d94122ba1c98c95f6`. CI run 9380 is pending; no test success is claimed yet.
