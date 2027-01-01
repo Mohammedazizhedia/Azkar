@@ -4669,7 +4669,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                     )
                     persistAppSettings(appSettings)
                 },
-                onDismiss = { homeImageImportGeneration += 1; homePendingImportedImages.forEach { deleteHomeBackgroundImage(context, it) }; homePendingImportedImages = emptySet(); homeAppearanceDraft = appSettings.homeAppearance; closeAppearanceRoute() }
+                onDismiss = { homeImageImportGeneration += 1; homePendingImportedImages.forEach { deleteHomeBackgroundImage(context, it) }; homePendingImportedImages = emptySet(); homeAppearanceDraft = appSettings.homeAppearance; closeAppearanceRoute() },
                 embedded = embedded
             )
             }
