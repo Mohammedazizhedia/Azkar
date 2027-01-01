@@ -741,3 +741,12 @@ No APK, emulator, or device acceptance is part of this pass.
 - [ ] Verify exact-head Kotlin tests, Android test compilation, Kotlin compilation, lint and Quran package/content checks.
 - [ ] Validate actual page size, text clarity, scrolling and pinch transitions on Huawei MatePad portrait/landscape.
 - No APK, emulator, or merge to main.
+
+
+## Pass 112 — word-level accessibility
+- [x] Pin implementation to the existing QVP 0.11.0 API; use canonical wordLabel and hitAreasView rather than duplicating Quran text or geometry.
+- [x] Add focusable/clickable virtual accessibility nodes for visible words and route activation through the existing word-tap action.
+- [x] Invalidate virtual accessibility geometry when the reader viewport or zoom changes.
+- [ ] Verify TalkBack Arabic labels, per-word traversal/focus order, activation, and long-page scrolling on the Huawei MatePad and a phone.
+- [ ] Run exact-head Kotlin tests, Android-test compilation, Kotlin compilation, lint and Quran package/content validation.
+- No APK, emulator or merge to main.
