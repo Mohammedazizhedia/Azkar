@@ -690,7 +690,7 @@
 
 ## Pass 112 — QVP word accessibility bridge (2027-01-01)
 - Confirmed the app pins Quran.ws QVP Android 0.11.0; that exact API exposes QvpPage.wordLabel(index) and viewport-space hitAreasView(), so accessibility can reuse canonical word identities, spoken labels and hit geometry.
-- Added QuranWsAccessiblePageView using AndroidX ExploreByTouchHelper to expose each visible QVP word as a focusable/clickable virtual descendant. Accessibility activation forwards to the existing QVP word-tap callback; the Quran text remains rendered only by QVP.
+- Added a host-level AndroidX ExploreByTouchHelper bridge to expose each visible QVP word as a focusable/clickable virtual descendant. The native QVP view remains the only Quran renderer and is hidden as a separate accessibility stop to avoid duplicate focus; virtual-word activation forwards to the existing QVP word-tap callback.
 - Replaced the reader's native view instance with the accessible subclass and invalidated the virtual tree on reader layout/touch/zoom updates. Added the AndroidX customview dependency.
 - This is source integration only. TalkBack traversal, Arabic pronunciation quality, focus order and activation still require physical-device acceptance; CI cannot prove spoken behavior. No APK, emulator, or merge to main.
 - Exact-head no-APK verification requested after these changes.
