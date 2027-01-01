@@ -4510,7 +4510,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
             }
         }
 
-        if (showAppearance && !showContentManagement && !showWidgetStudio && !showQuranReader && !showPrayerDashboard) {
+        val renderAppearanceStudio: @Composable (Boolean) -> Unit = { embedded ->
             AzkarAppearanceProvider(
                 fontScale = appSettings.accessibility.fontScale,
                 fontFamilyChoice = appSettings.accessibility.fontFamily
@@ -4670,8 +4670,12 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                     persistAppSettings(appSettings)
                 },
                 onDismiss = { homeImageImportGeneration += 1; homePendingImportedImages.forEach { deleteHomeBackgroundImage(context, it) }; homePendingImportedImages = emptySet(); homeAppearanceDraft = appSettings.homeAppearance; closeAppearanceRoute() }
+                embedded = embedded
             )
             }
+        }
+        if (showAppearance && !showContentManagement && !showWidgetStudio && !showQuranReader && !showPrayerDashboard) {
+            renderAppearanceStudio(false)
         }
 
         if (showFocusMode && focusSession != null && !showContentManagement && !showWidgetStudio) {
@@ -5334,6 +5338,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                     showSettings = false
                     showAppearance = true
                 },
+                appearanceContent = { renderAppearanceStudio(true) },
                 onOpenDailyEncyclopediaManager = {
                     returnToManagementCenterAfterSettings = false
                     showSettings = false
@@ -5560,11 +5565,12 @@ private fun AppearanceSheet(
     isDarkAppearance: Boolean,
     themePaletteCustomizations: Map<ThemeId, ThemePaletteCustomization>,
     onThemePaletteCustomization: (ThemeId, ThemePaletteCustomization?) -> Unit,
+    embedded: Boolean = false,
 ) {
     val previewContext = LocalContext.current
     var showResetConfirmation by remember { mutableStateOf(false) }
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = palette.surface) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
+    val studioContent: @Composable () -> Unit = {
+        Column(Modifier.fillMaxWidth().then(if (embedded) Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
             Text("استوديو المظهر", color = palette.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text("تحكم في وضع العرض والخطوط وتنسيق البطاقات وإمكانية الاستخدام.", color = palette.muted, fontSize = 13.sp)
             Column(
@@ -6198,6 +6204,7 @@ private fun AppearanceSheet(
             }
         }
     }
+    if (embedded) studioContent() else ModalBottomSheet(onDismissRequest = onDismiss, containerColor = palette.surface) { studioContent() }
     if (showResetConfirmation) {
         AlertDialog(
             onDismissRequest = { showResetConfirmation = false },
@@ -6546,6 +6553,7 @@ private fun SettingsDialog(
     userDhikrGroups: List<ai.bfb.azkar.domain.groups.UserDhikrGroup>,
     onUserGroupTreeChanged: () -> Unit,
     onOpenAppearance: () -> Unit,
+    appearanceContent: @Composable () -> Unit,
     onOpenDailyEncyclopediaManager: () -> Unit,
     onOpenContentManagement: () -> Unit,
     onOpenAzkarManagementCenter: () -> Unit,
@@ -6623,7 +6631,7 @@ private fun SettingsDialog(
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     Surface(
-                        onClick = onOpenAppearance,
+                        onClick = { selectedSection = "appearance" },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(13.dp),
                         color = palette.surface,
@@ -6676,7 +6684,7 @@ private fun SettingsDialog(
                     }
                 }
                 Surface(
-                    onClick = onOpenAppearance,
+                    onClick = { selectedSection = "appearance" },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(13.dp),
                     color = palette.surface,
@@ -6729,7 +6737,7 @@ private fun SettingsDialog(
                                 }
                                 val iconRes = resolveAzkarIconDrawable(sectionIconId, iconStyle)
                                 Surface(
-                                    onClick = { if (key == "appearance") onOpenAppearance() else selectedSection = key },
+                                    onClick = { selectedSection = key },
                                     modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(13.dp),
                                     color = if (selected) palette.accent.copy(alpha = .16f) else Color.Transparent,
@@ -6771,6 +6779,9 @@ private fun SettingsDialog(
                 val adhkarBySubgroup = remember(adhkar) { adhkar.flatMap { item -> item.subgroupIds.map { it to item } }.groupBy({ it.first }, { it.second }) }
                 val adhkarSourceReferences = remember(adhkar) {
                     adhkar.mapNotNull { it.source.trim().takeIf(String::isNotBlank) }.distinct().sorted()
+                }
+                if (selectedSection == "appearance") {
+                    appearanceContent()
                 }
                 if (selectedSection == "sources") {
                     Column(
@@ -6879,7 +6890,7 @@ private fun SettingsDialog(
                             }
                             Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = palette.accent)
                         }
-                        OutlinedButton(onClick = onOpenAppearance, modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(onClick = { selectedSection = "appearance" }, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Default.Palette, contentDescription = null)
                             Spacer(Modifier.width(7.dp))
                             Text("فتح استوديو المظهر")
