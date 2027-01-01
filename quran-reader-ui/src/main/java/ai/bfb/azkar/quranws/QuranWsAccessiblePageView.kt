@@ -19,6 +19,8 @@ internal class QuranWsWordAccessibility(
 ) : ExploreByTouchHelper(host) {
     init {
         host.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        pageView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        pageView.isFocusable = false
         ViewCompat.setAccessibilityDelegate(host, this)
     }
 
