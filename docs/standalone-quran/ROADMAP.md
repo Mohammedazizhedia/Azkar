@@ -732,3 +732,12 @@ No APK, emulator, or device acceptance is part of this pass.
 - [ ] Continue existing Mushaf viewport and optional Uthmani/Tajweed visual acceptance; source CI is not device rendering proof.
 - [ ] Recover the original Quran Build 41 signing key before producing an update-compatible APK, unless the user explicitly authorizes a one-time migration.
 - No APK, emulator, branch change or merge to `main`.
+
+## Pass 111 — reader text-size presentation (2027-01-01)
+- [x] Map Natural/Expanded/Focus to printed/first reflow/second reflow zoom floors in the existing QVP renderer.
+- [x] Preserve any manual zoom step above the selected presentation floor.
+- [x] Keep pinch transitions aligned with the current presentation baseline; retain native zoom when the user has zoomed beyond that baseline.
+- [x] Add unit coverage for the presentation zoom policy.
+- [ ] Verify exact-head Kotlin tests, Android test compilation, Kotlin compilation, lint and Quran package/content checks.
+- [ ] Validate actual page size, text clarity, scrolling and pinch transitions on Huawei MatePad portrait/landscape.
+- No APK, emulator, or merge to main.
