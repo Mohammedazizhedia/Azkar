@@ -64,4 +64,25 @@ class QuranStudyCenterSerializationTest {
         )
         assertEquals(original, json.decodeFromString<QuranMemorizationSession>(json.encodeToString(original)))
     }
+    @Test fun memorizationSessionPreservesEverySingleAyahMaskMode() {
+        val reference = QuranAyahReference(18, 10)
+        QuranMaskMode.values().forEach { mode ->
+            val original = QuranMemorizationSession(
+                id = "session-${mode.name.lowercase()}",
+                planId = "hifz-1",
+                mode = mode,
+                references = listOf(reference),
+                wordMasks = listOf(
+                    QuranWordMask(
+                        reference,
+                        hiddenWordIndexes = if (mode == QuranMaskMode.SELECTED_WORDS) setOf(1, 3) else setOf(0, 1, 2, 3),
+                        revealedWordIndexes = if (mode == QuranMaskMode.PROGRESSIVE) setOf(0, 1) else emptySet()
+                    )
+                ),
+                startedAtEpochMillis = 400L
+            )
+            assertEquals(original, json.decodeFromString<QuranMemorizationSession>(json.encodeToString(original)))
+        }
+    }
+
 }
