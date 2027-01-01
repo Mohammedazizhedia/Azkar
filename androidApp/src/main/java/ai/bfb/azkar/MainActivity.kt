@@ -674,7 +674,7 @@ private fun AzkarApp(
             val requestGeneration = homeImageImportGeneration
             homeImageImportScope.launch {
                 val imported = withContext(Dispatchers.IO) { uris.mapNotNull { importHomeBackgroundImage(context.applicationContext, it) } }
-                if (requestGeneration != homeImageImportGeneration || !showAppearance) {
+                if (requestGeneration != homeImageImportGeneration || !(showAppearance || showSettings)) {
                     imported.forEach { deleteHomeBackgroundImage(context, it) }
                     return@launch
                 }
@@ -691,6 +691,12 @@ private fun AzkarApp(
         }
     }
     var showSettings by remember { mutableStateOf(false) }
+    fun discardPendingHomeAppearanceDraft() {
+        homeImageImportGeneration += 1
+        homePendingImportedImages.forEach { deleteHomeBackgroundImage(context, it) }
+        homePendingImportedImages = emptySet()
+        homeAppearanceDraft = appSettings.homeAppearance
+    }
     fun closeAppearanceRoute() {
         showAppearance = false
         if (returnToSettingsAfterAppearance) showSettings = true
@@ -4559,7 +4565,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                         }
                         .onFailure { appSettingsLoadError = it.message ?: "تعذر حفظ إعدادات الصفحة الرئيسية" }
                 },
-                onHomeCancel = { homeImageImportGeneration += 1; homePendingImportedImages.forEach { deleteHomeBackgroundImage(context, it) }; homePendingImportedImages = emptySet(); homeAppearanceDraft = appSettings.homeAppearance; closeAppearanceRoute() },
+                onHomeCancel = { discardPendingHomeAppearanceDraft(); closeAppearanceRoute() },
                 onHomeCardStyle = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(cardStyle = value) },
                 onHomeCardOpacity = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(cardOpacity = value) },
                 onHomeCardRadius = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(cardCornerRadius = value) },
@@ -4669,7 +4675,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                     )
                     persistAppSettings(appSettings)
                 },
-                onDismiss = { homeImageImportGeneration += 1; homePendingImportedImages.forEach { deleteHomeBackgroundImage(context, it) }; homePendingImportedImages = emptySet(); homeAppearanceDraft = appSettings.homeAppearance; closeAppearanceRoute() },
+                onDismiss = { discardPendingHomeAppearanceDraft(); closeAppearanceRoute() },
                 embedded = embedded
             )
             }
@@ -5335,24 +5341,28 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                 appearanceContent = { renderAppearanceStudio(true) },
                 onOpenDailyEncyclopediaManager = {
                     returnToManagementCenterAfterSettings = false
+                    discardPendingHomeAppearanceDraft()
                     showSettings = false
                     showAzkarManagementCenter = true
                 },
                 onOpenContentManagement = {
                     returnToManagementCenterAfterSettings = false
                     returnToSettingsAfterContentManagement = true
+                    discardPendingHomeAppearanceDraft()
                     showSettings = false
                     showHomeDashboard = false
                     showContentManagement = true
                 },
                 onOpenAzkarManagementCenter = {
                     returnToManagementCenterAfterSettings = false
+                    discardPendingHomeAppearanceDraft()
                     showSettings = false
                     showHomeDashboard = false
                     showAzkarManagementCenter = true
                 },
                 onOpenWidgetStudio = {
                     returnToManagementCenterAfterSettings = false
+                    discardPendingHomeAppearanceDraft()
                     showSettings = false
                     returnToPrayerAfterWidgetStudio = false
                     returnToSettingsAfterWidgetStudio = true
@@ -5361,12 +5371,14 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                 onOpenPrayerDashboard = {
                     returnToDailyPlanAfterPrayerDashboard = false
                     returnToManagementCenterAfterSettings = false
+                    discardPendingHomeAppearanceDraft()
                     showSettings = false
                     returnToSettingsAfterPrayerDashboard = true
                     showPrayerDashboard = true
                 },
                 onOpenQuranReader = {
                     returnToManagementCenterAfterSettings = false
+                    discardPendingHomeAppearanceDraft()
                     showSettings = false
                     showHomeDashboard = false
                     showPrayerDashboard = false
@@ -5382,6 +5394,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                 },
                 initialSection = settingsInitialSection,
                 onDismiss = {
+                    discardPendingHomeAppearanceDraft()
                     showSettings = false
                     settingsInitialSection = "general"
                     if (returnToManagementCenterAfterSettings) {
