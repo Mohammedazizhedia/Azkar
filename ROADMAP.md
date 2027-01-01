@@ -1,3 +1,10 @@
+## Appearance Studio single-shell routing — 2027-01-01
+- [x] Route the Adhkar reader's appearance entry point into the existing SettingsDialog Appearance Studio destination.
+- [x] Remove the standalone appearance modal route; keep the complete existing AppearanceSheet controls embedded in the shared settings shell.
+- [x] Bind Home appearance draft lifetime to Settings open/close; retain image import cleanup and existing apply/cancel persistence behavior.
+- [ ] Add targeted regression coverage for entry-point routing and draft/import lifecycle.
+- [ ] Run exact-main verification (unit tests, Android test compilation, Kotlin compilation, lint); no APK or emulator.
+
 ## Settings hub navigation integration — 2027-01-01
 - [x] Add a dedicated Appearance Studio destination to settings navigation while keeping the existing complete AppearanceSheet implementation and its callback.
 - [x] Distinguish general settings from appearance settings in the navigation labels.
