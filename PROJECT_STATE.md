@@ -980,3 +980,10 @@
 - Connected those IDs to the existing home semantic-icon renderer; replaced the remaining hard-coded morning icon ID with the stable token constant.
 - Updated the existing catalog contract test and icon-pack index. No parallel catalog, settings store, or APK was created.
 - Exact-head CI for commit 2783e8b is queued/pending; do not treat the change as verified until that run completes. Full Quran, prayer, Widget Studio, and remaining settings/action Material-icon migration remains open.
+
+
+## Mushaf semantic icon verification — 2027-01-01
+- Exact `main` commit `65ff6c272cd7bff0f5f6833c88d7d309d0577c7c` passed GitHub Actions run `53052395319`: Kotlin compilation, unit tests, Android test compilation, and lint.
+- Confirmed `QuranReaderScreen` accepts `IconStyleOption`, resolves the Mushaf hero glyph through `AzkarIconTokens.QURAN_MUSHAF`, and receives the persisted `appSettings.iconStyle` at its `MainActivity` call site.
+- Stable signing verification, emulator instrumentation, and APK assembly were skipped by workflow configuration. No APK or emulator was used.
+- Next: continue migrating remaining genuine product-level icon consumers to the canonical catalog; retain contextual Material action icons and avoid duplicate catalogs.
