@@ -6711,6 +6711,7 @@ private fun SettingsDialog(
                                 val selected = selectedSection == key
                                 val sectionIconId = when (key) {
                                     "general" -> AzkarIconTokens.SETTINGS_GENERAL
+                                    "appearance" -> AzkarIconTokens.SETTINGS_APPEARANCE
                                     "day" -> AzkarIconTokens.DAILY_PLAN
                                     "quran" -> AzkarIconTokens.QURAN_MUSHAF
                                     "experience" -> AzkarIconTokens.SETTINGS_ACCESSIBILITY
