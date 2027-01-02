@@ -1,5 +1,9 @@
 package ai.bfb.azkar
 
+import ai.bfb.azkar.domain.settings.IconStyleOption
+import ai.bfb.azkar.icons.AzkarIconTokens
+import ai.bfb.azkar.icons.AzkarSemanticIcon
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -45,6 +49,7 @@ import androidx.compose.ui.unit.sp
 @Composable
 internal fun DailyEncyclopediaManagerScreen(
     adhkar: List<Dhikr>,
+    iconStyle: IconStyleOption,
     onBack: () -> Unit,
     onSavePersonalEdit: (Dhikr) -> Unit
 ) {
@@ -105,7 +110,7 @@ internal fun DailyEncyclopediaManagerScreen(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     label = { Text("ابحث في العنوان والنص والفائدة والمصدر") },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    leadingIcon = { AzkarSemanticIcon(AzkarIconTokens.ACTION_SEARCH, iconStyle, null) },
                     trailingIcon = {
                         if (query.isNotBlank()) IconButton(onClick = { query = "" }) {
                             Icon(Icons.Default.Close, contentDescription = "مسح البحث")
