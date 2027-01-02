@@ -1,3 +1,11 @@
+## 2027-01-02 — Widget Factory usability repair
+- Fixed the nested canvas-height Kotlin compilation errors reported by Actions run 53307545428.
+- New elements now use staggered three-column placement and monotonically increasing layer order; the editor shows the element count.
+- Exposed supported independent widget themes in an Arabic palette gallery with live color swatches.
+- Added quick text and background color presets while preserving existing per-element HEX settings.
+- Kept the legacy dashboard renderer/decoder only as a compatibility fallback; no parallel widget path or store was introduced.
+- Exact-main verification is pending. No APK or device acceptance is claimed.
+
 ## 2027-01-02 — Settings queued-write consistency follow-up
 - Older successful settings writes no longer replace a newer optimistic UI snapshot while queued writes are pending.
 - Home image cleanup now preserves images still referenced by a newer unsaved Home Appearance draft.

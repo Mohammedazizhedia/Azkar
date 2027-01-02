@@ -1,3 +1,14 @@
+## Widget Factory additions, themes, colors, and legacy isolation — 2027-01-02
+- [x] Fix the exact-main Kotlin compile blocker in WidgetFactoryCanvas caused by nested implicit height receivers.
+- [x] Make new canvas elements use a three-column staggered placement and increasing z-order; show the current element count. Preserve existing saved element coordinates.
+- [x] Replace the hidden English-only independent-theme dropdown with an Arabic palette gallery and visible swatches for every supported widget theme.
+- [x] Surface quick text/background color presets alongside the existing per-element HEX controls.
+- [x] Keep the old DashboardWidgetElement renderer/decoder as compatibility fallback only; do not delete migration support or create a parallel provider/store.
+- [ ] Run exact-main unit tests, Android test compilation, Kotlin debug/release compilation, and lint.
+- [ ] Add regression coverage for repeated element additions, stable save/reload, theme selection, and color persistence.
+- [ ] Validate real Glance output, widget resize/clipping, Arabic typography, multiple instances, and counter/Daily Plan synchronization on a physical phone/tablet.
+- [ ] Archive/remove old compatibility implementation only after migration and fallback tests prove it is unused and safe. No APK until the Widget Factory acceptance gate is complete and explicitly authorized.
+
 ## Settings save-recovery compile repair — 2027-01-02
 - Verification trigger commit follows the corrected source and test commits; check Actions against this exact head.
 - [x] Move `shouldApplySettingsRecovery` into the existing `SettingsFlowPolicy` object; remove the stray duplicate top-level declaration that caused the Kotlin parser error.

@@ -354,3 +354,13 @@ The existing `DHIKR_COUNTER` canvas element can opt into «ربط تلقائي �
 - Preview row grouping, normalized x/y offsets, element widths/heights, visibility, and z-order now follow the launcher layout contract. Dragging continues to update the persisted normalized coordinates.
 - This closes a structural layout mismatch; it does **not** establish pixel-perfect rendering parity. The editor still uses component labels instead of resolved live data and Glance typography/background rendering. Physical launcher sizing, clipping, Arabic font appearance, and counter refresh still require device acceptance on the MatePad/HarmonyOS launcher and a phone.
 - Keep the compatibility renderer and APK gate unchanged until the remaining acceptance checks pass.
+
+
+## Widget Factory repair checkpoint — 2027-01-02
+- The active editor is the canvas-based Widget Factory. New additions now use a three-column staggered starting layout and a monotonically increasing z-order; existing saved coordinates are not migrated or overwritten.
+- The independent theme picker is presented as an Arabic palette gallery with color swatches for the supported DashboardWidgetTheme values. Follow-app mode remains available and remains the default.
+- Per-element HEX colors remain supported; quick text and background color presets are now exposed beside those controls.
+- The old DashboardWidgetElement path is retained strictly for compatibility with saved launcher configurations. New Factory compositions set canvasCompositionEnabled=true and use the canvas renderer. Do not delete legacy decoding or fallback until migration tests prove all existing widgets are safe.
+- Previous exact-main verification run 53307545428 failed at Kotlin compilation in WidgetFactoryCanvas because nested layout code referenced an implicit maxHeight receiver. The repair is included in the next exact-main verification; no successful verification is claimed yet.
+- Still open: real Glance visual parity, launcher resize/clipping, Arabic font rendering, per-instance save/reload, repeated additions, counter/Daily Plan synchronization, and physical-device acceptance.
+

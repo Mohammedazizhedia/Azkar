@@ -764,17 +764,36 @@ internal fun WidgetStudioScreen(
                                 Text(if (config!!.followAppTheme) "مفعّل افتراضيًا: تتبع الويدجت الثيم وألوانه المخصصة." else "متوقف: تستخدم الويدجت ألوانها المستقلة مع بقاء تخصيصات عناصرها محفوظة.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                             }
                         }
-                        var showIndependentThemeMenu by remember(selectedWidgetId) { mutableStateOf(false) }
                         if (!config!!.followAppTheme) {
-                            OutlinedButton(onClick = { showIndependentThemeMenu = true }, modifier = Modifier.fillMaxWidth()) {
-                                Text("ثيم الويدجت المستقل: ${config!!.theme.name.replace('_', ' ')}")
-                            }
-                            DropdownMenu(expanded = showIndependentThemeMenu, onDismissRequest = { showIndependentThemeMenu = false }) {
-                                DashboardWidgetTheme.values().filterNot { it == DashboardWidgetTheme.FOLLOW_APP }.forEach { theme ->
-                                    DropdownMenuItem(text = { Text(theme.name.replace('_', ' ')) }, onClick = {
-                                        config = config!!.copy(theme = theme)
-                                        showIndependentThemeMenu = false
-                                    })
+                            Text("معرض ثيمات الويدجت", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("اختر لوحة ألوان مستقلة؛ كل اختيار له معاينة لونية مباشرة.", color = muted, fontSize = 10.sp)
+                            DashboardWidgetTheme.values().filterNot { it == DashboardWidgetTheme.FOLLOW_APP }.chunked(2).forEach { themePair ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    themePair.forEach { theme ->
+                                        val themeId = if (theme == DashboardWidgetTheme.PEARL_SAGE) ThemeId.PEARL_AND_SAGE
+                                            else runCatching { ThemeId.valueOf(theme.name) }.getOrDefault(ThemeId.OBSIDIAN_HALO)
+                                        val colors = AzkarVisualTokens.paletteFor(themeId, previewWidgetDark)
+                                        Surface(
+                                            onClick = { config = config!!.copy(theme = theme) },
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(12.dp),
+                                            color = if (config!!.theme == theme) accent.copy(alpha = .14f) else background,
+                                            border = androidx.compose.foundation.BorderStroke(
+                                                if (config!!.theme == theme) 2.dp else 1.dp,
+                                                if (config!!.theme == theme) accent else muted.copy(alpha = .24f)
+                                            )
+                                        ) {
+                                            Column(Modifier.padding(9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                                Text(widgetThemeArabicLabel(theme), color = text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                    listOf(colors.background, colors.surface, colors.accent, colors.text).forEach { swatch ->
+                                                        Box(Modifier.weight(1f).height(9.dp).clip(RoundedCornerShape(5.dp)).background(swatch))
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if (themePair.size == 1) Spacer(Modifier.weight(1f))
                                 }
                             }
                         }
@@ -846,13 +865,25 @@ internal fun WidgetStudioScreen(
                             onMove = { id, dx, dy -> config = config!!.copy(canvasElements = config!!.canvasElements.map { e ->
                                 if (e.id == id) e.copy(x = (e.x + dx).coerceIn(0, 100 - e.width), y = (e.y + dy).coerceIn(0, 100 - e.height)) else e
                             }) })
-                        Text("إضافة مكونات", color = text, fontWeight = FontWeight.Bold)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("إضافة مكونات", color = text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Text("المضاف: ${config!!.canvasElements.size}", color = accent, fontSize = 10.sp)
+                        }
                         WidgetCanvasElementKind.values().toList().chunked(2).forEach { kinds ->
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 kinds.forEach { kind ->
                                     OutlinedButton(onClick = {
                                         val i = config!!.canvasElements.size
-                                        val added = WidgetCanvasElement(UUID.randomUUID().toString(), kind, (i % 2) * 50, ((i / 2) * 20).coerceAtMost(82), 50, 18, zIndex = i)
+                                        // Three-column staggered placement avoids the old two-column row cap.
+                                        val added = WidgetCanvasElement(
+                                            id = UUID.randomUUID().toString(),
+                                            kind = kind,
+                                            x = (i % 3) * 33,
+                                            y = ((i / 3) % 7) * 14,
+                                            width = 32,
+                                            height = 12,
+                                            zIndex = (config!!.canvasElements.maxOfOrNull { it.zIndex } ?: -1) + 1
+                                        )
                                         config = config!!.copy(canvasCompositionEnabled = true, canvasElements = config!!.canvasElements + added)
                                         selectedCanvasElementId = added.id
                                     }, modifier = Modifier.weight(1f)) { Text(canvasElementLabel(kind), fontSize = 10.sp) }
@@ -919,6 +950,32 @@ internal fun WidgetStudioScreen(
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
+                            Text("ألوان سريعة للنص", color = muted, fontSize = 10.sp)
+                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                listOf("#C2933B", "#1B664D", "#F6F4EF", "#FFFFFF", "#171717", "#74A9CF", "#D98B9B").forEach { hex ->
+                                    FilterChip(
+                                        selected = selected.textColorArgb == runCatching { android.graphics.Color.parseColor(hex) }.getOrNull(),
+                                        onClick = {
+                                            val argb = android.graphics.Color.parseColor(hex)
+                                            config = config!!.copy(canvasElements = config!!.canvasElements.map { if (it.id == selected.id) it.copy(textColorArgb = argb) else it })
+                                        },
+                                        label = { Text(hex, fontSize = 9.sp) }
+                                    )
+                                }
+                            }
+                            Text("ألوان سريعة للخلفية", color = muted, fontSize = 10.sp)
+                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                listOf("#101010", "#144D3A", "#F6F4EF", "#FFFFFF", "#252525", "#DDEBF2", "#E9DCC7").forEach { hex ->
+                                    FilterChip(
+                                        selected = selected.backgroundColorArgb == runCatching { android.graphics.Color.parseColor(hex) }.getOrNull(),
+                                        onClick = {
+                                            val argb = android.graphics.Color.parseColor(hex)
+                                            config = config!!.copy(canvasElements = config!!.canvasElements.map { if (it.id == selected.id) it.copy(backgroundColorArgb = argb) else it })
+                                        },
+                                        label = { Text(hex, fontSize = 9.sp) }
+                                    )
+                                }
+                            }
                             TextButton(onClick = {
                                 config = config!!.copy(canvasElements = config!!.canvasElements.map {
                                     if (it.id == selected.id) it.copy(textColorArgb = null, backgroundColorArgb = null) else it
@@ -1428,10 +1485,10 @@ private fun WidgetFactoryCanvas(
             Column(Modifier.fillMaxSize()) {
                 rows.forEach { row ->
                     val gap = (row.top - previousBottom).coerceAtLeast(0)
-                    if (gap > 0) Spacer(Modifier.height(maxHeight * (gap / 100f)))
+                    if (gap > 0) Spacer(Modifier.height(canvasHeightPx * (gap / 100f)))
                     previousBottom = maxOf(previousBottom, row.top + row.height)
                     BoxWithConstraints(
-                        modifier = Modifier.fillMaxWidth().height(maxHeight * (row.height / 100f))
+                        modifier = Modifier.fillMaxWidth().height(canvasHeightPx * (row.height / 100f))
                     ) {
                         row.elements.sortedWith(compareBy<WidgetCanvasElement> { it.zIndex }.thenBy { it.id }).forEach { element ->
                             val selected = element.id == selectedElementId
@@ -1554,4 +1611,41 @@ private fun requestAzkarDeviceLocation(context: Context, onResult: (Location?) -
         runCatching { manager.requestSingleUpdate(provider, listener, Looper.getMainLooper()) }
             .onFailure { onResult(null) }
     }
+}
+
+
+private fun widgetThemeArabicLabel(theme: DashboardWidgetTheme): String = when (theme) {
+    DashboardWidgetTheme.LIGHT -> "فاتح"
+    DashboardWidgetTheme.DARK -> "داكن"
+    DashboardWidgetTheme.AURORA_A -> "الشفق A"
+    DashboardWidgetTheme.AURORA_B -> "الشفق B"
+    DashboardWidgetTheme.EMERALD_SANCTUARY -> "السكينة الزمردية"
+    DashboardWidgetTheme.MOONLIT_INDIGO -> "نيلي قمري"
+    DashboardWidgetTheme.DAWN_SANDSTONE -> "رمال الفجر"
+    DashboardWidgetTheme.JADE_HORIZON -> "أفق اليشم"
+    DashboardWidgetTheme.OBSIDIAN_HALO -> "هالة السبج"
+    DashboardWidgetTheme.PEARL_SAGE -> "اللؤلؤ والمريمية"
+    DashboardWidgetTheme.TWILIGHT_PLUM -> "برقوق الغسق"
+    DashboardWidgetTheme.DESERT_NIGHT -> "ليل الصحراء"
+    DashboardWidgetTheme.SAGE_HARMONY -> "تناغم المريمية"
+    DashboardWidgetTheme.EVENING_ROSE -> "ورد المساء"
+    DashboardWidgetTheme.SERENE_GRAY -> "رمادي هادئ"
+    DashboardWidgetTheme.SOFT_BEIGE -> "بيج ناعم"
+    DashboardWidgetTheme.TWILIGHT_LAVENDER -> "لافندر الغسق"
+    DashboardWidgetTheme.DUSTY_ROSE -> "وردي ترابي"
+    DashboardWidgetTheme.DUNE_WARMTH -> "دفء الكثبان"
+    DashboardWidgetTheme.MIST_AQUA -> "ضباب مائي"
+    DashboardWidgetTheme.EMERALD_DIGITAL -> "زمرد رقمي"
+    DashboardWidgetTheme.SKY_DIGITAL -> "سماء رقمية"
+    DashboardWidgetTheme.GOLD_DIGITAL -> "ذهب رقمي"
+    DashboardWidgetTheme.VIOLET_DIGITAL -> "بنفسج رقمي"
+    DashboardWidgetTheme.NATURE_DIGITAL -> "طبيعة رقمية"
+    DashboardWidgetTheme.NIGHT_DIGITAL -> "ليل رقمي"
+    DashboardWidgetTheme.MINT_GLASS -> "زجاج نعناعي"
+    DashboardWidgetTheme.SKY_GLASS -> "زجاج سماوي"
+    DashboardWidgetTheme.LAVENDER_GLASS -> "زجاج لافندر"
+    DashboardWidgetTheme.PEARL_GLASS -> "زجاج لؤلؤي"
+    DashboardWidgetTheme.SAGE_GLASS -> "زجاج مريمي"
+    DashboardWidgetTheme.SMOKE_GLASS -> "زجاج دخاني"
+    DashboardWidgetTheme.FOLLOW_APP -> "ثيم التطبيق"
 }

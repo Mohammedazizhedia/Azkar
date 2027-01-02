@@ -1,3 +1,12 @@
+## Widget Factory repair — 2027-01-02
+- Fixed the current-main Kotlin compile blocker in the shared Widget Factory preview: outer canvas height is captured explicitly instead of relying on an unavailable implicit BoxWithConstraints receiver.
+- Replaced the old two-column placement with a visible three-column staggered placement and monotonic z-order for newly added canvas elements; existing saved element geometry is not rewritten.
+- Exposed the supported independent theme catalogue as Arabic-labelled palette cards with live color swatches instead of hiding it in an English-only dropdown.
+- Added quick text/background color presets beside the existing per-element HEX fields; existing per-element color persistence and Glance rendering remain the source of truth.
+- The legacy DashboardWidgetElement path remains compatibility/fallback for already-saved widget configurations. New canvas designs keep canvasCompositionEnabled=true and render through the Widget Factory path; no second widget provider, store, or editor was added.
+- Exact-main verification of this repair is pending. No APK, emulator, or physical-device acceptance is claimed.
+- Remaining acceptance: test repeated additions and save/reload, validate all theme/color swatches against Glance output, confirm counter refresh and multiple widget instance isolation on phone/tablet launchers, then archive obsolete compatibility code only if migration tests prove it safe.
+
 ## Appearance Studio single-shell routing — 2027-01-01
 - Moved the Adhkar reader's «تخصيص المظهر» entry point into the existing SettingsDialog by selecting its appearance destination; Appearance Studio now opens inside the same settings shell rather than as a second modal surface.
 - Removed the obsolete standalone showAppearance route and its return-to-settings flag. The same AppearanceSheet content and controls remain embedded through the existing renderer.
