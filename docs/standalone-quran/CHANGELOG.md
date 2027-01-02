@@ -590,3 +590,9 @@
 - Added coordinator reconciliation of existing overdue entries to MISSED and exposed historical entries in plan details.
 
 [verify] Pass 120 exact-head verification requested. No APK build or emulator.
+
+
+## 2027-01-02 — Pass 121: plan lifecycle regression tests
+- Added coordinator tests for plan edits, stable plan identity, future unstarted-entry replacement, and preservation of partial/completed history.
+- Added missed-entry tests for retained completed ayah ordinals and reminder cancellation.
+- Exact-head Kotlin/test/Android-test compilation/lint verification requested. No APK or emulator.
