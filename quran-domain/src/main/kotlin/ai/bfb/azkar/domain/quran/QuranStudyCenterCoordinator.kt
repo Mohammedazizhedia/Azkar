@@ -24,6 +24,32 @@ class QuranStudyCenterCoordinator(
         return materializeSchedule(plan.id, plan.schedule.startDate, throughDate)
     }
 
+    /** Updates an existing plan and replaces only unstarted future entries. */
+    suspend fun updatePlan(plan: QuranStudyPlan, fromDate: LocalDate, throughDate: LocalDate): List<QuranDailyPlanEntry> {
+        require(plan.id.isNotBlank() && !throughDate.isBefore(fromDate))
+        val previous = requireNotNull(repository.plans(includeArchived = true).firstOrNull { it.id == plan.id }) {
+            "خطة القرآن غير موجودة."
+        }
+        require(plan.createdAtEpochMillis == previous.createdAtEpochMillis) { "لا يمكن تغيير تاريخ إنشاء الخطة." }
+        val removed = repository.removePlannedDailyEntries(plan.id, fromDate)
+        removed.mapNotNull { it.reminderId }.forEach { calendarTime.cancelReminder(it) }
+        repository.savePlan(plan.copy(updatedAtEpochMillis = maxOf(plan.updatedAtEpochMillis, System.currentTimeMillis())))
+        if (plan.status != QuranPlanStatus.ACTIVE) return emptyList()
+        return materializeSchedule(plan.id, fromDate, throughDate)
+    }
+
+    /** Marks existing unfinished entries before today as missed without erasing their progress. */
+    suspend fun markMissedEntries(planId: String, throughDate: LocalDate): Int {
+        val entries = repository.dailyEntries(planId, LocalDate.MIN, throughDate)
+        var changed = 0
+        entries.filter { it.state == QuranDailyState.PLANNED || it.state == QuranDailyState.PARTIAL }.forEach { entry ->
+            entry.reminderId?.let { calendarTime.cancelReminder(it) }
+            repository.saveDailyEntry(entry.copy(state = QuranDailyState.MISSED, reminderId = null))
+            changed++
+        }
+        return changed
+    }
+
     /** Adds only missing future entries; existing history and partial progress are never overwritten. */
     suspend fun materializeSchedule(
         planId: String,
