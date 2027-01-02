@@ -59,11 +59,17 @@ data class QuranScheduleRule(
     val weekdays: Set<Int> = emptySet(),
     @kotlinx.serialization.Serializable(with = QuranNullableLocalTimeSerializer::class)
     val preferredTime: LocalTime? = null,
-    val reminderEnabled: Boolean = false
+    val reminderEnabled: Boolean = false,
+    /** Selected calendar day numbers for monthly recurrence; empty keeps legacy startDate behavior. */
+    val monthDays: Set<Int> = emptySet(),
+    /** Selected annual dates in ISO MM-DD form; empty keeps legacy startDate behavior. */
+    val yearlyDates: Set<String> = emptySet()
 ) {
     init {
         require(endDate == null || !endDate.isBefore(startDate))
         require(weekdays.all { it in 1..7 })
+        require(monthDays.all { it in 1..31 })
+        require(yearlyDates.all { value -> runCatching { java.time.MonthDay.parse("--$value") }.isSuccess })
         require(recurrence != QuranRecurrence.CUSTOM_DAYS || weekdays.isNotEmpty())
         require(recurrence != QuranRecurrence.WEEKLY || weekdays.isNotEmpty())
     }
@@ -74,8 +80,14 @@ data class QuranScheduleRule(
             QuranRecurrence.ONCE -> date == startDate
             QuranRecurrence.DAILY -> true
             QuranRecurrence.WEEKLY, QuranRecurrence.CUSTOM_DAYS -> date.dayOfWeek.value in weekdays
-            QuranRecurrence.MONTHLY -> date.dayOfMonth == minOf(startDate.dayOfMonth, date.lengthOfMonth())
-            QuranRecurrence.YEARLY -> date.month == startDate.month && date.dayOfMonth == minOf(startDate.dayOfMonth, date.lengthOfMonth())
+            QuranRecurrence.MONTHLY -> {
+                val selected = monthDays.ifEmpty { setOf(startDate.dayOfMonth) }
+                date.dayOfMonth in selected
+            }
+            QuranRecurrence.YEARLY -> {
+                val selected = yearlyDates.ifEmpty { setOf("%02d-%02d".format(startDate.monthValue, startDate.dayOfMonth)) }
+                "%02d-%02d".format(date.monthValue, date.dayOfMonth) in selected
+            }
         }
     }
 }
