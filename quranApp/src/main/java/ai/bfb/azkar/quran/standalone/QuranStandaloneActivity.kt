@@ -1172,6 +1172,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                             onCreatePlan = center.toPlanKind()?.let { kind -> { editorKind = kind } }
                         )
                     }
+                }
                     recitationPlayerLabel?.let { label ->
                         androidx.compose.material3.Card(
                             modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
@@ -1210,6 +1211,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                     }
                 }
 
+                editorKind?.let { kind ->
                     val now = System.currentTimeMillis()
                     QuranPlanEditorDialog(
                         kind = kind,
