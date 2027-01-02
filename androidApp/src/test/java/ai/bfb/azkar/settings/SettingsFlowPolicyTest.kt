@@ -52,7 +52,11 @@ class SettingsFlowPolicyTest {
             existingUris = (1..12).map { "old-$it" },
             importedUris = (1..3).map { "new-$it" }
         )
-        assertEquals(setOf("new-1"), plan.rejectedImportedUris)
+        assertEquals(
+            (4..12).map { "old-$it" } + listOf("new-1", "new-2", "new-3"),
+            plan.retainedUris
+        )
+        assertTrue(plan.rejectedImportedUris.isEmpty())
         assertEquals(12, plan.retainedUris.size)
         assertEquals("new-3", plan.selectedUri)
     }
