@@ -85,4 +85,28 @@ class QuranStudyCenterSerializationTest {
         }
     }
 
+    @Test fun multiAyahSessionPreservesEveryMaskAndCurrentReference() {
+        val references = listOf(
+            QuranAyahReference(2, 1),
+            QuranAyahReference(2, 2),
+            QuranAyahReference(2, 3)
+        )
+        val original = QuranMemorizationSession(
+            id = "multi-session",
+            planId = "hifz-1",
+            mode = QuranMaskMode.SURAH,
+            references = references,
+            wordMasks = references.mapIndexed { index, reference ->
+                QuranWordMask(
+                    reference,
+                    hiddenWordIndexes = setOf(0, 1, 2),
+                    revealedWordIndexes = if (index == 1) setOf(0, 1) else emptySet()
+                )
+            },
+            startedAtEpochMillis = 500L,
+            currentReference = references[1]
+        )
+        assertEquals(original, json.decodeFromString<QuranMemorizationSession>(json.encodeToString(original)))
+    }
+
 }
