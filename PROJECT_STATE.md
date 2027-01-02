@@ -1090,3 +1090,10 @@
 - Settings image-import compile issue fixed in `MainActivity.kt`; CI for the first corrected commit was subsequently superseded while verification was running.
 - Follow-app widget refresh is now requested after successful global appearance persistence and successful home-appearance apply, using the existing `WidgetRefreshWorker`.
 - The current verification run must complete before treating Kotlin compilation, tests, or lint as passed. No APK was produced.
+
+
+## Settings recovery generation race fix — 2027-01-02
+- Found and fixed a narrow asynchronous race in `persistAppSettings`: a failed save could pass the initial generation check, suspend while reloading persisted settings, and then overwrite a newer edit that arrived during the reload.
+- Recovery now rechecks that its failed-save generation is still current after the repository read completes, for both successful reload and reload failure handling.
+- Added pure policy regression coverage for current and stale recovery generations; existing `azkar_preferences` repository remains the only AppSettings persistence owner.
+- Code and regression test commits are recorded in the current main history; exact-main CI verification is required. No APK or emulator.
