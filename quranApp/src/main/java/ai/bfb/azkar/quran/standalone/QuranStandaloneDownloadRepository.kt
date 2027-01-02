@@ -131,7 +131,14 @@ class QuranStandaloneDownloadRepository(context: Context) {
 
     fun isPinnedContentInstalled(packageId: String): Boolean = when (packageId) {
         QuranPinnedContentPackages.wordMeanings.packageId ->
-            runCatching { QuranOfflinePackageRepository(appContext).load()?.manifest?.includesWordMeanings == true }.getOrDefault(false)
+            runCatching {
+                val packageData = QuranOfflinePackageRepository(appContext).load()
+                packageData?.let {
+                    it.manifest.packageId == packageId &&
+                        it.manifest.includesWordMeanings &&
+                        it.wordMeanings.isNotEmpty()
+                } == true
+            }.getOrDefault(false)
         else -> runCatching { TafsirOfflinePackageStore(appContext).isInstalled(packageId) }.getOrDefault(false)
     }
 
@@ -289,8 +296,12 @@ class QuranStandaloneDownloadRepository(context: Context) {
         "tafsir" -> runCatching { TafsirOfflinePackageStore(appContext).isInstalled(item.packageId) }.getOrDefault(false)
         QuranDownloadCatalogContract.CATEGORY_TAJWEED_WORD_MEANINGS ->
             runCatching {
-                val manifest = QuranOfflinePackageRepository(appContext).load()?.manifest
-                manifest?.let { it.packageId == item.packageId && it.includesWordMeanings } == true
+                val packageData = QuranOfflinePackageRepository(appContext).load()
+                packageData?.let {
+                    it.manifest.packageId == item.packageId &&
+                        it.manifest.includesWordMeanings &&
+                        it.wordMeanings.isNotEmpty()
+                } == true
             }.getOrDefault(false)
         else -> false
     }
