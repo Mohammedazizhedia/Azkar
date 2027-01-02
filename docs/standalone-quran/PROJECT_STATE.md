@@ -766,3 +766,11 @@
 - Verified that only future PLANNED entries are replaced; PARTIAL and COMPLETED entries remain unchanged, and removed-entry reminders are cancelled.
 - Verified that overdue PLANNED/PARTIAL entries become MISSED, completed ayah ordinals remain intact, and their reminders are cancelled.
 - This is automated domain-test coverage only. Exact-head CI is pending; no emulator, APK or device acceptance.
+
+
+## Pass 122 — statistics center period filters and drill-down (2027-01-02)
+- Added selectable 7/30/90-day periods for reading activity and daily plan occurrences.
+- Separated unique ayah positions from repeated reading occurrences and distinct operational reading days.
+- Added tap-through breakdowns for completed/partial/missed plan occurrences, current plan states, mastery/due reviews, lifetime Tasmee attempts, and topic totals.
+- Kept the source repository and operational-date provider as the only data/time sources; no parallel statistics store was added.
+- Exact-head no-APK CI pending. No emulator or APK.
