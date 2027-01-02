@@ -138,4 +138,19 @@ class WidgetCanvasLayoutEngineTest {
         assertEquals(null, WidgetCanvasLayoutEngine.createNextElement(added, WidgetCanvasElementKind.CLOCK, "overflow"))
     }
 
+    @Test fun addingAfterDeletingAnElementReusesTheFirstFreeCellWithoutCollision() {
+        val added = mutableListOf<WidgetCanvasElement>()
+        repeat(5) { index ->
+            added += requireNotNull(
+                WidgetCanvasLayoutEngine.createNextElement(added, WidgetCanvasElementKind.FREE_TEXT, "item-$index")
+            )
+        }
+        val remaining = added.filterNot { it.id == "item-1" }.toMutableList()
+        val replacement = requireNotNull(
+            WidgetCanvasLayoutEngine.createNextElement(remaining, WidgetCanvasElementKind.CLOCK, "replacement")
+        )
+        assertEquals(added[1].x to added[1].y, replacement.x to replacement.y)
+        assertEquals(remaining.size + 1, (remaining + replacement).map { it.x to it.y }.distinct().size)
+    }
+
 }
