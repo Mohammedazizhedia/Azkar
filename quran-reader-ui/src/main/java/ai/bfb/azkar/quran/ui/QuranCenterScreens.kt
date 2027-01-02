@@ -321,7 +321,7 @@ fun QuranTopicsCenterScreen(
                 }
             }
         }
-        if (topics.isEmpty()) item { EmptyCenterState("الموضوعات غير متاحة بعد", "ستُعرض الموضوعات بعد تثبيت قاعدة بيانات موثقة.") }
+        if (topics.isEmpty()) item { EmptyCenterState("لا توجد موضوعات بعد", "أضف موضوعًا قرآنيًا ثم اربط به الآيات ومصدره.") }
         else if (visibleTopics.isEmpty()) item { EmptyCenterState("لا توجد نتائج", "جرّب كلمة بحث أخرى.") }
     }
 }
