@@ -85,7 +85,7 @@ fun QuranStandalonePlansScreen(
             plans = loadedPlans
             entriesByPlan = withContext(Dispatchers.IO) {
                 loadedPlans.associate { plan ->
-                    plan.id to host.studyRepository.dailyEntries(plan.id, today, through)
+                    plan.id to host.studyRepository.dailyEntries(plan.id, minOf(plan.schedule.startDate, today), through)
                 }
             }
             error = null
@@ -236,7 +236,12 @@ fun QuranStandalonePlansScreen(
                             if (activeCoordinator != null) {
                                 withContext(Dispatchers.IO) { activeCoordinator.updatePlan(plan, today, through) }
                             } else {
+                                val removed = withContext(Dispatchers.IO) { host.studyRepository.removePlannedDailyEntries(plan.id, today) }
+                                removed.mapNotNull { it.reminderId }.distinct().forEach { host.calendarTime.cancelReminder(it) }
                                 withContext(Dispatchers.IO) { host.studyRepository.savePlan(plan) }
+                                if (plan.schedule.reminderEnabled) {
+                                    QuranStudyCenterEngine.scheduledDates(plan, today, through).firstOrNull()?.let { host.calendarTime.scheduleReminder(plan, it) }
+                                }
                             }
                         } else if (activeCoordinator != null) {
                             withContext(Dispatchers.IO) { activeCoordinator.createPlan(plan, through) }
