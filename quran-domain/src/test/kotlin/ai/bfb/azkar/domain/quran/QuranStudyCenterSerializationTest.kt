@@ -7,6 +7,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class QuranStudyCenterSerializationTest {
@@ -30,6 +31,24 @@ class QuranStudyCenterSerializationTest {
         )
         val restored = json.decodeFromString<QuranStudyPlan>(json.encodeToString(original))
         assertEquals(original, restored)
+    }
+
+    @Test fun scheduleRoundTripsMultipleMonthlyAndYearlyDates() {
+        val original = QuranScheduleRule(
+            recurrence = QuranRecurrence.MONTHLY,
+            startDate = LocalDate.parse("2027-01-01"),
+            monthDays = setOf(13, 14, 15),
+            yearlyDates = setOf("01-01", "07-23")
+        )
+        assertEquals(original, json.decodeFromString<QuranScheduleRule>(json.encodeToString(original)))
+    }
+
+    @Test fun legacyScheduleWithoutMultiDateFieldsKeepsDefaults() {
+        val legacy = """{"recurrence":"MONTHLY","startDate":"2026-01-31","weekdays":[],"reminderEnabled":false}"""
+        val restored = json.decodeFromString<QuranScheduleRule>(legacy)
+        assertEquals(emptySet<Int>(), restored.monthDays)
+        assertEquals(emptySet<String>(), restored.yearlyDates)
+        assertTrue(restored.occursOn(LocalDate.parse("2026-02-28")))
     }
 
     @Test fun tasmeeAttemptPreservesPrivateRecordingReferenceAndMistakes() {
