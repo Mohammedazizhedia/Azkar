@@ -81,10 +81,16 @@ fun QuranStandaloneCalendarScreen(
                 val coordinator = packageData?.let {
                     QuranStudyCenterCoordinator(host.studyRepository, host.calendarTime, it.ayahs)
                 }
-                val materializeFrom = maxOf(from, host.calendarTime.operationalDate(System.currentTimeMillis()))
-                if (coordinator != null && !through.isBefore(materializeFrom)) {
+                val today = host.calendarTime.operationalDate(System.currentTimeMillis())
+                val materializeFrom = maxOf(from, today)
+                if (coordinator != null) {
                     loadedPlans.filter { it.status == QuranPlanStatus.ACTIVE }.forEach { plan ->
-                        coordinator.materializeSchedule(plan.id, materializeFrom, through)
+                        // Calendar and plan screens reconcile the same overdue entries before
+                        // projecting daily states; opening either center must not change results.
+                        coordinator.markMissedEntries(plan.id, today.minusDays(1))
+                        if (!through.isBefore(materializeFrom)) {
+                            coordinator.materializeSchedule(plan.id, materializeFrom, through)
+                        }
                     }
                 }
                 val items = loadedPlans.flatMap { plan ->
