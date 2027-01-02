@@ -65,10 +65,10 @@ fun QuranPlanEditorDialog(
     var endDatePickerOpen by remember(kind) { mutableStateOf(false) }
     var timePickerOpen by remember(kind) { mutableStateOf(false) }
     val startDatePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = today.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        initialSelectedDateMillis = (initialPlan?.schedule?.startDate ?: today).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     )
     val endDatePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = today.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        initialSelectedDateMillis = (initialPlan?.schedule?.endDate ?: today.plusDays(1)).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     )
     val timePickerState = rememberTimePickerState(initialHour = initialPlan?.schedule?.preferredTime?.hour ?: 9, initialMinute = initialPlan?.schedule?.preferredTime?.minute ?: 0, is24Hour = false)
     var weekdays by remember(kind, initialPlan?.id) { mutableStateOf(initialPlan?.schedule?.weekdays?.ifEmpty { setOf(today.dayOfWeek.value) } ?: setOf(today.dayOfWeek.value)) }
