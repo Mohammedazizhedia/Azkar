@@ -650,8 +650,11 @@ private fun AzkarApp(
                         settingsRepository.save(settings)
                     }
                 }.onSuccess {
-                    appSettings = settings
-                    appSettingsLoadError = null
+                    // Keep the newest optimistic UI snapshot visible while older writes drain.
+                    if (saveGeneration == appSettingsSaveGeneration) {
+                        appSettings = settings
+                        appSettingsLoadError = null
+                    }
                     onSuccess?.invoke()
                     if (refreshWidgets) WidgetRefreshWorker.requestRefresh(context)
                 }.onFailure { failure ->
@@ -4580,7 +4583,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                     persistAppSettings(nextSettings, refreshWidgets = true) {
                         SettingsFlowPolicy.homeImageUrisToDeleteAfterApply(
                             previousUris = previousUris,
-                            nextUris = nextUris,
+                            nextUris = nextUris + homeAppearanceDraft.backgroundImageUris,
                             pendingUris = pendingUris
                         ).forEach { deleteHomeBackgroundImage(context, it) }
                         homePendingImportedImages = homePendingImportedImages - pendingUris
