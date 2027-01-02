@@ -1439,10 +1439,10 @@ private fun WidgetFactoryCanvas(
                                 modifier = Modifier
                                     .offset(
                                         x = maxWidth * (element.x / 100f),
-                                        y = maxHeight * ((element.y - row.top).coerceAtLeast(0) / 100f)
+                                        y = canvasHeightPx * ((element.y - row.top).coerceAtLeast(0) / 100f)
                                     )
                                     .width(maxWidth * (element.width / 100f))
-                                    .height(maxHeight * (element.height / 100f))
+                                    .height(canvasHeightPx * (element.height / 100f))
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(accent.copy(alpha = (element.opacityPercent / 100f * if (selected) .30f else .16f).coerceIn(0f, 1f)))
                                     .border(if (selected) 2.dp else 1.dp, if (selected) accent else accent.copy(alpha = .45f), RoundedCornerShape(8.dp))
