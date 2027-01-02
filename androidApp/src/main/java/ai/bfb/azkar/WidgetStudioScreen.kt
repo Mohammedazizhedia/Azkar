@@ -1,5 +1,9 @@
 package ai.bfb.azkar
 
+import ai.bfb.azkar.domain.settings.IconStyleOption
+import ai.bfb.azkar.icons.AzkarIconTokens
+import ai.bfb.azkar.icons.AzkarSemanticIcon
+
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
@@ -103,6 +107,7 @@ internal fun WidgetStudioScreen(
     text: Color,
     muted: Color,
     themePalette: Palette,
+    iconStyle: IconStyleOption,
     onBack: () -> Unit,
     isDarkAppearance: Boolean = false
 ) {
@@ -303,6 +308,7 @@ internal fun WidgetStudioScreen(
             IconButton(onClick = onBack) {
                 Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = text)
             }
+            AzkarSemanticIcon(AzkarIconTokens.WIDGETS_GALLERY, iconStyle, "استوديو الويدجت", tint = accent, modifier = Modifier.size(25.dp))
             Column(Modifier.weight(1f)) {
                 Text("استوديو الويدجت", color = text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Text("محتوى مستقل ولوحات متعددة قابلة للتخصيص", color = muted, fontSize = 11.sp)

@@ -4296,6 +4296,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                         glassOpacity = palette.surface.alpha,
                         glassGlow = palette.glassGlow,
                         isDarkAppearance = isDarkAppearance,
+                        iconStyle = appSettings.iconStyle,
                         openAccountabilityInitially = openPrayerAccountabilityPanel,
                         initialAccountabilityPrayer = selectedAccountabilityPrayerName?.let { runCatching { ai.bfb.azkar.domain.prayer.FardPrayer.valueOf(it) }.getOrNull() },
                         onOpenPrayerDhikr = { canonicalIds ->
@@ -4476,6 +4477,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                         text = palette.text,
                         muted = palette.muted,
                         themePalette = palette,
+                        iconStyle = appSettings.iconStyle,
                         onBack = { showWidgetStudio = false; when { returnToPrayerAfterWidgetStudio -> { returnToPrayerAfterWidgetStudio = false; showPrayerDashboard = true }; returnToSettingsAfterWidgetStudio -> { returnToSettingsAfterWidgetStudio = false; showSettings = true }; else -> showHomeDashboard = true } },
                         isDarkAppearance = isDarkAppearance
                     )

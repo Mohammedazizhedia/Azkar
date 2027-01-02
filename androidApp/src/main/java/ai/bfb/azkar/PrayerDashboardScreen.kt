@@ -1,5 +1,9 @@
 package ai.bfb.azkar
 
+import ai.bfb.azkar.domain.settings.IconStyleOption
+import ai.bfb.azkar.icons.AzkarIconTokens
+import ai.bfb.azkar.icons.AzkarSemanticIcon
+
 import ai.bfb.azkar.domain.prayer.IqamaReminderMode
 import ai.bfb.azkar.domain.prayer.IqamaReminderSetting
 import ai.bfb.azkar.domain.prayer.PrayerAutomationPreferences
@@ -82,6 +86,7 @@ internal fun PrayerDashboardScreen(
     openAccountabilityInitially: Boolean = false,
     initialAccountabilityPrayer: FardPrayer? = null,
     timeFormatPreference: TimeFormatPreference,
+    iconStyle: IconStyleOption,
     onOpenPrayerDhikr: (List<String>) -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -192,6 +197,7 @@ internal fun PrayerDashboardScreen(
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = text) }
+            AzkarSemanticIcon(AzkarIconTokens.PRAYER_TIMES, iconStyle, "الصلاة والقبلة", tint = accent, modifier = Modifier.size(25.dp))
             Column(Modifier.weight(1f)) {
                 Text("الصلاة والقبلة", color = text, fontSize = 23.sp, fontWeight = FontWeight.Bold)
                 Text("لوحة يومية مستقلة لمواقيت الصلاة", color = muted, fontSize = 12.sp)
