@@ -568,3 +568,5 @@
 - Session-level mastery results now update all ayahs in the active scope; page/surah progress is shown in the practice screen.
 - Added page/surah resolver tests and multi-reference serialization coverage. Physical-device and accessibility acceptance remain pending.
 - No APK, emulator or merge to main.
+
+[verify] ci(quran): verify Pass 118 multi-ayah Hifz sessions on exact HEAD; no APK or emulator.
