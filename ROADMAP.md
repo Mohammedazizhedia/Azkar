@@ -1314,3 +1314,11 @@
 - [ ] Pass exact-head unit tests, Android compilation, and lint.
 
 - Exact-head verification trigger for the settings/icon integration: run unit tests, Android test compilation, Kotlin compilation, and lint only; no APK.
+
+
+## Group crash hardening — 2027-01-02
+- [x] Deduplicate canonical dhikr IDs before building the existing group-member picker's LazyColumn sections and member keys.
+- [x] Add a regression test proving repeated V13 projections of the same canonical ID render as one selectable item.
+- [ ] Pass exact-main unit tests, Android test compilation, Kotlin compilation, and lint.
+- [ ] Continue auditing the existing group-management entry points and persistence/migration paths; do not declare device crash-free without a captured stack trace and device acceptance.
+- No APK and no emulator.
