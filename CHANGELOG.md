@@ -866,3 +866,9 @@
 - Exact-main CI verification pending; no APK or emulator run.
 
 - Connected additional secondary-screen entry icons (adhkar favorites, management center, encyclopedia search, prayer dashboard, widget studio) to the same semantic resolver and persisted global icon style.
+
+## 2027-01-02 — Daily plan group linking and recurrence layout
+- Fixed saved-group linking to resolve members from the unified personal library as well as the active V13 source, without duplicating canonical encyclopedia records.
+- Require complete member resolution before linking a saved group; unavailable members now block an incomplete link instead of silently saving a partial group.
+- Reworked recurrence choices (daily, once, weekly, monthly, yearly) into full-width vertical selectable rows.
+- Added regression coverage for personal-library member resolution and V13 de-duplication.
