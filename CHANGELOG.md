@@ -839,3 +839,9 @@
 - Corrected the 12-image import test expectation: with 12 existing images and 3 newer imports, the retained last 12 are the 9 newest existing images plus all 3 imports; no imported file is rejected.
 - Production import policy was unchanged. The correction aligns the regression test with the existing `takeLast(limit)` behavior.
 - CI verification requested on the resulting `main` commit; no APK built.
+
+
+## Unreleased — Guard settings recovery against newer edits
+- Closed a race where a failed settings save could begin reloading the durable snapshot, then overwrite a newer optimistic UI edit when that asynchronous reload completed.
+- Recovery now rechecks the save generation after the suspendable repository read before changing either the visible settings snapshot or its error state.
+- Added a regression test for current versus stale recovery generations. Existing repository ownership and persistence remain unchanged; no new store, APK, or emulator.
