@@ -659,3 +659,6 @@
 - Large pinned Quran.ws QVP release validation now runs for manual dispatches and relevant Quran source/integration changes, not every unrelated UI/domain commit.
 - Added standalone quran-data and quran-reader-ui QVP source paths to the change detector.
 - Normal `[verify]` commits continue to run Kotlin, unit tests, Android test compilation, lint and signing verification. No APK or emulator.
+
+
+[verify] ci(quran): verify Pass 121–128 on exact HEAD: suspend lifecycle tests, 16 routes, persistent recitations, operational calendar, topics and package-state integrity. No APK or emulator.
