@@ -33,6 +33,15 @@ class QuranTasmeeModelContractTest {
         assertThrows(IllegalArgumentException::class.java) {
             QuranTasmeeModelContract.validateOutputShape(longArrayOf(1, 0, 1_025))
         }
+        assertThrows(IllegalArgumentException::class.java) {
+            QuranTasmeeModelContract.validateOutputShape(longArrayOf(1, 640))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            QuranTasmeeModelContract.validateOutputShape(longArrayOf(1, 640, 1_025, 1))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            QuranTasmeeModelContract.validateOutputShape(longArrayOf(1, Long.MAX_VALUE, 1_025))
+        }
     }
 
     @Test
@@ -42,6 +51,12 @@ class QuranTasmeeModelContractTest {
         }
         assertThrows(IllegalArgumentException::class.java) {
             QuranTasmeeModelContract.validateAudio(floatArrayOf(0f, Float.POSITIVE_INFINITY))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            QuranTasmeeModelContract.validateAudio(floatArrayOf(Float.NaN))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            QuranTasmeeModelContract.validateAudio(floatArrayOf(Float.NEGATIVE_INFINITY))
         }
     }
 }
