@@ -216,12 +216,11 @@ The earlier sections describe historical extraction stages. The current state is
 - Reader progress is fed to the domain coordinator using canonical ordinal ranges after explicit confirmation or sustained page reading followed by navigation. This is the data path that drives daily-plan progress.
 - Audio catalogue validation and streaming are available. Offline recitation download is intentionally gated pending recording-specific rights review. Tasmee currently stores private recordings; automatic speech recognition/comparison remains out of scope until a suitable licensed offline solution is chosen.
 
-### Remaining boundaries
-1. Add a licensed translation-package installer and keep offline audio download gated by recording-specific rights.
-2. Add automated Tasmee comparison only after accuracy, consent, privacy and licensing requirements are specified.
-3. Add automated Tasmee comparison only after accuracy, consent, privacy and licensing requirements are specified.
-4. Consider offline Tasmee comparison only after accuracy, consent, privacy and licensing requirements are specified.
-5. Run grouped no-APK CI for both hosts and all shared modules. Do not build an APK or run emulator/device tests unless the user explicitly requests it.
+### Remaining boundaries (historical checkpoint; current gates are in ROADMAP.md)
+1. Complete translation package lifecycle and prove selected/installed coverage before exposing translations as available.
+2. Keep Tasmee assistive-only until accuracy, consent, privacy and offline-model licensing are proven on the target ARM64 device.
+3. Keep offline recitation distribution gated by recording-specific redistribution rights.
+4. Finish grouped no-APK CI and physical-device acceptance. Do not build an APK or run an emulator unless explicitly requested.
 
 
 ## Download-center and audio-host boundary — 2026-12-29
