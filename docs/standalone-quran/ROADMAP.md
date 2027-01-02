@@ -830,3 +830,15 @@ No APK, emulator, or device acceptance is part of this pass.
 - [x] Add drill-down details for plan outcomes, current mastery/due reviews, Tasmee lifetime count and topic totals.
 - [ ] Exact-head CI and source-level acceptance are pending.
 - [ ] Further statistics work: validate time-boundary semantics and add dedicated aggregation tests before marking the center complete.
+
+
+## Pass 123 — center wiring and archive cleanup
+- [x] Hoist recitation player ownership to standalone Activity lifetime; keep playback alive while switching centers.
+- [x] Add persistent mini-player pause/resume/stop controls to the existing Activity content layer.
+- [x] Use the operational calendar timezone and day boundary for 7/30/90-day statistics windows.
+- [x] Document all dashboard destinations with their UI route and domain/data execution path in the existing architecture document.
+- [x] Confirm old extracted sources are already under the existing documentation archive; do not create another archive path.
+- [ ] Exact-head Kotlin, tests, Android test compilation, lint and stable signing verification.
+- [ ] Physical-device acceptance for playback interruption/navigation, process recreation, calendar boundaries and all center flows.
+- [ ] Continue orphan-code/reference audit; delete only code proven unused by all hosts, otherwise retain in the existing archive.
+- No APK, emulator, new implementation paths or merge to main.
