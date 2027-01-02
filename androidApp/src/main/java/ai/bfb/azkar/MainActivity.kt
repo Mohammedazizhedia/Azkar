@@ -34,6 +34,8 @@ import ai.bfb.azkar.domain.settings.AccessibilitySettings
 import ai.bfb.azkar.domain.settings.AppearanceMode
 import ai.bfb.azkar.domain.settings.IconStyleOption
 import ai.bfb.azkar.icons.AzkarIconTokens
+import ai.bfb.azkar.icons.AzkarIconCatalog
+import ai.bfb.azkar.icons.AzkarSemanticIcon
 import ai.bfb.azkar.icons.resolveAzkarIconDrawable
 import ai.bfb.azkar.domain.settings.CompletionBehavior
 import ai.bfb.azkar.domain.settings.TimeFormatPreference
@@ -5653,7 +5655,7 @@ private fun AppearanceSheet(
             Spacer(Modifier.height(12.dp))
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.surface).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(Modifier.fillMaxWidth().clickable { toggleStudioSection("theme") }, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Palette, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
+                    AzkarSemanticIcon(AzkarIconTokens.SETTINGS_APPEARANCE, iconStyle, "الثيم والألوان", tint = palette.accent, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("الثيم والألوان", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -5792,7 +5794,7 @@ private fun AppearanceSheet(
             }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.surface).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(Modifier.fillMaxWidth().clickable { toggleStudioSection("glass") }, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Layers, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
+                    AzkarSemanticIcon(AzkarIconTokens.SETTINGS_APPEARANCE, iconStyle, "الأسطح الزجاجية", tint = palette.accent, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("الأسطح الزجاجية", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -5809,7 +5811,7 @@ private fun AppearanceSheet(
                         Switch(checked = glassEnabled, onCheckedChange = onGlassEnabled)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.BlurOn, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
+                        AzkarSemanticIcon(AzkarIconTokens.SETTINGS_APPEARANCE, iconStyle, "خامة الزجاج", tint = palette.accent, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(7.dp))
                         Text("خامة الزجاج", color = palette.text, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     }
@@ -5840,7 +5842,7 @@ private fun AppearanceSheet(
             }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.surface).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(Modifier.fillMaxWidth().clickable { toggleStudioSection("typography") }, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.TextFields, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
+                    AzkarSemanticIcon(AzkarIconTokens.SETTINGS_ACCESSIBILITY, iconStyle, "الخط والقراءة", tint = palette.accent, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("الخط والقراءة", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -6027,7 +6029,7 @@ private fun AppearanceSheet(
             }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.surface).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(Modifier.fillMaxWidth().clickable { toggleStudioSection("home") }, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.DashboardCustomize, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
+                    AzkarSemanticIcon(AzkarIconTokens.HOME, iconStyle, "تنسيق الصفحة الرئيسية", tint = palette.accent, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("تنسيق الصفحة الرئيسية", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -6209,7 +6211,7 @@ private fun AppearanceSheet(
             }
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(palette.surface).border(1.dp, palette.accent.copy(alpha = .16f), RoundedCornerShape(17.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth().clickable { toggleStudioSection("accessibility") }, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.AccessibilityNew, contentDescription = null, tint = palette.accent, modifier = Modifier.size(22.dp))
+                    AzkarSemanticIcon(AzkarIconTokens.SETTINGS_ACCESSIBILITY, iconStyle, "إمكانية الوصول", tint = palette.accent, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("سهولة الاستخدام", color = palette.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -6711,7 +6713,7 @@ private fun SettingsDialog(
                         border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.28f))
                     ) {
                         Column(Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Icon(Icons.Default.Tune, contentDescription = null, tint = palette.accent)
+                            AzkarSemanticIcon(AzkarIconTokens.SETTINGS_ACCESSIBILITY, iconStyle, "إعدادات الستارة", tint = palette.accent)
                             Text("الستارة الجانبية", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             Text("العرض • الترتيب • التثبيت", color = palette.muted, fontSize = 9.sp)
                         }
@@ -6742,7 +6744,7 @@ private fun SettingsDialog(
                             Text("الألوان المحفوظة", color = palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             Text("احفظ ألوان التمييز المفضلة واستعد استخدامها", color = palette.muted, fontSize = 9.sp)
                         }
-                        Icon(Icons.Default.Palette, contentDescription = null, tint = palette.accent)
+                        AzkarSemanticIcon(AzkarIconTokens.SETTINGS_APPEARANCE, iconStyle, "الألوان المحفوظة", tint = palette.accent)
                     }
                 }
                 Surface(
@@ -6771,18 +6773,7 @@ private fun SettingsDialog(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                             sectionRow.forEach { (key, label) ->
                                 val selected = selectedSection == key
-                                val sectionIconId = when (key) {
-                                    "general" -> AzkarIconTokens.SETTINGS_GENERAL
-                                    "appearance" -> AzkarIconTokens.SETTINGS_APPEARANCE
-                                    "day" -> AzkarIconTokens.DAILY_PLAN
-                                    "quran" -> AzkarIconTokens.QURAN_MUSHAF
-                                    "experience" -> AzkarIconTokens.SETTINGS_ACCESSIBILITY
-                                    "prayer" -> AzkarIconTokens.PRAYER_TIMES
-                                    "sources" -> AzkarIconTokens.SETTINGS_PRIVACY
-                                    "groups" -> AzkarIconTokens.ADHKAR_DAILY_AWRAAD
-                                    else -> AzkarIconTokens.ADHKAR_MORNING
-                                }
-                                val iconRes = resolveAzkarIconDrawable(sectionIconId, iconStyle)
+                                val sectionIconId = AzkarIconCatalog.settingsSectionIconId(key)
                                 Surface(
                                     onClick = { selectedSection = key },
                                     modifier = Modifier.weight(1f),
@@ -6798,10 +6789,11 @@ private fun SettingsDialog(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.spacedBy(5.dp)
                                     ) {
-                                        if (iconRes != null) {
-                                            Icon(
-                                                painter = painterResource(iconRes),
-                                                contentDescription = null,
+                                        sectionIconId?.let { iconId ->
+                                            AzkarSemanticIcon(
+                                                iconId = iconId,
+                                                style = iconStyle,
+                                                contentDescription = label,
                                                 tint = if (selected) palette.accent else palette.muted,
                                                 modifier = Modifier.size(19.dp)
                                             )
