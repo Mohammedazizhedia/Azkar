@@ -66,6 +66,10 @@ jobs:
       AZKAR_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.AZKAR_KEYSTORE_PASSWORD }}
       AZKAR_DEBUG_KEY_ALIAS: ${{ secrets.AZKAR_KEY_ALIAS }}
       AZKAR_DEBUG_KEY_PASSWORD: ${{ secrets.AZKAR_KEY_PASSWORD }}
+      QURAN_DEBUG_KEYSTORE_BASE64: ${{ secrets.AZKAR_KEYSTORE_BASE64 }}
+      QURAN_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.AZKAR_KEYSTORE_PASSWORD }}
+      QURAN_DEBUG_KEY_ALIAS: ${{ secrets.AZKAR_KEY_ALIAS }}
+      QURAN_DEBUG_KEY_PASSWORD: ${{ secrets.AZKAR_KEY_PASSWORD }}
 
     steps:
       - name: Checkout exact standalone Quran branch
@@ -112,6 +116,7 @@ jobs:
           ACTUAL="$(keytool -list -v -keystore "$KEYSTORE_PATH" -storepass "$AZKAR_DEBUG_KEYSTORE_PASSWORD" -alias "$AZKAR_DEBUG_KEY_ALIAS" | sed -n 's/^[[:space:]]*SHA256: //p' | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
           test "$ACTUAL" = "$EXPECTED"
           echo "AZKAR_DEBUG_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "QURAN_DEBUG_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
           echo "QURAN_DEBUG_EXPECTED_CERT_SHA256=$EXPECTED" >> "$GITHUB_ENV"
 
       - name: Assemble standalone Quran Debug APK
