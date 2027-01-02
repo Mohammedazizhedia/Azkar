@@ -88,11 +88,11 @@ data class QuranThemePalette(
                 QuranThemeFamily.ANTIQUE_COPPER -> Seed(0xFF80563F,0xFFE0B69A,0xFF854E2F,0xFFE6B78E,0xFFF7F1EB,0xFF1D1511,0xFFFFFFFF,0xFF2C211B,0xFF3F2D23,0xFFF1E5DA)
                 QuranThemeFamily.MONOCHROME -> Seed(0xFF414141,0xFFE0E0E0,0xFF595959,0xFFBDBDBD,0xFFF3F3F3,0xFF101010,0xFFFFFFFF,0xFF202020,0xFF262626,0xFFEAEAEA)
             }
-            val primary = Color((if (dark) seed.darkPrimary else seed.lightPrimary).toULong())
-            val accent = Color((if (dark) seed.darkAccent else seed.lightAccent).toULong())
-            val background = Color((if (dark) seed.darkBackground else seed.lightBackground).toULong())
-            val surface = Color((if (dark) seed.darkSurface else seed.lightSurface).toULong())
-            val text = Color((if (dark) seed.darkText else seed.lightText).toULong())
+            val primary = Color((if (dark) seed.darkPrimary else seed.lightPrimary).toInt())
+            val accent = Color((if (dark) seed.darkAccent else seed.lightAccent).toInt())
+            val background = Color((if (dark) seed.darkBackground else seed.lightBackground).toInt())
+            val surface = Color((if (dark) seed.darkSurface else seed.lightSurface).toInt())
+            val text = Color((if (dark) seed.darkText else seed.lightText).toInt())
             return QuranThemePalette(
                 primary = primary,
                 onPrimary = if (dark) Color(0xFF151515) else Color.White,
