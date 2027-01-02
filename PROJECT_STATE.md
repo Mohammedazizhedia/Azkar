@@ -1113,3 +1113,11 @@
 - Settings Studio section headers, bottom navigation, prayer settings destinations, and Quran reader menu/settings/search/download/share actions use the shared renderer.
 - Existing single settings contract/repository and theme source remain unchanged; no new store, branch, or implementation path.
 - Remaining work: inventory every remaining Material/legacy icon reference, then archive only proven-unused assets; exact-head CI for this latest wiring batch is pending.
+
+
+## Group picker duplicate-key crash hardening — 2027-01-02
+- Hardened the existing `AdhkarGroupMemberPicker` in place: canonical dhikr IDs are deduplicated before section grouping and LazyColumn item creation, so repeated V13 placement projections cannot emit duplicate `member:<id>` keys.
+- Added `AdhkarGroupMemberPickerTest` to verify that duplicate canonical IDs produce one row and preserve the first canonical option.
+- This is a source-level prevention for a confirmed duplicate-key risk in the existing Compose list. A device crash stack trace has not been supplied, so it is not yet claimed as the complete root cause of every reported group crash.
+- Code commits: `46157424b3eb2f0b3fe54763428915b42695e9e4`, `5b4d6ec0ba31f189c0450e6b2c461b1454ee8bf5`, `f25f95cb2ac4b924210cc8109cfac950375f68d6`.
+- Exact-main verification is pending. No APK, no emulator, and no device acceptance.
