@@ -759,3 +759,10 @@
 - Updating a plan removes only unstarted future PLANNED entries and cancels their reminders; PARTIAL/COMPLETED/RESCHEDULED history is retained. The new recurrence is materialized forward.
 - Existing PLANNED/PARTIAL entries before the operational day become MISSED while retaining completed ayah ordinals; their reminders are cancelled.
 - Plan details now include historical entries so missed state remains visible. Exact-head CI pending.
+
+
+## Pass 121 — plan lifecycle regression coverage (2027-01-02)
+- Added coordinator-level tests for editing a plan while retaining its ID and creation timestamp.
+- Verified that only future PLANNED entries are replaced; PARTIAL and COMPLETED entries remain unchanged, and removed-entry reminders are cancelled.
+- Verified that overdue PLANNED/PARTIAL entries become MISSED, completed ayah ordinals remain intact, and their reminders are cancelled.
+- This is automated domain-test coverage only. Exact-head CI is pending; no emulator, APK or device acceptance.
