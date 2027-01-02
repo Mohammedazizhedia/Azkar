@@ -1327,3 +1327,5 @@
 
 - [x] Pass the persisted global icon style into the adhkar landing, management center, encyclopedia manager, prayer dashboard, and widget studio.
 - [ ] Run exact-head unit tests, Android test compilation, Kotlin compilation, and lint after all screen call sites are connected.
+
+- [build] User explicitly authorized the Debug APK after the three readiness checks; run the repository's guarded verify + pinned-signing + APK pipeline on main. Emulator remains disabled.
