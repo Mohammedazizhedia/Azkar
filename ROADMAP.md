@@ -1280,3 +1280,5 @@
 - [x] Add regression coverage proving stale recovery generations cannot replace newer settings edits.
 - [ ] Verify the exact resulting main head with unit tests, Android test compilation, Kotlin compilation, and lint. No APK or emulator.
 - Verification trigger: this documentation commit uses the required `[verify]` prefix.
+
+- Follow-up compile-safety correction: keep `shouldApplySettingsRecovery` as a member of `SettingsFlowPolicy` so the activity and JVM test use the same API.
