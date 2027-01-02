@@ -682,3 +682,10 @@
 - The existing APK workflow now runs tests, Android compilation and lint before building.
 - Packaging correctly stopped because the original Quran signing secrets are not configured in GitHub Actions. No incompatible APK was generated.
 - Physical-device TalkBack and ARM64 inference remain pending real-device acceptance.
+
+
+## 2027-01-02 — Pass 132: Azkar signing-key reuse by user direction
+- Reconfigured the standalone Quran APK workflow to consume the existing Azkar Debug signing secrets.
+- The workflow checks the certificate against the pinned Azkar Debug SHA-256 fingerprint before packaging.
+- The installed Quran Build 41 certificate is different, so Android will not accept this APK as an update over that installation. No uninstall or data deletion is performed by the workflow.
+- Exact-head CI and APK artifact pending; physical-device acceptance remains open.
