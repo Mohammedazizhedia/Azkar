@@ -1301,3 +1301,5 @@
 - [ ] Run exact-head CI for this integration commit.
 - [ ] Complete source-wide legacy drawable reference audit before archiving/removing old icon resources.
 - [ ] Verify all secondary screens and widget previews consume the same palette/style tokens; no APK or emulator in this gate.
+
+- Verification trigger: run unit tests, Android test compilation, Kotlin debug/release compilation, and lint on the integrated settings/icon commit above; no APK or emulator.
