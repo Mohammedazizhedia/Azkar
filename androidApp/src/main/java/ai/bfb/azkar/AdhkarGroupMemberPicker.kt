@@ -83,6 +83,11 @@ internal data class AdhkarGroupMemberOption(
     val selectionId: String = id
 )
 
+/** Deduplicate canonical V13 dhikr IDs before they become LazyColumn keys. */
+internal fun distinctDhikrMemberOptions(
+    options: List<AdhkarGroupMemberOption>
+): List<AdhkarGroupMemberOption> = options.distinctBy { it.id }
+
 /**
  * Shared, reversible member picker for every user-created adhkar group editor.
  * Selection is controlled by the caller so a search/filter change never drops
@@ -107,7 +112,7 @@ internal fun AdhkarGroupMemberPicker(
     var expandedSubgroups by remember { mutableStateOf<Set<String>>(emptySet()) }
     // The V13 index can project one canonical dhikr through multiple placements.
     // LazyColumn keys must remain unique across the entire picker, not just per section.
-    val uniqueOptions = remember(options) { options.distinctBy { it.id } }
+    val uniqueOptions = remember(options) { distinctDhikrMemberOptions(options) }
     val filtered = remember(uniqueOptions, search) {
         val query = search.trim()
         if (query.isBlank()) uniqueOptions
