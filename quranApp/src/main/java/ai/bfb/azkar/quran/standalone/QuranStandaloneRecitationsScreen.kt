@@ -1,7 +1,6 @@
 package ai.bfb.azkar.quran.standalone
 
 import androidx.compose.material3.MaterialTheme
-import ai.bfb.azkar.QuranAyahAudioPlayer
 import ai.bfb.azkar.QuranRecitationCatalog
 import ai.bfb.azkar.QuranRecitationOption
 import ai.bfb.azkar.data.quran.QuranRecitationLibraryStore
@@ -22,7 +21,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,10 +37,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
+fun QuranStandaloneRecitationsScreen(
+    player: ai.bfb.azkar.QuranAyahAudioPlayer,
+    onPlaybackChanged: (label: String?, playing: Boolean) -> Unit,
+    onBack: () -> Unit
+) {
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
-    val player = remember { QuranAyahAudioPlayer(context) }
     val library = remember { QuranRecitationLibraryStore(context, java.io.File(context.filesDir, "quran-standalone/recitations")) }
     var recitations by remember { mutableStateOf<List<QuranRecitationOption>>(emptyList()) }
     var selected by remember { mutableStateOf<QuranRecitationOption?>(null) }
@@ -52,10 +53,6 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     var downloadedSurahSets by remember { mutableStateOf<Map<String, Set<Int>>>(emptyMap()) }
-
-    DisposableEffect(player) {
-        onDispose { player.stop() }
-    }
 
     LaunchedEffect(Unit) {
         loading = true
@@ -138,6 +135,7 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
                                         if (playingSurah == surah && isPlaying) {
                                             player.stop()
                                             isPlaying = false
+                                            onPlaybackChanged(null, false)
                                         } else {
                                             scope.launch {
                                                 try {
@@ -146,7 +144,16 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
                                                         else QuranRecitationCatalog.surahAudioUrl(recitation.code, surah)
                                                     }
                                                     playingSurah = surah
-                                                    player.play(audioUri, 0, { isPlaying = it }, { error = it })
+                                                    player.play(audioUri, 0, { playing ->
+                                                        isPlaying = playing
+                                                        onPlaybackChanged(
+                                                            if (playing) "${recitation.reciterName} • سورة $surah" else null,
+                                                            playing
+                                                        )
+                                                    }, { failure ->
+                                                        error = failure
+                                                        onPlaybackChanged(null, false)
+                                                    })
                                                 } catch (failure: Exception) {
                                                     error = failure.message ?: "تعذر تشغيل التلاوة."
                                                 }
@@ -171,7 +178,12 @@ fun QuranStandaloneRecitationsScreen(onBack: () -> Unit) {
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { player.stop(); isPlaying = false; selected = null }) { Text("إغلاق") } }
+            confirmButton = { TextButton(onClick = {
+                player.stop()
+                isPlaying = false
+                onPlaybackChanged(null, false)
+                selected = null
+            }) { Text("إغلاق") } }
         )
     }
 }
