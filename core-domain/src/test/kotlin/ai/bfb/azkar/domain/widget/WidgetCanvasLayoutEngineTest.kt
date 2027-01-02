@@ -121,4 +121,19 @@ class WidgetCanvasLayoutEngineTest {
         val second = WidgetCanvasLayoutEngine.arrange(input.reversed(), WidgetCanvasLayoutMode.FREEFORM)
         assertEquals(first.map { it.elements.map(WidgetCanvasElement::id) }, second.map { it.elements.map(WidgetCanvasElement::id) })
     }
+ 
+    @Test fun repeatedAdditionsUseDistinctCellsAndStopBeforeCanvasOverflow() {
+        val added = mutableListOf<WidgetCanvasElement>()
+        repeat(WidgetCanvasLayoutEngine.MAX_CANVAS_ELEMENTS) { index ->
+            added += requireNotNull(
+                WidgetCanvasLayoutEngine.createNextElement(added, WidgetCanvasElementKind.FREE_TEXT, "item-$index")
+            )
+        }
+        assertEquals(24, added.size)
+        assertEquals(24, added.map { it.id }.distinct().size)
+        assertEquals(24, added.map { it.y }.distinct().size)
+        assertTrue(added.all { it.x in 0..66 && it.y in 0..84 })
+        assertEquals(null, WidgetCanvasLayoutEngine.createNextElement(added, WidgetCanvasElementKind.CLOCK, "overflow"))
+    }
+
 }
