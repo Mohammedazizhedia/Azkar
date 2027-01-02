@@ -105,4 +105,30 @@ class DailyPlanGroupSourceSelectionTest {
         )
     }
 
+    @Test
+    fun savedGroupPersonalMembersAreResolvedFromTheUnifiedLibraryOptions() {
+        val planOptions = listOf(
+            Dhikr(id = "plan-a", title = "A", text = "A", virtue = "", source = "", initialTarget = 1, canonicalDhikrId = "a")
+        )
+        val libraryOptions = listOf(
+            Dhikr(id = "library-b", title = "B", text = "B", virtue = "", source = "", initialTarget = 3, canonicalDhikrId = "b"),
+            Dhikr(id = "library-a-alias", title = "A alias", text = "A", virtue = "", source = "", initialTarget = 1, canonicalDhikrId = "a")
+        )
+
+        val resolved = dailyPlanPersonalOptions(planOptions, libraryOptions, sourceCanonicalIds = emptySet())
+
+        assertEquals(listOf("a", "b"), resolved.map { it.canonicalDhikrId })
+    }
+
+    @Test
+    fun sourceEncyclopediaMembersAreNotDuplicatedAsPersonalLibraryItems() {
+        val libraryOptions = listOf(
+            Dhikr(id = "library-a", title = "A", text = "A", virtue = "", source = "", initialTarget = 1, canonicalDhikrId = "a")
+        )
+
+        val resolved = dailyPlanPersonalOptions(emptyList(), libraryOptions, sourceCanonicalIds = setOf("a"))
+
+        assertEquals(emptyList<Dhikr>(), resolved)
+    }
+
 }
