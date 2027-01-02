@@ -59,6 +59,7 @@ fun QuranStandalonePlansScreen(
     var entriesByPlan by remember { mutableStateOf<Map<String, List<QuranDailyPlanEntry>>>(emptyMap()) }
     var coordinator by remember { mutableStateOf<QuranStudyCenterCoordinator?>(null) }
     var editorOpen by remember { mutableStateOf(false) }
+    var editorPlan by remember { mutableStateOf<QuranStudyPlan?>(null) }
     var selectedPlan by remember { mutableStateOf<QuranStudyPlan?>(null) }
     var calendarOpen by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -75,7 +76,10 @@ fun QuranStandalonePlansScreen(
             val through = today.plusDays(30)
             if (engine != null) {
                 loadedPlans.filter { it.status == QuranPlanStatus.ACTIVE }.forEach { plan ->
-                    withContext(Dispatchers.IO) { engine.materializeSchedule(plan.id, today, through) }
+                    withContext(Dispatchers.IO) {
+                        engine.markMissedEntries(plan.id, today.minusDays(1))
+                        engine.materializeSchedule(plan.id, today, through)
+                    }
                 }
             }
             plans = loadedPlans
@@ -122,6 +126,7 @@ fun QuranStandalonePlansScreen(
             entries = entriesByPlan[plan.id].orEmpty(),
             today = host.calendarTime.operationalDate(System.currentTimeMillis()),
             onBack = { selectedPlan = null },
+            onEdit = { editorPlan = plan; editorOpen = true; selectedPlan = null },
             onReschedule = { entry, newDate ->
                 scope.launch {
                     try {
@@ -218,6 +223,7 @@ fun QuranStandalonePlansScreen(
             kind = kind,
             today = host.calendarTime.operationalDate(now),
             nowEpochMillis = now,
+            initialPlan = editorPlan,
             onDismiss = { editorOpen = false },
             onSave = { plan ->
                 scope.launch {
@@ -225,7 +231,14 @@ fun QuranStandalonePlansScreen(
                         val today = host.calendarTime.operationalDate(System.currentTimeMillis())
                         val through = maxOf(today.plusDays(30), plan.schedule.startDate)
                         val activeCoordinator = coordinator
-                        if (activeCoordinator != null) {
+                        val existing = editorPlan
+                        if (existing != null) {
+                            if (activeCoordinator != null) {
+                                withContext(Dispatchers.IO) { activeCoordinator.updatePlan(plan, today, through) }
+                            } else {
+                                withContext(Dispatchers.IO) { host.studyRepository.savePlan(plan) }
+                            }
+                        } else if (activeCoordinator != null) {
                             withContext(Dispatchers.IO) { activeCoordinator.createPlan(plan, through) }
                         } else {
                             withContext(Dispatchers.IO) { host.studyRepository.savePlan(plan) }
@@ -235,6 +248,7 @@ fun QuranStandalonePlansScreen(
                             }
                         }
                         editorOpen = false
+                        editorPlan = null
                         refresh()
                     } catch (failure: Exception) {
                         error = failure.message ?: "تعذر حفظ الخطة."
@@ -272,6 +286,7 @@ fun QuranStandalonePlansScreen(
 @Composable
 private fun QuranStandalonePlanDetailScreen(
     plan: QuranStudyPlan,
+    onEdit: () -> Unit,
     entries: List<QuranDailyPlanEntry>,
     today: LocalDate,
     onBack: () -> Unit,
@@ -289,6 +304,7 @@ private fun QuranStandalonePlanDetailScreen(
         Column(Modifier.fillMaxSize().padding(16.dp)) {
             ai.bfb.azkar.quran.ui.QuranBackAction(onClick = onBack, tint = MaterialTheme.colorScheme.secondary)
             Text(plan.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp)
+            TextButton(onClick = onEdit) { Text("تعديل الخطة", color = MaterialTheme.colorScheme.secondary) }
             Text(scheduleLabel(plan), color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
             LazyColumn(Modifier.weight(1f)) {
                 items(entries, key = { it.planId + it.date.toString() }) { entry ->
