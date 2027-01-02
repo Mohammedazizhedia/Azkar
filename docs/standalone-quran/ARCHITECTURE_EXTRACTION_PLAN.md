@@ -1,3 +1,50 @@
+# Architecture extraction history — superseded by the current standalone integration map
+
+> This file retains the historical extraction decisions below. Earlier checkpoint statements such as “host implementations pending” and “quranApp is not yet created” are historical, not the current project state. The active source of truth is `PROJECT_STATE.md`, `ROADMAP.md`, and the route/data map in this section. No alternate source tree is active.
+
+## Current implementation map — Pass 123 (2027-01-02)
+
+### Build ownership and execution chain
+
+| Layer | Existing implementation path | Responsibility / execution |
+|---|---|---|
+| Domain | `quran-domain/src/main/kotlin/ai/bfb/azkar/domain/quran/` | Canonical models, schedules, target resolution, verified reading ledger, Hifz mastery, Tasmee contracts, offline-package contracts. |
+| Data | `quran-data/src/main/java/ai/bfb/azkar/data/quran/` and `data/quranws/` | Host-namespaced DataStore, signed catalog, package validation/install, recitation catalogue/player/private library, page/ornament/Tajweed stores. |
+| Shared UI | `quran-reader-ui/src/main/java/ai/bfb/azkar/quran/ui/` | Dashboard, reusable center cards/dialogs, theme/tokens, reader surface and Hifz/Tasmee/topic UI. |
+| Standalone host | `quranApp/src/main/java/ai/bfb/azkar/quran/standalone/` | Activity navigation, standalone storage namespace, operational calendar/reminder worker, permissions, file roots, download orchestration, center-specific host screens. |
+| Verification | Existing module `src/test` and `src/androidTest` paths plus `.github/workflows/` | Domain/data tests, Android integration checks, Kotlin compilation and lint; CI is configured without APK output. |
+
+### Dashboard-to-execution route map
+
+Dashboard entry is `QuranCentersDashboard.kt`; its `QuranCenterDestination` enum is routed by `QuranStandaloneActivity.kt`. The following are the existing UI and internal execution paths:
+
+| Dashboard destination | UI entry / route | Internal data and execution path |
+|---|---|---|
+| MUSHAF | `QuranReaderSurface.kt`, route in `QuranStandaloneActivity.kt` | `QuranOfflinePackageRepository`, `QuranWsPageStore`, `QuranWsTajweedSchemeStore`, `QuranWsOrnamentsRepository`, canonical Quran corpus. |
+| WIRD / KHATMAH | `QuranStandalonePlansScreen.kt`, `QuranPlanEditorDialog.kt`, `QuranWirdCenterScreen` | `QuranStudyCenterCoordinator`, `QuranStudyCenterEngine`, `QuranStudyCenterDataStore`, `StandaloneQuranCalendarTimeHost` and reminder worker. |
+| HIFZ / MURAJAAH | `QuranHifzPracticeScreen.kt` and plan route in Activity | Existing memorization-session, word-mask, mastery and review records in `QuranStudyCenterRepository`; canonical PAGE/SURAH resolution uses the domain engine. |
+| TASMEE | `QuranTasmeeCenterScreen`, recorder/review dialogs in Activity | Private recording files, `QuranTasmeeAsrRecognitionService`, model contract/package store, assistive-only attempt judge and repository. |
+| TAFSIR | Existing Activity content route and word/tafsir dialogs | Signed/pinned tafsir package catalog, decoder and private package store. |
+| TRANSLATIONS | `QuranEncTranslationsScreen.kt` | Translation catalog and verified installed package store; unavailable packages remain uninstalled/not selectable. |
+| WORD_MEANINGS | Existing Activity route and `QuranWordMeaningDialog.kt` | Quranics word-meaning package contract, verified offline package and canonical ayah lookup. |
+| TOPICS | `QuranTopicsCenterScreen` in `QuranCenterScreens.kt`, topic dialogs | `QuranStudyCenterRepository.topics/topicLinks/replaceTopicLinks`; no second topic database. |
+| RECITATIONS | `QuranStandaloneRecitationsScreen.kt` | `QuranRecitationCatalog`, `QuranAyahAudioPlayer`, `QuranRecitationLibraryStore`; Activity-owned player and mini-controls remain alive while navigating between centers. Offline distribution remains rights-gated. |
+| DOWNLOADS | `QuranStandaloneDownloadsScreen.kt` | `QuranStandaloneDownloadRepository`, signed catalog, pinned content contracts, WorkManager workers, integrity/coverage checks and private install roots. |
+| PERSONAL_LIBRARY | `QuranStandalonePersonalLibraryScreen.kt` | `QuranReaderLibraryStore` plus the same study repository for collections/topic links; bookmarks, notes, search history and collections remain separate record types. |
+| CALENDAR | `QuranStandaloneCalendarScreen.kt` | Same study repository and `QuranCalendarTimeHost` operational date/time zone; plan links route back to their owning center. |
+| STATISTICS | `QuranStandaloneStatisticsScreen.kt` | Same reading-event ledger, plan entries, mastery, Tasmee count and topics; 7/30/90-day windows use operational calendar dates. |
+| SETTINGS | `QuranStandaloneSettingsScreen.kt` | `QuranStandaloneReaderSettingsStore` and shared `LocalQuranThemeController`; theme is applied by `QuranAppTheme`. |
+
+### Archive and deletion boundary
+
+- Historical extracted sources remain under `docs/standalone-quran/archive/legacy-quran-data/`, `legacy-quran-domain/`, and `legacy-quran-reader/`. These are documentation/archive assets, not Gradle source roots.
+- Do not create another legacy, v2, replacement, bridge or parallel implementation directory.
+- Do not delete the still-active Azkar-host reader/data sources under `:androidApp`: they belong to the main Azkar application and are not safe to remove as part of the standalone app cleanup.
+- Any additional old implementation may be deleted only after repository-wide reference checks, Gradle source-set checks, migration/data-compatibility proof and exact-head CI. Otherwise keep it in the existing archive and label it superseded.
+- All new work must modify the existing paths listed above; update the three canonical project documents in the same work slice.
+
+---
+
 # Standalone Quran — host and module extraction plan
 
 **Branch:** `standalone-quran-app`  
