@@ -333,7 +333,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                             }
                         }
                         if (resumable != null) {
-                            val reference = resumable.references.firstOrNull()
+                            val reference = resumable.currentReference ?: resumable.references.firstOrNull()
                             if (reference != null) {
                                 activeHifzSession = resumable
                                 activeHifzReference = reference
@@ -419,13 +419,13 @@ class QuranStandaloneActivity : ComponentActivity() {
                     val wordCount = text.trim().split(Regex("\\s+")).count(String::isNotBlank)
                     val existing = host.studyRepository.memorizationSessions(planId)
                         .firstOrNull { reference in it.references }
-                    val session = existing ?: QuranMemorizationSession(
+                    val session = (existing ?: QuranMemorizationSession(
                         planId = planId,
                         mode = QuranMaskMode.PROGRESSIVE,
                         references = listOf(reference),
                         wordMasks = listOf(QuranWordMask(reference, (0 until wordCount).toSet())),
                         startedAtEpochMillis = System.currentTimeMillis()
-                    )
+                    )).copy(currentReference = reference)
                     host.studyRepository.saveMemorizationSession(session)
                     activeHifzSession = session
                     activeHifzReference = reference
@@ -754,6 +754,9 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     onReferenceChange = { nextReference ->
                                         activeHifzReference = nextReference
                                         activeHifzText = QuranWsHafsTextSource.ayahText(nextReference.surah, nextReference.ayah)
+                                        val updated = session.copy(currentReference = nextReference)
+                                        activeHifzSession = updated
+                                        scope.launch { host.studyRepository.saveMemorizationSession(updated) }
                                     },
                                     onExpandScope = { mode ->
                                         scope.launch {
@@ -779,7 +782,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                                         QuranWordMask(itemReference, (0 until count).toSet())
                                                     }
                                                 }
-                                                val updated = session.copy(mode = mode, references = references, wordMasks = masks)
+                                                val updated = session.copy(mode = mode, references = references, wordMasks = masks, currentReference = references.first())
                                                 withContext(Dispatchers.IO) { host.studyRepository.saveMemorizationSession(updated) }
                                                 activeHifzSession = updated
                                                 activeHifzReference = references.first()
