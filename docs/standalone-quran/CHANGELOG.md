@@ -563,6 +563,7 @@
 
 ## 2027-01-02 — Pass 118: PAGE/SURAH Hifz sessions
 - Added canonical resolution from the selected ayah to its complete Madinah page or surah using the verified Quran index.
+- Expanded each page/surah mask to the full word range while preserving any already revealed progress; added backward-compatible decoding for sessions created before the active-ayah field.
 - Enabled multi-ayah practice with independent word masks and previous/next ayah navigation.
 - Persisted the active ayah in the existing memorization session so resume restores the user's current position.
 - Session-level mastery results now update all ayahs in the active scope; page/surah progress is shown in the practice screen.
