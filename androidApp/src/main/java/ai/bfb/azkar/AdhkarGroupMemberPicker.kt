@@ -105,10 +105,13 @@ internal fun AdhkarGroupMemberPicker(
     var search by remember { mutableStateOf("") }
     var expandedSections by remember { mutableStateOf<Set<String>>(emptySet()) }
     var expandedSubgroups by remember { mutableStateOf<Set<String>>(emptySet()) }
-    val filtered = remember(options, search) {
+    // The V13 index can project one canonical dhikr through multiple placements.
+    // LazyColumn keys must remain unique across the entire picker, not just per section.
+    val uniqueOptions = remember(options) { options.distinctBy { it.id } }
+    val filtered = remember(uniqueOptions, search) {
         val query = search.trim()
-        if (query.isBlank()) options
-        else options.filter { option ->
+        if (query.isBlank()) uniqueOptions
+        else uniqueOptions.filter { option ->
             option.title.contains(query, ignoreCase = true) ||
                 option.body.contains(query, ignoreCase = true) ||
                 option.sectionTitle.contains(query, ignoreCase = true) ||
