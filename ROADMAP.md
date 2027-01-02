@@ -1273,3 +1273,9 @@
 - Follow-app widgets now receive an explicit refresh after a successful global appearance save (theme, palette, typography/accessibility appearance controls) and after the home-appearance draft is successfully applied.
 - Refresh is requested only after persistence succeeds; failed saves do not trigger a widget refresh. The existing WidgetRefreshWorker and existing settings repository remain the only paths.
 - Verification for the change is pending on GitHub Actions. No APK was built.
+
+
+## Settings persistence race closeout — 2027-01-02
+- [x] Recheck the failed-save generation after the asynchronous durable-snapshot reload, before applying rollback or reporting recovery failure.
+- [x] Add regression coverage proving stale recovery generations cannot replace newer settings edits.
+- [ ] Verify the exact resulting main head with unit tests, Android test compilation, Kotlin compilation, and lint. No APK or emulator.
