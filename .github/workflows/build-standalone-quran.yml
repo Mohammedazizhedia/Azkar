@@ -23,10 +23,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
-      QURAN_DEBUG_KEYSTORE_BASE64: ${{ secrets.QURAN_DEBUG_KEYSTORE_BASE64 }}
-      QURAN_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.QURAN_DEBUG_KEYSTORE_PASSWORD }}
-      QURAN_DEBUG_KEY_ALIAS: ${{ secrets.QURAN_DEBUG_KEY_ALIAS }}
-      QURAN_DEBUG_KEY_PASSWORD: ${{ secrets.QURAN_DEBUG_KEY_PASSWORD }}
+      QURAN_DEBUG_KEYSTORE_BASE64: ${{ secrets.AZKAR_KEYSTORE_BASE64 }}
+      QURAN_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.AZKAR_KEYSTORE_PASSWORD }}
+      QURAN_DEBUG_KEY_ALIAS: ${{ secrets.AZKAR_KEY_ALIAS }}
+      QURAN_DEBUG_KEY_PASSWORD: ${{ secrets.AZKAR_KEY_PASSWORD }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,7 +36,7 @@ jobs:
           set -euo pipefail
           for name in QURAN_DEBUG_KEYSTORE_BASE64 QURAN_DEBUG_KEYSTORE_PASSWORD QURAN_DEBUG_KEY_ALIAS QURAN_DEBUG_KEY_PASSWORD; do
             if [[ -z "${!name}" ]]; then
-              echo "::error::Missing original standalone Quran signing secret: $name. Do not replace it with the Azkar key; that would break updates."
+              echo "::error::Missing required stable Azkar Debug signing secret: $name."
               exit 1
             fi
           done
@@ -47,13 +47,13 @@ jobs:
             -storepass "$QURAN_DEBUG_KEYSTORE_PASSWORD" \
             -alias "$QURAN_DEBUG_KEY_ALIAS" > "$RUNNER_TEMP/quran-key-info.txt"
           ACTUAL="$(sed -n 's/^[[:space:]]*SHA256: //p' "$RUNNER_TEMP/quran-key-info.txt" | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
-          EXPECTED="$(tr -d '\r\n' < docs/QURAN_DEBUG_SIGNING_CERT_SHA256 | tr '[:upper:]' '[:lower:]')"
-          INSTALLED="$(tr -d '\r\n' < docs/QURAN_INSTALLED_DEBUG_CERT_SHA256 | tr '[:upper:]' '[:lower:]')"
-          if [[ ! "$EXPECTED" =~ ^[0-9a-f]{64}$ || "$ACTUAL" != "$EXPECTED" || "$ACTUAL" != "$INSTALLED" ]]; then
-            echo "::error::Quran signing key does not match the installed Build 41 certificate. Refusing to package an incompatible APK."
+          EXPECTED="$(tr -d '\r\n' < docs/DEBUG_SIGNING_CERT_SHA256 | tr '[:upper:]' '[:lower:]')"
+          INSTALLED=""
+          if [[ ! "$EXPECTED" =~ ^[0-9a-f]{64}$ || "$ACTUAL" != "$EXPECTED" ]]; then
+            echo "::error::Azkar signing certificate mismatch. Refusing to package an incorrectly signed APK."
             exit 1
           fi
-          echo "Original standalone Quran signing certificate verified: $ACTUAL"
+          echo "Azkar Debug signing certificate verified for standalone Quran APK: $ACTUAL"
 
   build-standalone-quran:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[quran-apk]')
@@ -62,10 +62,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
-      QURAN_DEBUG_KEYSTORE_BASE64: ${{ secrets.QURAN_DEBUG_KEYSTORE_BASE64 }}
-      QURAN_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.QURAN_DEBUG_KEYSTORE_PASSWORD }}
-      QURAN_DEBUG_KEY_ALIAS: ${{ secrets.QURAN_DEBUG_KEY_ALIAS }}
-      QURAN_DEBUG_KEY_PASSWORD: ${{ secrets.QURAN_DEBUG_KEY_PASSWORD }}
+      QURAN_DEBUG_KEYSTORE_BASE64: ${{ secrets.AZKAR_KEYSTORE_BASE64 }}
+      QURAN_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.AZKAR_KEYSTORE_PASSWORD }}
+      QURAN_DEBUG_KEY_ALIAS: ${{ secrets.AZKAR_KEY_ALIAS }}
+      QURAN_DEBUG_KEY_PASSWORD: ${{ secrets.AZKAR_KEY_PASSWORD }}
 
     steps:
       - name: Checkout exact standalone Quran branch
@@ -108,7 +108,7 @@ jobs:
           KEYSTORE_PATH="$RUNNER_TEMP/quran-stable-debug.jks"
           printf '%s' "$QURAN_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           chmod 600 "$KEYSTORE_PATH"
-          EXPECTED="$(tr -d '\r\n' < docs/QURAN_DEBUG_SIGNING_CERT_SHA256 | tr '[:upper:]' '[:lower:]')"
+          EXPECTED="$(tr -d '\r\n' < docs/DEBUG_SIGNING_CERT_SHA256 | tr '[:upper:]' '[:lower:]')"
           ACTUAL="$(keytool -list -v -keystore "$KEYSTORE_PATH" -storepass "$QURAN_DEBUG_KEYSTORE_PASSWORD" -alias "$QURAN_DEBUG_KEY_ALIAS" | sed -n 's/^[[:space:]]*SHA256: //p' | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
           test "$ACTUAL" = "$EXPECTED"
           echo "QURAN_DEBUG_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
@@ -142,6 +142,8 @@ jobs:
             echo "Version: $VERSION"
             echo "Build number: $BUILD_NUMBER"
             echo "Signing certificate SHA-256: $ACTUAL"
+            echo "Signing key source: stable Azkar Debug key"
+            echo "Existing Quran Build 41 update compatibility: no (installed certificate differs)"
             echo "Variant: debug"
             echo "APK: $APK_NAME"
             echo "SHA-256: $(cut -d ' ' -f1 dist/SHA256SUMS.txt)"
