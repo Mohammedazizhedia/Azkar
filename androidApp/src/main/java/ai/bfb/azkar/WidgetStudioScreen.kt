@@ -873,7 +873,7 @@ internal fun WidgetStudioScreen(
                             Text("إضافة مكونات", color = text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             Text("المضاف: ${config!!.canvasElements.size}", color = accent, fontSize = 10.sp)
                             Text(
-                                "المتاح: ${(WidgetCanvasLayoutEngine.MAX_CANVAS_ELEMENTS - config!!.canvasElements.size).coerceAtLeast(0)} من 24",
+                                "المتاح: ${(WidgetCanvasLayoutEngine.MAX_CANVAS_ELEMENTS - config!!.canvasElements.size).coerceAtLeast(0)} من 24 • النسخ والإضافة يتوقفان عند الامتلاء",
                                 color = muted,
                                 fontSize = 10.sp
                             )
@@ -907,11 +907,18 @@ internal fun WidgetStudioScreen(
                             HorizontalDivider(color = accent.copy(alpha = .2f))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("خصائص العنصر المحدد", color = accent, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
-                                TextButton(onClick = {
-                                    val copy = selected.copy(id = UUID.randomUUID().toString(), x = (selected.x + 5).coerceAtMost(100 - selected.width), zIndex = (config!!.canvasElements.maxOfOrNull { it.zIndex } ?: -1) + 1)
-                                    config = config!!.copy(canvasElements = config!!.canvasElements + copy)
-                                    selectedCanvasElementId = copy.id
-                                }) { Text("نسخ") }
+                                TextButton(
+                                    enabled = config!!.canvasElements.size < WidgetCanvasLayoutEngine.MAX_CANVAS_ELEMENTS,
+                                    onClick = {
+                                        val copy = selected.copy(
+                                            id = UUID.randomUUID().toString(),
+                                            x = (selected.x + 5).coerceAtMost(100 - selected.width),
+                                            zIndex = (config!!.canvasElements.maxOfOrNull { it.zIndex } ?: -1) + 1
+                                        )
+                                        config = config!!.copy(canvasElements = config!!.canvasElements + copy)
+                                        selectedCanvasElementId = copy.id
+                                    }
+                                ) { Text("نسخ") }
                                 TextButton(onClick = {
                                     config = config!!.copy(canvasElements = config!!.canvasElements.filterNot { it.id == selected.id })
                                     selectedCanvasElementId = null
