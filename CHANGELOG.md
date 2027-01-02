@@ -1,3 +1,8 @@
+## 2027-01-02 — Widget canvas multi-add guard
+- Centralized element placement in a 24-cell, three-column starter grid.
+- Add and Copy disable at capacity; the previous modulo-based placement no longer silently stacks later elements over earlier ones.
+- Added a JVM regression test for distinct positions and capacity handling. CI and device acceptance are pending.
+
 ## 2027-01-02 — Widget Factory preview and theme access
 - The theme gallery is now visible while app-theme inheritance remains enabled; selecting an independent palette opts out for that widget only.
 - Editor preview now shows saved free text/dhikr content and representative dynamic-element labels, and respects per-element text/background colors and opacity.
