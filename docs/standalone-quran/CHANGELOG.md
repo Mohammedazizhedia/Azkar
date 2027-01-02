@@ -557,3 +557,5 @@
 - Extended the shared repository contract and standalone DataStore with collection deletion; collection edits retain linked topic IDs and original creation time.
 - Deleting a collection leaves source notes, bookmarks, topics and Quran references untouched.
 - Exact-head no-APK verification required. No APK or emulator run.
+
+[verify] ci(quran): verify Pass 117 personal-library editing and collection CRUD on exact HEAD. No APK or emulator.
