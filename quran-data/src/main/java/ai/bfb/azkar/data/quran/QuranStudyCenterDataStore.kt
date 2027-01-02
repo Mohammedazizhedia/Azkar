@@ -227,6 +227,13 @@ class QuranStudyCenterDataStore(
         }
     }
 
+    override suspend fun deleteCollection(collectionId: String) {
+        require(collectionId.isNotBlank())
+        updateList<QuranStudyCollection>(COLLECTIONS) { old ->
+            old.filterNot { it.id == collectionId }
+        }
+    }
+
     private inline fun <reified T> decode(raw: String?): List<T> {
         if (raw.isNullOrBlank()) return emptyList()
         return runCatching { json.decodeFromString(ListSerializer(serializer<T>()), raw) }
