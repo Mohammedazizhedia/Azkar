@@ -56,6 +56,10 @@ fun QuranStandalonePersonalLibraryScreen(
     var collectionTitle by remember { mutableStateOf("") }
     var selectedReferences by remember { mutableStateOf<Set<QuranAyahReference>>(emptySet()) }
     var openedCollection by remember { mutableStateOf<QuranStudyCollection?>(null) }
+    var editingNote by remember { mutableStateOf<QuranReaderNote?>(null) }
+    var noteDraft by remember { mutableStateOf("") }
+    var editingCollection by remember { mutableStateOf<QuranStudyCollection?>(null) }
+    var deleteCollectionCandidate by remember { mutableStateOf<QuranStudyCollection?>(null) }
 
     suspend fun refresh() {
         val snapshot = withContext(Dispatchers.IO) {
@@ -134,6 +138,7 @@ fun QuranStandalonePersonalLibraryScreen(
                             Text(note.content, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 TextButton(onClick = { onOpenPage(note.pageNumber) }) { Text("فتح الموضع", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp) }
+                                TextButton(onClick = { editingNote = note; noteDraft = note.content }) { Text("تعديل", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp) }
                                 TextButton(onClick = {
                                     scope.launch {
                                         withContext(Dispatchers.IO) { store.deleteNote(note.id) }
@@ -208,10 +213,11 @@ fun QuranStandalonePersonalLibraryScreen(
 
     if (createCollection) {
         val candidates = (bookmarks.map { QuranAyahReference(it.surahNumber, it.ayahNumber) } +
-            notes.map { QuranAyahReference(it.surahNumber, it.ayahNumber) }).distinct()
+            notes.map { QuranAyahReference(it.surahNumber, it.ayahNumber) } +
+            editingCollection?.ayahs.orEmpty()).distinct()
         AlertDialog(
             onDismissRequest = { createCollection = false },
-            title = { Text("إنشاء مجموعة قرآنية") },
+            title = { Text(if (editingCollection == null) "إنشاء مجموعة قرآنية" else "تعديل المجموعة القرآنية") },
             text = {
                 Column {
                     OutlinedTextField(
@@ -242,19 +248,73 @@ fun QuranStandalonePersonalLibraryScreen(
                     if (title.isNotEmpty()) {
                         scope.launch {
                             withContext(Dispatchers.IO) {
+                                val existing = editingCollection
                                 studyRepository.saveCollection(
-                                    QuranStudyCollection(title = title, ayahs = selectedReferences, createdAtEpochMillis = System.currentTimeMillis())
+                                    existing?.copy(title = title, ayahs = selectedReferences)
+                                        ?: QuranStudyCollection(title = title, ayahs = selectedReferences, createdAtEpochMillis = System.currentTimeMillis())
                                 )
                             }
                             createCollection = false
+                            editingCollection = null
                             refresh()
                         }
                     }
                 }) { Text("حفظ المجموعة") }
             },
-            dismissButton = { TextButton(onClick = { createCollection = false }) { Text("إلغاء") } }
+            dismissButton = { TextButton(onClick = { createCollection = false; editingCollection = null }) { Text("إلغاء") } }
         )
     }
+    editingNote?.let { note ->
+        AlertDialog(
+            onDismissRequest = { editingNote = null },
+            title = { Text("تعديل الملاحظة") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("سورة ${note.surahNumber} • آية ${note.ayahNumber} • صفحة ${note.pageNumber}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                    OutlinedTextField(
+                        value = noteDraft,
+                        onValueChange = { noteDraft = it.take(4_000) },
+                        label = { Text("نص الملاحظة") },
+                        minLines = 3
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val content = noteDraft.trim()
+                    if (content.isNotEmpty()) {
+                        scope.launch {
+                            withContext(Dispatchers.IO) {
+                                store.saveNote(note.copy(content = content, updatedAtEpochMillis = System.currentTimeMillis()))
+                            }
+                            editingNote = null
+                            refresh()
+                        }
+                    }
+                }, enabled = noteDraft.isNotBlank()) { Text("حفظ التعديل") }
+            },
+            dismissButton = { TextButton(onClick = { editingNote = null }) { Text("إلغاء") } }
+        )
+    }
+
+    deleteCollectionCandidate?.let { collection ->
+        AlertDialog(
+            onDismissRequest = { deleteCollectionCandidate = null },
+            title = { Text("حذف المجموعة؟") },
+            text = { Text("سيتم حذف «${collection.title}» من مكتبتك. لن تُحذف الآيات أو الملاحظات أو الموضوعات الأصلية.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch {
+                        withContext(Dispatchers.IO) { studyRepository.deleteCollection(collection.id) }
+                        deleteCollectionCandidate = null
+                        refresh()
+                    }
+                }) { Text("حذف المجموعة", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { deleteCollectionCandidate = null }) { Text("إلغاء") } }
+        )
+    }
+
     openedCollection?.let { collection ->
         AlertDialog(
             onDismissRequest = { openedCollection = null },
@@ -275,7 +335,21 @@ fun QuranStandalonePersonalLibraryScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { openedCollection = null }) { Text("إغلاق") } }
+            confirmButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = {
+                        editingCollection = collection
+                        collectionTitle = collection.title
+                        selectedReferences = collection.ayahs
+                        openedCollection = null
+                        createCollection = true
+                    }) { Text("تعديل") }
+                    TextButton(onClick = { deleteCollectionCandidate = collection; openedCollection = null }) {
+                        Text("حذف", color = MaterialTheme.colorScheme.error)
+                    }
+                    TextButton(onClick = { openedCollection = null }) { Text("إغلاق") }
+                }
+            }
         )
     }
 
