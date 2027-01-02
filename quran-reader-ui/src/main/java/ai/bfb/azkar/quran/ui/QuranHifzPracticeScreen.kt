@@ -31,6 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -123,7 +125,19 @@ fun QuranHifzPracticeScreen(
                     Text("جلسة الحفظ", color = MaterialTheme.colorScheme.primary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     Text("سورة ${reference.surah} • آية ${reference.ayah}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 }
-                Text("${revealedCount}/${hiddenCount}", color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
+                Text(
+                    if (session.mode == QuranMaskMode.SELECTED_WORDS) "مخفية: $hiddenCount"
+                    else "كشف: $revealedCount/$hiddenCount",
+                    color = MaterialTheme.colorScheme.secondary,
+                    fontSize = 11.sp,
+                    modifier = Modifier.semantics {
+                        contentDescription = if (session.mode == QuranMaskMode.SELECTED_WORDS) {
+                            "عدد الكلمات المحددة للإخفاء: $hiddenCount"
+                        } else {
+                            "تم كشف $revealedCount كلمة من أصل $hiddenCount"
+                        }
+                    }
+                )
             }
             if (session.mode == QuranMaskMode.PAGE || session.mode == QuranMaskMode.SURAH) {
                 val currentIndex = session.references.indexOf(reference).coerceAtLeast(0)
@@ -179,7 +193,13 @@ fun QuranHifzPracticeScreen(
                     if (session.mode == QuranMaskMode.FULL_AYAH) {
                         Text(
                             if (currentMask.revealedWordIndexes.containsAll(currentMask.hiddenWordIndexes)) words.joinToString(" ") else "ــــــــــــــــــــــــــــــــــــــــ",
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp).semantics {
+                                contentDescription = if (currentMask.revealedWordIndexes.containsAll(currentMask.hiddenWordIndexes)) {
+                                    "الآية ظاهرة بالكامل"
+                                } else {
+                                    "الآية مخفية بالكامل"
+                                }
+                            },
                             color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 24.sp, textAlign = TextAlign.Center
                         )
@@ -201,8 +221,14 @@ fun QuranHifzPracticeScreen(
                                         else -> Unit
                                     }
                                 },
-                                modifier = Modifier.fillMaxWidth(),
-                                enabled = true
+                                modifier = Modifier.fillMaxWidth().semantics {
+                                    contentDescription = when {
+                                        isHidden -> "كلمة مخفية رقم ${index + 1}، اضغط لإظهارها"
+                                        session.mode == QuranMaskMode.SELECTED_WORDS -> "كلمة رقم ${index + 1}: $word، اضغط لإخفائها"
+                                        else -> "كلمة رقم ${index + 1}: $word، تم كشفها"
+                                    }
+                                },
+                                enabled = session.mode == QuranMaskMode.SELECTED_WORDS || isHidden
                             ) {
                                 Text(
                                     if (isHidden) "ـــــــــ" else word,
