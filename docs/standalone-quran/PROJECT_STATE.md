@@ -796,3 +796,11 @@
 - Added the coroutine core dependency as a test-only dependency in the existing `:quran-domain` Gradle file so suspend coordinator lifecycle tests execute through `runBlocking`.
 - No production/runtime dependency or new path was added.
 - Exact-head CI must verify the test dependency resolution and all Pass 121–124 source changes.
+
+
+## Pass 126 — calendar/topic center integration (2027-01-02)
+- Calendar now runs the same idempotent overdue PLANNED/PARTIAL → MISSED reconciliation as the plan center before rendering monthly entries, then materializes only future dates.
+- Opening Calendar or a plan center therefore reads the same persisted daily-entry states; neither screen owns a separate calendar/progress store.
+- Topic ayah-relation input is capped at the domain model's 500-character limit to prevent invalid link construction, and empty topic lists now explain that the user can add the first topic.
+- Existing DataStore behavior already replaces an existing link for the same ayah and deduplicates links by reference; empty topics remain valid and display a clear detail state.
+- Exact-head no-APK CI is required. Device acceptance remains open.
