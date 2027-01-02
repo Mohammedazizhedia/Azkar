@@ -16,6 +16,8 @@ interface QuranStudyCenterRepository {
     suspend fun appendReadingEvent(event: QuranReadingEvent): Boolean
     suspend fun dailyEntries(planId: String, from: LocalDate, through: LocalDate): List<QuranDailyPlanEntry>
     suspend fun saveDailyEntry(entry: QuranDailyPlanEntry)
+    /** Removes only unstarted planned entries from a date onward; partial/completed history is preserved. */
+    suspend fun removePlannedDailyEntries(planId: String, from: LocalDate): List<QuranDailyPlanEntry>
 
     suspend fun memorizationSessions(planId: String): List<QuranMemorizationSession>
     suspend fun saveMemorizationSession(session: QuranMemorizationSession)
