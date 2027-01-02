@@ -811,3 +811,10 @@
 - This prevents a different Quran text package or an empty/partial word-meaning payload from appearing installed in the center.
 - Word meanings remain non-removable independently because they are embedded in the verified Quran text archive; the UI does not expose a destructive action that would delete the base text.
 - Exact-head no-APK CI pending.
+
+
+## Pass 128 — no-APK CI source-validation scope (2027-01-02)
+- The 52 MB pinned Quran.ws QVP release archive is now downloaded/verified only for manual dispatches or commits that change Quran content, QVP package tooling, or active quran-data/quran-reader-ui QVP integration paths.
+- Ordinary UI/domain/center commits still run Kotlin, unit tests, Android test compilation, lint and signing verification without repeatedly downloading unchanged external content.
+- Added standalone quran-data and quran-reader-ui QVP paths to the source-change detector so package integration changes still trigger the full source gate.
+- No APK or emulator steps are enabled by this change.
