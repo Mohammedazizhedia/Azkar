@@ -53,9 +53,15 @@ object SettingsFlowPolicy {
     ): Boolean = settingsOpen && requestGeneration == currentGeneration
 }
 
+    fun shouldAcceptHomeImageImport(
+        requestGeneration: Int,
+        currentGeneration: Int,
+        settingsOpen: Boolean
+    ): Boolean = settingsOpen && requestGeneration == currentGeneration
 
-/** Prevents an asynchronous recovery read from overwriting a newer optimistic settings edit. */
-fun shouldApplySettingsRecovery(
-    failedSaveGeneration: Int,
-    currentSaveGeneration: Int
-): Boolean = failedSaveGeneration == currentSaveGeneration
+    /** Prevents an asynchronous recovery read from overwriting a newer optimistic settings edit. */
+    fun shouldApplySettingsRecovery(
+        failedSaveGeneration: Int,
+        currentSaveGeneration: Int
+    ): Boolean = failedSaveGeneration == currentSaveGeneration
+}
