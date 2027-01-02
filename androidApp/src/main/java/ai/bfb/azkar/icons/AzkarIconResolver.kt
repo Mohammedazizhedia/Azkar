@@ -14,3 +14,26 @@ fun resolveAzkarIconDrawable(iconId: String, style: IconStyleOption): Int? {
         IconStyleOption.SUBTLE_3D -> spec.subtle3dRes
     }
 }
+
+
+/** Shared UI renderer: all supported semantic icons use the same persisted style resolver. */
+@androidx.compose.runtime.Composable
+fun AzkarSemanticIcon(
+    iconId: String,
+    style: IconStyleOption,
+    contentDescription: String?,
+    tint: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified,
+    modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier
+) {
+    val resource = resolveAzkarIconDrawable(iconId, style) ?: return
+    val effectiveTint = if (
+        style == IconStyleOption.SUBTLE_3D ||
+        tint == androidx.compose.ui.graphics.Color.Unspecified
+    ) androidx.compose.ui.graphics.Color.Unspecified else tint
+    androidx.compose.material3.Icon(
+        painter = androidx.compose.ui.res.painterResource(resource),
+        contentDescription = contentDescription,
+        tint = effectiveTint,
+        modifier = modifier
+    )
+}
