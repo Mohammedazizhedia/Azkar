@@ -26,10 +26,11 @@ fun AzkarSemanticIcon(
     modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier
 ) {
     val resource = resolveAzkarIconDrawable(iconId, style) ?: return
-    val effectiveTint = if (
-        style == IconStyleOption.SUBTLE_3D ||
-        tint == androidx.compose.ui.graphics.Color.Unspecified
-    ) androidx.compose.ui.graphics.Color.Unspecified else tint
+    val effectiveTint = when {
+        style == IconStyleOption.SUBTLE_3D -> androidx.compose.ui.graphics.Color.Unspecified
+        tint != androidx.compose.ui.graphics.Color.Unspecified -> tint
+        else -> androidx.compose.material3.LocalContentColor.current
+    }
     androidx.compose.material3.Icon(
         painter = androidx.compose.ui.res.painterResource(resource),
         contentDescription = contentDescription,
