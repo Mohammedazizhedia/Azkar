@@ -74,6 +74,46 @@ class QuranTasmeeAttemptModelTest {
         )
     }
 
+    @Test
+    fun failedRetryPreservesPreviouslySuccessfulAssistiveResult() {
+        val successful = QuranTasmeeAttempt(
+            planId = null,
+            references = listOf(QuranAyahReference(112, 1)),
+            privateRecordingLocation = "/private/recording.m4a",
+            durationMillis = 5_000,
+            mistakes = emptyList(),
+            textComparisonStatus = TextComparisonStatus.ASSISTIVE_ONLY,
+            createdAtEpochMillis = 1_700_000_000_000,
+            recognizedTranscript = "قل هو الله أحد",
+            scorePercent = 100
+        )
+
+        val afterFailure = successful.withRecognitionUnavailable()
+
+        assertEquals(TextComparisonStatus.ASSISTIVE_ONLY, afterFailure.textComparisonStatus)
+        assertEquals(successful.recognizedTranscript, afterFailure.recognizedTranscript)
+        assertEquals(successful.scorePercent, afterFailure.scorePercent)
+    }
+
+    @Test
+    fun firstRecognitionFailureMarksUnprocessedAttemptUnavailable() {
+        val unprocessed = QuranTasmeeAttempt(
+            planId = null,
+            references = listOf(QuranAyahReference(112, 1)),
+            privateRecordingLocation = "/private/recording.m4a",
+            durationMillis = 5_000,
+            mistakes = emptyList(),
+            textComparisonStatus = TextComparisonStatus.NOT_RUN,
+            createdAtEpochMillis = 1_700_000_000_000
+        )
+
+        val failed = unprocessed.withRecognitionUnavailable()
+
+        assertEquals(TextComparisonStatus.UNAVAILABLE, failed.textComparisonStatus)
+        assertNull(failed.recognizedTranscript)
+        assertEquals(emptyList<QuranTasmeeWordFeedback>(), failed.wordFeedback)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun rejectsFeedbackForAyahOutsideAttemptRange() {
         QuranTasmeeAttempt(
