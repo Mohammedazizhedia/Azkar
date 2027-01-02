@@ -842,3 +842,11 @@ No APK, emulator, or device acceptance is part of this pass.
 - [ ] Physical-device acceptance for playback interruption/navigation, process recreation, calendar boundaries and all center flows.
 - [ ] Continue orphan-code/reference audit; delete only code proven unused by all hosts, otherwise retain in the existing archive.
 - No APK, emulator, new implementation paths or merge to main.
+
+
+## Pass 124 — no-new-path consolidation and route audit
+- [x] Move plan lifecycle coordinator tests into the existing domain engine test file.
+- [x] Remove the temporary standalone coordinator test file; no new test path remains from that slice.
+- [x] Audit all 16 dashboard destinations against the Activity route branches.
+- [ ] Exact-head CI must include the consolidated suspend tests, player hoisting and calendar-aligned statistics.
+- [ ] Finish remaining integration and device acceptance only after CI passes.
