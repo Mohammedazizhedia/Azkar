@@ -630,3 +630,9 @@
 
 
 [verify] ci(quran): exact-head Kotlin, domain/data tests, Android test compilation and lint for Pass 121–124. No APK, emulator or merge.
+
+
+## 2027-01-02 — Pass 125: suspend lifecycle test runtime
+- Added test-only `kotlinx-coroutines-core` to the existing `:quran-domain` test dependencies for coordinator suspend tests.
+- No production dependency, source path or archive path was added.
+- Exact-head no-APK CI pending.
