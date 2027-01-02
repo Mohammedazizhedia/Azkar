@@ -31,8 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.time.Instant
-import java.time.temporal.ChronoUnit
+import java.time.ZoneId
 
 private data class QuranStatistic(
     val label: String,
@@ -60,7 +59,10 @@ fun QuranStandaloneStatisticsScreen(
                 val now = System.currentTimeMillis()
                 val today = calendarTime.operationalDate(now)
                 val fromDate = today.minusDays((periodDays - 1).toLong())
-                val fromEpoch = Instant.ofEpochMilli(now).minus(periodDays.toLong(), ChronoUnit.DAYS).toEpochMilli()
+                val zone = ZoneId.of(calendarTime.zoneId())
+                // Statistics periods follow the same operational calendar as plans/reminders,
+                // not a rolling 24-hour window that shifts the start of the first day.
+                val fromEpoch = fromDate.atStartOfDay(zone).toInstant().toEpochMilli()
                 val events = repository.readingEvents(fromEpoch, now).distinctBy { it.id }
                     .filter { it.verifiedRead }
                 val readOrdinals = events.flatMap { event ->
