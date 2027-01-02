@@ -571,3 +571,5 @@
 - No APK, emulator or merge to main.
 
 [verify] ci(quran): verify Pass 118 multi-ayah Hifz sessions on exact HEAD; no APK or emulator.
+
+[verify] ci(quran): verify Pass 118 multi-ayah Hifz plus legacy session compatibility and full-mask normalization on exact HEAD. No APK or emulator.
