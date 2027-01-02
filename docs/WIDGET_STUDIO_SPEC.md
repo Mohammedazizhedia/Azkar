@@ -370,3 +370,10 @@ The existing `DHIKR_COUNTER` canvas element can opt into «ربط تلقائي �
 - Theme gallery remains visible while the widget inherits the app theme; selecting a theme card switches that widget instance to independent appearance.
 - Editor preview resolves selected free text and saved dhikr bodies where available, and uses per-element color and opacity preferences. Dynamic content uses representative labels, not live values.
 - The editor preview is not a pixel-perfect Glance renderer. Live launcher parity, resize/clipping, Arabic shaping, and physical-device validation remain required.
+
+
+## Repeated canvas additions guard — 2027-01-02
+- Centralized new-element placement in the domain layout engine.
+- The starter grid has 24 distinct cells (3 columns × 8 rows); add controls disable at capacity rather than wrapping new elements over existing content.
+- Added a JVM regression test for all 24 additions and the overflow guard.
+- Existing saved element coordinates are not rewritten. Verify on exact-main CI and physical launcher before acceptance.
