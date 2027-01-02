@@ -1105,3 +1105,11 @@
 - Semantic icon route is tokens → catalog → resolver → drawable assets → screen consumers. Bottom navigation is now connected to that route for all five destinations.
 - Save-side effects are generation-guarded so stale writes cannot trigger image cleanup or widget refresh. Exact-main predecessor CI run 9475 passed; this integration commit requires its own exact-head CI.
 - Stray root-level settings policy copies are archived; canonical files remain under the Android module.
+
+
+## Semantic icon wiring — 2027-01-02
+- Shared renderer added to existing `AzkarIconResolver.kt`; saved global style now consistently selects line/filled/subtle-3D while preserving native 3D colors.
+- All nine SettingsDialog sections now use explicit catalog routing, including `items`; unknown section keys fail closed. Mapping is unit-tested.
+- Settings Studio section headers, bottom navigation, prayer settings destinations, and Quran reader menu/settings/search/download/share actions use the shared renderer.
+- Existing single settings contract/repository and theme source remain unchanged; no new store, branch, or implementation path.
+- Remaining work: inventory every remaining Material/legacy icon reference, then archive only proven-unused assets; exact-head CI for this latest wiring batch is pending.
