@@ -48,7 +48,7 @@ jobs:
             -alias "$QURAN_DEBUG_KEY_ALIAS" > "$RUNNER_TEMP/quran-key-info.txt"
           ACTUAL="$(sed -n 's/^[[:space:]]*SHA256: //p' "$RUNNER_TEMP/quran-key-info.txt" | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
           EXPECTED="$(tr -d '\r\n' < docs/DEBUG_SIGNING_CERT_SHA256 | tr '[:upper:]' '[:lower:]')"
-          INSTALLED=""
+          INSTALLED="" # Existing Quran Build 41 uses a different certificate by design
           if [[ ! "$EXPECTED" =~ ^[0-9a-f]{64}$ || "$ACTUAL" != "$EXPECTED" ]]; then
             echo "::error::Azkar signing certificate mismatch. Refusing to package an incorrectly signed APK."
             exit 1
@@ -58,7 +58,7 @@ jobs:
   build-standalone-quran:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[quran-apk]')
     needs: verify-quran-debug-signing-key
-    name: Build update-compatible standalone Quran Debug APK
+    name: Build standalone Quran Debug APK (Azkar signing key; install migration required)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
@@ -117,7 +117,7 @@ jobs:
       - name: Assemble standalone Quran Debug APK
         run: gradle --no-daemon --console=plain --stacktrace --no-parallel --max-workers=2 :quranApp:assembleDebug
 
-      - name: Verify original package identity, version, and signing certificate
+      - name: Verify standalone package identity, version, and Azkar signing certificate
         shell: bash
         run: |
           set -euo pipefail
@@ -143,7 +143,7 @@ jobs:
             echo "Build number: $BUILD_NUMBER"
             echo "Signing certificate SHA-256: $ACTUAL"
             echo "Signing key source: stable Azkar Debug key"
-            echo "Existing Quran Build 41 update compatibility: no (installed certificate differs)"
+            echo "Install note: cannot update over Build 41 because its installed certificate differs; existing app/data are untouched"
             echo "Variant: debug"
             echo "APK: $APK_NAME"
             echo "SHA-256: $(cut -d ' ' -f1 dist/SHA256SUMS.txt)"
