@@ -1,5 +1,9 @@
 package ai.bfb.azkar
 
+import ai.bfb.azkar.domain.settings.IconStyleOption
+import ai.bfb.azkar.icons.AzkarIconTokens
+import ai.bfb.azkar.icons.AzkarSemanticIcon
+
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -77,6 +81,7 @@ internal fun AdhkarLandingScreen(
     accentColor: Color,
     textColor: Color,
     mutedColor: Color,
+    iconStyle: IconStyleOption,
     favoriteCount: Int,
     onOpenCollection: (String) -> Unit,
     onOpenFavorites: () -> Unit,
@@ -119,7 +124,7 @@ internal fun AdhkarLandingScreen(
                 shadowElevation = 0.dp
             ) {
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Favorite, contentDescription = null, tint = accentColor, modifier = Modifier.size(20.dp))
+                    AzkarSemanticIcon(AzkarIconTokens.ADHKAR_FAVORITES, iconStyle, "المفضلة", tint = accentColor, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.size(11.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text("الأذكار المفضلة", color = textColor, fontSize = 13.sp, fontWeight = FontWeight.Bold)
