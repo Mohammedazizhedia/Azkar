@@ -2,7 +2,7 @@ package ai.bfb.azkar
 
 import ai.bfb.azkar.domain.settings.IconStyleOption
 import ai.bfb.azkar.icons.AzkarIconTokens
-import ai.bfb.azkar.icons.resolveAzkarIconDrawable
+import ai.bfb.azkar.icons.AzkarSemanticIcon
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.NavigationBar
@@ -50,11 +50,10 @@ internal fun AzkarBottomNavigation(
                 AzkarNavDestination.QURAN -> onQuran
                 AzkarNavDestination.SETTINGS -> onSettings
             }
-            val iconRes = resolveAzkarIconDrawable(iconId, iconStyle)
             NavigationBarItem(
                 selected = selected == destination,
                 onClick = callback,
-                icon = { iconRes?.let { Icon(painterResource(it), contentDescription = label) } },
+                icon = { AzkarSemanticIcon(iconId, iconStyle, label) },
                 label = { Text(label) },
                 alwaysShowLabel = true,
                 colors = NavigationBarItemDefaults.colors(
