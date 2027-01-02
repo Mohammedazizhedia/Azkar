@@ -3353,6 +3353,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                                 accentColor = palette.accent,
                                 textColor = palette.text,
                                 mutedColor = palette.muted,
+                                iconStyle = appSettings.iconStyle,
                                 favoriteCount = favoriteIds.size,
                                 onOpenCollection = { categoryId ->
                                     handleAdhkarCollectionChange(categoryId)
