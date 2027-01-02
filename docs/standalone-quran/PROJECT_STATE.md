@@ -740,7 +740,7 @@
 
 ## Pass 118 — multi-ayah Hifz sessions (2027-01-02)
 - Added canonical target-to-ayah resolution for PAGE/SURAH scopes using the verified 6,236-ayah Quran index.
-- Hifz practice can expand the current ayah into its full Madinah page or full surah, preserving existing masks for overlapping references and initializing masks for newly included ayahs.
+- Hifz practice can expand the current ayah into its full Madinah page or full surah, preserving revealed progress for overlapping references, expanding masks to the full word range, and initializing masks for newly included ayahs.
 - Added previous/next ayah navigation inside a multi-ayah session. Each ayah retains its own word mask; changing ayah persists the current position in the existing session record for process-death resume.
 - Session result actions now apply to every reference in the active page/surah session. The UI labels these as session-level outcomes.
 - Added engine tests for page/surah resolution and serialization coverage for multiple masks plus the active ayah.
