@@ -549,3 +549,11 @@
 - Repair commit: `89542970c86bec1ee618da613acad09eb852bcd4`. Exact-head no-APK CI requested; no APK or emulator/device test.
 
 [verify] ci(quran): verify Pass 116 Hifz mask-mode import repair on exact HEAD. No APK or emulator.
+
+
+## 2027-01-02 — Pass 117: personal library management
+- Added edit action and save dialog for existing Quran study notes, preserving their identity and creation timestamp.
+- Added edit and confirmed delete actions for Quran study collections.
+- Extended the shared repository contract and standalone DataStore with collection deletion; collection edits retain linked topic IDs and original creation time.
+- Deleting a collection leaves source notes, bookmarks, topics and Quran references untouched.
+- Exact-head no-APK verification required. No APK or emulator run.
