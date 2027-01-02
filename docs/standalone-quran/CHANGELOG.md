@@ -647,3 +647,9 @@
 - Topic relation notes now respect the 500-character model limit; the empty topics state invites the user to create the first topic.
 - Existing same-reference replacement/deduplication is retained; no duplicate topic-link store was added.
 - Exact-head no-APK CI pending.
+
+
+## 2027-01-02 — Pass 127: word-meaning package integrity state
+- Installed-state checks now require matching package identity, manifest inclusion and a non-empty validated word-meaning payload.
+- The embedded word-meaning dataset remains non-removable separately from the Quran text archive to prevent accidental loss of the canonical text package.
+- Exact-head no-APK CI pending.
