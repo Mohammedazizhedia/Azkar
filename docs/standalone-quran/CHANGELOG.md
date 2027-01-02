@@ -579,3 +579,6 @@
 - Added multiple selected days for monthly Quran plans and multiple annual dates.
 - Synced reminder worker serialization/decoding with the schedule model.
 - Added recurrence, leap-day, serialization, and legacy compatibility tests.
+
+
+[verify] Pass 119 exact-head verification requested. No APK build or emulator.
