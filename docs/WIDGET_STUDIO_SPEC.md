@@ -346,3 +346,11 @@ The existing `DHIKR_COUNTER` canvas element can opt into «ربط تلقائي �
 - Widget increment/decrement actions write to the same Daily Plan ledger. The increment ceiling is enforced atomically inside the ledger mutation lock, so concurrent launcher taps cannot exceed the plan target. Manual/group counter cards keep their existing global counter path.
 - Backward-compatible per-card source configuration and regression coverage are present. Exact-main verification for the atomic target-guard follow-up is tracked in `ROADMAP.md`; no APK or emulator is produced for that gate.
 - Remaining acceptance is physical launcher behavior: verify plan-to-widget and widget-to-plan synchronization, multiple independent widget instances, refresh after taps, and the target cap on Huawei MatePad/HarmonyOS plus a phone. Do not remove the compatibility renderer until installed-widget migration is accepted.
+
+
+## Widget preview/layout correction — 2027-01-02
+
+- The editor canvas and its secondary layout preview now consume the same `WidgetCanvasLayoutEngine.arrange` result as the launcher renderer, using the saved `SMART_GRID` or `FREEFORM` mode rather than independently placing every element over the full canvas.
+- Preview row grouping, normalized x/y offsets, element widths/heights, visibility, and z-order now follow the launcher layout contract. Dragging continues to update the persisted normalized coordinates.
+- This closes a structural layout mismatch; it does **not** establish pixel-perfect rendering parity. The editor still uses component labels instead of resolved live data and Glance typography/background rendering. Physical launcher sizing, clipping, Arabic font appearance, and counter refresh still require device acceptance on the MatePad/HarmonyOS launcher and a phone.
+- Keep the compatibility renderer and APK gate unchanged until the remaining acceptance checks pass.
