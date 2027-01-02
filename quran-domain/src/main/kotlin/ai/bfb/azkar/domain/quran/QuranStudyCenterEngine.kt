@@ -57,6 +57,15 @@ object QuranStudyCenterEngine {
         return matches.first()..matches.last()
     }
 
+    /** Resolves a page/surah/juz/hizb target to canonical ayah references in Mushaf order. */
+    fun resolveTargetReferences(target: QuranTargetRange, corpus: List<QuranAyah>): List<QuranAyahReference> {
+        val ordinals = resolveTargetOrdinals(target, corpus)
+        return ordinals.map { ordinal ->
+            val ayah = corpus[ordinal - 1]
+            QuranAyahReference(ayah.surahNumber, ayah.ayahNumber)
+        }
+    }
+
     /** Sequential plans distribute the complete target once across their scheduled dates. */
     fun allocateSequentialRanges(
         target: IntRange,
