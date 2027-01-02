@@ -752,3 +752,10 @@
 - Reminder WorkManager payload and decoder carry the same recurrence selections as the domain rule.
 - Legacy plans with no new fields retain the previous single-date recurrence behavior.
 - Automated tests cover multi-date matching, date bounds, leap day, serialization, and legacy compatibility. Exact-head CI is pending.
+
+
+## Pass 120 — Plan editing and missed-entry reconciliation
+- Existing plans open in a prefilled editor and retain their stable ID, creation timestamp, kind, status, shared-reading policy, and notes.
+- Updating a plan removes only unstarted future PLANNED entries and cancels their reminders; PARTIAL/COMPLETED/RESCHEDULED history is retained. The new recurrence is materialized forward.
+- Existing PLANNED/PARTIAL entries before the operational day become MISSED while retaining completed ayah ordinals; their reminders are cancelled.
+- Plan details now include historical entries so missed state remains visible. Exact-head CI pending.
