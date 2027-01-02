@@ -842,3 +842,10 @@
 - Required repository Actions secrets: `QURAN_DEBUG_KEYSTORE_BASE64`, `QURAN_DEBUG_KEYSTORE_PASSWORD`, `QURAN_DEBUG_KEY_ALIAS`, `QURAN_DEBUG_KEY_PASSWORD`.
 - Exact-head no-APK CI for commit `a15f5f0af4e4364d4af804768d357e2e2e58b95f` remains in progress at time of this update. Do not mark tests as passed until the run completes.
 - Physical MatePad/phone TalkBack and ARM64 device inference acceptance still require real hardware; GitHub CI cannot truthfully certify those tests.
+
+
+## Pass 132 — approved Azkar signing-key reuse (2027-01-02)
+- Per user direction, standalone Quran Debug APK signing now reuses the repository's existing stable Azkar Debug keystore secrets; no new key is generated and no secret values are exposed.
+- The APK workflow verifies the supplied certificate against the pinned Azkar Debug fingerprint, then signs the standalone Quran application ID with that certificate.
+- Important install consequence: the currently installed Quran Build 41 certificate is different. Android will reject this APK as an in-place update. The old app and its data remain untouched until the user explicitly chooses how to install the differently signed build.
+- Exact-head CI/build is pending. Device-only TalkBack and ARM64 ONNX inference acceptance remain open.
