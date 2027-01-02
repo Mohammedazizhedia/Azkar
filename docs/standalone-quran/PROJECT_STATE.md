@@ -745,3 +745,10 @@
 - Session result actions now apply to every reference in the active page/surah session. The UI labels these as session-level outcomes.
 - Added engine tests for page/surah resolution and serialization coverage for multiple masks plus the active ayah.
 - Exact-head no-APK CI required. Physical-device, process-death and TalkBack acceptance remain open. No APK, emulator or merge to `main`.
+
+
+## Pass 119 — Multiple recurrence dates
+- Monthly plans can select multiple day numbers; yearly plans can select multiple calendar dates (MM-DD).
+- Reminder WorkManager payload and decoder carry the same recurrence selections as the domain rule.
+- Legacy plans with no new fields retain the previous single-date recurrence behavior.
+- Automated tests cover multi-date matching, date bounds, leap day, serialization, and legacy compatibility. Exact-head CI is pending.
