@@ -541,3 +541,11 @@
 - Added a round-trip serialization test for every mask mode. PAGE and SURAH multi-ayah flows remain explicitly pending.
 
 [verify] ci(quran): verify pass 115 Hifz modes and serialization coverage on exact HEAD; no APK or emulator.
+
+
+## 2027-01-02 — Pass 116 Hifz compile repair
+- Added the missing `QuranMaskMode` import identified by exact-head CI run `53181787055`.
+- The earlier run passed all pinned Quran content/package checks and failed only in Kotlin compilation of the Hifz practice screen.
+- Repair commit: `89542970c86bec1ee618da613acad09eb852bcd4`. Exact-head no-APK CI requested; no APK or emulator/device test.
+
+[verify] ci(quran): verify Pass 116 Hifz mask-mode import repair on exact HEAD. No APK or emulator.
