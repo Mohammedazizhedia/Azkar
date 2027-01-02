@@ -573,3 +573,9 @@
 [verify] ci(quran): verify Pass 118 multi-ayah Hifz sessions on exact HEAD; no APK or emulator.
 
 [verify] ci(quran): verify Pass 118 multi-ayah Hifz plus legacy session compatibility and full-mask normalization on exact HEAD. No APK or emulator.
+
+
+## Pass 119
+- Added multiple selected days for monthly Quran plans and multiple annual dates.
+- Synced reminder worker serialization/decoding with the schedule model.
+- Added recurrence, leap-day, serialization, and legacy compatibility tests.
