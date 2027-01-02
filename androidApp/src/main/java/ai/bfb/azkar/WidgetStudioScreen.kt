@@ -1411,39 +1411,65 @@ private fun WidgetFactoryCanvas(
             .border(1.dp, accent.copy(alpha = .42f), RoundedCornerShape(18.dp))
     ) {
         val density = LocalDensity.current
-        if (elements.isEmpty()) {
+        val visibleElements = elements.filter { it.visible }
+        val rows = WidgetCanvasLayoutEngine.arrange(
+            visibleElements,
+            configLayoutModeForCanvasPreview(elements)
+        )
+        if (visibleElements.isEmpty()) {
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Icon(Icons.Default.Add, contentDescription = null, tint = accent)
                 Text("لوحة فارغة • أضف أول مكوّن", color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 Text("يمكنك ترتيب العناصر داخل هذه المساحة", color = muted, fontSize = 10.sp)
             }
-        }
-        elements.filter { it.visible }.sortedBy { it.zIndex }.forEach { element ->
-            val selected = element.id == selectedElementId
-            Box(
-                modifier = Modifier
-                    .offset(x = maxWidth * (element.x / 100f), y = maxHeight * (element.y / 100f))
-                    .width(maxWidth * (element.width / 100f))
-                    .height(maxHeight * (element.height / 100f))
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(accent.copy(alpha = (element.opacityPercent / 100f * if (selected) .30f else .16f).coerceIn(0f, 1f)))
-                    .border(if (selected) 2.dp else 1.dp, if (selected) accent else accent.copy(alpha = .45f), RoundedCornerShape(8.dp))
-                    .pointerInput(element.id, maxWidth, maxHeight) {
-                        detectDragGestures { change, dragAmount ->
-                            change.consume()
-                            val dx = (dragAmount.x / density.density / maxWidth.value * 100f).roundToInt()
-                            val dy = (dragAmount.y / density.density / maxHeight.value * 100f).roundToInt()
-                            if (dx != 0 || dy != 0) onMove(element.id, dx, dy)
+        } else {
+            var previousBottom = 0
+            Column(Modifier.fillMaxSize()) {
+                rows.forEach { row ->
+                    val gap = (row.top - previousBottom).coerceAtLeast(0)
+                    if (gap > 0) Spacer(Modifier.height(maxHeight * (gap / 100f)))
+                    previousBottom = maxOf(previousBottom, row.top + row.height)
+                    BoxWithConstraints(
+                        modifier = Modifier.fillMaxWidth().height(maxHeight * (row.height / 100f))
+                    ) {
+                        row.elements.sortedWith(compareBy<WidgetCanvasElement> { it.zIndex }.thenBy { it.id }).forEach { element ->
+                            val selected = element.id == selectedElementId
+                            Box(
+                                modifier = Modifier
+                                    .offset(
+                                        x = maxWidth * (element.x / 100f),
+                                        y = maxHeight * ((element.y - row.top).coerceAtLeast(0) / 100f)
+                                    )
+                                    .width(maxWidth * (element.width / 100f))
+                                    .height(maxHeight * (element.height / 100f))
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(accent.copy(alpha = (element.opacityPercent / 100f * if (selected) .30f else .16f).coerceIn(0f, 1f)))
+                                    .border(if (selected) 2.dp else 1.dp, if (selected) accent else accent.copy(alpha = .45f), RoundedCornerShape(8.dp))
+                                    .pointerInput(element.id, maxWidth, maxHeight) {
+                                        detectDragGestures { change, dragAmount ->
+                                            change.consume()
+                                            val dx = (dragAmount.x / density.density / maxWidth.value * 100f).roundToInt()
+                                            val dy = (dragAmount.y / density.density / this@BoxWithConstraints.maxHeight.value * 100f).roundToInt()
+                                            if (dx != 0 || dy != 0) onMove(element.id, dx, dy)
+                                        }
+                                    }
+                                    .clickable { onSelect(element.id) },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(canvasElementLabel(element.kind), color = text, fontSize = element.fontSizeSp.coerceIn(8, 18).sp, maxLines = 1, textAlign = TextAlign.Center)
+                            }
                         }
                     }
-                    .clickable { onSelect(element.id) },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(canvasElementLabel(element.kind), color = text, fontSize = element.fontSizeSp.coerceIn(8, 18).sp, maxLines = 1, textAlign = TextAlign.Center)
+                }
             }
         }
     }
 }
+
+/** Preview and launcher share the same responsive row grouping contract. */
+private fun configLayoutModeForCanvasPreview(elements: List<WidgetCanvasElement>): WidgetCanvasLayoutMode =
+    if (elements.any { it.x != 0 || it.width != 100 }) WidgetCanvasLayoutMode.FREEFORM
+    else WidgetCanvasLayoutMode.SMART_GRID
 
 private fun canvasElementLabel(kind: WidgetCanvasElementKind): String = when (kind) {
     WidgetCanvasElementKind.CLOCK -> "الساعة"
