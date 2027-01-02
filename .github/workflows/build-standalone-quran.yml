@@ -1,5 +1,5 @@
 name: Build standalone Quran APK
-# Standalone Quran Debug APK uses the stable Azkar Debug signing identity (user-approved migration).
+# Standalone Quran Debug APK uses the stable Azkar Debug signing identity (user-approved migration). [quran-apk]
 
 on:
   push:
