@@ -78,6 +78,8 @@ class StandaloneQuranCalendarTimeHost(context: Context) : QuranCalendarTimeHost 
                 StandaloneQuranReminderWorker.KEY_START_DATE to rule.startDate.toString(),
                 StandaloneQuranReminderWorker.KEY_END_DATE to rule.endDate?.toString().orEmpty(),
                 StandaloneQuranReminderWorker.KEY_WEEKDAYS to rule.weekdays.sorted().joinToString(","),
+                StandaloneQuranReminderWorker.KEY_MONTH_DAYS to rule.monthDays.sorted().joinToString(","),
+                StandaloneQuranReminderWorker.KEY_YEARLY_DATES to rule.yearlyDates.sorted().joinToString(","),
                 StandaloneQuranReminderWorker.KEY_TIME to requireNotNull(rule.preferredTime).toString(),
                 StandaloneQuranReminderWorker.KEY_ONE_OFF to oneOff
             )
@@ -116,8 +118,12 @@ class StandaloneQuranCalendarTimeHost(context: Context) : QuranCalendarTimeHost 
                 ?.takeIf(String::isNotBlank)?.let { LocalDate.parse(it) }
             val weekdays = input.getString(StandaloneQuranReminderWorker.KEY_WEEKDAYS).orEmpty()
                 .split(',').filter(String::isNotBlank).map(String::toInt).toSet()
+            val monthDays = input.getString(StandaloneQuranReminderWorker.KEY_MONTH_DAYS).orEmpty()
+                .split(",").filter(String::isNotBlank).map(String::toInt).toSet()
+            val yearlyDates = input.getString(StandaloneQuranReminderWorker.KEY_YEARLY_DATES).orEmpty()
+                .split(",").filter(String::isNotBlank).toSet()
             val time = LocalTime.parse(requireNotNull(input.getString(StandaloneQuranReminderWorker.KEY_TIME)))
-            QuranScheduleRule(recurrence, startDate, endDate, weekdays, time, reminderEnabled = true)
+            QuranScheduleRule(recurrence, startDate, endDate, weekdays, time, reminderEnabled = true, monthDays = monthDays, yearlyDates = yearlyDates)
         }.getOrNull()
 
         fun nextDate(rule: QuranScheduleRule, after: LocalDate): LocalDate? =
@@ -194,6 +200,8 @@ class StandaloneQuranReminderWorker(
         const val KEY_START_DATE = "start_date"
         const val KEY_END_DATE = "end_date"
         const val KEY_WEEKDAYS = "weekdays"
+        const val KEY_MONTH_DAYS = "month_days"
+        const val KEY_YEARLY_DATES = "yearly_dates"
         const val KEY_TIME = "preferred_time"
         const val KEY_ONE_OFF = "one_off"
     }
