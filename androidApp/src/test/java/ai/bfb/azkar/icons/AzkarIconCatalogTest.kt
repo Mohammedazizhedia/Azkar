@@ -16,7 +16,7 @@ class AzkarIconCatalogTest {
                 it.type == String::class.java
         })
         assertEquals(ids.toSet(), setOf(
-            AzkarIconTokens.ADHKAR_MORNING, AzkarIconTokens.ADHKAR_EVENING,
+            AzkarIconTokens.HOME, AzkarIconTokens.ADHKAR_MORNING, AzkarIconTokens.ADHKAR_EVENING,
             AzkarIconTokens.ADHKAR_DAILY_AWRAAD, AzkarIconTokens.ADHKAR_FAVORITES,
             AzkarIconTokens.ADHKAR_TASBIH, AzkarIconTokens.PRAYER_QIBLA, AzkarIconTokens.QURAN_MUSHAF,
             AzkarIconTokens.PRAYER_TIMES, AzkarIconTokens.DAILY_PLAN,

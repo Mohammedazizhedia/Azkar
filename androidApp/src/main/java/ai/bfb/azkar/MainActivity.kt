@@ -651,12 +651,16 @@ private fun AzkarApp(
                     }
                 }.onSuccess {
                     // Keep the newest optimistic UI snapshot visible while older writes drain.
-                    if (saveGeneration == appSettingsSaveGeneration) {
+                    if (SettingsFlowPolicy.shouldApplySettingsSaveEffects(
+                            saveGeneration,
+                            appSettingsSaveGeneration
+                        )
+                    ) {
                         appSettings = settings
                         appSettingsLoadError = null
+                        onSuccess?.invoke()
+                        if (refreshWidgets) WidgetRefreshWorker.requestRefresh(context)
                     }
-                    onSuccess?.invoke()
-                    if (refreshWidgets) WidgetRefreshWorker.requestRefresh(context)
                 }.onFailure { failure ->
                     // UI callbacks optimistically update appSettings. If the latest write
                     // fails, restore the last durable snapshot; never overwrite a newer edit.
@@ -673,6 +677,7 @@ private fun AzkarApp(
                             ) {
                                 appSettings = persistedSettings
                                 appSettingsLoadError = failure.message ?: "تعذر حفظ إعدادات التطبيق"
+                                if (refreshWidgets) WidgetRefreshWorker.requestRefresh(context)
                             }
                         }.onFailure { reloadFailure ->
                             if (SettingsFlowPolicy.shouldApplySettingsRecovery(
@@ -4506,6 +4511,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                         else -> AzkarNavDestination.ADHKAR
                     },
                     palette = palette,
+                    iconStyle = appSettings.iconStyle,
                     modifier = Modifier.align(Alignment.BottomCenter),
                     onHome = {
                         dailyPlanSessionDhikrIds = null

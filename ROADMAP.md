@@ -1290,3 +1290,14 @@
 - Verification trigger: this documentation commit uses the required `[verify]` prefix.
 
 - Follow-up compile-safety correction: keep `shouldApplySettingsRecovery` as a member of `SettingsFlowPolicy` so the activity and JVM test use the same API.
+
+
+## Settings / visual identity closure — 2027-01-02
+- [x] Confirm one settings domain contract and one active persistence adapter; no duplicate DataStore or settings store.
+- [x] Route five bottom-navigation icons through the semantic icon catalog and global icon style.
+- [x] Guard post-save cleanup/callback/widget effects against stale save generations.
+- [x] Archive stray root-level policy/test copies; retain canonical Android source/test paths.
+- [x] Document settings, theme, widget, and icon execution paths.
+- [ ] Run exact-head CI for this integration commit.
+- [ ] Complete source-wide legacy drawable reference audit before archiving/removing old icon resources.
+- [ ] Verify all secondary screens and widget previews consume the same palette/style tokens; no APK or emulator in this gate.

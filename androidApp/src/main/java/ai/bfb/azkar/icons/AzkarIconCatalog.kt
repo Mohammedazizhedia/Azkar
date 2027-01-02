@@ -35,6 +35,7 @@ data class AzkarIconSpec(
 
 object AzkarIconCatalog {
     val items = listOf(
+        AzkarIconSpec(AzkarIconTokens.HOME, "الرئيسية", "Home", AzkarIconDomain.ACTION, "ic_home_old", IconStyleOption.REFINED_LINE, lineRes = R.drawable.azkar_home_line, filledRes = R.drawable.azkar_home_filled, subtle3dRes = R.drawable.azkar_home_3d),
         AzkarIconSpec(AzkarIconTokens.ADHKAR_MORNING, "أذكار الصباح", "Morning Adhkar", AzkarIconDomain.ADHKAR_GROUP, "ic_morning_old", IconStyleOption.SUBTLE_3D, lineRes = R.drawable.azkar_adhkar_morning_line, filledRes = R.drawable.azkar_adhkar_morning_filled, subtle3dRes = R.drawable.azkar_adhkar_morning_3d),
         AzkarIconSpec(AzkarIconTokens.ADHKAR_EVENING, "أذكار المساء", "Evening Adhkar", AzkarIconDomain.ADHKAR_GROUP, "ic_evening_old", IconStyleOption.SUBTLE_3D, lineRes = R.drawable.azkar_adhkar_evening_line, filledRes = R.drawable.azkar_adhkar_evening_filled, subtle3dRes = R.drawable.azkar_adhkar_evening_3d),
         AzkarIconSpec(AzkarIconTokens.ADHKAR_DAILY_AWRAAD, "الأوراد اليومية", "Daily Awraad", AzkarIconDomain.ADHKAR_GROUP, "ic_awraad_old", IconStyleOption.SUBTLE_3D, lineRes = R.drawable.azkar_adhkar_daily_awraad_line, filledRes = R.drawable.azkar_adhkar_daily_awraad_filled, subtle3dRes = R.drawable.azkar_adhkar_daily_awraad_3d),

@@ -1097,3 +1097,11 @@
 - Recovery now rechecks that its failed-save generation is still current after the repository read completes, for both successful reload and reload failure handling.
 - Added pure policy regression coverage for current and stale recovery generations; existing `azkar_preferences` repository remains the only AppSettings persistence owner.
 - Code and regression test commits are recorded in the current main history; exact-main CI verification is required. No APK or emulator.
+
+
+## Settings and visual identity integration — 2027-01-02
+- Canonical settings contract/store/UI remain `AppSettings` → `SharedPreferencesSettingsRepository` → `MainActivity.SettingsDialog/AppearanceSheet`; no parallel store or implementation path was added.
+- Theme source is `AzkarVisualTokens`; widgets follow the app palette by default and retain explicit per-widget opt-out.
+- Semantic icon route is tokens → catalog → resolver → drawable assets → screen consumers. Bottom navigation is now connected to that route for all five destinations.
+- Save-side effects are generation-guarded so stale writes cannot trigger image cleanup or widget refresh. Exact-main predecessor CI run 9475 passed; this integration commit requires its own exact-head CI.
+- Stray root-level settings policy copies are archived; canonical files remain under the Android module.

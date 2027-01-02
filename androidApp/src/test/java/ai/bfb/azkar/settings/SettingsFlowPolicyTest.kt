@@ -81,6 +81,13 @@ class SettingsFlowPolicyTest {
     }
 
     @Test
+    fun saveEffectsApplyOnlyForTheLatestSuccessfulSettingsRequest() {
+        assertTrue(SettingsFlowPolicy.shouldApplySettingsSaveEffects(8, 8))
+        assertFalse(SettingsFlowPolicy.shouldApplySettingsSaveEffects(7, 8))
+        assertFalse(SettingsFlowPolicy.shouldApplySettingsSaveEffects(8, 9))
+    }
+
+    @Test
     fun settingsRecoveryAppliesOnlyWhileItsFailedSaveIsStillTheLatestRequest() {
         assertTrue(SettingsFlowPolicy.shouldApplySettingsRecovery(7, 7))
         assertFalse(SettingsFlowPolicy.shouldApplySettingsRecovery(6, 7))

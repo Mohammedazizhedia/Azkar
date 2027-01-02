@@ -52,6 +52,12 @@ object SettingsFlowPolicy {
         settingsOpen: Boolean
     ): Boolean = settingsOpen && requestGeneration == currentGeneration
 
+    /** Runs post-save effects only for the latest settings snapshot. */
+    fun shouldApplySettingsSaveEffects(
+        completedSaveGeneration: Int,
+        currentSaveGeneration: Int
+    ): Boolean = completedSaveGeneration == currentSaveGeneration
+
     /** Prevents an asynchronous recovery read from overwriting a newer optimistic settings edit. */
     fun shouldApplySettingsRecovery(
         failedSaveGeneration: Int,

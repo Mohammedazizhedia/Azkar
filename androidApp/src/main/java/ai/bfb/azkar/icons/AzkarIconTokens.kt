@@ -2,6 +2,7 @@ package ai.bfb.azkar.icons
 
 /** Stable semantic IDs. Final artwork packs must preserve every value below. */
 object AzkarIconTokens {
+    const val HOME = "ic_home"
     const val ADHKAR_MORNING = "ic_adhkar_morning"
     const val ADHKAR_EVENING = "ic_adhkar_evening"
     const val ADHKAR_DAILY_AWRAAD = "ic_adhkar_daily_awraad"

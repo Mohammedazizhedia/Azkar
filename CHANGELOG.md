@@ -845,3 +845,10 @@
 - Closed a race where a failed settings save could begin reloading the durable snapshot, then overwrite a newer optimistic UI edit when that asynchronous reload completed.
 - Recovery now rechecks the save generation after the suspendable repository read before changing either the visible settings snapshot or its error state.
 - Added a regression test for current versus stale recovery generations. Existing repository ownership and persistence remain unchanged; no new store, APK, or emulator.
+
+
+## 2027-01-02 — Settings and semantic navigation convergence
+- Exact-main verification run 9475 passed on `3a011910529a084c6cb7b5e8900f136a751979ac`: unit tests, Android test compilation, Kotlin compilation, and lint; no APK was built.
+- Post-save callbacks and widget refresh now run only for the latest successful settings generation; a latest failed save refreshes widgets after durable-state recovery.
+- Bottom navigation now resolves all five destinations through the canonical semantic icon catalog and persisted global icon style; added the missing Home semantic token and three replaceable artwork variants.
+- Archived stray root-level settings policy copies without changing the canonical Android source/test paths. Added a settings-to-UI/internal execution map.
