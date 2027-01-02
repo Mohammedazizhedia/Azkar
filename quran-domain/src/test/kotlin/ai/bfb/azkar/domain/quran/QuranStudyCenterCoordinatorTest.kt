@@ -3,7 +3,6 @@ package ai.bfb.azkar.domain.quran
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class QuranStudyCenterCoordinatorTest {
