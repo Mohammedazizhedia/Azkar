@@ -1324,3 +1324,6 @@
 - No APK and no emulator.
 
 - Exact-main verification trigger after the documentation sync: `[verify] Run group picker stability regression checks (no APK)`.
+
+- [x] Pass the persisted global icon style into the adhkar landing, management center, encyclopedia manager, prayer dashboard, and widget studio.
+- [ ] Run exact-head unit tests, Android test compilation, Kotlin compilation, and lint after all screen call sites are connected.

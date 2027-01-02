@@ -1121,3 +1121,5 @@
 - This is a source-level prevention for a confirmed duplicate-key risk in the existing Compose list. A device crash stack trace has not been supplied, so it is not yet claimed as the complete root cause of every reported group crash.
 - Code commits: `46157424b3eb2f0b3fe54763428915b42695e9e4`, `5b4d6ec0ba31f189c0450e6b2c461b1454ee8bf5`, `f25f95cb2ac4b924210cc8109cfac950375f68d6`.
 - Exact-main verification is pending. No APK, no emulator, and no device acceptance.
+
+- Extended global semantic icon style to the adhkar landing favorites tile, management center categories, encyclopedia search, prayer dashboard header, and widget studio header. These screens now receive `AppSettings.iconStyle` from MainActivity; no local icon preference was introduced.

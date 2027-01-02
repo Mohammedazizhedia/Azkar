@@ -864,3 +864,5 @@
 - Prevent duplicate canonical dhikr IDs from producing duplicate Compose LazyColumn keys in the unified group-member picker.
 - Added a regression test for repeated V13 placement projections.
 - Exact-main CI verification pending; no APK or emulator run.
+
+- Connected additional secondary-screen entry icons (adhkar favorites, management center, encyclopedia search, prayer dashboard, widget studio) to the same semantic resolver and persisted global icon style.
