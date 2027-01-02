@@ -841,6 +841,7 @@ internal fun WidgetStudioScreen(
                             )
                         }
                         WidgetFactoryCanvas(config!!.canvasElements, selectedCanvasElementId, accent, text, muted,
+                            layoutMode = config!!.canvasLayoutMode,
                             onSelect = { selectedCanvasElementId = it },
                             onMove = { id, dx, dy -> config = config!!.copy(canvasElements = config!!.canvasElements.map { e ->
                                 if (e.id == id) e.copy(x = (e.x + dx).coerceIn(0, 100 - e.width), y = (e.y + dy).coerceIn(0, 100 - e.height)) else e
@@ -1239,6 +1240,7 @@ internal fun WidgetStudioScreen(
                             accent = accent,
                             text = text,
                             muted = muted,
+                            layoutMode = config!!.canvasLayoutMode,
                             onSelect = { selectedCanvasElementId = it },
                             onMove = { id, dx, dy ->
                                 config = config!!.copy(canvasElements = config!!.canvasElements.map { element ->
@@ -1400,6 +1402,7 @@ private fun WidgetFactoryCanvas(
     accent: Color,
     text: Color,
     muted: Color,
+    layoutMode: WidgetCanvasLayoutMode,
     onSelect: (String) -> Unit,
     onMove: (String, Int, Int) -> Unit,
     canvasHeight: androidx.compose.ui.unit.Dp = 260.dp
@@ -1411,11 +1414,9 @@ private fun WidgetFactoryCanvas(
             .border(1.dp, accent.copy(alpha = .42f), RoundedCornerShape(18.dp))
     ) {
         val density = LocalDensity.current
+        val canvasHeightPx = maxHeight
         val visibleElements = elements.filter { it.visible }
-        val rows = WidgetCanvasLayoutEngine.arrange(
-            visibleElements,
-            configLayoutModeForCanvasPreview(elements)
-        )
+        val rows = WidgetCanvasLayoutEngine.arrange(visibleElements, layoutMode)
         if (visibleElements.isEmpty()) {
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Icon(Icons.Default.Add, contentDescription = null, tint = accent)
@@ -1449,7 +1450,7 @@ private fun WidgetFactoryCanvas(
                                         detectDragGestures { change, dragAmount ->
                                             change.consume()
                                             val dx = (dragAmount.x / density.density / maxWidth.value * 100f).roundToInt()
-                                            val dy = (dragAmount.y / density.density / this@BoxWithConstraints.maxHeight.value * 100f).roundToInt()
+                                            val dy = (dragAmount.y / density.density / canvasHeightPx.value * 100f).roundToInt()
                                             if (dx != 0 || dy != 0) onMove(element.id, dx, dy)
                                         }
                                     }
@@ -1465,11 +1466,6 @@ private fun WidgetFactoryCanvas(
         }
     }
 }
-
-/** Preview and launcher share the same responsive row grouping contract. */
-private fun configLayoutModeForCanvasPreview(elements: List<WidgetCanvasElement>): WidgetCanvasLayoutMode =
-    if (elements.any { it.x != 0 || it.width != 100 }) WidgetCanvasLayoutMode.FREEFORM
-    else WidgetCanvasLayoutMode.SMART_GRID
 
 private fun canvasElementLabel(kind: WidgetCanvasElementKind): String = when (kind) {
     WidgetCanvasElementKind.CLOCK -> "الساعة"
