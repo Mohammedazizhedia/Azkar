@@ -888,3 +888,10 @@ No APK, emulator, or device acceptance is part of this pass.
 - [ ] Physical-device TalkBack traversal, focus refresh and touch-target acceptance.
 - [ ] ARM64 device inference acceptance for the pinned ONNX package; investigate actual runtime error before claiming model compatibility.
 - [ ] Exact-head no-APK CI for Pass 129.
+
+
+## Pass 130 — Tasmee retry-state consistency
+- [x] Preserve a previously successful assistive transcript and score if a later retry fails.
+- [x] Mark a first-time recognition failure as UNAVAILABLE while retaining the private recording.
+- [x] Add regression tests for first failure and failed retry.
+- [ ] Exact-head no-APK CI and physical ARM64 runtime acceptance.

@@ -827,3 +827,10 @@
 - The session counter now distinguishes selected hidden words from progressive reveal progress.
 - Tasmee remains assistive-only: failed or unsupported ONNX execution records UNAVAILABLE, preserves the private recording for retry, and never auto-marks Hifz mastery.
 - CI for Pass 128 remains pending on its exact HEAD; Pass 129 requires a new exact-head no-APK run. Physical-device TalkBack and ARM64 inference acceptance remain open.
+
+
+## Pass 130 — Tasmee retry-state consistency (2027-01-02)
+- Recognition failure now marks an unprocessed attempt UNAVAILABLE, but preserves an earlier ASSISTIVE_ONLY transcript/score when a later retry fails.
+- This avoids constructing an invalid attempt state (recognition data paired with UNAVAILABLE) and prevents a transient retry failure from downgrading a previously saved assistive result.
+- Added domain regression coverage for both first-failure and failed-retry paths.
+- Exact-head no-APK CI pending. Physical ARM64 ONNX inference remains unverified.

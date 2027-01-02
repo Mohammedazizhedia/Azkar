@@ -670,3 +670,9 @@
 - Clarified the session progress counter for selected-word mode.
 - Confirmed the Tasmee failure path keeps the private recording and marks the comparison unavailable rather than changing mastery.
 - Physical-device accessibility and ARM64 ONNX inference remain unverified. No APK or emulator.
+
+
+## 2027-01-02 — Pass 130: Tasmee retry-state consistency
+- Prevented a failed retry from downgrading a previously saved assistive transcript/score or producing an invalid model state.
+- First-time recognition failures still become UNAVAILABLE; the private recording remains available for another attempt.
+- Added domain tests for both failure paths. Device inference remains unverified.
