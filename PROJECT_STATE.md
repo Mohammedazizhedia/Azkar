@@ -1,3 +1,8 @@
+## Widget canvas capacity guard — 2027-01-02
+- Centralized new canvas-element placement in WidgetCanvasLayoutEngine.
+- The starter canvas accepts 24 elements in distinct 3×8 cells; Add and Copy disable at capacity to prevent hidden overlap.
+- Existing saved coordinates are preserved. The 24-element regression test and exact-main CI are pending; physical launcher acceptance remains open.
+
 ## Widget Factory live-preview and theme discoverability follow-up — 2027-01-02
 - Made the independent theme gallery visible without first disabling app-theme inheritance. Selecting a gallery theme now automatically switches that widget instance to independent theme mode; the existing follow-app checkbox remains available.
 - Replaced kind-only canvas labels with content-aware preview text for saved dhikr and free text, plus representative labels for dynamic widget elements.
