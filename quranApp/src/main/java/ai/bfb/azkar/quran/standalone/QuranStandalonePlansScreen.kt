@@ -233,6 +233,7 @@ fun QuranStandalonePlansScreen(
                         val activeCoordinator = coordinator
                         val existing = editorPlan
                         if (existing != null) {
+                            host.calendarTime.cancelReminder(StandaloneQuranCalendarTimeHost.reminderWorkName(plan.id))
                             if (activeCoordinator != null) {
                                 withContext(Dispatchers.IO) { activeCoordinator.updatePlan(plan, today, through) }
                             } else {
@@ -391,7 +392,12 @@ private fun scheduleLabel(plan: QuranStudyPlan): String {
         ai.bfb.azkar.domain.quran.QuranRecurrence.YEARLY -> "سنوي"
         ai.bfb.azkar.domain.quran.QuranRecurrence.CUSTOM_DAYS -> "أيام مخصصة"
     }
-    return "$recurrence • ${plan.schedule.startDate}" +
+    val selectedDates = when (plan.schedule.recurrence) {
+        ai.bfb.azkar.domain.quran.QuranRecurrence.MONTHLY -> plan.schedule.monthDays.takeIf { it.isNotEmpty() }?.sorted()?.joinToString("، ")?.let { " • أيام $it" }.orEmpty()
+        ai.bfb.azkar.domain.quran.QuranRecurrence.YEARLY -> plan.schedule.yearlyDates.takeIf { it.isNotEmpty() }?.sorted()?.joinToString("، ")?.let { " • تواريخ $it" }.orEmpty()
+        else -> ""
+    }
+    return "$recurrence • ${plan.schedule.startDate}" + selectedDates +
         (plan.schedule.endDate?.let { " إلى $it" } ?: "") +
         (plan.schedule.preferredTime?.let { " • $it" } ?: "")
 }
