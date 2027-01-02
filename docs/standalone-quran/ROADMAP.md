@@ -808,8 +808,8 @@ No APK, emulator, or device acceptance is part of this pass.
 
 
 - [x] Pass 119: monthly multi-day and yearly multi-date recurrence, with reminder payload parity and backward-compatible defaults.
-- [ ] Plan editing/revision workflow and safe rescheduling of already-materialized future entries.
-- [ ] Missed-entry materialization and calendar status reconciliation.
+- [x] Plan editing/revision workflow and safe rescheduling — closed by Pass 120 and regression-tested in Pass 124.
+- [x] Missed-entry reconciliation — closed in the plan and Calendar routes by Pass 120/126; exact-head CI and device acceptance remain separate gates.
 
 
 - [x] Pass 120: edit existing plan settings without replacing identity or erasing partial/completed history; replace only unstarted future entries and reconcile existing overdue entries to MISSED.
