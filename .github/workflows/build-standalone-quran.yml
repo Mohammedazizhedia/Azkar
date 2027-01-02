@@ -60,7 +60,7 @@ jobs:
     needs: verify-quran-debug-signing-key
     name: Build update-compatible standalone Quran Debug APK
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 60
     env:
       QURAN_DEBUG_KEYSTORE_BASE64: ${{ secrets.QURAN_DEBUG_KEYSTORE_BASE64 }}
       QURAN_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.QURAN_DEBUG_KEYSTORE_PASSWORD }}
@@ -84,6 +84,23 @@ jobs:
         with:
           packages: "platform-tools"
 
+      - name: Run exact-commit tests, Android compilation, and lint before packaging
+        run: |
+          set -euo pipefail
+          gradle --no-daemon --console=plain --stacktrace --no-parallel --max-workers=2 \
+            :quran-domain:test \
+            :quran-data:testDebugUnitTest \
+            :quran-data:lintDebug \
+            :quran-reader-ui:lintDebug \
+            :quranApp:testDebugUnitTest \
+            :quranApp:compileDebugKotlin \
+            :quranApp:lintDebug \
+            :androidApp:testDebugUnitTest \
+            :androidApp:compileDebugKotlin \
+            :androidApp:compileReleaseKotlin \
+            :androidApp:compileDebugAndroidTestKotlin \
+            :androidApp:lintDebug \
+            :androidApp:lintRelease
       - name: Configure original standalone Quran signing key
         shell: bash
         run: |
@@ -128,7 +145,7 @@ jobs:
             echo "Variant: debug"
             echo "APK: $APK_NAME"
             echo "SHA-256: $(cut -d ' ' -f1 dist/SHA256SUMS.txt)"
-            echo "Tests executed: no"
+            echo "Tests executed: yes (unit tests, Android compilation, lint)"
             echo "Emulator executed: no"
           } > dist/BUILD-INFO.txt
 
