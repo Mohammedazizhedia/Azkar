@@ -664,10 +664,24 @@ private fun AzkarApp(
                         runCatching {
                             withContext(Dispatchers.IO) { settingsRepository.load() }
                         }.onSuccess { persistedSettings ->
-                            appSettings = persistedSettings
-                            appSettingsLoadError = failure.message ?: "تعذر حفظ إعدادات التطبيق"
+                            // Re-check after the suspendable reload: a newer edit may have
+                            // arrived while the durable snapshot was being read.
+                            if (SettingsFlowPolicy.shouldApplySettingsRecovery(
+                                    saveGeneration,
+                                    appSettingsSaveGeneration
+                                )
+                            ) {
+                                appSettings = persistedSettings
+                                appSettingsLoadError = failure.message ?: "تعذر حفظ إعدادات التطبيق"
+                            }
                         }.onFailure { reloadFailure ->
-                            appSettingsLoadError = "${failure.message ?: "تعذر حفظ إعدادات التطبيق"}؛ وتعذرت استعادة الإعدادات المحفوظة: ${reloadFailure.message ?: "خطأ غير معروف"}"
+                            if (SettingsFlowPolicy.shouldApplySettingsRecovery(
+                                    saveGeneration,
+                                    appSettingsSaveGeneration
+                                )
+                            ) {
+                                appSettingsLoadError = "${failure.message ?: "تعذر حفظ إعدادات التطبيق"}؛ وتعذرت استعادة الإعدادات المحفوظة: ${reloadFailure.message ?: "خطأ غير معروف"}"
+                            }
                         }
                     }
                 }
