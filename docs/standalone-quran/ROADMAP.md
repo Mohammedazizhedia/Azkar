@@ -787,7 +787,7 @@ No APK, emulator, or device acceptance is part of this pass.
 - [x] Topics: fix the Compose `Modifier.weight` import compile error found by Pass 113 exact-head CI; re-run CI before closing the slice.
 
 - [x] Hifz single-ayah screen: wire progressive, full-ayah, and selected-word mask modes to the persisted session.
-- [ ] Hifz multi-ayah: implement PAGE and SURAH mask sessions with page/surah reference resolution and session-wide progress.
+- [x] Hifz multi-ayah: implement PAGE and SURAH sessions with canonical reference resolution, per-ayah masks, navigation and session-wide result handling.
 - [ ] Hifz UI acceptance: verify mode switching, reset/reveal, process-death restoration and TalkBack labels on physical devices.
 
 
@@ -800,3 +800,8 @@ No APK, emulator, or device acceptance is part of this pass.
 - [x] Personal library: add note editing without replacing the note ID or original creation timestamp.
 - [x] Personal library: add collection edit/delete; preserve collection identity, creation time and topic links on edit, and confirm deletion without deleting referenced content.
 - [ ] Personal library: verify CRUD persistence across process death, duplicate handling, and page/ayah navigation on a physical device.
+
+
+- [x] Hifz multi-ayah: persist the active ayah and restore it when a saved session resumes.
+- [x] Hifz multi-ayah: add page/surah resolution and multi-reference serialization tests.
+- [ ] Hifz UI acceptance: verify page/surah expansion, navigation, reset/reveal, session result semantics, process-death restoration and TalkBack labels on physical devices.
