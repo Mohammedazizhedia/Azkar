@@ -599,3 +599,10 @@
 
 
 [verify] ci(quran): verify Pass 121 plan lifecycle coordinator regression tests on exact HEAD. No APK, emulator or device run.
+
+
+## 2027-01-02 — Pass 122: statistics center
+- Added 7/30/90-day reading periods and tap-through metric breakdowns.
+- Separated unique ayah positions, repeated reading occurrences and distinct operational reading days.
+- Exposed daily-plan completion states, mastery/due reviews, lifetime Tasmee attempts and topic totals.
+- Exact-head no-APK CI pending; no APK or emulator.
