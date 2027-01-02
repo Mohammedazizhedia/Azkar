@@ -3,16 +3,15 @@ package ai.bfb.azkar.quran.standalone
 import android.app.Application
 import android.os.Process
 import androidx.work.Configuration
+import androidx.work.WorkManager
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 /**
- * Explicit WorkManager configuration plus persistent last-crash capture.
- *
- * The launcher gate displays the saved report on the next start, before the
- * main Quran activity is entered again.
+ * Owns WorkManager initialization and preserves fatal startup reports so the
+ * launcher gate can show the actual failure on the next app start.
  */
 class QuranStandaloneApplication : Application(), Configuration.Provider {
     private val crashReportFile: File
@@ -20,26 +19,33 @@ class QuranStandaloneApplication : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        installCrashReportHandler()
+
+        // The manifest explicitly removes WorkManager's AndroidX Startup
+        // initializer. Configuration.Provider alone does not initialize it;
+        // initialize it here before the launcher can construct host services.
+        WorkManager.initialize(this, workManagerConfiguration)
+    }
+
+    private fun installCrashReportHandler() {
         val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             runCatching {
                 val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS Z", Locale.US).format(Date())
-                val report = buildString {
-                    appendLine("Quran standalone crash report")
-                    appendLine("Time: $timestamp")
-                    appendLine("Package: $packageName")
-                    appendLine("Thread: ${thread.name} (id=${thread.id})")
-                    appendLine("Android: ${android.os.Build.VERSION.RELEASE} (SDK ${android.os.Build.VERSION.SDK_INT})")
-                    appendLine("Device: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
-                    appendLine()
-                    error.printStackTrace(java.io.PrintWriter(java.io.StringWriter()).also { writer ->
-                        // The full stack trace is appended below using a StringWriter.
-                    })
-                    val trace = java.io.StringWriter()
-                    error.printStackTrace(java.io.PrintWriter(trace))
-                    append(trace.toString())
-                }
-                crashReportFile.writeText(report)
+                val trace = java.io.StringWriter()
+                error.printStackTrace(java.io.PrintWriter(trace))
+                crashReportFile.writeText(
+                    buildString {
+                        appendLine("Quran standalone crash report")
+                        appendLine("Time: $timestamp")
+                        appendLine("Package: $packageName")
+                        appendLine("Thread: ${thread.name} (id=${thread.id})")
+                        appendLine("Android: ${android.os.Build.VERSION.RELEASE} (SDK ${android.os.Build.VERSION.SDK_INT})")
+                        appendLine("Device: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
+                        appendLine()
+                        append(trace.toString())
+                    }
+                )
             }
             if (previousHandler != null) {
                 previousHandler.uncaughtException(thread, error)
