@@ -606,3 +606,6 @@
 - Separated unique ayah positions, repeated reading occurrences and distinct operational reading days.
 - Exposed daily-plan completion states, mastery/due reviews, lifetime Tasmee attempts and topic totals.
 - Exact-head no-APK CI pending; no APK or emulator.
+
+
+[verify] ci(quran): verify Pass 121 plan lifecycle tests and Pass 122 statistics center on exact HEAD. No APK or emulator.
