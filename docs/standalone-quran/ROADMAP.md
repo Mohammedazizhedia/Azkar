@@ -871,3 +871,10 @@ No APK, emulator, or device acceptance is part of this pass.
 - [x] Require package identity, inclusion declaration and non-empty validated payload before showing word meanings as installed.
 - [x] Keep embedded word meanings non-removable separately from their canonical Quran text package.
 - [ ] Exact-head CI and package lifecycle acceptance.
+
+
+## Pass 128 — CI efficiency without reducing code checks
+- [x] Run the large pinned QVP archive verification only for manual dispatch or relevant Quran source/package changes.
+- [x] Include standalone quran-data and quran-reader-ui QVP integration paths in change detection.
+- [x] Keep Kotlin, tests, Android test compilation, lint and signing verification on normal `[verify]` commits.
+- [ ] Verify the workflow change and latest application code on exact HEAD.
