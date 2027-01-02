@@ -903,3 +903,11 @@ No APK, emulator, or device acceptance is part of this pass.
 - [ ] Add the original standalone Quran signing secrets to repository Actions, rerun the failed signing gate, then produce and verify the APK artifact.
 - [ ] Exact-head no-APK CI must finish successfully.
 - [ ] Physical MatePad/phone accessibility and ARM64 inference acceptance remain device-only checks.
+
+
+## Pass 132 — approved signing-key change
+- [x] Reuse the existing stable Azkar Debug keystore secrets for the standalone Quran APK, as explicitly directed by the user.
+- [x] Verify the signing certificate against `docs/DEBUG_SIGNING_CERT_SHA256` before packaging.
+- [ ] Run exact-head tests, compilation and lint, then package and verify the APK artifact.
+- [ ] Preserve the installed Quran Build 41 app until the user decides how to handle the signing-certificate mismatch; do not claim this APK is an in-place update.
+- [ ] Physical MatePad/phone TalkBack and ARM64 inference acceptance remain device-only checks.
