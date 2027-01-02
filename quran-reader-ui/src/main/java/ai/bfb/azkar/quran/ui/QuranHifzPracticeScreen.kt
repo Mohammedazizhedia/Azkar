@@ -81,6 +81,8 @@ fun QuranHifzPracticeScreen(
     onSessionChange: (QuranMemorizationSession) -> Unit,
     onMarkResult: (Boolean) -> Unit,
     onBack: () -> Unit,
+    onReferenceChange: (QuranAyahReference) -> Unit,
+    onExpandScope: (QuranMaskMode) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val words = remember(ayahText) { ayahText.trim().split(Regex("\\s+")).filter(String::isNotBlank) }
@@ -119,18 +121,36 @@ fun QuranHifzPracticeScreen(
                 }
                 Text("${revealedCount}/${hiddenCount}", color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
             }
-            Text("طريقة التسميع", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                listOf(
-                    QuranMaskMode.PROGRESSIVE to "تدريجي",
-                    QuranMaskMode.FULL_AYAH to "الآية كاملة",
-                    QuranMaskMode.SELECTED_WORDS to "كلمات مختارة"
-                ).forEach { (mode, label) ->
-                    if (session.mode == mode) {
-                        Button(onClick = { }, enabled = false, modifier = Modifier.weight(1f)) { Text(label, fontSize = 10.sp) }
-                    } else {
-                        OutlinedButton(onClick = { changeMode(mode) }, modifier = Modifier.weight(1f)) { Text(label, fontSize = 10.sp) }
+            if (session.mode == QuranMaskMode.PAGE || session.mode == QuranMaskMode.SURAH) {
+                val currentIndex = session.references.indexOf(reference).coerceAtLeast(0)
+                Text(
+                    if (session.mode == QuranMaskMode.PAGE) "جلسة صفحة كاملة • ${session.references.size} آية" else "جلسة سورة كاملة • ${session.references.size} آية",
+                    color = MaterialTheme.colorScheme.secondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { if (currentIndex > 0) onReferenceChange(session.references[currentIndex - 1]) }, enabled = currentIndex > 0) { Text("الآية السابقة") }
+                    Text("${currentIndex + 1} / ${session.references.size}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                    TextButton(onClick = { if (currentIndex < session.references.lastIndex) onReferenceChange(session.references[currentIndex + 1]) }, enabled = currentIndex < session.references.lastIndex) { Text("الآية التالية") }
+                }
+                Text("اضغط على الكلمات لإظهارها، والتنقل بين الآيات يحفظ تقدم كل آية تلقائيًا.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            } else {
+                Text("طريقة التسميع", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    listOf(
+                        QuranMaskMode.PROGRESSIVE to "تدريجي",
+                        QuranMaskMode.FULL_AYAH to "الآية كاملة",
+                        QuranMaskMode.SELECTED_WORDS to "كلمات مختارة"
+                    ).forEach { (mode, label) ->
+                        if (session.mode == mode) {
+                            Button(onClick = { }, enabled = false, modifier = Modifier.weight(1f)) { Text(label, fontSize = 10.sp) }
+                        } else {
+                            OutlinedButton(onClick = { changeMode(mode) }, modifier = Modifier.weight(1f)) { Text(label, fontSize = 10.sp) }
+                        }
                     }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { onExpandScope(QuranMaskMode.PAGE) }, modifier = Modifier.weight(1f)) { Text("تدريب الصفحة") }
+                    OutlinedButton(onClick = { onExpandScope(QuranMaskMode.SURAH) }, modifier = Modifier.weight(1f)) { Text("تدريب السورة") }
                 }
             }
             Card(
@@ -146,7 +166,7 @@ fun QuranHifzPracticeScreen(
                             QuranMaskMode.PROGRESSIVE -> "اضغط على الكلمة لإظهارها تدريجيًا."
                             QuranMaskMode.FULL_AYAH -> "الآية مخفية بالكامل. استخدم زر إظهار الآية أو إخفائها."
                             QuranMaskMode.SELECTED_WORDS -> "اضغط على الكلمات التي تريد إخفاءها، واضغط مجددًا لإظهارها."
-                            QuranMaskMode.PAGE, QuranMaskMode.SURAH -> "هذا الوضع متعدد الآيات وسيتم تفعيله في جلسات الصفحة والسورة."
+                            QuranMaskMode.PAGE, QuranMaskMode.SURAH -> "اضغط على الكلمة لإظهارها تدريجيًا."
                         },
                         color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp,
                         modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center
@@ -164,7 +184,7 @@ fun QuranHifzPracticeScreen(
                             TextButton(
                                 onClick = {
                                     when (session.mode) {
-                                        QuranMaskMode.PROGRESSIVE -> {
+                                        QuranMaskMode.PROGRESSIVE, QuranMaskMode.PAGE, QuranMaskMode.SURAH -> {
                                             val next = currentMask.copy(revealedWordIndexes = currentMask.revealedWordIndexes + index)
                                             saveMask(next)
                                         }
@@ -177,7 +197,7 @@ fun QuranHifzPracticeScreen(
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth(),
-                                enabled = session.mode != QuranMaskMode.PAGE && session.mode != QuranMaskMode.SURAH
+                                enabled = true
                             ) {
                                 Text(
                                     if (isHidden) "ـــــــــ" else word,
