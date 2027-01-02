@@ -653,3 +653,9 @@
 - Installed-state checks now require matching package identity, manifest inclusion and a non-empty validated word-meaning payload.
 - The embedded word-meaning dataset remains non-removable separately from the Quran text archive to prevent accidental loss of the canonical text package.
 - Exact-head no-APK CI pending.
+
+
+## 2027-01-02 — Pass 128: source-scoped no-APK verification
+- Large pinned Quran.ws QVP release validation now runs for manual dispatches and relevant Quran source/integration changes, not every unrelated UI/domain commit.
+- Added standalone quran-data and quran-reader-ui QVP source paths to the change detector.
+- Normal `[verify]` commits continue to run Kotlin, unit tests, Android test compilation, lint and signing verification. No APK or emulator.
