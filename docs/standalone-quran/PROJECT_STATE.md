@@ -728,3 +728,11 @@
 - No Hifz behavior, persisted schema, storage key or navigation was changed; this is a compile-only import repair.
 - Commit: `89542970c86bec1ee618da613acad09eb852bcd4`.
 - Exact-head no-APK CI is pending. No APK, emulator/device test or merge to `main`.
+
+
+## Pass 117 — personal library editing and collection management (2027-01-02)
+- Added in-place Quran note editing in the existing Personal Library screen. The note ID, ayah/page reference and original creation timestamp remain unchanged; only content and update timestamp change.
+- Added collection editing and confirmed deletion through the existing study repository. Editing preserves collection ID, creation timestamp and linked topic IDs while updating title and selected ayah references.
+- Added an atomic local DataStore delete operation for collections. Deleting a collection does not delete its referenced ayahs, notes, bookmarks or topics.
+- No alternate store, route, migration or duplicate collection implementation was introduced.
+- Exact-head no-APK CI is required. No APK, emulator, device acceptance or merge to `main`.
