@@ -639,3 +639,11 @@
 
 
 [verify] ci(quran): exact-head verification of suspend lifecycle tests, 16 center routes, persistent recitation controls, and operational-calendar statistics. No APK, emulator or merge.
+
+
+## 2027-01-02 — Pass 126: calendar and topics
+- Calendar now reconciles overdue active-plan entries to MISSED before displaying the month, using the shared study coordinator and repository.
+- Future materialization remains limited to the current/future portion of the displayed month.
+- Topic relation notes now respect the 500-character model limit; the empty topics state invites the user to create the first topic.
+- Existing same-reference replacement/deduplication is retained; no duplicate topic-link store was added.
+- Exact-head no-APK CI pending.
