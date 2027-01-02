@@ -790,3 +790,9 @@
 - Ran a source-level route audit: all 16 `QuranCenterDestination` values have a branch in `QuranStandaloneActivity.kt`.
 - Kept the current domain/data/UI/host ownership boundaries; no new source directories, replacement implementations or parallel stores.
 - Pass 123 UI/player/date changes and Pass 124 consolidated tests require a fresh exact-head CI run. No APK, emulator or device run.
+
+
+## Pass 125 — lifecycle test runtime wiring (2027-01-02)
+- Added the coroutine core dependency as a test-only dependency in the existing `:quran-domain` Gradle file so suspend coordinator lifecycle tests execute through `runBlocking`.
+- No production/runtime dependency or new path was added.
+- Exact-head CI must verify the test dependency resolution and all Pass 121–124 source changes.
