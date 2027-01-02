@@ -822,3 +822,11 @@ No APK, emulator, or device acceptance is part of this pass.
 - [ ] Exact-head no-APK CI must pass before this test slice is closed.
 - [ ] Continue with statistics period filters/drill-down, persistent recitation playback, content-package lifecycle audit, and remaining center acceptance.
 - No APK or emulator.
+
+
+## Pass 122 — statistics center
+- [x] Add 7/30/90-day reading-period selection.
+- [x] Separate unique ayahs from repeated reading occurrences and active reading days.
+- [x] Add drill-down details for plan outcomes, current mastery/due reviews, Tasmee lifetime count and topic totals.
+- [ ] Exact-head CI and source-level acceptance are pending.
+- [ ] Further statistics work: validate time-boundary semantics and add dedicated aggregation tests before marking the center complete.
