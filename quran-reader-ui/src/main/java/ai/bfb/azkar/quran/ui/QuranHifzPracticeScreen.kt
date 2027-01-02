@@ -94,6 +94,10 @@ fun QuranHifzPracticeScreen(
     var showExitConfirmation by remember { mutableStateOf(false) }
     val revealedCount = currentMask.revealedWordIndexes.size
     val hiddenCount = currentMask.hiddenWordIndexes.size
+    val completedAyahCount = session.references.count { itemReference ->
+        val mask = session.wordMasks.firstOrNull { it.reference == itemReference }
+        mask != null && mask.revealedWordIndexes.containsAll(mask.hiddenWordIndexes)
+    }
     fun saveMask(mask: QuranWordMask, mode: QuranMaskMode = session.mode) {
         onSessionChange(
             session.copy(
@@ -127,6 +131,7 @@ fun QuranHifzPracticeScreen(
                     if (session.mode == QuranMaskMode.PAGE) "جلسة صفحة كاملة • ${session.references.size} آية" else "جلسة سورة كاملة • ${session.references.size} آية",
                     color = MaterialTheme.colorScheme.secondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
                 )
+                Text("تم كشف $completedAyahCount من ${session.references.size} آية", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { if (currentIndex > 0) onReferenceChange(session.references[currentIndex - 1]) }, enabled = currentIndex > 0) { Text("الآية السابقة") }
                     Text("${currentIndex + 1} / ${session.references.size}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
@@ -229,8 +234,8 @@ fun QuranHifzPracticeScreen(
                 ) { Text(if (session.mode == QuranMaskMode.FULL_AYAH) "إظهار الآية" else "إظهار الكل") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = { onMarkResult(false) }, modifier = Modifier.weight(1f)) { Text("أحتاج مراجعة") }
-                Button(onClick = { onMarkResult(true) }, modifier = Modifier.weight(1f)) { Text("أتقنت الحفظ") }
+                OutlinedButton(onClick = { onMarkResult(false) }, modifier = Modifier.weight(1f)) { Text(if (session.mode == QuranMaskMode.PAGE || session.mode == QuranMaskMode.SURAH) "أحتاج مراجعة الجلسة" else "أحتاج مراجعة") }
+                Button(onClick = { onMarkResult(true) }, modifier = Modifier.weight(1f)) { Text(if (session.mode == QuranMaskMode.PAGE || session.mode == QuranMaskMode.SURAH) "أتقنت الجلسة" else "أتقنت الحفظ") }
             }
         }
     }
