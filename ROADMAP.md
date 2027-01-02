@@ -1322,3 +1322,5 @@
 - [ ] Pass exact-main unit tests, Android test compilation, Kotlin compilation, and lint.
 - [ ] Continue auditing the existing group-management entry points and persistence/migration paths; do not declare device crash-free without a captured stack trace and device acceptance.
 - No APK and no emulator.
+
+- Exact-main verification trigger after the documentation sync: `[verify] Run group picker stability regression checks (no APK)`.
