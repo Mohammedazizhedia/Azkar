@@ -24,9 +24,9 @@ Dashboard entry is `QuranCentersDashboard.kt`; its `QuranCenterDestination` enum
 | WIRD / KHATMAH | `QuranStandalonePlansScreen.kt`, `QuranPlanEditorDialog.kt`, `QuranWirdCenterScreen` | `QuranStudyCenterCoordinator`, `QuranStudyCenterEngine`, `QuranStudyCenterDataStore`, `StandaloneQuranCalendarTimeHost` and reminder worker. |
 | HIFZ / MURAJAAH | `QuranHifzPracticeScreen.kt` and plan route in Activity | Existing memorization-session, word-mask, mastery and review records in `QuranStudyCenterRepository`; canonical PAGE/SURAH resolution uses the domain engine. |
 | TASMEE | `QuranTasmeeCenterScreen`, recorder/review dialogs in Activity | Private recording files, `QuranTasmeeAsrRecognitionService`, model contract/package store, assistive-only attempt judge and repository. |
-| TAFSIR | Existing Activity content route and word/tafsir dialogs | Signed/pinned tafsir package catalog, decoder and private package store. |
-| TRANSLATIONS | `QuranEncTranslationsScreen.kt` | Translation catalog and verified installed package store; unavailable packages remain uninstalled/not selectable. |
-| WORD_MEANINGS | Existing Activity route and `QuranWordMeaningDialog.kt` | Quranics word-meaning package contract, verified offline package and canonical ayah lookup. |
+| TAFSIR | `QuranStandaloneStudyLibraries.kt` (`QuranStandaloneTafsirScreen`) and Activity route | Signed/pinned tafsir package catalog, decoder and private package store. |
+| TRANSLATIONS | `QuranStandaloneStudyLibraries.kt` (`QuranStandaloneTranslationsScreen`) | Translation catalog and verified installed package store; unavailable packages remain uninstalled/not selectable. |
+| WORD_MEANINGS | `QuranStandaloneStudyLibraries.kt` (`QuranStandaloneWordMeaningsScreen`) and `QuranWordMeaningDialog.kt` | Quranics word-meaning package contract, verified offline package and canonical ayah lookup. |
 | TOPICS | `QuranTopicsCenterScreen` in `QuranCenterScreens.kt`, topic dialogs | `QuranStudyCenterRepository.topics/topicLinks/replaceTopicLinks`; no second topic database. |
 | RECITATIONS | `QuranStandaloneRecitationsScreen.kt` | `QuranRecitationCatalog`, `QuranAyahAudioPlayer`, `QuranRecitationLibraryStore`; Activity-owned player and mini-controls remain alive while navigating between centers. Offline distribution remains rights-gated. |
 | DOWNLOADS | `QuranStandaloneDownloadsScreen.kt` | `QuranStandaloneDownloadRepository`, signed catalog, pinned content contracts, WorkManager workers, integrity/coverage checks and private install roots. |
