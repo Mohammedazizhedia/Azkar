@@ -193,13 +193,15 @@ data class QuranMemorizationSession(
     val mode: QuranMaskMode,
     val references: List<QuranAyahReference>,
     val wordMasks: List<QuranWordMask> = emptyList(),
-    val startedAtEpochMillis: Long
+    val startedAtEpochMillis: Long,
+    val currentReference: QuranAyahReference? = null
 ) {
     init {
         require(id.isNotBlank() && planId.isNotBlank() && references.isNotEmpty())
         require(startedAtEpochMillis > 0)
         require(wordMasks.all { it.reference in references })
         require(wordMasks.map { it.reference }.distinct().size == wordMasks.size)
+        require(currentReference == null || currentReference in references)
     }
 }
 
