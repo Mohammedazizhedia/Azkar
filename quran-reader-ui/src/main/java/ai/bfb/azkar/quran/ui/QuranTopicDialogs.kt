@@ -77,7 +77,7 @@ fun QuranTopicAyahDialog(surahAyahCount: (Int) -> Int, onDismiss: () -> Unit, on
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 OutlinedTextField(surah, { surah = it.filter(Char::isDigit); error = null }, label = { Text("رقم السورة") })
                 OutlinedTextField(ayah, { ayah = it.filter(Char::isDigit); error = null }, label = { Text("رقم الآية") })
-                OutlinedTextField(relation, { relation = it }, label = { Text("ملاحظة العلاقة (اختياري)") })
+                OutlinedTextField(relation, { relation = it.take(500) }, label = { Text("ملاحظة العلاقة (اختياري)") })
                 error?.let { Text(it, color = androidx.compose.material3.MaterialTheme.colorScheme.error, fontSize = 11.sp) }
             }
         },
