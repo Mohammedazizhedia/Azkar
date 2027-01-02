@@ -3980,6 +3980,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                 ) {
                     AzkarManagementCenterScreen(
                         activeContent = contentPackages.firstOrNull(),
+                        iconStyle = appSettings.iconStyle,
                         onBack = { showAzkarManagementCenter = false; showHomeDashboard = true },
                         onOpenDailyManager = { showAzkarManagementCenter = false; showDailyEncyclopediaManager = true },
                         onOpenEncyclopedia = { showAzkarManagementCenter = false; showContentManagement = true },
@@ -3996,6 +3997,7 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                 ) {
                     DailyEncyclopediaManagerScreen(
                         adhkar = allAdhkar,
+                        iconStyle = appSettings.iconStyle,
                         onBack = { showDailyEncyclopediaManager = false; showAzkarManagementCenter = true },
                         onSavePersonalEdit = { updated ->
                             runCatching { personalizationRepository.save(updated) }
