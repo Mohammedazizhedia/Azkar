@@ -858,3 +858,9 @@
 - Centralized semantic icon rendering through the existing resolver and applied the saved global icon style across settings sections, Appearance Studio, bottom navigation, prayer settings, and Quran reader controls.
 - Added explicit mappings and unit coverage for all nine SettingsDialog sections; unknown keys fail closed.
 - Kept generic utility affordances and legacy resources until a complete usage audit establishes that removal is safe.
+
+
+## 2027-01-02 — Group picker stability
+- Prevent duplicate canonical dhikr IDs from producing duplicate Compose LazyColumn keys in the unified group-member picker.
+- Added a regression test for repeated V13 placement projections.
+- Exact-main CI verification pending; no APK or emulator run.
