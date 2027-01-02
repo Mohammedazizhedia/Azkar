@@ -1,3 +1,9 @@
+## Settings save-recovery compile repair — 2027-01-02
+- [x] Move `shouldApplySettingsRecovery` into the existing `SettingsFlowPolicy` object; remove the stray duplicate top-level declaration that caused the Kotlin parser error.
+- [x] Move `settingsRecoveryAppliesOnlyWhileItsFailedSaveIsStillTheLatestRequest` inside the existing test class.
+- [ ] Verify exact main with unit tests, Android test compilation, Kotlin debug/release compilation, and lint. No APK or emulator.
+- Recovery helper now guards the post-suspend durable snapshot reload so an older failed save cannot overwrite a newer request.
+
 ## Appearance Studio single-shell routing — 2027-01-01
 - [x] Route the Adhkar reader's appearance entry point into the existing SettingsDialog Appearance Studio destination.
 - [x] Remove the standalone appearance modal route; keep the complete existing AppearanceSheet controls embedded in the shared settings shell.
