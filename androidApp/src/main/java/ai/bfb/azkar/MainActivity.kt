@@ -620,6 +620,8 @@ private fun AzkarApp(
     var appSettingsLoadError by remember(settingsRepository) {
         mutableStateOf(initialAppSettingsLoad.exceptionOrNull()?.let { it.message ?: "تعذر قراءة إعدادات التطبيق" })
     }
+    // A failed older write must never roll back a newer in-flight settings edit.
+    var appSettingsSaveGeneration by remember(settingsRepository) { mutableIntStateOf(0) }
     fun reloadAppSettings() {
         runCatching { settingsRepository.load() }
             .onSuccess {
@@ -634,8 +636,9 @@ private fun AzkarApp(
         // Block writes only while the initial settings snapshot is unavailable. A transient
         // save failure must not permanently disable subsequent retry attempts.
         if (initialAppSettingsLoad.isFailure && appSettingsLoadError != null) return
-        // Capture the immutable settings snapshot now; the mutex ensures rapid
-        // consecutive changes are persisted in the same order they were requested.
+        // Capture the immutable settings snapshot now; the mutex preserves request order.
+        appSettingsSaveGeneration += 1
+        val saveGeneration = appSettingsSaveGeneration
         settingsSaveScope.launch {
             settingsSaveMutex.withLock {
                 runCatching {
@@ -643,10 +646,22 @@ private fun AzkarApp(
                         settingsRepository.save(settings)
                     }
                 }.onSuccess {
+                    appSettings = settings
                     appSettingsLoadError = null
                     if (refreshWidgets) WidgetRefreshWorker.requestRefresh(context)
-                }.onFailure {
-                    appSettingsLoadError = it.message ?: "تعذر حفظ إعدادات التطبيق"
+                }.onFailure { failure ->
+                    // UI callbacks optimistically update appSettings. If the latest write
+                    // fails, restore the last durable snapshot; never overwrite a newer edit.
+                    if (saveGeneration == appSettingsSaveGeneration) {
+                        runCatching {
+                            withContext(Dispatchers.IO) { settingsRepository.load() }
+                        }.onSuccess { persistedSettings ->
+                            appSettings = persistedSettings
+                            appSettingsLoadError = failure.message ?: "تعذر حفظ إعدادات التطبيق"
+                        }.onFailure { reloadFailure ->
+                            appSettingsLoadError = "${failure.message ?: "تعذر حفظ إعدادات التطبيق"}؛ وتعذرت استعادة الإعدادات المحفوظة: ${reloadFailure.message ?: "خطأ غير معروف"}"
+                        }
+                    }
                 }
             }
         }
