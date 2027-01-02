@@ -79,8 +79,6 @@ class SettingsFlowPolicyTest {
         assertFalse(SettingsFlowPolicy.shouldAcceptHomeImageImport(3, 4, true))
         assertFalse(SettingsFlowPolicy.shouldAcceptHomeImageImport(4, 4, false))
     }
-}
-
 
     @Test
     fun settingsRecoveryAppliesOnlyWhileItsFailedSaveIsStillTheLatestRequest() {
@@ -88,3 +86,4 @@ class SettingsFlowPolicyTest {
         assertFalse(SettingsFlowPolicy.shouldApplySettingsRecovery(6, 7))
         assertFalse(SettingsFlowPolicy.shouldApplySettingsRecovery(7, 8))
     }
+}
