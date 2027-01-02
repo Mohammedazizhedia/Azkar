@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- [quran-apk] startup initialization smoke-fix build -->
+    <!-- [quran-apk] WorkManager uses the Application-provided configuration; disable duplicate Startup initializer. -->
     <application
         android:name=".QuranStandaloneApplication"
         android:allowBackup="false"
