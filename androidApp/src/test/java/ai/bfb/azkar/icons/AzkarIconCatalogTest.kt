@@ -68,6 +68,19 @@ class AzkarIconCatalogTest {
         assertEquals(AzkarIconDomain.PRAYER, AzkarIconCatalog.findById(AzkarIconTokens.PRAYER_QIBLA)?.domain)
     }
 
+    @Test fun everySettingsSectionUsesItsCanonicalSemanticIcon() {
+        assertEquals(AzkarIconTokens.SETTINGS_GENERAL, AzkarIconCatalog.settingsSectionIconId("general"))
+        assertEquals(AzkarIconTokens.SETTINGS_APPEARANCE, AzkarIconCatalog.settingsSectionIconId("appearance"))
+        assertEquals(AzkarIconTokens.DAILY_PLAN, AzkarIconCatalog.settingsSectionIconId("day"))
+        assertEquals(AzkarIconTokens.QURAN_MUSHAF, AzkarIconCatalog.settingsSectionIconId("quran"))
+        assertEquals(AzkarIconTokens.SETTINGS_ACCESSIBILITY, AzkarIconCatalog.settingsSectionIconId("experience"))
+        assertEquals(AzkarIconTokens.PRAYER_TIMES, AzkarIconCatalog.settingsSectionIconId("prayer"))
+        assertEquals(AzkarIconTokens.SETTINGS_PRIVACY, AzkarIconCatalog.settingsSectionIconId("sources"))
+        assertEquals(AzkarIconTokens.ADHKAR_DAILY_AWRAAD, AzkarIconCatalog.settingsSectionIconId("groups"))
+        assertEquals(AzkarIconTokens.ADHKAR_MORNING, AzkarIconCatalog.settingsSectionIconId("items"))
+        assertNull(AzkarIconCatalog.settingsSectionIconId("unknown"))
+    }
+
     @Test fun unknownIconsFailClosed() {
         assertNull(resolveAzkarIconDrawable("ic_unknown", IconStyleOption.REFINED_LINE))
     }
