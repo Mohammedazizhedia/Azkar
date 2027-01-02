@@ -805,3 +805,8 @@ No APK, emulator, or device acceptance is part of this pass.
 - [x] Hifz multi-ayah: persist the active ayah and restore it when a saved session resumes.
 - [x] Hifz multi-ayah: add page/surah resolution and multi-reference serialization tests.
 - [ ] Hifz UI acceptance: verify page/surah expansion, navigation, reset/reveal, session result semantics, process-death restoration and TalkBack labels on physical devices.
+
+
+- [x] Pass 119: monthly multi-day and yearly multi-date recurrence, with reminder payload parity and backward-compatible defaults.
+- [ ] Plan editing/revision workflow and safe rescheduling of already-materialized future entries.
+- [ ] Missed-entry materialization and calendar status reconciliation.
