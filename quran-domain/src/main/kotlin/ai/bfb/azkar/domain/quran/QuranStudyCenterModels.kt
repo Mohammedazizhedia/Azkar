@@ -80,10 +80,9 @@ data class QuranScheduleRule(
             QuranRecurrence.ONCE -> date == startDate
             QuranRecurrence.DAILY -> true
             QuranRecurrence.WEEKLY, QuranRecurrence.CUSTOM_DAYS -> date.dayOfWeek.value in weekdays
-            QuranRecurrence.MONTHLY -> {
-                val selected = monthDays.ifEmpty { setOf(startDate.dayOfMonth) }
-                date.dayOfMonth in selected
-            }
+            QuranRecurrence.MONTHLY -> if (monthDays.isEmpty()) {
+                date.dayOfMonth == minOf(startDate.dayOfMonth, date.lengthOfMonth())
+            } else date.dayOfMonth in monthDays
             QuranRecurrence.YEARLY -> {
                 val selected = yearlyDates.ifEmpty { setOf("%02d-%02d".format(startDate.monthValue, startDate.dayOfMonth)) }
                 "%02d-%02d".format(date.monthValue, date.dayOfMonth) in selected
