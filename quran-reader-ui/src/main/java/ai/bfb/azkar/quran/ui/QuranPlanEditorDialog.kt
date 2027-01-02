@@ -48,18 +48,19 @@ fun QuranPlanEditorDialog(
     kind: QuranPlanKind,
     today: LocalDate,
     nowEpochMillis: Long,
+    initialPlan: QuranStudyPlan? = null,
     onDismiss: () -> Unit,
     onSave: (QuranStudyPlan) -> Unit
 ) {
-    var title by remember(kind) { mutableStateOf("") }
-    var unit by remember(kind) {
-        mutableStateOf(if (kind == QuranPlanKind.KHATMAH) QuranTargetUnit.PAGE else QuranTargetUnit.AYAH)
+    var title by remember(kind, initialPlan?.id) { mutableStateOf(initialPlan?.title.orEmpty()) }
+    var unit by remember(kind, initialPlan?.id) {
+        mutableStateOf(initialPlan?.target?.unit ?: if (kind == QuranPlanKind.KHATMAH) QuranTargetUnit.PAGE else QuranTargetUnit.AYAH)
     }
-    var start by remember(kind) { mutableStateOf("1") }
-    var end by remember(kind) { mutableStateOf(if (kind == QuranPlanKind.KHATMAH) "604" else "1") }
-    var recurrence by remember(kind) { mutableStateOf(QuranRecurrence.DAILY) }
-    var startDate by remember(kind) { mutableStateOf(today.toString()) }
-    var endDate by remember(kind) { mutableStateOf("") }
+    var start by remember(kind, initialPlan?.id) { mutableStateOf((initialPlan?.target?.start ?: 1).toString()) }
+    var end by remember(kind, initialPlan?.id) { mutableStateOf((initialPlan?.target?.endInclusive ?: if (kind == QuranPlanKind.KHATMAH) 604 else 1).toString()) }
+    var recurrence by remember(kind, initialPlan?.id) { mutableStateOf(initialPlan?.schedule?.recurrence ?: QuranRecurrence.DAILY) }
+    var startDate by remember(kind, initialPlan?.id) { mutableStateOf((initialPlan?.schedule?.startDate ?: today).toString()) }
+    var endDate by remember(kind, initialPlan?.id) { mutableStateOf(initialPlan?.schedule?.endDate?.toString().orEmpty()) }
     var startDatePickerOpen by remember(kind) { mutableStateOf(false) }
     var endDatePickerOpen by remember(kind) { mutableStateOf(false) }
     var timePickerOpen by remember(kind) { mutableStateOf(false) }
@@ -69,13 +70,13 @@ fun QuranPlanEditorDialog(
     val endDatePickerState = rememberDatePickerState(
         initialSelectedDateMillis = today.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     )
-    val timePickerState = rememberTimePickerState(initialHour = 9, initialMinute = 0, is24Hour = false)
-    var weekdays by remember(kind) { mutableStateOf(setOf(today.dayOfWeek.value)) }
-    var monthDays by remember(kind) { mutableStateOf(setOf(today.dayOfMonth)) }
-    var yearlyDates by remember(kind) { mutableStateOf(setOf("%02d-%02d".format(today.monthValue, today.dayOfMonth))) }
+    val timePickerState = rememberTimePickerState(initialHour = initialPlan?.schedule?.preferredTime?.hour ?: 9, initialMinute = initialPlan?.schedule?.preferredTime?.minute ?: 0, is24Hour = false)
+    var weekdays by remember(kind, initialPlan?.id) { mutableStateOf(initialPlan?.schedule?.weekdays?.ifEmpty { setOf(today.dayOfWeek.value) } ?: setOf(today.dayOfWeek.value)) }
+    var monthDays by remember(kind, initialPlan?.id) { mutableStateOf(initialPlan?.schedule?.monthDays?.ifEmpty { setOf(today.dayOfMonth) } ?: setOf(today.dayOfMonth)) }
+    var yearlyDates by remember(kind, initialPlan?.id) { mutableStateOf(initialPlan?.schedule?.yearlyDates?.ifEmpty { setOf("%02d-%02d".format(today.monthValue, today.dayOfMonth)) } ?: setOf("%02d-%02d".format(today.monthValue, today.dayOfMonth))) }
     var yearlyDatePickerOpen by remember(kind) { mutableStateOf(false) }
     val yearlyDatePickerState = rememberDatePickerState(initialSelectedDateMillis = today.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
-    var reminderEnabled by remember(kind) { mutableStateOf(false) }
+    var reminderEnabled by remember(kind, initialPlan?.id) { mutableStateOf(initialPlan?.schedule?.reminderEnabled ?: false) }
     var unitMenu by remember { mutableStateOf(false) }
     var recurrenceMenu by remember { mutableStateOf(false) }
     var error by remember(kind) { mutableStateOf<String?>(null) }
@@ -98,7 +99,7 @@ fun QuranPlanEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(when (kind) {
+        title = { Text(if (initialPlan != null) "تعديل الخطة" else when (kind) {
             QuranPlanKind.WIRD -> "إنشاء ورد قرآني"
             QuranPlanKind.KHATMAH -> "إنشاء ختمة"
             QuranPlanKind.HIFZ -> "خطة حفظ جديد"
@@ -234,6 +235,7 @@ fun QuranPlanEditorDialog(
                     require(recurrence != QuranRecurrence.YEARLY || yearlyDates.isNotEmpty()) { "اختر تاريخًا سنويًا واحدًا على الأقل." }
                     require(selectedDays.isNotEmpty() || recurrence !in setOf(QuranRecurrence.WEEKLY, QuranRecurrence.CUSTOM_DAYS)) { "اختر يومًا واحدًا على الأقل." }
                     QuranStudyPlan(
+                        id = initialPlan?.id ?: java.util.UUID.randomUUID().toString(),
                         title = title.trim(),
                         kind = kind,
                         target = QuranTargetRange(unit, first, last),
@@ -248,15 +250,18 @@ fun QuranPlanEditorDialog(
                             yearlyDates = if (recurrence == QuranRecurrence.YEARLY) yearlyDates else emptySet()
                         ),
                         allocationMode = if (kind == QuranPlanKind.KHATMAH) QuranAllocationMode.SEQUENTIAL else QuranAllocationMode.FIXED_RANGE,
-                        status = QuranPlanStatus.ACTIVE,
-                        createdAtEpochMillis = nowEpochMillis
+                        status = initialPlan?.status ?: QuranPlanStatus.ACTIVE,
+                        createdAtEpochMillis = initialPlan?.createdAtEpochMillis ?: nowEpochMillis,
+                        updatedAtEpochMillis = nowEpochMillis,
+                        allowSharedReadingEvents = initialPlan?.allowSharedReadingEvents ?: false,
+                        notes = initialPlan?.notes.orEmpty()
                     )
                 }.onSuccess {
                     onSave(it)
                 }.onFailure {
                     error = it.message ?: "راجع بيانات الخطة."
                 }
-            }) { Text("حفظ الخطة") }
+            }) { Text(if (initialPlan != null) "حفظ التعديلات" else "حفظ الخطة") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } }
     )
