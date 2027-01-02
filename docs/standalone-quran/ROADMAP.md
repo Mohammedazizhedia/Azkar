@@ -814,3 +814,11 @@ No APK, emulator, or device acceptance is part of this pass.
 
 - [x] Pass 120: edit existing plan settings without replacing identity or erasing partial/completed history; replace only unstarted future entries and reconcile existing overdue entries to MISSED.
 - [ ] Acceptance: verify edit/reschedule/reminder lifecycle across process death and on physical device, including long historical plans and timezone/day-boundary changes.
+
+
+## Pass 121 — plan lifecycle regression tests
+- [x] Add coordinator tests for safe plan edits, preservation of partial/completed history, future planned-entry replacement, and reminder cancellation.
+- [x] Add overdue-entry tests for MISSED reconciliation, preserved completed ayah ordinals, and reminder cancellation.
+- [ ] Exact-head no-APK CI must pass before this test slice is closed.
+- [ ] Continue with statistics period filters/drill-down, persistent recitation playback, content-package lifecycle audit, and remaining center acceptance.
+- No APK or emulator.
