@@ -834,3 +834,11 @@
 - This avoids constructing an invalid attempt state (recognition data paired with UNAVAILABLE) and prevents a transient retry failure from downgrading a previously saved assistive result.
 - Added domain regression coverage for both first-failure and failed-retry paths.
 - Exact-head no-APK CI pending. Physical ARM64 ONNX inference remains unverified.
+
+
+## Pass 131 — APK gate and signing-key blocker (2027-01-02)
+- Updated the existing standalone Quran APK workflow so the exact APK commit must first pass domain/data/UI/standalone/Azkar unit tests, Android compilation and lint; APK assembly runs only after that gate and original Quran Debug signing identity verification.
+- The first packaging attempt on commit `67b75fc3c8d936b73ad0719071fce5e01699e258` stopped before compilation because all four original standalone Quran signing secrets are absent from GitHub Actions. No APK was produced; no alternate Azkar key was substituted.
+- Required repository Actions secrets: `QURAN_DEBUG_KEYSTORE_BASE64`, `QURAN_DEBUG_KEYSTORE_PASSWORD`, `QURAN_DEBUG_KEY_ALIAS`, `QURAN_DEBUG_KEY_PASSWORD`.
+- Exact-head no-APK CI for commit `a15f5f0af4e4364d4af804768d357e2e2e58b95f` remains in progress at time of this update. Do not mark tests as passed until the run completes.
+- Physical MatePad/phone TalkBack and ARM64 device inference acceptance still require real hardware; GitHub CI cannot truthfully certify those tests.

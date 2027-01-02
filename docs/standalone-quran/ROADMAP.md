@@ -895,3 +895,11 @@ No APK, emulator, or device acceptance is part of this pass.
 - [x] Mark a first-time recognition failure as UNAVAILABLE while retaining the private recording.
 - [x] Add regression tests for first failure and failed retry.
 - [ ] Exact-head no-APK CI and physical ARM64 runtime acceptance.
+
+
+## Pass 131 — APK quality gate and signing
+- [x] Make the standalone APK workflow run unit tests, Android compilation and lint on the exact build commit before packaging.
+- [x] Keep the original installed standalone Quran signing certificate mandatory; do not substitute the Azkar certificate.
+- [ ] Add the original standalone Quran signing secrets to repository Actions, rerun the failed signing gate, then produce and verify the APK artifact.
+- [ ] Exact-head no-APK CI must finish successfully.
+- [ ] Physical MatePad/phone accessibility and ARM64 inference acceptance remain device-only checks.

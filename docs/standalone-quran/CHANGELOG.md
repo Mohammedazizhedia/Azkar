@@ -676,3 +676,9 @@
 - Prevented a failed retry from downgrading a previously saved assistive transcript/score or producing an invalid model state.
 - First-time recognition failures still become UNAVAILABLE; the private recording remains available for another attempt.
 - Added domain tests for both failure paths. Device inference remains unverified.
+
+
+## 2027-01-02 — Pass 131: standalone APK gate
+- The existing APK workflow now runs tests, Android compilation and lint before building.
+- Packaging correctly stopped because the original Quran signing secrets are not configured in GitHub Actions. No incompatible APK was generated.
+- Physical-device TalkBack and ARM64 inference remain pending real-device acceptance.
