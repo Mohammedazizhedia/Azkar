@@ -772,7 +772,7 @@ No APK, emulator, or device acceptance is part of this pass.
 - [ ] P1 Tasmee: verify package/model session creation and inference on physical ARM64; test recording lifecycle, permission denial, app interruption, playback and delete; keep machine output assistive-only and never silently mark a memorization attempt correct.
 - [ ] P2 Recitations: add persistent player controls/queue and clear current-playing state across app navigation; keep offline download disabled until recording-specific rights are documented.
 - [ ] P2 Downloads/content: audit every package's provenance, license, edition, coverage, integrity, update/rollback and uninstall behavior; translations must not appear as installed until their payload is verified and selected.
-- [ ] P2 Personal library: acceptance-test bookmark/note edit/delete, duplicate prevention, stable page/ayah navigation and backup/export policy.
+- [ ] P2 Personal library: acceptance-test bookmark edit/delete, note edit/delete, collection CRUD, duplicate prevention, stable page/ayah navigation and backup/export policy.
 - [ ] P2 Statistics: reconcile unique ayah counts, repeated plan occurrences, review outcomes and Tasmee attempts; add period filters and drill-down before calling the dashboard complete.
 - [ ] P2 Calendar/settings: test time-zone/day-boundary and reminder rescheduling; verify theme and appearance changes on every standalone screen, dialog, page and widget surface.
 - [ ] P3 Physical acceptance: TalkBack word traversal, phone/tablet portrait/landscape, process death, offline cold start, low-storage and interrupted downloads.
@@ -795,3 +795,8 @@ No APK, emulator, or device acceptance is part of this pass.
 - The missing `QuranMaskMode` import in the single-ayah Hifz practice screen is repaired.
 - Re-run exact-head Kotlin, unit-test, Android test-compilation and lint checks before marking Pass 116 verified.
 - Multi-ayah PAGE/SURAH sessions remain open; this repair does not mark them complete.
+
+
+- [x] Personal library: add note editing without replacing the note ID or original creation timestamp.
+- [x] Personal library: add collection edit/delete; preserve collection identity, creation time and topic links on edit, and confirm deletion without deleting referenced content.
+- [ ] Personal library: verify CRUD persistence across process death, duplicate handling, and page/ayah navigation on a physical device.
