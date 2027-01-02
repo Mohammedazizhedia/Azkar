@@ -97,6 +97,27 @@ class QuranStudyCenterEngineTest {
         ))
     }
 
+    @Test fun resolvesMultiAyahSurahSessionInCanonicalOrder() {
+        val corpus = canonicalFixture()
+        val references = QuranStudyCenterEngine.resolveTargetReferences(
+            QuranTargetRange(QuranTargetUnit.SURAH, 2), corpus
+        )
+        assertEquals(55, references.size)
+        assertEquals(QuranAyahReference(2, 1), references.first())
+        assertEquals(QuranAyahReference(2, 55), references.last())
+    }
+
+    @Test fun resolvesPageSessionWithoutMixingAdjacentPages() {
+        val corpus = canonicalFixture()
+        val references = QuranStudyCenterEngine.resolveTargetReferences(
+            QuranTargetRange(QuranTargetUnit.PAGE, 1), corpus
+        )
+        assertTrue(references.isNotEmpty())
+        assertTrue(references.all { reference ->
+            corpus.first { it.surahNumber == reference.surah && it.ayahNumber == reference.ayah }.pageNumber == 1
+        })
+    }
+
     @Test fun sequentialAllocationCoversTargetOnceWithoutOverlap() {
         val dates = listOf(
             LocalDate.parse("2026-12-29"),
