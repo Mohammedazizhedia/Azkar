@@ -115,6 +115,12 @@ class QuranStandaloneActivity : ComponentActivity() {
         setContent {
             QuranAppTheme {
                 val host = remember { QuranStandaloneHostServices(applicationContext) }
+                val recitationPlayer = remember { ai.bfb.azkar.QuranAyahAudioPlayer(applicationContext) }
+                var recitationPlayerLabel by remember { mutableStateOf<String?>(null) }
+                var recitationPlayerPlaying by remember { mutableStateOf(false) }
+                DisposableEffect(recitationPlayer) {
+                    onDispose { recitationPlayer.release() }
+                }
                 val downloadRepository = remember { QuranStandaloneDownloadRepository(applicationContext) }
                 val readerSettingsStore = remember { QuranStandaloneReaderSettingsStore(applicationContext) }
                 val readerLibraryStore = remember { QuranReaderLibraryStore(applicationContext, "quran_standalone_reader_library_v1") }
@@ -550,6 +556,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                     selectedCenter = null
                 }
 
+                androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
                 val center = selectedCenter
                 if (center == null) {
                     val activeCount = plans.count { it.status == QuranPlanStatus.ACTIVE }
@@ -1094,7 +1101,14 @@ class QuranStandaloneActivity : ComponentActivity() {
                             )
                         }
                         QuranCenterDestination.RECITATIONS -> {
-                            QuranStandaloneRecitationsScreen(onBack = { selectedCenter = null })
+                            QuranStandaloneRecitationsScreen(
+                                player = recitationPlayer,
+                                onPlaybackChanged = { label, playing ->
+                                    recitationPlayerLabel = label
+                                    recitationPlayerPlaying = playing
+                                },
+                                onBack = { selectedCenter = null }
+                            )
                         }
                         QuranCenterDestination.TOPICS -> {
                             QuranTopicsCenterScreen(
@@ -1158,9 +1172,44 @@ class QuranStandaloneActivity : ComponentActivity() {
                             onCreatePlan = center.toPlanKind()?.let { kind -> { editorKind = kind } }
                         )
                     }
+                    recitationPlayerLabel?.let { label ->
+                        androidx.compose.material3.Card(
+                            modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            colors = androidx.compose.material3.CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surface
+                            )
+                        ) {
+                            androidx.compose.foundation.layout.Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("التلاوة مستمرة", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp)
+                                    Text(label, color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, maxLines = 1)
+                                }
+                                TextButton(onClick = {
+                                    val changed = if (recitationPlayerPlaying) {
+                                        recitationPlayer.pause()
+                                    } else {
+                                        recitationPlayer.resume()
+                                    }
+                                    if (changed) recitationPlayerPlaying = !recitationPlayerPlaying
+                                }) {
+                                    Text(if (recitationPlayerPlaying) "إيقاف مؤقت" else "استئناف")
+                                }
+                                TextButton(onClick = {
+                                    recitationPlayer.stop()
+                                    recitationPlayerLabel = null
+                                    recitationPlayerPlaying = false
+                                }) { Text("إيقاف") }
+                            }
+                        }
+                    }
                 }
 
-                editorKind?.let { kind ->
                     val now = System.currentTimeMillis()
                     QuranPlanEditorDialog(
                         kind = kind,
