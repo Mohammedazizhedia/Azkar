@@ -632,7 +632,11 @@ private fun AzkarApp(
                 appSettingsLoadError = it.message ?: "تعذر قراءة إعدادات التطبيق"
             }
     }
-    fun persistAppSettings(settings: AppSettings, refreshWidgets: Boolean = false) {
+    fun persistAppSettings(
+        settings: AppSettings,
+        refreshWidgets: Boolean = false,
+        onSuccess: (() -> Unit)? = null
+    ) {
         // Block writes only while the initial settings snapshot is unavailable. A transient
         // save failure must not permanently disable subsequent retry attempts.
         if (initialAppSettingsLoad.isFailure && appSettingsLoadError != null) return
@@ -648,6 +652,7 @@ private fun AzkarApp(
                 }.onSuccess {
                     appSettings = settings
                     appSettingsLoadError = null
+                    onSuccess?.invoke()
                     if (refreshWidgets) WidgetRefreshWorker.requestRefresh(context)
                 }.onFailure { failure ->
                     // UI callbacks optimistically update appSettings. If the latest write
@@ -4568,21 +4573,19 @@ val hiddenPlacementIds = hiddenCompletedIds + dismissedCompletedIds
                 },
                 onHomePickImages = { homeImageImportStatus = null; homeImageImportGeneration += 1; homeImagePickerLauncher.launch(arrayOf("image/*")) },
                 onHomeApply = {
+                    val previousUris = appSettings.homeAppearance.backgroundImageUris.toSet()
                     val nextSettings = appSettings.copy(homeAppearance = homeAppearanceDraft)
-                    runCatching { settingsRepository.save(nextSettings) }
-                        .onSuccess {
-                            SettingsFlowPolicy.homeImageUrisToDeleteAfterApply(
-                                previousUris = appSettings.homeAppearance.backgroundImageUris.toSet(),
-                                nextUris = homeAppearanceDraft.backgroundImageUris.toSet(),
-                                pendingUris = homePendingImportedImages
-                            ).forEach { deleteHomeBackgroundImage(context, it) }
-                            homePendingImportedImages = emptySet()
-                            homeImageImportGeneration += 1
-                            appSettings = nextSettings
-                            appSettingsLoadError = null
-                            WidgetRefreshWorker.requestRefresh(context)
-                         }
-                        .onFailure { appSettingsLoadError = it.message ?: "تعذر حفظ إعدادات الصفحة الرئيسية" }
+                    val nextUris = homeAppearanceDraft.backgroundImageUris.toSet()
+                    val pendingUris = homePendingImportedImages
+                    persistAppSettings(nextSettings, refreshWidgets = true) {
+                        SettingsFlowPolicy.homeImageUrisToDeleteAfterApply(
+                            previousUris = previousUris,
+                            nextUris = nextUris,
+                            pendingUris = pendingUris
+                        ).forEach { deleteHomeBackgroundImage(context, it) }
+                        homePendingImportedImages = homePendingImportedImages - pendingUris
+                        homeImageImportGeneration += 1
+                    }
                 },
                 onHomeCancel = { discardPendingHomeAppearanceDraft() },
                 onHomeCardStyle = { value -> homeAppearanceDraft = homeAppearanceDraft.copy(cardStyle = value) },
