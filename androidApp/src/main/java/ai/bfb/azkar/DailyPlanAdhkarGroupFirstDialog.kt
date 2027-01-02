@@ -225,6 +225,15 @@ internal fun personalDhikrPlacement(item: Dhikr, position: Int): DhikrPlacement 
     sectionTitleAr = "أذكاري الشخصية"
 )
 
+/** Include saved personal-library items when resolving a saved group for the daily plan. */
+internal fun dailyPlanPersonalOptions(
+    planOptions: List<Dhikr>,
+    libraryOptions: List<Dhikr>,
+    sourceCanonicalIds: Set<String>
+): List<Dhikr> = (planOptions + libraryOptions)
+    .distinctBy { it.canonicalDhikrId }
+    .filterNot { it.canonicalDhikrId in sourceCanonicalIds }
+
 private enum class CleanAdhkarRepeat { ONCE, DAILY, WEEKLY, MONTHLY, YEARLY }
 
 /** Group-first authoring: select V13 tree members, save the group in the unified manager, and link it to the plan. */
@@ -275,7 +284,11 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
         mutableStateOf((initialRecurrence as? PlanRecurrence.Yearly)?.let { runCatching { LocalDate.of(2000, it.month, it.dayOfMonth) }.getOrNull() } ?: activeDate)
     }
     var error by remember(selectionSession) { mutableStateOf<String?>(null) }
-    val personalContent = personalDhikrOptions.map(::personalDhikrContent)
+    val sourceCanonicalIds = sourcePackage?.dhikr.orEmpty().map { it.id }.toSet()
+    val availablePersonalOptions = remember(personalDhikrOptions, libraryDhikrOptions, sourceCanonicalIds) {
+        dailyPlanPersonalOptions(personalDhikrOptions, libraryDhikrOptions, sourceCanonicalIds)
+    }
+    val personalContent = availablePersonalOptions.map(::personalDhikrContent)
     val canonical = (sourcePackage?.dhikr.orEmpty() + personalContent).associateBy { it.id }
     val canonicalIdAliases = remember(libraryDhikrOptions) {
         buildMap {
@@ -296,7 +309,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
             )
         }
     }
-    val personalPlacements = personalDhikrOptions.mapIndexed { index, item ->
+    val personalPlacements = availablePersonalOptions.mapIndexed { index, item ->
         personalDhikrPlacement(item, index + 1)
     }
     val placements = (sourcePackage?.placements.orEmpty() + personalPlacements)
@@ -321,7 +334,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
     // plan entry per canonical record even when the user selected multiple sources.
     val chosen = placements.filter { selected[it.id] == true }.distinctBy { it.dhikrId }
     val resolvedLinkedMemberIds = linkedGroup?.dhikrIds.orEmpty().map(::canonicalIdFor).toSet()
-    val requiresCompleteGroupMembership = initialSelection.size > 1
+    val requiresCompleteGroupMembership = linking || initialSelection.size > 1
     val until = untilText.trim().takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     val monthTokens = monthDays.split(',', '،', ' ')
     val parsedMonthDays = monthTokens.mapNotNull { it.trim().toIntOrNull() }.toSet()
@@ -431,7 +444,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                     Text("التاريخ اختياري؛ اتركه فارغًا ليستمر التكرار بلا نهاية.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     if (!validUntil) Text("تاريخ النهاية يجب أن يكون صحيحًا ولا يسبق بداية الخطة.", color = MaterialTheme.colorScheme.error)
                     if (creating) {
-                        if (sourcePackage == null && personalDhikrOptions.isEmpty()) {
+                        if (sourcePackage == null && availablePersonalOptions.isEmpty()) {
                             Text("تعذر تحميل موسوعة الأذكار V13.", color = MaterialTheme.colorScheme.error)
                         } else {
                             AdhkarGroupMemberPicker(
@@ -504,12 +517,40 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
                         )
                     }
                     Text("التكرار", style = MaterialTheme.typography.titleSmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                        FilterChip(selected = repeat == CleanAdhkarRepeat.ONCE, onClick = { repeat = CleanAdhkarRepeat.ONCE }, label = { Text("مرة") })
-                        FilterChip(selected = repeat == CleanAdhkarRepeat.DAILY, onClick = { repeat = CleanAdhkarRepeat.DAILY }, label = { Text("يومي") })
-                        FilterChip(selected = repeat == CleanAdhkarRepeat.WEEKLY, onClick = { repeat = CleanAdhkarRepeat.WEEKLY }, label = { Text("أسبوعي") })
-                        FilterChip(selected = repeat == CleanAdhkarRepeat.MONTHLY, onClick = { repeat = CleanAdhkarRepeat.MONTHLY }, label = { Text("شهري") })
-                        FilterChip(selected = repeat == CleanAdhkarRepeat.YEARLY, onClick = { repeat = CleanAdhkarRepeat.YEARLY }, label = { Text("سنوي") })
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        FilterChip(
+                            selected = repeat == CleanAdhkarRepeat.DAILY,
+                            onClick = { repeat = CleanAdhkarRepeat.DAILY },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("يومي") }
+                        )
+                        FilterChip(
+                            selected = repeat == CleanAdhkarRepeat.ONCE,
+                            onClick = { repeat = CleanAdhkarRepeat.ONCE },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("مرة واحدة") }
+                        )
+                        FilterChip(
+                            selected = repeat == CleanAdhkarRepeat.WEEKLY,
+                            onClick = { repeat = CleanAdhkarRepeat.WEEKLY },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("أسبوعي") }
+                        )
+                        FilterChip(
+                            selected = repeat == CleanAdhkarRepeat.MONTHLY,
+                            onClick = { repeat = CleanAdhkarRepeat.MONTHLY },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("شهري") }
+                        )
+                        FilterChip(
+                            selected = repeat == CleanAdhkarRepeat.YEARLY,
+                            onClick = { repeat = CleanAdhkarRepeat.YEARLY },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("سنوي") }
+                        )
                     }
                     if (repeat == CleanAdhkarRepeat.WEEKLY) Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         DayOfWeek.values().forEach { day -> FilterChip(selected = day in days, onClick = { days = if (day in days) days - day else days + day }, label = { Text(day.getDisplayName(java.time.format.TextStyle.SHORT, Locale("ar"))) }) }
@@ -544,7 +585,7 @@ internal fun DailyPlanAdhkarRuleEditorDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = if (creating && !nameAccepted) groupName.isNotBlank() else (sourcePackage != null || personalDhikrOptions.isNotEmpty()) && chosen.isNotEmpty() && time.isNotBlank() && recurrence != null && validUntil && (linkedGroupId == null || linkedGroup != null && (!requiresCompleteGroupMembership || resolvedLinkedMemberIds == chosen.map { it.dhikrId }.toSet())), onClick = {
+            TextButton(enabled = if (creating && !nameAccepted) groupName.isNotBlank() else (sourcePackage != null || availablePersonalOptions.isNotEmpty()) && chosen.isNotEmpty() && time.isNotBlank() && recurrence != null && validUntil && (linkedGroupId == null || linkedGroup != null && (!requiresCompleteGroupMembership || resolvedLinkedMemberIds == chosen.map { it.dhikrId }.toSet())), onClick = {
                 if (creating && !nameAccepted) nameAccepted = true
                 else {
                     val selections = chosen.mapNotNull { p -> canonical[p.dhikrId]?.let { d ->
