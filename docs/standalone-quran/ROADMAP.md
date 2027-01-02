@@ -865,3 +865,9 @@ No APK, emulator, or device acceptance is part of this pass.
 - [x] Confirm same-reference topic links are replaced/deduplicated by existing Activity + DataStore behavior.
 - [ ] Exact-head CI for Passes 123–126.
 - [ ] Physical-device verification of month changes, operational midnight, and topic create/link/edit/remove/reopen flows.
+
+
+## Pass 127 — content package installed-state gate
+- [x] Require package identity, inclusion declaration and non-empty validated payload before showing word meanings as installed.
+- [x] Keep embedded word meanings non-removable separately from their canonical Quran text package.
+- [ ] Exact-head CI and package lifecycle acceptance.
