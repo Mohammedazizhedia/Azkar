@@ -775,7 +775,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                                                 val masks = references.map { itemReference ->
                                                     existingMasks[itemReference] ?: run {
                                                         val count = QuranWsHafsTextSource.ayahText(itemReference.surah, itemReference.ayah)
-                                                            .trim().split(Regex("\\\\s+")).count(String::isNotBlank)
+                                                            .trim().split(Regex("\\s+")).count(String::isNotBlank)
                                                         QuranWordMask(itemReference, (0 until count).toSet())
                                                     }
                                                 }
