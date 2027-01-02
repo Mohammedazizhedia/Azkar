@@ -85,7 +85,7 @@ jobs:
         shell: bash
         env:
           PUSH_BEFORE_SHA: ${{ github.event.before || '' }}
-          FORCE_QURAN_SOURCE_VALIDATION: ${{ github.event_name == 'workflow_dispatch' || github.ref_name == 'standalone-quran-app' }}
+          FORCE_QURAN_SOURCE_VALIDATION: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
           set -euo pipefail
           if [[ "$FORCE_QURAN_SOURCE_VALIDATION" == "true" ]]; then
@@ -110,7 +110,7 @@ jobs:
               changed=true
             else
               changed_files="$(git diff --name-only "$diff_base" "$GITHUB_SHA")"
-              if grep -Eq '^(quran-content/|scripts/(build-quran-offline-package|verify-quran-ws-page-package|verify-quranics-word-package|test_create_quran_catalog|test_build_quran_offline_package)\.py$|androidApp/src/main/assets/quran/|androidApp/src/main/java/ai/fb/azkar/data/quranws/|androidApp/src/main/java/ai/fb/azkar/quranws/(QuranWsHafsTextSource|QuranWsPageStore)\.kt$|androidApp/src/(test|androidTest)/java/ai/fb/azkar/quranws/)' <<< "$changed_files"; then
+              if grep -Eq '^(quran-content/|scripts/(build-quran-offline-package|verify-quran-ws-page-package|verify-quranics-word-package|test_create_quran_catalog|test_build_quran_offline_package)\.py$|androidApp/src/main/assets/quran/|androidApp/src/main/java/ai/fb/azkar/data/quranws/|androidApp/src/main/java/ai/fb/azkar/quranws/(QuranWsHafsTextSource|QuranWsPageStore)\.kt$|androidApp/src/(test|androidTest)/java/ai/fb/azkar/quranws/|quran-data/src/main/java/ai/bfb/azkar/data/quranws/|quran-reader-ui/src/main/java/ai/bfb/azkar/quranws/)' <<< "$changed_files"; then
                 changed=true
               else
                 changed=false
