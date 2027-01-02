@@ -47,6 +47,11 @@ android {
     namespace = "ai.bfb.azkar.quran.standalone"
     compileSdk = 35
     buildFeatures { compose = true }
+    packaging {
+        resources {
+            excludes += "/META-INF/versions/9/OSGI-INF/MANIFEST.MF"
+        }
+    }
     defaultConfig {
         applicationId = "ai.bfb.azkar.quran.standalone"
         minSdk = 26
