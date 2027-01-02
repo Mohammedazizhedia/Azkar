@@ -73,5 +73,20 @@ object AzkarIconCatalog {
     }
 
     fun findById(id: String): AzkarIconSpec? = byId[id]
+
+    /** Stable routing from every SettingsDialog section to the shared semantic icon pack. */
+    fun settingsSectionIconId(sectionKey: String): String? = when (sectionKey) {
+        "general" -> AzkarIconTokens.SETTINGS_GENERAL
+        "appearance" -> AzkarIconTokens.SETTINGS_APPEARANCE
+        "day" -> AzkarIconTokens.DAILY_PLAN
+        "quran" -> AzkarIconTokens.QURAN_MUSHAF
+        "experience" -> AzkarIconTokens.SETTINGS_ACCESSIBILITY
+        "prayer" -> AzkarIconTokens.PRAYER_TIMES
+        "sources" -> AzkarIconTokens.SETTINGS_PRIVACY
+        "groups" -> AzkarIconTokens.ADHKAR_DAILY_AWRAAD
+        "items" -> AzkarIconTokens.ADHKAR_MORNING
+        else -> null
+    }
+
     fun resolveLegacyName(legacyName: String): AzkarIconSpec? = byLegacyName[legacyName]
 }
