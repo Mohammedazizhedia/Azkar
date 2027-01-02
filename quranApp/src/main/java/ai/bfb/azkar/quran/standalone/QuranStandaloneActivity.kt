@@ -72,6 +72,7 @@ import ai.bfb.azkar.domain.quran.QuranTopicAyahLink
 import ai.bfb.azkar.domain.quran.QuranTasmeeAttempt
 import ai.bfb.azkar.domain.quran.TextComparisonStatus
 import ai.bfb.azkar.domain.quran.QuranTargetUnit
+import ai.bfb.azkar.domain.quran.QuranTargetRange
 import ai.bfb.azkar.quran.ui.QuranAppTheme
 import ai.bfb.azkar.quran.ui.QuranIcons
 import ai.bfb.azkar.quran.ui.QuranVectorIcon
@@ -738,8 +739,11 @@ class QuranStandaloneActivity : ComponentActivity() {
                                     },
                                     onMarkResult = { successful ->
                                         scope.launch {
-                                            val current = mastery.firstOrNull { it.reference == reference } ?: QuranHifzMastery(reference)
-                                            host.studyRepository.saveMastery(QuranStudyCenterEngine.recordReview(current, successful, System.currentTimeMillis()))
+                                            val reviewedAt = System.currentTimeMillis()
+                                            session.references.forEach { itemReference ->
+                                                val current = mastery.firstOrNull { it.reference == itemReference } ?: QuranHifzMastery(itemReference)
+                                                host.studyRepository.saveMastery(QuranStudyCenterEngine.recordReview(current, successful, reviewedAt))
+                                            }
                                             host.studyRepository.deleteMemorizationSession(session.id)
                                             activeHifzSession = null
                                             activeHifzReference = null
@@ -747,6 +751,44 @@ class QuranStandaloneActivity : ComponentActivity() {
                                         }
                                     },
                                     onBack = { activeHifzSession = null; activeHifzReference = null },
+                                    onReferenceChange = { nextReference ->
+                                        activeHifzReference = nextReference
+                                        activeHifzText = QuranWsHafsTextSource.ayahText(nextReference.surah, nextReference.ayah)
+                                    },
+                                    onExpandScope = { mode ->
+                                        scope.launch {
+                                            try {
+                                                val packageData = withContext(Dispatchers.IO) {
+                                                    requireNotNull(host.offlineQuranPackageRepository.load()) { "حزمة نص القرآن غير مثبتة." }
+                                                }
+                                                val currentAyah = packageData.ayahs.firstOrNull {
+                                                    it.surahNumber == reference.surah && it.ayahNumber == reference.ayah
+                                                } ?: error("تعذر تحديد موضع الآية في فهرس المصحف.")
+                                                val target = when (mode) {
+                                                    QuranMaskMode.PAGE -> QuranTargetRange(QuranTargetUnit.PAGE, currentAyah.pageNumber)
+                                                    QuranMaskMode.SURAH -> QuranTargetRange(QuranTargetUnit.SURAH, reference.surah)
+                                                    else -> error("نطاق الحفظ غير مدعوم.")
+                                                }
+                                                val references = QuranStudyCenterEngine.resolveTargetReferences(target, packageData.ayahs)
+                                                require(references.isNotEmpty()) { "النطاق المحدد لا يحتوي على آيات." }
+                                                val existingMasks = session.wordMasks.associateBy { it.reference }
+                                                val masks = references.map { itemReference ->
+                                                    existingMasks[itemReference] ?: run {
+                                                        val count = QuranWsHafsTextSource.ayahText(itemReference.surah, itemReference.ayah)
+                                                            .trim().split(Regex("\\\\s+")).count(String::isNotBlank)
+                                                        QuranWordMask(itemReference, (0 until count).toSet())
+                                                    }
+                                                }
+                                                val updated = session.copy(mode = mode, references = references, wordMasks = masks)
+                                                withContext(Dispatchers.IO) { host.studyRepository.saveMemorizationSession(updated) }
+                                                activeHifzSession = updated
+                                                activeHifzReference = references.first()
+                                                activeHifzText = QuranWsHafsTextSource.ayahText(references.first().surah, references.first().ayah)
+                                            } catch (failure: Exception) {
+                                                Toast.makeText(this@QuranStandaloneActivity, failure.message ?: "تعذر إنشاء جلسة متعددة الآيات.", Toast.LENGTH_LONG).show()
+                                            }
+                                        }
+                                    },
                                     modifier = Modifier.fillMaxSize()
                                 )
                             } else {
