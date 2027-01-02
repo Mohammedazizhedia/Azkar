@@ -1,3 +1,8 @@
+## 2027-01-02 — Settings persistence consistency
+- Serialized Home Appearance apply through the same settings write mutex as other appearance changes; image cleanup and widget refresh now run only after the save succeeds.
+- Added generation-aware recovery after the latest settings save fails, restoring the last durable settings snapshot without overwriting a newer in-flight edit.
+- Verification requested for Kotlin compilation, unit tests, Android test compilation, and lint; no APK or emulator run requested.
+
 ## Unreleased — Mushaf semantic icon verified
 - Confirmed the Mushaf reader's identity glyph resolves through the canonical `QURAN_MUSHAF` token and follows the persisted global icon style.
 - Exact-main Actions run `53052395319` passed Kotlin compilation, unit tests, Android test compilation, and lint on commit `65ff6c272cd7bff0f5f6833c88d7d309d0577c7c`.
