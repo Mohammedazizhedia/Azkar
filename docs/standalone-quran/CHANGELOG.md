@@ -596,3 +596,6 @@
 - Added coordinator tests for plan edits, stable plan identity, future unstarted-entry replacement, and preservation of partial/completed history.
 - Added missed-entry tests for retained completed ayah ordinals and reminder cancellation.
 - Exact-head Kotlin/test/Android-test compilation/lint verification requested. No APK or emulator.
+
+
+[verify] ci(quran): verify Pass 121 plan lifecycle coordinator regression tests on exact HEAD. No APK, emulator or device run.
