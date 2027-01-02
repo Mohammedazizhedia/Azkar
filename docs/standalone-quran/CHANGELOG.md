@@ -588,3 +588,5 @@
 - Added a prefilled edit flow for existing Quran plans.
 - Added repository support to remove only future unstarted planned entries, preserving partial/completed history.
 - Added coordinator reconciliation of existing overdue entries to MISSED and exposed historical entries in plan details.
+
+[verify] Pass 120 exact-head verification requested. No APK build or emulator.
