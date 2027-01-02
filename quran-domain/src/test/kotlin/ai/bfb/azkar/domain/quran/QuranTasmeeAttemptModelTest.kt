@@ -112,6 +112,7 @@ class QuranTasmeeAttemptModelTest {
         assertEquals(TextComparisonStatus.UNAVAILABLE, failed.textComparisonStatus)
         assertNull(failed.recognizedTranscript)
         assertEquals(emptyList<QuranTasmeeWordFeedback>(), failed.wordFeedback)
+        assertEquals(failed, failed.withRecognitionUnavailable())
     }
 
     @Test(expected = IllegalArgumentException::class)
