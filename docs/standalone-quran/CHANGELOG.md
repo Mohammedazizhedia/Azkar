@@ -617,3 +617,6 @@
 - Added the complete dashboard-to-UI-to-domain/data route map to the existing architecture document.
 - Confirmed historical extracted implementations remain in the existing archive paths; active Azkar-host code was not deleted.
 - Exact-head no-APK CI pending. No APK or emulator.
+
+
+[verify] ci(quran): verify Pass 121–123 lifecycle tests, operational statistics dates, persistent recitation player and all center route wiring. No APK, emulator or merge.
