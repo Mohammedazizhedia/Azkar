@@ -878,3 +878,13 @@ No APK, emulator, or device acceptance is part of this pass.
 - [x] Include standalone quran-data and quran-reader-ui QVP integration paths in change detection.
 - [x] Keep Kotlin, tests, Android test compilation, lint and signing verification on normal `[verify]` commits.
 - [ ] Verify the workflow change and latest application code on exact HEAD.
+
+
+## Pass 129 — Hifz accessibility and Tasmee safety
+- [x] Give hidden/revealed word controls explicit Arabic accessibility descriptions without exposing hidden Quran text.
+- [x] Disable no-op reveal controls in progressive/page/surah practice while preserving selected-word toggles.
+- [x] Distinguish selected hidden-word count from progressive reveal progress.
+- [x] Keep Tasmee recognition assistive-only and preserve source recordings when ONNX execution fails.
+- [ ] Physical-device TalkBack traversal, focus refresh and touch-target acceptance.
+- [ ] ARM64 device inference acceptance for the pinned ONNX package; investigate actual runtime error before claiming model compatibility.
+- [ ] Exact-head no-APK CI for Pass 129.

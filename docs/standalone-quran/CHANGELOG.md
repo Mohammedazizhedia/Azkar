@@ -662,3 +662,11 @@
 
 
 [verify] ci(quran): verify Pass 121–128 on exact HEAD: suspend lifecycle tests, 16 routes, persistent recitations, operational calendar, topics and package-state integrity. No APK or emulator.
+
+
+## 2027-01-02 — Pass 129: Hifz accessibility and Tasmee safety
+- Added explicit Arabic accessibility semantics for hidden/revealed Hifz words and full-ayah visibility state.
+- Prevented no-op taps on already-revealed progressive/page/surah words; selected-word mode remains toggleable.
+- Clarified the session progress counter for selected-word mode.
+- Confirmed the Tasmee failure path keeps the private recording and marks the comparison unavailable rather than changing mastery.
+- Physical-device accessibility and ARM64 ONNX inference remain unverified. No APK or emulator.

@@ -818,3 +818,12 @@
 - Ordinary UI/domain/center commits still run Kotlin, unit tests, Android test compilation, lint and signing verification without repeatedly downloading unchanged external content.
 - Added standalone quran-data and quran-reader-ui QVP paths to the source-change detector so package integration changes still trigger the full source gate.
 - No APK or emulator steps are enabled by this change.
+
+
+## Pass 129 — Hifz accessibility and truthful progress labels (2027-01-02)
+- Hifz practice now exposes meaningful TalkBack descriptions for hidden/revealed words without announcing concealed Quran text.
+- Progressive/page/surah modes disable already-revealed word controls; selected-word mode keeps its intentional hide/reveal toggle.
+- Full-ayah mode announces whether the ayah is fully hidden or revealed, without reading the placeholder as content.
+- The session counter now distinguishes selected hidden words from progressive reveal progress.
+- Tasmee remains assistive-only: failed or unsupported ONNX execution records UNAVAILABLE, preserves the private recording for retry, and never auto-marks Hifz mastery.
+- CI for Pass 128 remains pending on its exact HEAD; Pass 129 requires a new exact-head no-APK run. Physical-device TalkBack and ARM64 inference acceptance remain open.
