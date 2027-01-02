@@ -1303,3 +1303,12 @@
 - [ ] Verify all secondary screens and widget previews consume the same palette/style tokens; no APK or emulator in this gate.
 
 - Verification trigger: run unit tests, Android test compilation, Kotlin debug/release compilation, and lint on the integrated settings/icon commit above; no APK or emulator.
+
+
+## Settings and icon connection — 2027-01-02
+- [x] Central semantic icon renderer in existing resolver path.
+- [x] Explicit and tested icon routing for all nine settings sections.
+- [x] Apply persisted global icon style to settings studio, bottom navigation, prayer settings, and key Quran reader actions.
+- [ ] Complete repository-wide reference audit for remaining legacy/Material icons.
+- [ ] Archive only assets with no active references and confirm all theme/settings controls remain connected.
+- [ ] Pass exact-head unit tests, Android compilation, and lint.
