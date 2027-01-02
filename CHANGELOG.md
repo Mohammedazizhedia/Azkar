@@ -1,3 +1,9 @@
+## 2027-01-02 — Widget Factory preview and theme access
+- The theme gallery is now visible while app-theme inheritance remains enabled; selecting an independent palette opts out for that widget only.
+- Editor preview now shows saved free text/dhikr content and representative dynamic-element labels, and respects per-element text/background colors and opacity.
+- Preview remains representative; live Glance and physical launcher parity are not claimed.
+- Exact-main verification pending; no APK or device acceptance.
+
 ## 2027-01-02 — Widget Factory usability repair
 - Fixed the nested canvas-height Kotlin compilation errors reported by Actions run 53307545428.
 - New elements now use staggered three-column placement and monotonically increasing layer order; the editor shows the element count.

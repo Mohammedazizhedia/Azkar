@@ -1,3 +1,12 @@
+## Widget Factory preview parity and theme discoverability — 2027-01-02
+- [x] Show the theme gallery even while follow-app inheritance is enabled; choosing a palette switches only the selected widget to independent appearance.
+- [x] Preview saved dhikr/free text content instead of displaying only generic element-kind labels.
+- [x] Apply saved element text/background colors and opacity in the editor preview.
+- [ ] Verify exact main with unit tests, Android test compilation, Kotlin debug/release compilation, and lint.
+- [ ] Add regression tests for repeated additions and saved theme/color/content round trips.
+- [ ] Compare editor preview against Glance output at actual launcher sizes and validate on Huawei/HarmonyOS plus a standard Android launcher.
+- [ ] Keep old DashboardWidgetElement decoding isolated as migration compatibility until safe retirement is proven.
+
 ## Widget Factory additions, themes, colors, and legacy isolation — 2027-01-02
 - [x] Fix the exact-main Kotlin compile blocker in WidgetFactoryCanvas caused by nested implicit height receivers.
 - [x] Make new canvas elements use a three-column staggered placement and increasing z-order; show the current element count. Preserve existing saved element coordinates.

@@ -1,3 +1,9 @@
+## Widget Factory live-preview and theme discoverability follow-up — 2027-01-02
+- Made the independent theme gallery visible without first disabling app-theme inheritance. Selecting a gallery theme now automatically switches that widget instance to independent theme mode; the existing follow-app checkbox remains available.
+- Replaced kind-only canvas labels with content-aware preview text for saved dhikr and free text, plus representative labels for dynamic widget elements.
+- Canvas preview now honors each element's configured text color, background color, and opacity. The preview is explicitly labelled as representative rather than a live Glance rendering.
+- Exact-main verification is pending. Physical launcher output and device acceptance remain open.
+
 ## Widget Factory repair — 2027-01-02
 - Fixed the current-main Kotlin compile blocker in the shared Widget Factory preview: outer canvas height is captured explicitly instead of relying on an unavailable implicit BoxWithConstraints receiver.
 - Replaced the old two-column placement with a visible three-column staggered placement and monotonic z-order for newly added canvas elements; existing saved element geometry is not rewritten.

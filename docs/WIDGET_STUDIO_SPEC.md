@@ -364,3 +364,9 @@ The existing `DHIKR_COUNTER` canvas element can opt into «ربط تلقائي �
 - Previous exact-main verification run 53307545428 failed at Kotlin compilation in WidgetFactoryCanvas because nested layout code referenced an implicit maxHeight receiver. The repair is included in the next exact-main verification; no successful verification is claimed yet.
 - Still open: real Glance visual parity, launcher resize/clipping, Arabic font rendering, per-instance save/reload, repeated additions, counter/Daily Plan synchronization, and physical-device acceptance.
 
+
+
+## Theme and preview follow-up — 2027-01-02
+- Theme gallery remains visible while the widget inherits the app theme; selecting a theme card switches that widget instance to independent appearance.
+- Editor preview resolves selected free text and saved dhikr bodies where available, and uses per-element color and opacity preferences. Dynamic content uses representative labels, not live values.
+- The editor preview is not a pixel-perfect Glance renderer. Live launcher parity, resize/clipping, Arabic shaping, and physical-device validation remain required.

@@ -764,9 +764,13 @@ internal fun WidgetStudioScreen(
                                 Text(if (config!!.followAppTheme) "مفعّل افتراضيًا: تتبع الويدجت الثيم وألوانه المخصصة." else "متوقف: تستخدم الويدجت ألوانها المستقلة مع بقاء تخصيصات عناصرها محفوظة.", color = muted, fontSize = 10.sp, lineHeight = 15.sp)
                             }
                         }
-                        if (!config!!.followAppTheme) {
-                            Text("معرض ثيمات الويدجت", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            Text("اختر لوحة ألوان مستقلة؛ كل اختيار له معاينة لونية مباشرة.", color = muted, fontSize = 10.sp)
+                        Text("معرض ثيمات الويدجت", color = text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(
+                            if (config!!.followAppTheme) "اختر ثيمًا مستقلًا لإيقاف متابعة ثيم التطبيق تلقائيًا، أو اترك الخيار السابق مفعّلًا."
+                            else "اختر لوحة ألوان مستقلة؛ كل اختيار له معاينة لونية مباشرة.",
+                            color = muted,
+                            fontSize = 10.sp
+                        )
                             DashboardWidgetTheme.values().filterNot { it == DashboardWidgetTheme.FOLLOW_APP }.chunked(2).forEach { themePair ->
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     themePair.forEach { theme ->
@@ -774,7 +778,7 @@ internal fun WidgetStudioScreen(
                                             else runCatching { ThemeId.valueOf(theme.name) }.getOrDefault(ThemeId.OBSIDIAN_HALO)
                                         val colors = AzkarVisualTokens.paletteFor(themeId, previewWidgetDark)
                                         Surface(
-                                            onClick = { config = config!!.copy(theme = theme) },
+                                            onClick = { config = config!!.copy(followAppTheme = false, theme = theme) },
                                             modifier = Modifier.weight(1f),
                                             shape = RoundedCornerShape(12.dp),
                                             color = if (config!!.theme == theme) accent.copy(alpha = .14f) else background,
@@ -796,7 +800,6 @@ internal fun WidgetStudioScreen(
                                     if (themePair.size == 1) Spacer(Modifier.weight(1f))
                                 }
                             }
-                        }
                         Text("شفافية وخلفية الويدجت", color = muted, fontSize = 11.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             DashboardWidgetBackground.values().forEach { style ->
@@ -861,6 +864,7 @@ internal fun WidgetStudioScreen(
                         }
                         WidgetFactoryCanvas(config!!.canvasElements, selectedCanvasElementId, accent, text, muted,
                             layoutMode = config!!.canvasLayoutMode,
+                            contentItems = contentItems,
                             onSelect = { selectedCanvasElementId = it },
                             onMove = { id, dx, dy -> config = config!!.copy(canvasElements = config!!.canvasElements.map { e ->
                                 if (e.id == id) e.copy(x = (e.x + dx).coerceIn(0, 100 - e.width), y = (e.y + dy).coerceIn(0, 100 - e.height)) else e
@@ -1290,7 +1294,7 @@ internal fun WidgetStudioScreen(
                 item {
                     StudioCard(surface, accent) {
                         Text("معاينة توزيع التصميم", color = text, fontWeight = FontWeight.Bold)
-                        Text("نفس إحداثيات العناصر وترتيب الطبقات والإظهار والإخفاء المستخدمة في مساحة التحرير.", color = muted, fontSize = 10.sp)
+                        Text("معاينة شكلية للمحتوى والألوان والإحداثيات؛ القيم الحية تُحسم عند عرض الويدجت على الشاشة الرئيسية.", color = muted, fontSize = 10.sp)
                         WidgetFactoryCanvas(
                             elements = config!!.canvasElements,
                             selectedElementId = selectedCanvasElementId,
@@ -1298,6 +1302,7 @@ internal fun WidgetStudioScreen(
                             text = text,
                             muted = muted,
                             layoutMode = config!!.canvasLayoutMode,
+                            contentItems = contentItems,
                             onSelect = { selectedCanvasElementId = it },
                             onMove = { id, dx, dy ->
                                 config = config!!.copy(canvasElements = config!!.canvasElements.map { element ->
@@ -1460,6 +1465,7 @@ private fun WidgetFactoryCanvas(
     text: Color,
     muted: Color,
     layoutMode: WidgetCanvasLayoutMode,
+    contentItems: List<WidgetContentItem> = emptyList(),
     onSelect: (String) -> Unit,
     onMove: (String, Int, Int) -> Unit,
     canvasHeight: androidx.compose.ui.unit.Dp = 260.dp
@@ -1501,8 +1507,15 @@ private fun WidgetFactoryCanvas(
                                     .width(maxWidth * (element.width / 100f))
                                     .height(canvasHeightPx * (element.height / 100f))
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(accent.copy(alpha = (element.opacityPercent / 100f * if (selected) .30f else .16f).coerceIn(0f, 1f)))
-                                    .border(if (selected) 2.dp else 1.dp, if (selected) accent else accent.copy(alpha = .45f), RoundedCornerShape(8.dp))
+                                    .background(
+                                        (element.backgroundColorArgb?.let(::Color) ?: accent.copy(alpha = if (selected) .30f else .16f))
+                                            .copy(alpha = (element.opacityPercent / 100f).coerceIn(0f, 1f))
+                                    )
+                                    .border(
+                                        if (selected) 2.dp else 1.dp,
+                                        (element.textColorArgb?.let(::Color) ?: accent).copy(alpha = .72f),
+                                        RoundedCornerShape(8.dp)
+                                    )
                                     .pointerInput(element.id, maxWidth, maxHeight) {
                                         detectDragGestures { change, dragAmount ->
                                             change.consume()
@@ -1514,7 +1527,43 @@ private fun WidgetFactoryCanvas(
                                     .clickable { onSelect(element.id) },
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(canvasElementLabel(element.kind), color = text, fontSize = element.fontSizeSp.coerceIn(8, 18).sp, maxLines = 1, textAlign = TextAlign.Center)
+                                val previewText = when (element.kind) {
+                                    WidgetCanvasElementKind.FREE_TEXT -> element.text?.take(64) ?: "نص مخصص"
+                                    WidgetCanvasElementKind.DHIKR_STATIC -> contentItems.firstOrNull { it.id == element.contentId }?.body?.take(64)
+                                        ?: element.text?.take(64) ?: "ذكر محفوظ"
+                                    WidgetCanvasElementKind.DHIKR_COUNTER -> if (element.useDailyPlanAdhkar) "عداد الخطة اليومية" else "عداد الأذكار"
+                                    WidgetCanvasElementKind.DHIKR_ROTATING -> "ذكر متغير"
+                                    WidgetCanvasElementKind.QURAN_VERSE -> "آية قرآنية"
+                                    WidgetCanvasElementKind.CLOCK -> "١٢:٣٠"
+                                    WidgetCanvasElementKind.WEEKDAY -> "الجمعة"
+                                    WidgetCanvasElementKind.GREGORIAN_DATE -> "التاريخ الميلادي"
+                                    WidgetCanvasElementKind.HIJRI_DATE -> "التاريخ الهجري"
+                                    WidgetCanvasElementKind.CALENDAR_MONTH -> "التقويم الشهري"
+                                    WidgetCanvasElementKind.PRAYER_TIMES -> "الفجر • الظهر • العصر"
+                                    WidgetCanvasElementKind.NEXT_PRAYER -> "الصلاة القادمة"
+                                    WidgetCanvasElementKind.COUNTDOWN -> "الوقت المتبقي"
+                                    WidgetCanvasElementKind.QURAN_PROGRESS -> "ورد القرآن"
+                                    WidgetCanvasElementKind.QIBLA -> "اتجاه القبلة"
+                                    WidgetCanvasElementKind.WEATHER -> "الطقس"
+                                    WidgetCanvasElementKind.BATTERY -> "البطارية"
+                                    WidgetCanvasElementKind.PRAYER_ACCOUNTABILITY -> "متابعة الصلاة"
+                                    WidgetCanvasElementKind.SELECTED_CONTENT -> "محتوى مختار"
+                                    WidgetCanvasElementKind.DIVIDER -> "فاصل"
+                                    WidgetCanvasElementKind.SPACER -> "مسافة"
+                                }
+                                val previewOpacity = (element.opacityPercent / 100f).coerceIn(0f, 1f)
+                                val previewTextColor = element.textColorArgb?.let(::Color) ?: text
+                                val previewBackground = element.backgroundColorArgb?.let(::Color)
+                                    ?: accent.copy(alpha = if (selected) .30f else .16f)
+                                if (previewText.isNotBlank()) {
+                                    Text(
+                                        previewText,
+                                        color = previewTextColor.copy(alpha = previewOpacity),
+                                        fontSize = element.fontSizeSp.coerceIn(8, 18).sp,
+                                        maxLines = 2,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
                             }
                         }
                     }
