@@ -6,7 +6,7 @@ import ai.bfb.azkar.domain.widget.PrayerTimeSource
 import ai.bfb.azkar.domain.widget.PrayerTimesDay
 import ai.bfb.azkar.domain.settings.IconStyleOption
 import ai.bfb.azkar.icons.AzkarIconTokens
-import ai.bfb.azkar.icons.resolveAzkarIconDrawable
+import ai.bfb.azkar.icons.AzkarSemanticIcon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.format.DateTimeFormatter
@@ -98,7 +97,7 @@ internal fun PrayerSettingsSection(
             Text("تحديث عرض المواقيت")
         }
         OutlinedButton(onClick = onOpenWidgetStudio, modifier = Modifier.fillMaxWidth()) {
-            resolveAzkarIconDrawable(AzkarIconTokens.PRAYER_TIMES, iconStyle)?.let { Icon(painterResource(it), contentDescription = null) }
+            AzkarSemanticIcon(AzkarIconTokens.PRAYER_TIMES, iconStyle, "مواقيت الصلاة")
             Spacer(Modifier.width(8.dp))
             Text("إعدادات أوقات الصلاة والموقع", color = palette.text)
         }
@@ -110,12 +109,12 @@ internal fun PrayerSettingsSection(
         HorizontalDivider(color = palette.accent.copy(alpha = .14f))
         Text("أدوات التطبيق", color = palette.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         OutlinedButton(onClick = onOpenWidgetStudio, modifier = Modifier.fillMaxWidth()) {
-            resolveAzkarIconDrawable(AzkarIconTokens.WIDGETS_GALLERY, iconStyle)?.let { Icon(painterResource(it), contentDescription = null) }
+            AzkarSemanticIcon(AzkarIconTokens.WIDGETS_GALLERY, iconStyle, "استوديو الودجات")
             Spacer(Modifier.width(8.dp))
             Text("استوديو الودجات", color = palette.text)
         }
         OutlinedButton(onClick = onOpenQuranReader, modifier = Modifier.fillMaxWidth()) {
-            resolveAzkarIconDrawable(AzkarIconTokens.QURAN_MUSHAF, iconStyle)?.let { Icon(painterResource(it), contentDescription = null) }
+            AzkarSemanticIcon(AzkarIconTokens.QURAN_MUSHAF, iconStyle, "المصحف الشريف")
             Spacer(Modifier.width(8.dp))
             Text("المصحف الشريف والتفسير", color = palette.text)
         }
