@@ -824,3 +824,8 @@
 - Re-run full Kotlin compilation, unit tests, Android test compilation, and lint against the current `main` head after the settings import fix and follow-app widget refresh integration.
 - Widget refresh is requested only after successful settings persistence; independent widget themes remain opt-out and retain per-widget configuration.
 - No APK is requested or produced by this verification commit.
+
+## 2027-01-02 — Settings image-import regression test
+- Corrected the 12-image import test expectation: with 12 existing images and 3 newer imports, the retained last 12 are the 9 newest existing images plus all 3 imports; no imported file is rejected.
+- Production import policy was unchanged. The correction aligns the regression test with the existing `takeLast(limit)` behavior.
+- CI verification requested on the resulting `main` commit; no APK built.
