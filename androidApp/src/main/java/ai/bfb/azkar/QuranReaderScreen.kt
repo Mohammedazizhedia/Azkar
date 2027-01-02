@@ -5,6 +5,7 @@ package ai.bfb.azkar
 import ai.bfb.azkar.data.quran.QuranOfflinePackageRepository
 import ai.bfb.azkar.domain.settings.IconStyleOption
 import ai.bfb.azkar.icons.AzkarIconTokens
+import ai.bfb.azkar.icons.AzkarSemanticIcon
 import ai.bfb.azkar.icons.resolveAzkarIconDrawable
 import ai.bfb.azkar.data.quran.QuranRecitationLibraryStore
 import ai.bfb.azkar.data.quran.TafsirOfflinePackageStore
@@ -1025,7 +1026,7 @@ internal fun QuranReaderScreen(
                     onClick = { readerChromeVisible = true; showReaderToolsMenu = true },
                     modifier = Modifier.size(48.dp)
                 ) {
-                    Icon(Icons.Default.Menu, contentDescription = "قائمة المصحف والإعدادات", tint = accent, modifier = Modifier.size(24.dp))
+                    AzkarSemanticIcon(AzkarIconTokens.QURAN_MUSHAF, iconStyle, "قائمة المصحف والإعدادات", tint = accent, modifier = Modifier.size(24.dp))
                 }
             }
         }
@@ -1033,7 +1034,7 @@ internal fun QuranReaderScreen(
         Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box {
                 IconButton(onClick = { showReaderToolsMenu = true }, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Menu, contentDescription = "قائمة المصحف والإعدادات", tint = accent)
+                    AzkarSemanticIcon(AzkarIconTokens.QURAN_MUSHAF, iconStyle, "قائمة المصحف والإعدادات", tint = accent)
                 }
                 DropdownMenu(expanded = showReaderToolsMenu, onDismissRequest = { showReaderToolsMenu = false }) {
                     DropdownMenuItem(text = { Text("البحث في القرآن") }, enabled = activePackage != null, onClick = { showReaderToolsMenu = false; showSearchDialog = true })
@@ -1140,7 +1141,7 @@ internal fun QuranReaderScreen(
                         onClick = { showRecitationLibrary = true },
                         enabled = selectedRecitation != null
                     ) {
-                        Icon(Icons.Default.Download, contentDescription = "إدارة مكتبة التلاوات دون إنترنت", tint = accent)
+                        AzkarSemanticIcon(AzkarIconTokens.ACTION_DOWNLOAD, iconStyle, "إدارة مكتبة التلاوات دون إنترنت", tint = accent)
                     }
                 }
                 recitationError?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)) }
@@ -1271,7 +1272,7 @@ internal fun QuranReaderScreen(
                                         onClick = { showReaderToolsMenu = true },
                                         modifier = Modifier.size(40.dp)
                                     ) {
-                                        Icon(Icons.Default.Menu, contentDescription = "قائمة المصحف ومشاركة الآيات", tint = Color(0xFF123D32))
+                                        AzkarSemanticIcon(AzkarIconTokens.QURAN_MUSHAF, iconStyle, "قائمة المصحف ومشاركة الآيات", tint = Color(0xFF123D32))
                                     }
                                     DropdownMenu(expanded = showReaderToolsMenu, onDismissRequest = { showReaderToolsMenu = false }) {
                                         DropdownMenuItem(
@@ -1308,7 +1309,7 @@ internal fun QuranReaderScreen(
                                     },
                                     modifier = Modifier.size(40.dp)
                                 ) {
-                                    Icon(Icons.Default.Settings, contentDescription = "إعدادات المصحف", tint = Color(0xFF123D32))
+                                    AzkarSemanticIcon(AzkarIconTokens.SETTINGS_APPEARANCE, iconStyle, "إعدادات المصحف", tint = Color(0xFF123D32))
                                 }
                             }
                         }
@@ -2047,7 +2048,7 @@ internal fun QuranReaderScreen(
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
                             label = { Text("ابحث باسم السورة أو رقمها") },
-                            trailingIcon = { Icon(Icons.Default.Search, contentDescription = "بحث عن سورة") }
+                            trailingIcon = { AzkarSemanticIcon(AzkarIconTokens.ACTION_SEARCH, iconStyle, "بحث عن سورة", tint = accent) }
                         )
                     }
                     item {
@@ -2731,7 +2732,7 @@ internal fun QuranReaderScreen(
                             shareAsImage = true
                             selectedAyahMenu = null
                             showTemplates = true
-                        }) { Icon(Icons.Default.Share, contentDescription = null, tint = accent); Spacer(Modifier.width(8.dp)); Text("مشاركة", color = text, fontWeight = FontWeight.Bold) }
+                        }) { AzkarSemanticIcon(AzkarIconTokens.ACTION_SHARE, iconStyle, "مشاركة", tint = accent); Spacer(Modifier.width(8.dp)); Text("مشاركة", color = text, fontWeight = FontWeight.Bold) }
                     }
                     Card(
                         modifier = Modifier.fillMaxWidth().quran3dLayer(quran3dDepth, quran3dCardsEnabled),
