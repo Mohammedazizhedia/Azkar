@@ -7,6 +7,16 @@ on:
       - standalone-quran-app
     paths:
       - ".github/workflows/build-standalone-quran.yml"
+      - "quranApp/**"
+      - "quran-domain/**"
+      - "quran-data/**"
+      - "quran-reader-ui/**"
+      - "gradle/**"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "VERSION"
+      - "BUILD_NUMBER"
+      - "docs/DEBUG_SIGNING_CERT_SHA256"
   workflow_dispatch:
 
 permissions:
