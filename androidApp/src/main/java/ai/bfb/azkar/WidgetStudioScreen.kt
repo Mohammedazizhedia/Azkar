@@ -872,25 +872,33 @@ internal fun WidgetStudioScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("إضافة مكونات", color = text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             Text("المضاف: ${config!!.canvasElements.size}", color = accent, fontSize = 10.sp)
+                            Text(
+                                "المتاح: ${(WidgetCanvasLayoutEngine.MAX_CANVAS_ELEMENTS - config!!.canvasElements.size).coerceAtLeast(0)} من 24",
+                                color = muted,
+                                fontSize = 10.sp
+                            )
                         }
                         WidgetCanvasElementKind.values().toList().chunked(2).forEach { kinds ->
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 kinds.forEach { kind ->
-                                    OutlinedButton(onClick = {
-                                        val i = config!!.canvasElements.size
-                                        // Three-column staggered placement avoids the old two-column row cap.
-                                        val added = WidgetCanvasElement(
-                                            id = UUID.randomUUID().toString(),
-                                            kind = kind,
-                                            x = (i % 3) * 33,
-                                            y = ((i / 3) % 7) * 14,
-                                            width = 32,
-                                            height = 12,
-                                            zIndex = (config!!.canvasElements.maxOfOrNull { it.zIndex } ?: -1) + 1
-                                        )
-                                        config = config!!.copy(canvasCompositionEnabled = true, canvasElements = config!!.canvasElements + added)
-                                        selectedCanvasElementId = added.id
-                                    }, modifier = Modifier.weight(1f)) { Text(canvasElementLabel(kind), fontSize = 10.sp) }
+                                    OutlinedButton(
+                                        onClick = {
+                                            val added = WidgetCanvasLayoutEngine.createNextElement(
+                                                config!!.canvasElements,
+                                                kind,
+                                                UUID.randomUUID().toString()
+                                            )
+                                            if (added != null) {
+                                                config = config!!.copy(
+                                                    canvasCompositionEnabled = true,
+                                                    canvasElements = config!!.canvasElements + added
+                                                )
+                                                selectedCanvasElementId = added.id
+                                            }
+                                        },
+                                        enabled = config!!.canvasElements.size < WidgetCanvasLayoutEngine.MAX_CANVAS_ELEMENTS,
+                                        modifier = Modifier.weight(1f)
+                                    ) { Text(canvasElementLabel(kind), fontSize = 10.sp) }
                                 }
                             }
                         }
