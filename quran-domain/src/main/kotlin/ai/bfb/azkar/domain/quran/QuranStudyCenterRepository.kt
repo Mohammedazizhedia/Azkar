@@ -35,6 +35,7 @@ interface QuranStudyCenterRepository {
     suspend fun replaceTopicLinks(topicId: String, links: List<QuranTopicAyahLink>)
     suspend fun collections(): List<QuranStudyCollection>
     suspend fun saveCollection(collection: QuranStudyCollection)
+    suspend fun deleteCollection(collectionId: String)
 }
 
 /** Host-provided calendar/time/notification services; no Quran-owned clock is allowed in Azkar. */
