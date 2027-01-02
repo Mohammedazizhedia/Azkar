@@ -783,3 +783,10 @@
 - Updated the existing architecture document with a dashboard destination → UI route → domain/data execution map for all 16 center destinations.
 - Confirmed historical extraction code is already isolated under the existing `docs/standalone-quran/archive/legacy-*` paths. Main Azkar-host sources remain untouched because they are still active in the main app.
 - Exact-head no-APK CI is required. Physical-device acceptance and full center acceptance remain open.
+
+
+## Pass 124 — existing-path consolidation and route audit (2027-01-02)
+- Consolidated the plan-edit and missed-entry coordinator tests into the existing `QuranStudyCenterEngineTest.kt`; removed the temporary standalone coordinator-test file so the test suite stays on an existing path.
+- Ran a source-level route audit: all 16 `QuranCenterDestination` values have a branch in `QuranStandaloneActivity.kt`.
+- Kept the current domain/data/UI/host ownership boundaries; no new source directories, replacement implementations or parallel stores.
+- Pass 123 UI/player/date changes and Pass 124 consolidated tests require a fresh exact-head CI run. No APK, emulator or device run.
