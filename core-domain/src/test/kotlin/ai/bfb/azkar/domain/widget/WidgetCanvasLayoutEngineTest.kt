@@ -131,7 +131,9 @@ class WidgetCanvasLayoutEngineTest {
         }
         assertEquals(24, added.size)
         assertEquals(24, added.map { it.id }.distinct().size)
-        assertEquals(24, added.map { it.y }.distinct().size)
+        assertEquals(3, added.map { it.x }.distinct().size)
+        assertEquals(8, added.map { it.y }.distinct().size)
+        assertEquals(24, added.map { it.x to it.y }.distinct().size)
         assertTrue(added.all { it.x in 0..66 && it.y in 0..84 })
         assertEquals(null, WidgetCanvasLayoutEngine.createNextElement(added, WidgetCanvasElementKind.CLOCK, "overflow"))
     }
