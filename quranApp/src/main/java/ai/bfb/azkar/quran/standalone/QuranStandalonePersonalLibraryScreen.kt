@@ -156,6 +156,7 @@ fun QuranStandalonePersonalLibraryScreen(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     SectionHeading("مجموعاتي القرآنية", collections.size)
                     TextButton(onClick = {
+                        editingCollection = null
                         collectionTitle = ""
                         selectedReferences = (bookmarks.map { QuranAyahReference(it.surahNumber, it.ayahNumber) } +
                             notes.map { QuranAyahReference(it.surahNumber, it.ayahNumber) }).toSet()
@@ -216,7 +217,7 @@ fun QuranStandalonePersonalLibraryScreen(
             notes.map { QuranAyahReference(it.surahNumber, it.ayahNumber) } +
             editingCollection?.ayahs.orEmpty()).distinct()
         AlertDialog(
-            onDismissRequest = { createCollection = false },
+            onDismissRequest = { createCollection = false; editingCollection = null },
             title = { Text(if (editingCollection == null) "إنشاء مجموعة قرآنية" else "تعديل المجموعة القرآنية") },
             text = {
                 Column {
