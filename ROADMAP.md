@@ -1,3 +1,9 @@
+## Widget canvas multi-add reliability — 2027-01-02
+- [x] Centralize new-element placement in the domain layout engine.
+- [x] Prevent Add and Copy from exceeding 24 canvas cells or wrapping over existing items.
+- [x] Add regression coverage for 24 distinct positions and overflow refusal.
+- [ ] Pass exact-main CI and verify saved/reopened layouts on a physical launcher.
+
 ## Widget Factory preview parity and theme discoverability — 2027-01-02
 - [x] Show the theme gallery even while follow-app inheritance is enabled; choosing a palette switches only the selected widget to independent appearance.
 - [x] Preview saved dhikr/free text content instead of displaying only generic element-kind labels.
