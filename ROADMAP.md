@@ -1312,3 +1312,5 @@
 - [ ] Complete repository-wide reference audit for remaining legacy/Material icons.
 - [ ] Archive only assets with no active references and confirm all theme/settings controls remain connected.
 - [ ] Pass exact-head unit tests, Android compilation, and lint.
+
+- Exact-head verification trigger for the settings/icon integration: run unit tests, Android test compilation, Kotlin compilation, and lint only; no APK.
