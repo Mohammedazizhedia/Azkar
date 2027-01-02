@@ -41,11 +41,11 @@ jobs:
             fi
           done
           KEYSTORE_PATH="$RUNNER_TEMP/quran-stable-debug.jks"
-          printf '%s' "$AZKAR_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          printf '%s' "$QURAN_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           chmod 600 "$KEYSTORE_PATH"
           keytool -list -v -keystore "$KEYSTORE_PATH" \
-            -storepass "$AZKAR_DEBUG_KEYSTORE_PASSWORD" \
-            -alias "$AZKAR_DEBUG_KEY_ALIAS" > "$RUNNER_TEMP/quran-key-info.txt"
+            -storepass "$QURAN_DEBUG_KEYSTORE_PASSWORD" \
+            -alias "$QURAN_DEBUG_KEY_ALIAS" > "$RUNNER_TEMP/quran-key-info.txt"
           ACTUAL="$(sed -n 's/^[[:space:]]*SHA256: //p' "$RUNNER_TEMP/quran-key-info.txt" | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
           EXPECTED="$(tr -d '\r\n' < docs/DEBUG_SIGNING_CERT_SHA256 | tr '[:upper:]' '[:lower:]')"
           INSTALLED="" # Existing Quran Build 41 uses a different certificate by design
@@ -106,10 +106,10 @@ jobs:
         run: |
           set -euo pipefail
           KEYSTORE_PATH="$RUNNER_TEMP/quran-stable-debug.jks"
-          printf '%s' "$QURAN_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          printf '%s' "$AZKAR_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           chmod 600 "$KEYSTORE_PATH"
           EXPECTED="$(tr -d '\r\n' < docs/DEBUG_SIGNING_CERT_SHA256 | tr '[:upper:]' '[:lower:]')"
-          ACTUAL="$(keytool -list -v -keystore "$KEYSTORE_PATH" -storepass "$QURAN_DEBUG_KEYSTORE_PASSWORD" -alias "$QURAN_DEBUG_KEY_ALIAS" | sed -n 's/^[[:space:]]*SHA256: //p' | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
+          ACTUAL="$(keytool -list -v -keystore "$KEYSTORE_PATH" -storepass "$AZKAR_DEBUG_KEYSTORE_PASSWORD" -alias "$AZKAR_DEBUG_KEY_ALIAS" | sed -n 's/^[[:space:]]*SHA256: //p' | head -n 1 | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
           test "$ACTUAL" = "$EXPECTED"
           echo "AZKAR_DEBUG_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
           echo "QURAN_DEBUG_EXPECTED_CERT_SHA256=$EXPECTED" >> "$GITHUB_ENV"
