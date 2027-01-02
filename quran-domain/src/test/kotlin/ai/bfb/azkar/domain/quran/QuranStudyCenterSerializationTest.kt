@@ -6,6 +6,7 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class QuranStudyCenterSerializationTest {
@@ -83,6 +84,12 @@ class QuranStudyCenterSerializationTest {
             )
             assertEquals(original, json.decodeFromString<QuranMemorizationSession>(json.encodeToString(original)))
         }
+    }
+
+    @Test fun legacyMemorizationSessionDefaultsCurrentReferenceToNull() {
+        val legacyJson = """{"id":"legacy-session","planId":"hifz-1","mode":"PROGRESSIVE","references":[{"surah":1,"ayah":1}],"wordMasks":[],"startedAtEpochMillis":100}"""
+        val restored = json.decodeFromString<QuranMemorizationSession>(legacyJson)
+        assertNull(restored.currentReference)
     }
 
     @Test fun multiAyahSessionPreservesEveryMaskAndCurrentReference() {
