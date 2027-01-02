@@ -1278,7 +1278,8 @@
 ## Settings persistence race closeout — 2027-01-02
 - [x] Recheck the failed-save generation after the asynchronous durable-snapshot reload, before applying rollback or reporting recovery failure.
 - [x] Add regression coverage proving stale recovery generations cannot replace newer settings edits.
-- [ ] Verify the exact resulting main head with unit tests, Android test compilation, Kotlin compilation, and lint. No APK or emulator.
+- [ ] Verify the corrected exact main head with unit tests, Android test compilation, Kotlin compilation, and lint. No APK or emulator.
+- Follow-up correction: the recovery guard is now a member of `SettingsFlowPolicy`, and the regression test is inside its test class.
 - Verification trigger: this documentation commit uses the required `[verify]` prefix.
 
 - Follow-up compile-safety correction: keep `shouldApplySettingsRecovery` as a member of `SettingsFlowPolicy` so the activity and JVM test use the same API.
