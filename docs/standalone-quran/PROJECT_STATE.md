@@ -721,3 +721,10 @@
 - Added serialization coverage across all `QuranMaskMode` enum values.
 - PAGE and SURAH enum values remain reserved for multi-ayah sessions; this pass does not claim those flows are implemented.
 - Exact-head CI required. No APK, emulator or merge to `main`.
+
+
+## Pass 116 — repair Hifz mask-mode compilation
+- Fixed the exact-head CI blocker from run `53181787055`: `QuranHifzPracticeScreen` referenced `QuranMaskMode` without importing the domain enum.
+- No Hifz behavior, persisted schema, storage key or navigation was changed; this is a compile-only import repair.
+- Commit: `89542970c86bec1ee618da613acad09eb852bcd4`.
+- Exact-head no-APK CI is pending. No APK, emulator/device test or merge to `main`.
