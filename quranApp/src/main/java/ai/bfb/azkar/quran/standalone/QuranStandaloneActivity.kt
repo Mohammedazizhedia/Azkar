@@ -374,7 +374,7 @@ class QuranStandaloneActivity : ComponentActivity() {
                     } catch (error: Exception) {
                         runCatching {
                             host.studyRepository.saveTasmeeAttempt(
-                                attempt.copy(textComparisonStatus = TextComparisonStatus.UNAVAILABLE)
+                                attempt.withRecognitionUnavailable()
                             )
                         }
                         refreshCenterData()
