@@ -29,3 +29,13 @@ Functional navigation icons use semantic tokens and the persisted global icon st
 - `AzkarIconCatalogTest` checks stable IDs, unique aliases, three distinct resources per icon, all style resolutions, and fail-closed unknown IDs.
 - `SettingsFlowPolicyTest` checks destination routing, import ownership, stale-save side-effect guards, and stale recovery guards.
 - No APK or emulator is part of this integration check.
+
+
+## Shared semantic icon rendering
+1. Stable semantic ID comes from `AzkarIconTokens`.
+2. Settings section routing is defined by `AzkarIconCatalog.settingsSectionIconId`; every SettingsDialog key has an explicit mapping and unknown keys return null.
+3. `AzkarSemanticIcon` in the existing `AzkarIconResolver.kt` resolves the saved `IconStyleOption` to line, filled, or native-color subtle-3D artwork.
+4. UI consumers: `AzkarBottomNavigation.kt`, SettingsDialog/AppearanceSheet in `MainActivity.kt`, `PrayerSettingsSection.kt`, and Quran reader controls in `QuranReaderScreen.kt`.
+5. Add a new semantic icon only by adding its stable ID, catalog mapping, and three replaceable drawable resources under the existing drawable resource directory; never refer to drawable names from screens.
+
+Generic affordances without a matching semantic artwork (e.g. chevrons, refresh, play/stop) remain Material controls. Do not remove legacy resources until repository-wide references show zero active use.
