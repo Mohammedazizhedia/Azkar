@@ -910,13 +910,23 @@ internal fun WidgetStudioScreen(
                                 TextButton(
                                     enabled = config!!.canvasElements.size < WidgetCanvasLayoutEngine.MAX_CANVAS_ELEMENTS,
                                     onClick = {
-                                        val copy = selected.copy(
-                                            id = UUID.randomUUID().toString(),
-                                            x = (selected.x + 5).coerceAtMost(100 - selected.width),
-                                            zIndex = (config!!.canvasElements.maxOfOrNull { it.zIndex } ?: -1) + 1
+                                        val placement = WidgetCanvasLayoutEngine.createNextElement(
+                                            config!!.canvasElements,
+                                            selected.kind,
+                                            UUID.randomUUID().toString()
                                         )
-                                        config = config!!.copy(canvasElements = config!!.canvasElements + copy)
-                                        selectedCanvasElementId = copy.id
+                                        if (placement != null) {
+                                            val copy = selected.copy(
+                                                id = placement.id,
+                                                x = placement.x,
+                                                y = placement.y,
+                                                width = placement.width,
+                                                height = placement.height,
+                                                zIndex = placement.zIndex
+                                            )
+                                            config = config!!.copy(canvasElements = config!!.canvasElements + copy)
+                                            selectedCanvasElementId = copy.id
+                                        }
                                     }
                                 ) { Text("نسخ") }
                                 TextButton(onClick = {
