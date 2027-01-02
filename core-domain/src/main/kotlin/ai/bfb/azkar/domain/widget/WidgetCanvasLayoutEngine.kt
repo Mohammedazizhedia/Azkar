@@ -20,6 +20,28 @@ data class WidgetCanvasLayoutRow(
 }
 
 object WidgetCanvasLayoutEngine {
+    /** The launcher canvas has finite space; refuse additions rather than silently stacking them. */
+    const val MAX_CANVAS_ELEMENTS = 24
+
+    /** Adds a new element to the next free cell in a stable 3-column, 8-row starter grid. */
+    fun createNextElement(
+        elements: List<WidgetCanvasElement>,
+        kind: WidgetCanvasElementKind,
+        id: String
+    ): WidgetCanvasElement? {
+        if (elements.size >= MAX_CANVAS_ELEMENTS || elements.any { it.id == id }) return null
+        val index = elements.size
+        return WidgetCanvasElement(
+            id = id,
+            kind = kind,
+            x = (index % 3) * 33,
+            y = (index / 3) * 12,
+            width = 32,
+            height = 11,
+            zIndex = (elements.maxOfOrNull { it.zIndex } ?: -1) + 1
+        )
+    }
+
     /** Move one element one step in the stable z-order; higher indices render in front. */
     fun moveLayer(elements: List<WidgetCanvasElement>, elementId: String, direction: Int): List<WidgetCanvasElement> {
         if (direction !in -1..1 || direction == 0) return elements
