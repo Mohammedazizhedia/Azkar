@@ -126,6 +126,16 @@ class QuranStudyCenterDataStore(
         }
     }
 
+    override suspend fun removePlannedDailyEntries(planId: String, from: java.time.LocalDate): List<QuranDailyPlanEntry> {
+        require(planId.isNotBlank())
+        var removed = emptyList<QuranDailyPlanEntry>()
+        updateList<QuranDailyPlanEntry>(DAILY_ENTRIES) { old ->
+            removed = old.filter { it.planId == planId && !it.date.isBefore(from) && it.state == QuranDailyState.PLANNED }
+            old.filterNot { it in removed }
+        }
+        return removed
+    }
+
     override suspend fun memorizationSessions(planId: String): List<QuranMemorizationSession> {
         require(planId.isNotBlank())
         return readList<QuranMemorizationSession>(MEMORIZATION_SESSIONS)
