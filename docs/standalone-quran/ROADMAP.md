@@ -789,3 +789,9 @@ No APK, emulator, or device acceptance is part of this pass.
 - [x] Hifz single-ayah screen: wire progressive, full-ayah, and selected-word mask modes to the persisted session.
 - [ ] Hifz multi-ayah: implement PAGE and SURAH mask sessions with page/surah reference resolution and session-wide progress.
 - [ ] Hifz UI acceptance: verify mode switching, reset/reveal, process-death restoration and TalkBack labels on physical devices.
+
+
+## Verification gate — Pass 116
+- The missing `QuranMaskMode` import in the single-ayah Hifz practice screen is repaired.
+- Re-run exact-head Kotlin, unit-test, Android test-compilation and lint checks before marking Pass 116 verified.
+- Multi-ayah PAGE/SURAH sessions remain open; this repair does not mark them complete.
