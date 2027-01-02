@@ -1,5 +1,9 @@
 package ai.bfb.azkar
 
+import ai.bfb.azkar.domain.settings.IconStyleOption
+import ai.bfb.azkar.icons.AzkarIconTokens
+import ai.bfb.azkar.icons.AzkarSemanticIcon
+
 import ai.bfb.azkar.domain.content.ContentPackage
 
 import androidx.activity.compose.BackHandler
@@ -35,6 +39,7 @@ import androidx.compose.ui.unit.sp
 @Composable
 internal fun AzkarManagementCenterScreen(
     activeContent: ContentPackage?,
+    iconStyle: IconStyleOption,
     onBack: () -> Unit,
     onOpenDailyManager: () -> Unit,
     onOpenEncyclopedia: () -> Unit,
@@ -97,7 +102,7 @@ internal fun AzkarManagementCenterScreen(
         ManagementActionCard(
             title = "إدارة المجموعات",
             description = "إضافة المجموعات وتعديلها وترتيبها بالسحب مع بقاء العناصر داخل مجموعاتها.",
-            icon = { Icon(Icons.Default.Groups, contentDescription = null) },
+            icon = { AzkarSemanticIcon(AzkarIconTokens.ADHKAR_DAILY_AWRAAD, iconStyle, "المجموعات") },
             onClick = onOpenSettings
         )
         ManagementActionCard(
@@ -109,7 +114,7 @@ internal fun AzkarManagementCenterScreen(
         ManagementActionCard(
             title = "الأعداد الاجتهادية",
             description = "المفتاح العام • قواعد الأعداد • أعداد المجموعات • التخصيص الفردي لكل ذكر.",
-            icon = { Icon(Icons.Default.Rule, contentDescription = null) },
+            icon = { AzkarSemanticIcon(AzkarIconTokens.SETTINGS_ACCESSIBILITY, iconStyle, "قواعد العدد") },
             onClick = onOpenCountRules
         )
         ManagementActionCard(
@@ -121,7 +126,7 @@ internal fun AzkarManagementCenterScreen(
         ManagementActionCard(
             title = "المناسبات الهجرية",
             description = "استعراض المناسبات والأذكار المرتبطة بقواعد تقويمية صريحة مع ضبط التاريخ.",
-            icon = { Icon(Icons.Default.CalendarMonth, contentDescription = null) },
+            icon = { AzkarSemanticIcon(AzkarIconTokens.DAILY_PLAN, iconStyle, "المناسبات والتقويم") },
             onClick = onOpenOccasions
         )
     }
