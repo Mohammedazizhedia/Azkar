@@ -1,3 +1,8 @@
+## 2027-01-02 — Settings queued-write consistency follow-up
+- Older successful settings writes no longer replace a newer optimistic UI snapshot while queued writes are pending.
+- Home image cleanup now preserves images still referenced by a newer unsaved Home Appearance draft.
+- Re-run the no-APK Kotlin, unit-test, Android test-compilation, and lint verification gate.
+
 ## 2027-01-02 — Settings persistence consistency
 - Serialized Home Appearance apply through the same settings write mutex as other appearance changes; image cleanup and widget refresh now run only after the save succeeds.
 - Added generation-aware recovery after the latest settings save fails, restoring the last durable settings snapshot without overwriting a newer in-flight edit.
