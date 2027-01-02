@@ -636,3 +636,6 @@
 - Added test-only `kotlinx-coroutines-core` to the existing `:quran-domain` test dependencies for coordinator suspend tests.
 - No production dependency, source path or archive path was added.
 - Exact-head no-APK CI pending.
+
+
+[verify] ci(quran): exact-head verification of suspend lifecycle tests, 16 center routes, persistent recitation controls, and operational-calendar statistics. No APK, emulator or merge.
