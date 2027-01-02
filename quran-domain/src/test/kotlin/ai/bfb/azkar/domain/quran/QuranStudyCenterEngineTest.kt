@@ -149,6 +149,32 @@ class QuranStudyCenterEngineTest {
         }
     }
 
+    @Test fun monthlyRecurrenceSupportsSeveralSelectedDaysAndDateBounds() {
+        val monthly = QuranScheduleRule(
+            recurrence = QuranRecurrence.MONTHLY,
+            startDate = LocalDate.parse("2027-01-01"),
+            endDate = LocalDate.parse("2027-03-31"),
+            monthDays = setOf(13, 14, 15)
+        )
+        assertTrue(monthly.occursOn(LocalDate.parse("2027-01-13")))
+        assertTrue(monthly.occursOn(LocalDate.parse("2027-02-14")))
+        assertTrue(monthly.occursOn(LocalDate.parse("2027-03-15")))
+        assertFalse(monthly.occursOn(LocalDate.parse("2027-02-16")))
+        assertFalse(monthly.occursOn(LocalDate.parse("2027-04-13")))
+    }
+
+    @Test fun yearlyRecurrenceSupportsMultipleDatesAndLeapDay() {
+        val yearly = QuranScheduleRule(
+            recurrence = QuranRecurrence.YEARLY,
+            startDate = LocalDate.parse("2027-01-01"),
+            yearlyDates = setOf("01-01", "07-23", "02-29")
+        )
+        assertTrue(yearly.occursOn(LocalDate.parse("2027-07-23")))
+        assertTrue(yearly.occursOn(LocalDate.parse("2028-02-29")))
+        assertFalse(yearly.occursOn(LocalDate.parse("2027-02-28")))
+        assertFalse(yearly.occursOn(LocalDate.parse("2027-01-02")))
+    }
+
     @Test fun monthlyRecurrenceHandlesShortMonthsAndYearBoundary() {
         val monthly = QuranScheduleRule(
             recurrence = QuranRecurrence.MONTHLY,
