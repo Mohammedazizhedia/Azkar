@@ -71,6 +71,10 @@ fun QuranPlanEditorDialog(
     )
     val timePickerState = rememberTimePickerState(initialHour = 9, initialMinute = 0, is24Hour = false)
     var weekdays by remember(kind) { mutableStateOf(setOf(today.dayOfWeek.value)) }
+    var monthDays by remember(kind) { mutableStateOf(setOf(today.dayOfMonth)) }
+    var yearlyDates by remember(kind) { mutableStateOf(setOf("%02d-%02d".format(today.monthValue, today.dayOfMonth))) }
+    var yearlyDatePickerOpen by remember(kind) { mutableStateOf(false) }
+    val yearlyDatePickerState = rememberDatePickerState(initialSelectedDateMillis = today.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
     var reminderEnabled by remember(kind) { mutableStateOf(false) }
     var unitMenu by remember { mutableStateOf(false) }
     var recurrenceMenu by remember { mutableStateOf(false) }
@@ -161,6 +165,32 @@ fun QuranPlanEditorDialog(
                         TextButton(onClick = { endDate = ""; error = null }) { Text("مسح") }
                     }
                 }
+                if (recurrence == QuranRecurrence.MONTHLY) {
+                    Text("أيام الشهر — اختر أكثر من يوم")
+                    (1..31).toList().chunked(7).forEach { days ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+                            days.forEach { day ->
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Checkbox(checked = day in monthDays, onCheckedChange = { checked ->
+                                        monthDays = if (checked) monthDays + day else monthDays - day
+                                        error = null
+                                    })
+                                    Text(day.toString())
+                                }
+                            }
+                        }
+                    }
+                }
+                if (recurrence == QuranRecurrence.YEARLY) {
+                    Text("تواريخ سنوية — اختر أكثر من تاريخ")
+                    OutlinedButton(onClick = { yearlyDatePickerOpen = true }) { Text("إضافة تاريخ") }
+                    yearlyDates.sorted().forEach { value ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(value, modifier = Modifier.weight(1f))
+                            TextButton(onClick = { yearlyDates = yearlyDates - value }) { Text("إزالة") }
+                        }
+                    }
+                }
                 if (recurrence == QuranRecurrence.WEEKLY || recurrence == QuranRecurrence.CUSTOM_DAYS) {
                     Text("أيام التكرار")
                     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -200,6 +230,8 @@ fun QuranPlanEditorDialog(
                     val parsedEnd = endDate.trim().takeIf(String::isNotBlank)?.let { LocalDate.parse(it) }
                     val time = if (reminderEnabled) LocalTime.of(timePickerState.hour, timePickerState.minute) else null
                     val selectedDays = if (recurrence == QuranRecurrence.WEEKLY || recurrence == QuranRecurrence.CUSTOM_DAYS) weekdays else emptySet()
+                    require(recurrence != QuranRecurrence.MONTHLY || monthDays.isNotEmpty()) { "اختر يومًا واحدًا على الأقل من الشهر." }
+                    require(recurrence != QuranRecurrence.YEARLY || yearlyDates.isNotEmpty()) { "اختر تاريخًا سنويًا واحدًا على الأقل." }
                     require(selectedDays.isNotEmpty() || recurrence !in setOf(QuranRecurrence.WEEKLY, QuranRecurrence.CUSTOM_DAYS)) { "اختر يومًا واحدًا على الأقل." }
                     QuranStudyPlan(
                         title = title.trim(),
@@ -211,7 +243,9 @@ fun QuranPlanEditorDialog(
                             endDate = parsedEnd,
                             weekdays = selectedDays,
                             preferredTime = time,
-                            reminderEnabled = reminderEnabled
+                            reminderEnabled = reminderEnabled,
+                            monthDays = if (recurrence == QuranRecurrence.MONTHLY) monthDays else emptySet(),
+                            yearlyDates = if (recurrence == QuranRecurrence.YEARLY) yearlyDates else emptySet()
                         ),
                         allocationMode = if (kind == QuranPlanKind.KHATMAH) QuranAllocationMode.SEQUENTIAL else QuranAllocationMode.FIXED_RANGE,
                         status = QuranPlanStatus.ACTIVE,
@@ -241,6 +275,22 @@ fun QuranPlanEditorDialog(
             },
             dismissButton = { TextButton(onClick = { startDatePickerOpen = false }) { Text("إلغاء") } }
         ) { DatePicker(state = startDatePickerState) }
+    }
+    if (yearlyDatePickerOpen) {
+        DatePickerDialog(
+            onDismissRequest = { yearlyDatePickerOpen = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    yearlyDatePickerState.selectedDateMillis?.let { millis ->
+                        val date = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+                        yearlyDates = yearlyDates + "%02d-%02d".format(date.monthValue, date.dayOfMonth)
+                        error = null
+                    }
+                    yearlyDatePickerOpen = false
+                }) { Text("إضافة") }
+            },
+            dismissButton = { TextButton(onClick = { yearlyDatePickerOpen = false }) { Text("إلغاء") } }
+        ) { DatePicker(state = yearlyDatePickerState) }
     }
     if (endDatePickerOpen) {
         DatePickerDialog(
