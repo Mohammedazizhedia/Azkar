@@ -1,4 +1,5 @@
 ## Settings save-recovery compile repair — 2027-01-02
+- Verification trigger commit follows the corrected source and test commits; check Actions against this exact head.
 - [x] Move `shouldApplySettingsRecovery` into the existing `SettingsFlowPolicy` object; remove the stray duplicate top-level declaration that caused the Kotlin parser error.
 - [x] Move `settingsRecoveryAppliesOnlyWhileItsFailedSaveIsStillTheLatestRequest` inside the existing test class.
 - [ ] Verify exact main with unit tests, Android test compilation, Kotlin debug/release compilation, and lint. No APK or emulator.
