@@ -1279,3 +1279,4 @@
 - [x] Recheck the failed-save generation after the asynchronous durable-snapshot reload, before applying rollback or reporting recovery failure.
 - [x] Add regression coverage proving stale recovery generations cannot replace newer settings edits.
 - [ ] Verify the exact resulting main head with unit tests, Android test compilation, Kotlin compilation, and lint. No APK or emulator.
+- Verification trigger: this documentation commit uses the required `[verify]` prefix.
