@@ -627,3 +627,6 @@
 - Audited all 16 dashboard destination values against the standalone Activity route branches.
 - No new implementation or test paths were retained.
 - Exact-head no-APK CI pending.
+
+
+[verify] ci(quran): exact-head Kotlin, domain/data tests, Android test compilation and lint for Pass 121–124. No APK, emulator or merge.
