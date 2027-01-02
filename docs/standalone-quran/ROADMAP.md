@@ -850,3 +850,9 @@ No APK, emulator, or device acceptance is part of this pass.
 - [x] Audit all 16 dashboard destinations against the Activity route branches.
 - [ ] Exact-head CI must include the consolidated suspend tests, player hoisting and calendar-aligned statistics.
 - [ ] Finish remaining integration and device acceptance only after CI passes.
+
+
+## Pass 125 — suspend test execution
+- [x] Add test-only coroutines core dependency to the existing domain module for suspend lifecycle tests.
+- [ ] Confirm dependency resolution, test execution and full Kotlin/lint verification on exact HEAD.
+- Production runtime dependency graph remains unchanged.
