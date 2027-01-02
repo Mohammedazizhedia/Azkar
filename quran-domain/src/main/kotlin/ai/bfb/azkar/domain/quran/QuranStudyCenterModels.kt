@@ -270,6 +270,10 @@ data class QuranTasmeeAttempt(
     val overallPercent: Int? = null,
     val wordFeedback: List<QuranTasmeeWordFeedback> = emptyList()
 ) {
+    fun withRecognitionUnavailable(): QuranTasmeeAttempt =
+        if (textComparisonStatus == TextComparisonStatus.ASSISTIVE_ONLY) this
+        else copy(textComparisonStatus = TextComparisonStatus.UNAVAILABLE)
+
     init {
         require(id.isNotBlank() && references.isNotEmpty())
         require(privateRecordingLocation == null || privateRecordingLocation.isNotBlank())
