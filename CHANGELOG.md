@@ -852,3 +852,9 @@
 - Post-save callbacks and widget refresh now run only for the latest successful settings generation; a latest failed save refreshes widgets after durable-state recovery.
 - Bottom navigation now resolves all five destinations through the canonical semantic icon catalog and persisted global icon style; added the missing Home semantic token and three replaceable artwork variants.
 - Archived stray root-level settings policy copies without changing the canonical Android source/test paths. Added a settings-to-UI/internal execution map.
+
+
+## 2027-01-02 — Settings and icon connection
+- Centralized semantic icon rendering through the existing resolver and applied the saved global icon style across settings sections, Appearance Studio, bottom navigation, prayer settings, and Quran reader controls.
+- Added explicit mappings and unit coverage for all nine SettingsDialog sections; unknown keys fail closed.
+- Kept generic utility affordances and legacy resources until a complete usage audit establishes that removal is safe.
