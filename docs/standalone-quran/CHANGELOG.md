@@ -609,3 +609,11 @@
 
 
 [verify] ci(quran): verify Pass 121 plan lifecycle tests and Pass 122 statistics center on exact HEAD. No APK or emulator.
+
+
+## 2027-01-02 — Pass 123: center wiring and legacy boundary
+- Recitation playback is now owned by the standalone Activity, survives center navigation, and exposes persistent pause/resume/stop controls.
+- Statistics periods now start at the operational calendar day's midnight in the configured host timezone.
+- Added the complete dashboard-to-UI-to-domain/data route map to the existing architecture document.
+- Confirmed historical extracted implementations remain in the existing archive paths; active Azkar-host code was not deleted.
+- Exact-head no-APK CI pending. No APK or emulator.
