@@ -30,7 +30,12 @@ object WidgetCanvasLayoutEngine {
         id: String
     ): WidgetCanvasElement? {
         if (elements.size >= MAX_CANVAS_ELEMENTS || elements.any { it.id == id }) return null
-        val index = elements.size
+        val occupiedCells = elements.map { it.x to it.y }.toSet()
+        val index = (0 until MAX_CANVAS_ELEMENTS).firstOrNull { cell ->
+            val x = (cell % 3) * 33
+            val y = (cell / 3) * 12
+            (x to y) !in occupiedCells
+        } ?: return null
         return WidgetCanvasElement(
             id = id,
             kind = kind,
