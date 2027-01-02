@@ -2,6 +2,7 @@ package ai.bfb.azkar.quran.ui
 
 import ai.bfb.azkar.domain.quran.QuranAyahReference
 import ai.bfb.azkar.domain.quran.QuranMemorizationSession
+import ai.bfb.azkar.domain.quran.QuranMaskMode
 import ai.bfb.azkar.domain.quran.QuranWordMask
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
