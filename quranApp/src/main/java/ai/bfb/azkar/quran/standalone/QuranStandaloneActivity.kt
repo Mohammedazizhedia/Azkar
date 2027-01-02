@@ -776,11 +776,11 @@ class QuranStandaloneActivity : ComponentActivity() {
                                                 require(references.isNotEmpty()) { "النطاق المحدد لا يحتوي على آيات." }
                                                 val existingMasks = session.wordMasks.associateBy { it.reference }
                                                 val masks = references.map { itemReference ->
-                                                    existingMasks[itemReference] ?: run {
-                                                        val count = QuranWsHafsTextSource.ayahText(itemReference.surah, itemReference.ayah)
-                                                            .trim().split(Regex("\\s+")).count(String::isNotBlank)
-                                                        QuranWordMask(itemReference, (0 until count).toSet())
-                                                    }
+                                                    val count = QuranWsHafsTextSource.ayahText(itemReference.surah, itemReference.ayah)
+                                                        .trim().split(Regex("\\s+")).count(String::isNotBlank)
+                                                    val allWordIndexes = (0 until count).toSet()
+                                                    existingMasks[itemReference]?.copy(hiddenWordIndexes = allWordIndexes)
+                                                        ?: QuranWordMask(itemReference, allWordIndexes)
                                                 }
                                                 val updated = session.copy(mode = mode, references = references, wordMasks = masks, currentReference = references.first())
                                                 withContext(Dispatchers.IO) { host.studyRepository.saveMemorizationSession(updated) }
